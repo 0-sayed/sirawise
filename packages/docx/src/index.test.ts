@@ -61,3 +61,173 @@ describe("buildDocx", () => {
 		expect(blob.size).toBeGreaterThan(0);
 	});
 });
+
+it("packs a flowing A05 profile with explicit directions, safe links and real lists", async () => {
+	const data = structuredClone(defaultResumeData);
+	data.metadata.page.locale = "ar-SA";
+	data.basics.name = "لَيْلَى الحربي";
+	data.basics.email = "synthetic@example.test";
+	data.basics.phone = "+٩٦٦ (٥٠) ١٢٣-٤٥٦٧";
+	data.metadata.layout.pages = [
+		{ fullWidth: false, main: ["summary"], sidebar: ["experience"] },
+		{ fullWidth: true, main: ["extra"], sidebar: ["skills"] },
+	];
+	data.summary.title = "ملخص خاص";
+	data.summary.content = [
+		'<p dir="rtl">Ready <strong><em>لِلتَّوَاصُلِ</em></strong> ',
+		'<a href="https://example.test/١">https://example.test/١</a>، ',
+		"<b>+٩٦٦</b> (٥٠) ١٢٣-٤٥٦٧، ٢٠٢٠/٠١ – ٢٠٢١/٠٢.</p>",
+		'<ol start="4" dir="rtl"><li><p>المرحلة الأولى</p><ul><li>Nested</li></ul></li><li>المرحلة الثانية</li></ol>',
+	].join("");
+	data.sections.experience.items = [
+		{
+			id: "job",
+			hidden: false,
+			company: "شركة الأفق",
+			position: "",
+			period: "",
+			location: "",
+			website: { url: "", label: "", inlineLink: false },
+			description: "",
+			roles: [
+				{ id: "lead", position: "قائدة", period: "٢٠٢٠ / ٢٠٢١", description: "<p>وصف القيادة</p>" },
+				{ id: "dev", position: "مهندسة", period: "٢٠٢٢ / ٢٠٢٣", description: "<p>وصف الهندسة</p>" },
+			],
+		},
+	];
+	data.customSections = [
+		{
+			id: "extra",
+			type: "summary",
+			title: "عنوان مؤلف",
+			hidden: false,
+			columns: 1,
+			icon: "note",
+			keepTogether: false,
+			startOnNewPage: false,
+			items: [
+				{ id: "visible", hidden: false, content: '<p><a href="javascript:alert(1)">Visible detail</a></p>' },
+				{ id: "hidden", hidden: true, content: "<p>Hidden detail</p>" },
+			],
+		},
+	];
+	data.sections.skills.items = [
+		{
+			id: "omitted",
+			hidden: false,
+			name: "Sidebar omitted",
+			icon: "",
+			iconColor: "",
+			level: 0,
+			proficiency: "",
+			keywords: [],
+		},
+	];
+
+	const original = structuredClone(data);
+	const blob = await buildDocx(data, (id) => (id === "experience" ? "الخبرة" : "Default title"), { profile: "a05" });
+	expect(blob.type).toBe("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+	expect(data).toEqual(original);
+	const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
+	const parse = (name: string) => {
+		const bytes = files[name];
+		assert(bytes);
+		return new DOMParser().parseFromString(strFromU8(bytes), "application/xml");
+	};
+	const tags = (node: Document | Element, name: string) => [...node.getElementsByTagName(name)];
+	const doc = parse("word/document.xml");
+	const paragraphs = tags(doc, "w:p");
+	const text = (node: Element) =>
+		tags(node, "w:t")
+			.map((run) => run.textContent)
+			.join("");
+	expect(paragraphs.map(text).filter(Boolean)).toEqual([
+		"لَيْلَى الحربي",
+		"synthetic@example.test",
+		"+966 (50) 123-4567",
+		"ملخص خاص",
+		"Ready لِلتَّوَاصُلِ https://example.test/1، +966 (50) 123-4567، 2020/01 – 2021/02.",
+		"المرحلة الأولى",
+		"Nested",
+		"المرحلة الثانية",
+		"الخبرة",
+		"شركة الأفق",
+		"قائدة",
+		"2020 / 2021",
+		"وصف القيادة",
+		"مهندسة",
+		"2022 / 2023",
+		"وصف الهندسة",
+		"عنوان مؤلف",
+		"Visible detail",
+	]);
+	for (const name of ["w:tbl", "w:tab", "w:pageBreakBefore"]) expect(tags(doc, name)).toHaveLength(0);
+	const [, contact, , heading, mixed] = paragraphs;
+	assert(contact && heading && mixed);
+	expect(tags(contact, "w:bidi")[0]?.getAttribute("w:val")).toMatch(/^(false|0)$/);
+	for (const date of ["2020 / 2021", "2022 / 2023"]) {
+		const period = paragraphs.find((paragraph) => text(paragraph) === date);
+		assert(period);
+		expect(tags(period, "w:bidi")[0]?.getAttribute("w:val")).toMatch(/^(false|0)$/);
+		expect(tags(period, "w:keepNext")).toHaveLength(1);
+	}
+	expect(tags(mixed, "w:bidi")).toHaveLength(1);
+	expect(tags(mixed, "w:dir").map(text)).toEqual(
+		expect.arrayContaining(["https://example.test/1", "+966 (50) 123-4567", "2020/01 – 2021/02"]),
+	);
+	const arabic = tags(mixed, "w:r").find((run) => text(run) === "لِلتَّوَاصُلِ");
+	assert(arabic);
+	for (const name of ["w:rtl", "w:bCs", "w:iCs"]) expect(tags(arabic, name)).toHaveLength(1);
+	expect(tags(arabic, "w:rFonts")[0]?.getAttribute("w:cs")).toBe("Arial");
+	expect(tags(arabic, "w:sz")[0]?.getAttribute("w:val")).toBe(tags(arabic, "w:szCs")[0]?.getAttribute("w:val"));
+	expect(tags(arabic, "w:lang")[0]?.getAttribute("w:bidi")).toBe("ar-SA");
+	const english = tags(mixed, "w:r").find((run) => text(run).trim() === "Ready");
+	assert(english);
+	expect(tags(english, "w:lang")[0]?.getAttribute("w:val")).toBe("en-US");
+	expect(tags(english, "w:rFonts")[0]?.getAttribute("w:ascii")).toBe("Arial");
+	const styles = parse("word/styles.xml");
+	expect(tags(styles, "w:rFonts").some((fonts) => fonts.getAttribute("w:cs") === "Arial")).toBe(true);
+	expect(tags(heading, "w:pStyle")[0]?.getAttribute("w:val")).toBe("Heading1");
+	expect(tags(heading, "w:keepNext")).toHaveLength(1);
+
+	const numbering = parse("word/numbering.xml");
+	const listLevel = (paragraph: Element) => tags(paragraph, "w:ilvl")[0]?.getAttribute("w:val");
+	expect(paragraphs.slice(5, 8).map(listLevel)).toEqual(["0", "1", "0"]);
+	expect(tags(numbering, "w:start").some((start) => start.getAttribute("w:val") === "4")).toBe(true);
+	expect(tags(numbering, "w:lvlJc").some((jc) => jc.getAttribute("w:val") === "right")).toBe(true);
+	const links = tags(parse("word/_rels/document.xml.rels"), "Relationship").map((link) => link.getAttribute("Target"));
+	expect(links).toContain("https://example.test/%D9%A1");
+	expect(links).toContain("mailto:synthetic@example.test");
+	expect(links.some((link) => link?.includes("javascript:"))).toBe(false);
+});
+
+it("keeps mixed punctuation, combining marks and international contact text in the correct runs", async () => {
+	const data = structuredClone(defaultResumeData);
+	data.metadata.page.locale = "ar-SA";
+	data.metadata.layout.pages = [{ fullWidth: true, main: ["summary"], sidebar: [] }];
+	data.summary.content = '<p dir="rtl">توجد Node.<b>js</b> و<strong>ل</strong>َدى https://example.test/سيرة.</p>';
+
+	const files = unzipSync(new Uint8Array(await (await buildDocx(data, undefined, { profile: "a05" })).arrayBuffer()));
+	const xml = files["word/document.xml"];
+	assert(xml);
+	const doc = new DOMParser().parseFromString(strFromU8(xml), "application/xml");
+	const runs = [...doc.getElementsByTagName("w:r")].map((run) => {
+		const rtl = run.getElementsByTagName("w:rtl")[0];
+		return {
+			text: run.getElementsByTagName("w:t")[0]?.textContent,
+			rtl: Boolean(rtl && !["false", "0"].includes(rtl.getAttribute("w:val") ?? "")),
+		};
+	});
+
+	expect(runs).toEqual(
+		expect.arrayContaining([
+			{ text: "Node.", rtl: false },
+			{ text: "js", rtl: false },
+			{ text: "لَ", rtl: true },
+			{ text: "https://example.test/", rtl: false },
+			{ text: "سيرة", rtl: true },
+			{ text: ".", rtl: true },
+		]),
+	);
+	expect(doc.getElementsByTagName("w:dir")[0]?.textContent).toBe("https://example.test/سيرة");
+});

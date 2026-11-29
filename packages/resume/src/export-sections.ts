@@ -1,4 +1,15 @@
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
+import { templateLayouts } from "@reactive-resume/schema/templates";
+
+export function isResumeDocxEligible(data: ResumeData): boolean {
+	const { template, page } = data.metadata;
+	return (
+		template === "onyx" &&
+		templateLayouts[template].columns === 1 &&
+		(page.locale === "ar-SA" || page.locale === "en-US") &&
+		!isCoverLetterOnlyDocument(data)
+	);
+}
 
 export type ResumeExportTarget = "resume" | "cover-letter";
 

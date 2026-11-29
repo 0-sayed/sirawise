@@ -3,7 +3,7 @@ import { ORPCError } from "@orpc/server";
 import z from "zod";
 import { env } from "@reactive-resume/env/server";
 import { composeCoverLetter, createCoverLetterResumeData } from "@reactive-resume/resume/cover-letter";
-import { getResumeExportData } from "@reactive-resume/resume/export-sections";
+import { getResumeExportData, isResumeDocxEligible } from "@reactive-resume/resume/export-sections";
 import { buildMarkdown } from "@reactive-resume/resume/markdown";
 import { generateFilename } from "@reactive-resume/utils/file";
 import { protectedProcedure } from "../../context";
@@ -11,6 +11,7 @@ import { pdfExportRateLimit } from "../../middleware/rate-limit";
 import { coverLetterService } from "../cover-letters/service";
 import { resumeService } from "../resume/service";
 import { readOwnedPicture } from "../storage/ownership";
+import { getResumeDocxAvailability } from "./docx-availability";
 
 const exportInput = z.object({
 	id: z.string().min(1),
@@ -48,7 +49,7 @@ async function fileResponse(
 				const blob =
 					format === "odt"
 						? await (await import("@reactive-resume/odt")).buildOdt(data, resolveTitle)
-						: await (await import("@reactive-resume/docx")).buildDocx(data, resolveTitle);
+						: await (await import("@reactive-resume/docx")).buildDocx(data, resolveTitle, { profile: "a05" });
 				body = new File([blob], filename, { type: blob.type });
 			}
 		}
@@ -66,8 +67,8 @@ export const documentExports = {
 			path: "/resumes/{id}/exports/{format}",
 			tags: ["Resumes"],
 			operationId: "exportResumeFile",
-			summary: "Download a resume in PDF, DOCX, ODT, Markdown or JSON",
-			description: "Renders the resume as a file in the chosen format.",
+			summary: "Download a resume file",
+			description: "Downloads PDF, ODT, Markdown or JSON. Word requires an eligible CV and an enabled instance.",
 			outputStructure: "detailed",
 		})
 		.input(exportInput)
@@ -75,6 +76,9 @@ export const documentExports = {
 		.use(pdfExportRateLimit)
 		.handler(async ({ context, input }) => {
 			const resume = await resumeService.getById({ id: input.id, userId: context.user.id });
+			if (input.format === "docx" && (!getResumeDocxAvailability() || !isResumeDocxEligible(resume.data))) {
+				throw new ORPCError("FORBIDDEN", { message: "Word export is unavailable for this CV." });
+			}
 			return fileResponse(
 				getResumeExportData(resume.data, "resume"),
 				resume.name,
@@ -89,7 +93,7 @@ export const documentExports = {
 			path: "/cover-letters/{id}/exports/{format}",
 			tags: ["Cover Letters"],
 			operationId: "exportCoverLetterFile",
-			summary: "Download a cover letter in PDF, DOCX, ODT, Markdown or JSON",
+			summary: "Download a cover letter in PDF, ODT, Markdown or JSON",
 			description:
 				"Renders the cover letter as a file in the chosen format. Linked sender details and design come live from its resume. Structured letter greetings default to English; pass `words` to localize them. Dates use the document's locale.",
 			outputStructure: "detailed",
@@ -110,6 +114,9 @@ export const documentExports = {
 		.use(pdfExportRateLimit)
 		.handler(async ({ context, input }) => {
 			const letter = await coverLetterService.getById({ id: input.id, userId: context.user.id });
+			if (input.format === "docx") {
+				throw new ORPCError("FORBIDDEN", { message: "Word export is unavailable for cover letters." });
+			}
 			const words = input.words ?? {
 				greeting: "Dear {name},",
 				teamGreeting: "Dear hiring team,",

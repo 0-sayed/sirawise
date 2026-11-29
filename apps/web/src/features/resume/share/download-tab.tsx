@@ -5,7 +5,9 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup } from "@base-ui/react/radio-group";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
+import { useRouteContext } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
+import { isResumeDocxEligible } from "@reactive-resume/resume/export-sections";
 import { ActionFeedback } from "@reactive-resume/ui/components/action-feedback";
 import { Alert, AlertTitle, AlertDescription, AlertActions } from "@reactive-resume/ui/components/alert";
 import { Button } from "@reactive-resume/ui/components/button";
@@ -27,9 +29,10 @@ import { useExportHistoryScroll } from "@/features/resume/editor/export-history-
 import { useEditorStore } from "@/features/resume/editor/store";
 import {
 	createExportFile,
+	downloadWordExport,
 	getDefaultFileName,
+	normalizeExportFileNameStem,
 	sanitizeFileName,
-	normalizePdfFileNameStem,
 } from "@/features/resume/export/use-resume-export";
 import { getReadableErrorMessage } from "@/libs/error-message";
 
@@ -43,7 +46,9 @@ export type DownloadFormat<Id extends string = ExportFormat> = {
 	disabled?: boolean;
 };
 
-export const getExportFormats = (): DownloadFormat[] => [
+type WordAvailability = "available" | "ineligible" | "gated";
+
+export const getExportFormats = (word: WordAvailability = "gated"): DownloadFormat<"pdf" | "docx">[] => [
 	{
 		id: "pdf",
 		label: "PDF",
@@ -53,11 +58,25 @@ export const getExportFormats = (): DownloadFormat[] => [
 	},
 	{
 		id: "docx",
-		label: "Word",
+		label:
+			word === "available"
+				? t({ context: "export.format.docx.label", message: "Word (DOCX) file" })
+				: t({ context: "export.format.docx.unavailableLabel", message: "Word file (DOCX) · Not available yet" }),
 		extension: ".docx",
 		icon: "file-text",
-		description: t`Not available yet. Arabic and English Word integrity still requires approval.`,
-		disabled: true,
+		description:
+			word === "available"
+				? t({ context: "export.format.docx.description", message: "Editable, single-column file in Arial." })
+				: word === "ineligible"
+					? t({
+							context: "export.format.docx.ineligible",
+							message: "Word is available for Onyx CVs in Arabic or English.",
+						})
+					: t({
+							context: "export.format.docx.gateHint",
+							message: "Available after Arabic and English document integrity has been verified in Word.",
+						}),
+		disabled: word !== "available",
 	},
 ];
 
@@ -65,14 +84,16 @@ type FormatRadioGroupProps<Id extends string> = {
 	formats: DownloadFormat<Id>[];
 	value: Id;
 	onChange: (value: Id) => void;
+	disabled?: boolean;
 };
 
 /** Format radio cards: icon, name, extension and when to use it. PDF is marked "Best for applying". */
-export function FormatRadioGroup<Id extends string>({ formats, value, onChange }: FormatRadioGroupProps<Id>) {
+export function FormatRadioGroup<Id extends string>({ formats, value, onChange, disabled }: FormatRadioGroupProps<Id>) {
 	return (
 		<RadioGroup
 			aria-label={t`Format`}
 			value={value}
+			disabled={disabled ?? false}
 			onValueChange={(next) => onChange(next as Id)}
 			className="grid gap-1.5"
 		>
@@ -89,9 +110,14 @@ export function FormatRadioGroup<Id extends string>({ formats, value, onChange }
 					<span className="grid min-w-0 flex-1 gap-0.5">
 						<span className="flex flex-wrap items-center gap-2">
 							<span className="text-sm font-semibold">{option.label}</span>
-							<span className="font-mono text-[11px] font-medium text-ink-3 group-data-checked/format:text-ink-2">
-								{option.extension}
-							</span>
+							{(option.id !== "docx" || value === "docx") && (
+								<span
+									dir="ltr"
+									className="font-mono text-[11px] font-medium text-ink-3 group-data-checked/format:text-ink-2"
+								>
+									{option.extension}
+								</span>
+							)}
 							{option.id === "pdf" && (
 								<span className="rounded bg-accent-soft px-1.5 text-[11px] leading-[18px] font-semibold text-accent-text">
 									<Trans>Best for applying</Trans>
@@ -155,12 +181,22 @@ type DownloadActionsProps = {
 	onDownload: () => void;
 	/** Offered when a file other than a PDF fails. */
 	onDownloadPdf?: (() => void) | undefined;
+	word?: boolean;
 };
 
 /**
  * The failure alert (with PDF as the fallback) and the 44px button that shows its progress.
  */
-export function DownloadActions({ state, label, onDownload, onDownloadPdf, disabled }: DownloadActionsProps) {
+export function DownloadActions({
+	state,
+	label,
+	onDownload,
+	onDownloadPdf,
+	disabled,
+	word = false,
+}: DownloadActionsProps) {
+	const wordLabel = word ? t({ context: "export.word.download", message: "Download Word" }) : "";
+	const wordPreparingLabel = word ? t({ context: "export.word.preparing", message: "Preparing Word file…" }) : "";
 	return (
 		<>
 			{state === "error" && (
@@ -171,7 +207,11 @@ export function DownloadActions({ state, label, onDownload, onDownloadPdf, disab
 					</AlertTitle>
 					<AlertDescription>
 						<p>
-							{onDownloadPdf ? (
+							{word ? (
+								<Trans context="export.word.failure">
+									The Word file could not be generated. Try again or download PDF instead.
+								</Trans>
+							) : onDownloadPdf ? (
 								<Trans>The {label} file couldn't be generated. Try again, or download PDF instead.</Trans>
 							) : (
 								<Trans>The {label} file could not be generated. Try again.</Trans>
@@ -194,12 +234,19 @@ export function DownloadActions({ state, label, onDownload, onDownloadPdf, disab
 			{state !== "error" && (
 				<Button
 					size="toolbar"
-					aria-label={label === "PDF" ? t`Download ${label}` : undefined}
+					aria-label={word ? wordLabel : label === "PDF" ? t`Download ${label}` : undefined}
 					aria-busy={state === "busy"}
 					disabled={disabled || state === "busy"}
 					onClick={onDownload}
 				>
-					{label === "PDF" ? (
+					{word ? (
+						<ActionFeedback
+							state={state === "busy" ? "pending" : state === "done" ? "ready" : "idle"}
+							label={state === "busy" ? wordPreparingLabel : wordLabel}
+							pendingLabel={wordPreparingLabel}
+							readyLabel={t({ context: "export.word.ready", message: "Word file ready" })}
+						/>
+					) : label === "PDF" ? (
 						<ActionFeedback
 							state={state === "busy" ? "pending" : state === "done" ? "ready" : "idle"}
 							label={t`Download ${label}`}
@@ -222,7 +269,11 @@ export function DownloadActions({ state, label, onDownload, onDownloadPdf, disab
 
 			{state === "done" && (
 				<p role="status" className="type-body text-ink-2">
-					<Trans>Your PDF is ready. The browser download has started; your original CV remains saved here.</Trans>
+					{word ? (
+						<Trans context="export.word.success">Your Word file is ready. The browser download has started.</Trans>
+					) : (
+						<Trans>Your PDF is ready. The browser download has started; your original CV remains saved here.</Trans>
+					)}
 				</p>
 			)}
 		</>
@@ -231,7 +282,18 @@ export function DownloadActions({ state, label, onDownload, onDownloadPdf, disab
 
 export function DownloadTab({ onReview }: { onReview: () => void }) {
 	const resume = useCurrentResume();
+	const { flags } = useRouteContext({ strict: false });
+	const hasOwner = useResumeStore((state) => Boolean(state.ownerId));
 	const conflict = useResumeStore((state) => state.saveStatus === "conflict");
+	const [format, setFormat] = useState<"pdf" | "docx">("pdf");
+	const isWord = format === "docx";
+	const wordAvailability =
+		flags?.resumeDocxAvailable !== true || !hasOwner
+			? "gated"
+			: isResumeDocxEligible(resume.data)
+				? "available"
+				: "ineligible";
+	const extension = isWord ? ".docx" : ".pdf";
 	const [localName, setLocalName] = useState(() => getDefaultFileName(resume));
 	const savedName = useEditorStore((state) => state.exportHistorySession?.fileName);
 	const name = savedName ?? localName;
@@ -261,7 +323,7 @@ export function DownloadTab({ onReview }: { onReview: () => void }) {
 						: results.pdf.state === "stale"
 							? t`Review is out of date. PDF download is free.`
 							: t`Review has not run. PDF download is free.`;
-	const stem = normalizePdfFileNameStem(name, getDefaultFileName(resume));
+	const stem = normalizeExportFileNameStem(name, getDefaultFileName(resume), format);
 	const active = useRef(true);
 	const inFlight = useRef(false);
 	useEffect(() => {
@@ -270,25 +332,32 @@ export function DownloadTab({ onReview }: { onReview: () => void }) {
 			active.current = false;
 		};
 	}, []);
-	const download = async () => {
+	const download = async (as: "pdf" | "docx") => {
 		if (inFlight.current || useResumeStore.getState().saveStatus === "conflict") return;
-		const fileName = `${stem}.pdf`;
-		setName(stem);
+		const nextStem = normalizeExportFileNameStem(stem, getDefaultFileName(resume), as);
+		const fileName = `${nextStem}.${as}`;
+		setName(nextStem);
+		setFormat(as);
 		inFlight.current = true;
 		setState("busy");
 		try {
-			const blob = await createExportFile(resume, "pdf");
-			if (!active.current) return;
-			if (useResumeStore.getState().saveStatus === "conflict") {
-				setState("idle");
-				return;
+			if (as === "docx") {
+				if (!(await downloadWordExport(resume, fileName, () => active.current))) return;
+			} else {
+				const blob = await createExportFile(resume, "pdf");
+				if (!active.current) return;
+				if (useResumeStore.getState().saveStatus === "conflict") {
+					setState("idle");
+					return;
+				}
+				downloadWithAnchor(blob, fileName);
 			}
-			downloadWithAnchor(blob, fileName);
-			setState("done");
+			if (active.current) setState("done");
 		} catch (error) {
 			if (active.current) {
 				setState("error");
-				toast.add({ type: "error", description: getReadableErrorMessage(error, t`Download failed.`) });
+				if (as === "pdf")
+					toast.add({ type: "error", description: getReadableErrorMessage(error, t`Download failed.`) });
 			}
 		} finally {
 			inFlight.current = false;
@@ -298,43 +367,45 @@ export function DownloadTab({ onReview }: { onReview: () => void }) {
 		<>
 			<EditorPanelBody {...scroll}>
 				<div className="grid gap-6">
-					<div className="flex items-start gap-3">
-						<Icon name="file-pdf" />
-						<div className="grid gap-2">
-							<h3 className="type-section">PDF</h3>
-							<p className="type-body text-ink-2">
-								<Trans>For applications and printing, with selectable and searchable text.</Trans>
-							</p>
-						</div>
-					</div>
-					<p className="type-caption flex items-center gap-2 text-ink-2">
-						<Icon name="file-text" />
-						<Trans>Word export is not available.</Trans>
-					</p>
+					<FormatRadioGroup
+						formats={getExportFormats(wordAvailability)}
+						value={format}
+						disabled={state === "busy"}
+						onChange={(next) => {
+							setFormat(next);
+							setState("idle");
+						}}
+					/>
 					<FileNameField
 						value={name}
 						onChange={setName}
 						onBlur={() => setName(stem)}
-						extension=".pdf"
+						extension={extension}
 						hint={<Trans>Choose the file name you want to send.</Trans>}
 					/>
-					<p className="type-body text-ink-2">
-						<Trans>File preview</Trans>:{" "}
-						<bdi dir="ltr" className="break-all">
-							{stem}.pdf
-						</bdi>
-					</p>
+					{!isWord && (
+						<p className="type-body text-ink-2">
+							<Trans>File preview</Trans>:{" "}
+							<bdi dir="ltr" className="break-all">
+								{stem}.pdf
+							</bdi>
+						</p>
+					)}
 				</div>
 			</EditorPanelBody>
 			<EditorPanelFooter>
 				<div className="grid gap-3">
-					<p className="flex items-start gap-2 type-body text-ink-2">
-						<Icon name={findings ? "warning-circle" : "info"} />
-						<span>{advice}</span>
-					</p>
-					<Button id="export-review-button" variant="secondary" onClick={onReview}>
-						<Trans>Review</Trans>
-					</Button>
+					{!isWord && (
+						<>
+							<p className="flex items-start gap-2 type-body text-ink-2">
+								<Icon name={findings ? "warning-circle" : "info"} />
+								<span>{advice}</span>
+							</p>
+							<Button id="export-review-button" variant="secondary" onClick={onReview}>
+								<Trans>Review</Trans>
+							</Button>
+						</>
+					)}
 					{conflict && (
 						<Alert variant="warn">
 							<Icon name="warning" />
@@ -348,7 +419,7 @@ export function DownloadTab({ onReview }: { onReview: () => void }) {
 							</AlertActions>
 						</Alert>
 					)}
-					{phone && (
+					{phone && !isWord && (
 						<Button
 							id="export-preview-download"
 							variant="secondary"
@@ -358,7 +429,14 @@ export function DownloadTab({ onReview }: { onReview: () => void }) {
 							<Trans>Preview PDF</Trans>
 						</Button>
 					)}
-					<DownloadActions disabled={conflict} state={state} label="PDF" onDownload={() => void download()} />
+					<DownloadActions
+						disabled={conflict || (isWord && wordAvailability !== "available")}
+						state={state}
+						label={isWord ? "Word" : "PDF"}
+						word={isWord}
+						onDownload={() => void download(format)}
+						onDownloadPdf={isWord && !conflict ? () => void download("pdf") : undefined}
+					/>
 				</div>
 			</EditorPanelFooter>
 		</>

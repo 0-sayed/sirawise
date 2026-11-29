@@ -90,8 +90,7 @@ type LetterFormat = ExportFormat | "both";
 const PAUSE_BETWEEN_FILES_MS = 400;
 
 /**
- * Download: the letter as PDF (or Word, OpenDocument, Markdown, JSON), or, for a letter with a resume, both as two PDFs named to
- * match: First-Last-Resume.pdf and First-Last-Cover-Letter.pdf.
+ * Download the letter as PDF, or download a linked resume and letter as two PDFs with matching names.
  */
 function LetterDownloadTab() {
 	const letter = useLetterEditorStore((state) => state.letter);
@@ -117,11 +116,7 @@ function LetterDownloadTab() {
 					},
 				]
 			: []),
-		...others.map((option) =>
-			option.id === "json"
-				? { ...option, description: t`A backup of this letter. Imports back into Sirawise as a letter.` }
-				: option,
-		),
+		...others,
 	];
 	const selected = formats.find((option) => option.id === format) ?? (formats[0] as DownloadFormat<LetterFormat>);
 	const name = fileName ?? letterFileName(letter);

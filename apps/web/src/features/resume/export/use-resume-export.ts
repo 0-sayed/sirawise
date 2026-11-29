@@ -7,11 +7,11 @@ import { isEqual } from "es-toolkit";
 import { useCallback, useRef, useState } from "react";
 import { buildOdt } from "@reactive-resume/odt";
 import { getResumeSectionTitle } from "@reactive-resume/pdf/section-title";
-import { getResumeExportData } from "@reactive-resume/resume/export-sections";
+import { getResumeExportData, isResumeDocxEligible } from "@reactive-resume/resume/export-sections";
 import { buildMarkdown } from "@reactive-resume/resume/markdown";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { downloadWithAnchor } from "@reactive-resume/utils/file";
-import { useResumeStore } from "../builder/draft";
+import { savePendingChanges, useResumeStore } from "../builder/draft";
 import { useEditorStore, sameEditorIdentity } from "../editor/store";
 import { getPdfArtifact } from "./pdf-artifact";
 import { createResumePdfBlob } from "./pdf-document";
@@ -57,6 +57,11 @@ export const sanitizeFileName = (value: string) => value.replace(UNSAFE_FILE_NAM
 
 /** Normalize a PDF stem while preserving letters and legitimate joining characters. */
 export function normalizePdfFileNameStem(value: string, fallback: string): string {
+	return normalizeExportFileNameStem(value, fallback, "pdf");
+}
+
+export function normalizeExportFileNameStem(value: string, fallback: string, format: "pdf" | "docx"): string {
+	const suffix = format === "pdf" ? /(?:\.pdf[. ]*)+$/i : /(?:\.docx[. ]*)+$/i;
 	const clean = (text: string) =>
 		sanitizeFileName(
 			Array.from(text)
@@ -75,10 +80,64 @@ export function normalizePdfFileNameStem(value: string, fallback: string): strin
 				.join(""),
 		)
 			.replace(/[. ]+$/g, "")
-			.replace(/(?:\.pdf[. ]*)+$/i, "")
+			.replace(suffix, "")
 			.replace(/[. ]+$/g, "")
 			.trim();
 	return clean(value) || clean(fallback) || "Resume";
+}
+
+/** Pack the acknowledged, active CV and hand off the file only while it still belongs to that revision. */
+export async function downloadWordExport(
+	resume: ExportableResume,
+	filename: string,
+	isActive: () => boolean = () => true,
+): Promise<boolean> {
+	const initial = useResumeStore.getState();
+	const { ownerId, resumeId } = initial;
+	if (!ownerId || !resumeId || resumeId !== resume.id || !initial.resume || !isResumeDocxEligible(initial.resume.data))
+		throw new Error(t`Word export is not available.`);
+	if (initial.saveStatus === "conflict" || !(await savePendingChanges(resumeId)))
+		throw new Error(t`The document changed. Try again.`);
+
+	const active = useResumeStore.getState();
+	const { acknowledgedUpdatedAt, editGeneration } = active;
+	if (
+		active.ownerId !== ownerId ||
+		active.resume?.id !== resumeId ||
+		!acknowledgedUpdatedAt ||
+		!isResumeDocxEligible(active.resume.data)
+	)
+		throw new Error(t`The document changed. Try again.`);
+
+	const identity = { ownerId, resumeId, baseRevision: acknowledgedUpdatedAt.toISOString(), editGeneration };
+	const requireCurrentRevision = () => {
+		const current = useResumeStore.getState();
+		if (
+			current.ownerId !== ownerId ||
+			current.resume?.id !== resumeId ||
+			current.acknowledgedUpdatedAt?.toISOString() !== identity.baseRevision ||
+			current.editGeneration !== editGeneration ||
+			current.recoveryDraft ||
+			(current.saveStatus !== "idle" && current.saveStatus !== "saved") ||
+			!sameEditorIdentity(identity, useEditorStore.getState().identity)
+		)
+			throw new Error(t`The document changed. Try again.`);
+	};
+	if ((await client.flags.get()).resumeDocxAvailable !== true) throw new Error(t`Word export is not available.`);
+	requireCurrentRevision();
+	if (!isActive()) return false;
+	const data = getResumeExportData(active.resume.data, "resume");
+	const [{ buildDocx }, resolveTitle] = await Promise.all([
+		import("@reactive-resume/docx"),
+		createSectionTitleResolver(data),
+	]);
+	requireCurrentRevision();
+	if (!isActive()) return false;
+	const blob = await buildDocx(data, resolveTitle, { profile: "a05" });
+	requireCurrentRevision();
+	if (!isActive()) return false;
+	downloadWithAnchor(blob, filename);
+	return true;
 }
 
 /**
@@ -199,14 +258,23 @@ export function useResumeExport(resume: ExportableResume | undefined, exportOpti
 	}, [resume]);
 
 	const onDownloadDOCX = useCallback(async () => {
-		if (!resume) return;
+		if (!resume || exportOptions.publicResumePdf || inFlight.current) return;
+		inFlight.current = true;
+		setExportState("generating");
 		try {
-			const blob = await createExportFile(resume, "docx");
-			downloadWithAnchor(blob, `${getDefaultFileName(resume)}.docx`);
-		} catch {
-			toast.add({ type: "error", description: t`Could not generate the DOCX. Please try again.` });
+			const name = normalizeExportFileNameStem(getDefaultFileName(resume), "Resume", "docx");
+			await downloadWordExport(resume, `${name}.docx`);
+			setExportState("ready");
+		} catch (error) {
+			setExportState("failed");
+			toast.add({
+				type: "error",
+				description: getReadableErrorMessage(error, t`Could not generate the DOCX. Please try again.`),
+			});
+		} finally {
+			inFlight.current = false;
 		}
-	}, [resume]);
+	}, [exportOptions.publicResumePdf, resume]);
 
 	const onDownloadPDF = useCallback(async () => {
 		if (!resume || inFlight.current) return;

@@ -1,15 +1,18 @@
-import type { IShadingAttributesProperties } from "docx";
+import type { Direction, Inline, WordProfile } from "./direction";
+import type { IShadingAttributesProperties, Paragraph } from "docx";
 import type { HTMLElement, Node } from "node-html-parser";
-import { ExternalHyperlink, HeadingLevel, Paragraph, TextRun } from "docx";
+import { HeadingLevel } from "docx";
 import { parse, NodeType } from "node-html-parser";
 import { isDarkColor, parseColorString } from "@reactive-resume/utils/color";
 import { toSafeLink } from "@reactive-resume/utils/link";
+import { firstStrongDirection, renderParagraph } from "./direction";
 
 export interface HtmlStyleConfig {
 	font?: string;
 	size?: number;
 	color?: string;
 	linkColor?: string;
+	wordProfile?: WordProfile;
 }
 
 interface InlineStyle {
@@ -23,7 +26,16 @@ interface InlineStyle {
 	shading?: IShadingAttributesProperties;
 }
 
-type InlineChild = TextRun | ExternalHyperlink;
+type InlineChild = Inline;
+type ListNumbering = ReturnType<WordProfile["addList"]>;
+
+function authoredDirection(element: HTMLElement): Direction | undefined {
+	for (let node: HTMLElement | null = element; node; node = node.parentNode) {
+		const direction = node.getAttribute("dir") ?? styleProperty(node, "direction");
+		if (direction === "rtl" || direction === "ltr") return direction;
+		if (direction === "auto") break;
+	}
+}
 
 const preservesWhitespace = (node: Node) => {
 	let ancestor = node.parentNode;
@@ -113,7 +125,7 @@ function collectInlineChildren(node: Node, style: InlineStyle): InlineChild[] {
 		if (child.nodeType === NodeType.TEXT_NODE) {
 			const text = (child.textContent ?? "").replace(/\t/g, preservesWhitespace(child) ? "    " : "\t");
 			if (text) {
-				children.push(new TextRun({ text, ...style }));
+				children.push({ text, ...style });
 			}
 			continue;
 		}
@@ -124,7 +136,7 @@ function collectInlineChildren(node: Node, style: InlineStyle): InlineChild[] {
 		const tag = el.tagName;
 
 		if (tag === "BR") {
-			children.push(new TextRun({ break: 1 }));
+			children.push({ break: 1 });
 			continue;
 		}
 
@@ -132,7 +144,10 @@ function collectInlineChildren(node: Node, style: InlineStyle): InlineChild[] {
 			const href = toSafeLink(el.getAttribute("href") ?? "");
 			const linkChildren = collectInlineChildren(el, { ...style, color: currentLinkColor, underline: {} });
 			if (linkChildren.length > 0 && href) {
-				children.push(new ExternalHyperlink({ link: href, children: linkChildren as TextRun[] }));
+				children.push({
+					link: href,
+					children: linkChildren.flatMap((child) => ("link" in child ? child.children : [child])),
+				});
 			} else {
 				children.push(...linkChildren);
 			}
@@ -152,7 +167,13 @@ function processBlockElement(
 	paragraphs: Paragraph[],
 	listLevel?: number,
 	quoteIndent = 0,
+	profile?: WordProfile,
+	numbering?: ListNumbering,
+	inheritedDirection?: Direction,
 ): void {
+	const direction = profile ? (authoredDirection(el) ?? inheritedDirection) : undefined;
+	const paragraph = (options: Parameters<typeof renderParagraph>[0]) =>
+		renderParagraph({ ...options, ...(numbering ? { numbering } : {}) }, profile, direction);
 	const tag = el.tagName;
 	const mergedStyle = mergeStyle(style, tag, el);
 	const level = Number(el.getAttribute("data-indent"));
@@ -165,7 +186,7 @@ function processBlockElement(
 		const inlineChildren = collectInlineChildren(el, mergedStyle);
 		if (inlineChildren.length > 0) {
 			paragraphs.push(
-				new Paragraph({ heading: HEADING_MAP[tag], children: inlineChildren, ...(indent ? { indent } : {}) }),
+				paragraph({ heading: HEADING_MAP[tag], children: inlineChildren, ...(indent ? { indent } : {}) }),
 			);
 		}
 		return;
@@ -175,7 +196,7 @@ function processBlockElement(
 		const inlineChildren = collectInlineChildren(el, mergedStyle);
 		if (inlineChildren.length > 0) {
 			paragraphs.push(
-				new Paragraph({
+				paragraph({
 					children: inlineChildren,
 					...(tag === "P" && indent ? { indent } : quoteIndent ? { indent: { start: quoteIndent } } : {}),
 				}),
@@ -185,6 +206,10 @@ function processBlockElement(
 	}
 
 	if (tag === "UL" || tag === "OL") {
+		if (profile) {
+			renderWordList(el, mergedStyle, paragraphs, (listLevel ?? -1) + 1, quoteIndent, profile, direction);
+			return;
+		}
 		// ponytail: ordered-list numbering (numberingRef path) was never reachable; always uses bullet
 		const level = listLevel != null ? listLevel + 1 : 0;
 		const listIndent = quoteIndent ? { start: (level + 1) * 720 + quoteIndent } : undefined;
@@ -202,8 +227,8 @@ function processBlockElement(
 						const text = (liChild.textContent ?? "").trim();
 						if (text) {
 							paragraphs.push(
-								new Paragraph({
-									children: [new TextRun({ text, ...mergedStyle })],
+								paragraph({
+									children: [{ text, ...mergedStyle }],
 									bullet: { level },
 									...(listIndent ? { indent: listIndent } : {}),
 								}),
@@ -217,7 +242,7 @@ function processBlockElement(
 				const inlineChildren = collectInlineChildren(li, mergedStyle);
 				if (inlineChildren.length > 0) {
 					paragraphs.push(
-						new Paragraph({
+						paragraph({
 							children: inlineChildren,
 							bullet: { level },
 							...(listIndent ? { indent: listIndent } : {}),
@@ -234,7 +259,7 @@ function processBlockElement(
 		const inline = parse("<p></p>").firstChild as HTMLElement;
 		const flushInline = () => {
 			if (inline.childNodes.length === 0) return;
-			processBlockElement(inline, quoteStyle, paragraphs, listLevel, quoteIndent + 720);
+			processBlockElement(inline, quoteStyle, paragraphs, listLevel, quoteIndent + 720, profile, undefined, direction);
 			inline.set_content([]);
 		};
 		// Keep each semantic paragraph's own offset and preserve adjacent inline
@@ -244,7 +269,16 @@ function processBlockElement(
 				const element = child as HTMLElement;
 				if (HEADING_MAP[element.tagName] || /^(P|DIV|UL|OL|BLOCKQUOTE|PRE|HR)$/.test(element.tagName)) {
 					flushInline();
-					processBlockElement(element, quoteStyle, paragraphs, listLevel, quoteIndent + 720);
+					processBlockElement(
+						element,
+						quoteStyle,
+						paragraphs,
+						listLevel,
+						quoteIndent + 720,
+						profile,
+						undefined,
+						direction,
+					);
 					continue;
 				}
 			}
@@ -260,8 +294,8 @@ function processBlockElement(
 		const text = el.textContent ?? "";
 		if (text) {
 			paragraphs.push(
-				new Paragraph({
-					children: [new TextRun({ text, font: "Courier New", ...mergedStyle })],
+				paragraph({
+					children: [{ text, font: "Courier New", ...mergedStyle }],
 					...(quoteIndent ? { indent: { start: quoteIndent } } : {}),
 				}),
 			);
@@ -270,7 +304,7 @@ function processBlockElement(
 	}
 
 	if (tag === "HR") {
-		paragraphs.push(new Paragraph({ children: [] }));
+		paragraphs.push(paragraph({ children: [] }));
 		return;
 	}
 
@@ -278,7 +312,7 @@ function processBlockElement(
 		const inlineChildren = collectInlineChildren(el, mergedStyle);
 		if (inlineChildren.length > 0) {
 			paragraphs.push(
-				new Paragraph({
+				paragraph({
 					children: inlineChildren,
 					bullet: { level: listLevel ?? 0 },
 				}),
@@ -290,7 +324,67 @@ function processBlockElement(
 	// Fallback: treat as inline container
 	const inlineChildren = collectInlineChildren(el, mergedStyle);
 	if (inlineChildren.length > 0) {
-		paragraphs.push(new Paragraph({ children: inlineChildren }));
+		paragraphs.push(paragraph({ children: inlineChildren }));
+	}
+}
+
+function renderWordList(
+	list: HTMLElement,
+	style: InlineStyle,
+	paragraphs: Paragraph[],
+	depth: number,
+	quoteIndent: number,
+	profile: WordProfile,
+	direction?: Direction,
+) {
+	const startValue = list.getAttribute("start");
+	const start = startValue !== undefined && /^-?\d+$/.test(startValue) ? Number(startValue) : 1;
+	const listDirection = direction ?? firstStrongDirection(list.textContent) ?? profile.baseDirection;
+	const numbering = profile.addList(list.tagName === "OL", depth, listDirection, start);
+	const itemIndent = quoteIndent + (numbering.level + 1) * 420;
+
+	for (const item of list.children) {
+		if (item.tagName !== "LI") continue;
+		const itemDirection = authoredDirection(item) ?? direction;
+		const itemStyle = mergeStyle(style, item.tagName, item);
+		const inline = parse("<p></p>").firstChild as HTMLElement;
+		let first = true;
+		const append = (block: HTMLElement) => {
+			const count = paragraphs.length;
+			processBlockElement(
+				block,
+				itemStyle,
+				paragraphs,
+				depth,
+				first ? quoteIndent : itemIndent,
+				profile,
+				first ? numbering : undefined,
+				itemDirection,
+			);
+			if (paragraphs.length > count) first = false;
+		};
+		const flushInline = () => {
+			if (inline.textContent.trim() || inline.children.some((element) => element.tagName === "BR")) append(inline);
+			inline.set_content([]);
+		};
+
+		for (const child of item.childNodes) {
+			if (child.nodeType === NodeType.ELEMENT_NODE) {
+				const block = child as HTMLElement;
+				if (block.tagName === "UL" || block.tagName === "OL") {
+					flushInline();
+					processBlockElement(block, itemStyle, paragraphs, depth, quoteIndent, profile, undefined, itemDirection);
+					continue;
+				}
+				if (block.tagName === "P" || block.tagName === "DIV" || HEADING_MAP[block.tagName]) {
+					flushInline();
+					append(block);
+					continue;
+				}
+			}
+			inline.appendChild(child.clone());
+		}
+		flushInline();
 	}
 }
 
@@ -321,13 +415,13 @@ export function htmlToParagraphs(html: string, styleConfig?: HtmlStyleConfig): P
 		if (child.nodeType === NodeType.TEXT_NODE) {
 			const text = (child.textContent ?? "").trim();
 			if (text) {
-				paragraphs.push(new Paragraph({ children: [new TextRun({ text, ...baseStyle })] }));
+				paragraphs.push(renderParagraph({ children: [{ text, ...baseStyle }] }, styleConfig?.wordProfile));
 			}
 			continue;
 		}
 
 		if (child.nodeType === NodeType.ELEMENT_NODE) {
-			processBlockElement(child as HTMLElement, baseStyle, paragraphs);
+			processBlockElement(child as HTMLElement, baseStyle, paragraphs, undefined, 0, styleConfig?.wordProfile);
 		}
 	}
 
