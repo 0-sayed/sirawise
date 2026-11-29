@@ -311,7 +311,11 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			).toHaveCount(1);
 			await captureReviewDirection(page, testInfo, "extraction-partial");
 			if (ar) {
-				const candidate = page.locator("p").and(page.getByText("Built secure services", { exact: true }));
+				const candidate = page
+					.getByRole("button", { name: "استخدام في المسودة", exact: true })
+					.locator("..")
+					.getByRole("paragraph")
+					.filter({ hasText: /^Built secure services$/u });
 				await expectReviewTextDirection(candidate, "ltr");
 				await candidate.scrollIntoViewIfNeeded();
 				await captureReviewDirection(page, testInfo, "selected-text");

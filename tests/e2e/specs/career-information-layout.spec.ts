@@ -1,7 +1,7 @@
 import type { RouterClient } from "@orpc/server";
 import type { Page, TestInfo } from "@playwright/test";
 import type router from "@reactive-resume/api/routers";
-import type { MasterFactInput } from "@reactive-resume/schema/career-master";
+import type { CareerMaster, MasterFactInput } from "@reactive-resume/schema/career-master";
 import { execFileSync } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { createORPCClient } from "@orpc/client";
@@ -38,6 +38,16 @@ async function capture(page: Page, info: TestInfo, locale: string, width: number
 		fullPage: false,
 	});
 }
+function masterSnapshot(master: CareerMaster): CareerMaster {
+	return {
+		...master,
+		facts: master.facts.toSorted((first, second) => first.id.localeCompare(second.id)),
+		links: master.links.toSorted(
+			(first, second) => first.factId.localeCompare(second.factId) || first.resumeId.localeCompare(second.resumeId),
+		),
+	};
+}
+
 test("dense master keeps facts and CVs intact across all four layouts", async ({ page, baseURL, demoLock }, info) => {
 	test.setTimeout(300_000);
 	await demoLock();
@@ -51,7 +61,7 @@ test("dense master keeps facts and CVs intact across all four layouts", async ({
 	expect(seed()).toContain("Demo skipped:");
 	await loginViaUi(page, { ...demoCredentials, name: demoAccountName });
 	const api = client(page);
-	const before = await api.career.master.read({});
+	const before = masterSnapshot(await api.career.master.read({}));
 	expect(before.facts).toHaveLength(125);
 	expect(before.facts.filter((fact) => fact.structured)).toHaveLength(125);
 	expect(before.facts.filter((fact) => !fact.structured)).toHaveLength(0);
@@ -184,7 +194,7 @@ test("dense master keeps facts and CVs intact across all four layouts", async ({
 			if (bounds && bottomNav) expect(bounds.y + bounds.height).toBeLessThanOrEqual(bottomNav.y);
 		}
 	await touchSession.detach();
-	expect(await api.career.master.read({})).toEqual(before);
+	expect(masterSnapshot(await api.career.master.read({}))).toEqual(before);
 	expect(await Promise.all(ids.map((id) => api.resume.getById({ id })))).toEqual(cvs);
 	await writeFile(info.outputPath("career-layout-metrics.json"), JSON.stringify(metrics, null, 2));
 	await detectAuthenticatedPage(page, baseURL, info, {

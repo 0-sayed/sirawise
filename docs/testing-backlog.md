@@ -1,5 +1,12 @@
 # Testing backlog
 
+## CV review and career layout retry-only passes
+
+CI run [46278692662](https://github.com/0-sayed/sirawise/actions/runs/46278692662) reported two retry-only passes.
+
+- Browser 3: The CV workspace test expected an unchecked PDF after it added a name. The test now waits for the PDF result and checks the missing email finding.
+- Browser 7: The career layout test compared database rows in retrieval order. It now compares facts and links by identity and keeps the saved section order in the comparison.
+
 ## Account deletion cleanup deadline
 
 CI run [43847075117](https://github.com/0-sayed/master-cv/actions/runs/43847075117), browser partition 3, reports one retry-only pass.

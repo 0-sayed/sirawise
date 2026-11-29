@@ -98,8 +98,10 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await expect(
 				page.getByRole("tab", { name: ar ? "قابلية القراءة الآلية (ATS)" : "Machine readability (ATS)", exact: true }),
 			).toHaveAttribute("aria-selected", "true");
-			await expect(pdfReadiness.getByText(ar ? "لم يُفحص" : "Not checked", { exact: true })).toBeVisible();
-			await expect(page.locator("[data-pdf-bytes-hash]")).toHaveCount(0);
+			await expect(pdfReadiness).toHaveAttribute("data-pdf-bytes-hash", /^[a-f0-9]{64}$/, { timeout: 60_000 });
+			await expect(
+				pdfReadiness.getByRole("heading", { name: ar ? "أضف بريدًا إلكترونيًا" : "Add an email address" }),
+			).toBeVisible();
 			await settleScreen(page);
 			await page.screenshot({ path: testInfo.outputPath("check.png") });
 			await openReview(page, width, "writing");
