@@ -16,6 +16,7 @@ export function arrayToHtmlList(items: string[]): string {
 }
 
 export const BULLET_PATTERN = /^\s*[-–—•*◦‣·]\s+/;
+export const TYPED_HYPHEN_PATTERN = /^\s*-(?=\p{L})/u;
 
 /**
  * Converts plain-text lines into escaped HTML: a <ul> when most lines are bullets, otherwise one <p> per line.
@@ -30,4 +31,31 @@ export function toHtml(lines: string[]): string {
 	}
 
 	return cleaned.map((line) => `<p>${escapeHtml(line.replace(BULLET_PATTERN, ""))}</p>`).join(""); // nosemgrep
+}
+
+export function toHtmlBlocks(lines: readonly string[], recognizeTyped = false): string {
+	const blocks: string[] = [];
+	let bullets: string[] = [];
+	for (let index = 0; index <= lines.length; index++) {
+		const line = lines[index] ?? "";
+		if (BULLET_PATTERN.test(line)) {
+			bullets.push(line.replace(BULLET_PATTERN, ""));
+			continue;
+		}
+		if (recognizeTyped && bullets.length && TYPED_HYPHEN_PATTERN.test(line)) {
+			let end = index + 1;
+			while (TYPED_HYPHEN_PATTERN.test(lines[end] ?? "")) end++;
+			if (BULLET_PATTERN.test(lines[end] ?? "")) {
+				for (const item of lines.slice(index, end)) bullets.push(item.replace(TYPED_HYPHEN_PATTERN, ""));
+				index = end - 1;
+				continue;
+			}
+		}
+		if (bullets.length) {
+			blocks.push(arrayToHtmlList(bullets));
+			bullets = [];
+		}
+		blocks.push(toHtml([line]));
+	}
+	return blocks.join("");
 }

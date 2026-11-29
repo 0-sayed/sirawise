@@ -46,3 +46,14 @@ it.each(["short", "long"] as const)(
 		expect(value).not.toMatch(/[٠-٩۰-۹]/u);
 	},
 );
+
+it("reads a known fused Arabic month in a complete date", () => {
+	expect(parseSingleDate("سبتمبر٢٠١٣", "ar-SA")).toEqual({ year: 2013, month: 9 });
+	expect(parsePeriod("سبتمبر2013 - أكتوبر٢٠١٥", "ar-SA")).toEqual({
+		start: { year: 2013, month: 9 },
+		end: { year: 2015, month: 10 },
+		ongoing: false,
+	});
+	expect(parseSingleDate("شركة٢٠١٣", "ar-SA")).toBeNull();
+	expect(parseSingleDate("September2013", "en-US")).toBeNull();
+});

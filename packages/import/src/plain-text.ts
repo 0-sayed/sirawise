@@ -1,21 +1,29 @@
 import type { PdfParagraph } from "./pdf-paragraphs";
 import type { ResumeData, SectionType } from "@reactive-resume/schema/resume/data";
-import { normalizeSectionHeading } from "@reactive-resume/resume/ats";
+import { normalizeSectionHeading, standardSectionHeadings } from "@reactive-resume/resume/ats";
 import { parseResumeData } from "@reactive-resume/schema/resume/data";
 import { readLegacyDates } from "@reactive-resume/schema/resume/dates";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
-import { parsePeriod, parseSingleDate } from "@reactive-resume/schema/resume/period";
-import { generateId, normalizeNumericDigits } from "@reactive-resume/utils/string";
-import { arrayToHtmlList, BULLET_PATTERN, toHtml } from "./html";
+import { isGregorianMonthName, parsePeriod, parseSingleDate } from "@reactive-resume/schema/resume/period";
+import {
+	generateId,
+	normalizeArabicPresentationForms,
+	normalizeNumericDigits,
+	removeArabicDiacritics,
+} from "@reactive-resume/utils/string";
+import { BULLET_PATTERN, toHtml, toHtmlBlocks, TYPED_HYPHEN_PATTERN } from "./html";
 import { normalizeImportedText } from "./normalize";
 
 export type ImportReviewIssue = {
-	field: "name" | "headline" | "location" | "position" | "company" | "phone";
+	field: "name" | "headline" | "location" | "position" | "company" | "phone" | "dates" | "description";
+	sourcePage?: number;
 	source: string;
 	section?: "basics" | "experience";
 	entryIndex?: number;
 };
 type ImportOptions = { locale?: string; onUncertain?: (issue: ImportReviewIssue) => void };
+type PdfImportOptions = ImportOptions & { firstPageHeight?: number };
+type HeaderLine = { text: string; unit?: PdfParagraph | undefined };
 
 type SectionKey = SectionType | "summary";
 
@@ -31,6 +39,7 @@ type RawEntry = {
 	period: string;
 	headerParts: string[];
 	body: string[];
+	dateFragments?: string[];
 };
 
 const MAX_HEADING_WORDS = 4;
@@ -43,11 +52,16 @@ const MAX_PHONE_DIGITS = 15;
 const SECTION_ALIASES: Readonly<Record<string, SectionKey>> = {
 	الملخص: "summary",
 	"الملخص المهني": "summary",
+	"الهدف الوظيفي": "summary",
+	هدفي: "summary",
+	"ملخص المؤهلات": "summary",
 	نبذة: "summary",
 	"نبذة عني": "summary",
+	"لمحة شخصية": "summary",
 	الخبرة: "experience",
 	"الخبرة العملية": "experience",
 	"الخبرات العملية": "experience",
+	"التاريخ المهني": "experience",
 	"الخبرة المهنية": "experience",
 	"الخبرات المهنية": "experience",
 	الخبرات: "experience",
@@ -128,14 +142,24 @@ const URL_TEST = /\b(?:https?:\/\/|www\.)\S+/i;
 const HEADER_SCAN_LINES = 6;
 const ENTRY_PREAMBLE_LOOKAHEAD = 4;
 // Match complete endpoints before their shared prefixes (2026-07 must not become 2026).
-const DATE_ENDPOINT = String.raw`(?:(?:\p{L}{3,}\.?\s+)?(?:\p{Nd}{1,2}[/.])?\p{Nd}{4}(?:-\p{Nd}{1,2})?)`;
+const DATE_MONTH = String.raw`(?:(?:كانون|تشرين)\s+(?:الأول|الثاني)|\p{L}+)\.?`;
+const DATE_ENDPOINT = String.raw`(?:(?:${DATE_MONTH}\s+|\p{Script=Arabic}+(?=\p{Nd}{4}))?(?:\p{Nd}{1,2}[/.])?\p{Nd}{4}(?:-\p{Nd}{1,2})?)`;
+const NAMED_DATE = new RegExp(String.raw`^${DATE_MONTH}\s*\p{Nd}{4}$`, "u");
+const LEADING_NAMED_DATE = new RegExp(String.raw`^${DATE_MONTH}\s*\p{Nd}{4}(?!\p{Nd})`, "u");
+const SHARED_YEAR_PERIOD = new RegExp(
+	String.raw`(?<![\p{L}\p{M}])${DATE_MONTH}\s*[-–—]\s*${DATE_MONTH}\s*\p{Nd}{4}(?!\p{Nd})`,
+	"giu",
+);
 const PERIOD_CANDIDATE = new RegExp(
-	String.raw`${DATE_ENDPOINT}\s*(?:[-–—~]|to|until|through)\s*(?:${DATE_ENDPOINT}|حتى\s+(?:الآن|اليوم)|to\s+date|\p{L}+)`,
+	String.raw`${DATE_ENDPOINT}\s*(?:[-–—~]|to|until|through)\s*(?:${DATE_ENDPOINT}|حتى\s+(?:الآن|اليوم)|الوقت\s+الحالي|to\s+date|\p{L}+)`,
 	"giu",
 );
 const STRONG_SEPARATOR = /\s*[|•·]\s*|\s{2,}|\s+[–—]\s+/;
 const SENTENCE_END = /[.!?؟…][”’"')\]]*$/u;
-const TRAILING_DATES = [/(?:\p{L}{3,}\.?\s+)?(?:\d{1,2}[/.])?(?:19|20)\d{2}$/u, /(?:\d{1,2}[/.])?(?:19|20)\d{2}$/];
+const TRAILING_DATES = [
+	new RegExp(String.raw`(?:${DATE_MONTH}\s+)?(?:\d{1,2}[/.])?(?:19|20)\d{2}$`, "u"),
+	/(?:\d{1,2}[/.])?(?:19|20)\d{2}$/,
+];
 
 const normalizeHeading = normalizeSectionHeading;
 
@@ -192,7 +216,9 @@ export function findPeriod(line: string, locale = "en-US"): string {
 		/^\s*\p{Nd}{1,2}[/.-]\p{Nd}{1,2}[/.-]\p{Nd}{4}\s*$/u.test(line)
 	)
 		return line.trim();
-	PERIOD_CANDIDATE.lastIndex = 0;
+	for (const match of line.match(SHARED_YEAR_PERIOD) ?? []) {
+		if (parsePeriod(match, locale)) return match.trim();
+	}
 
 	for (const match of line.match(PERIOD_CANDIDATE) ?? []) {
 		if (parsePeriod(match, locale)) return match.trim();
@@ -364,41 +390,93 @@ function withHeaderText(entry: RawEntry): RawEntry {
 	return { ...entry, headerParts: splitHeaderParts(first ?? ""), body: rest };
 }
 
+function readArabicJobBullet(line: string, locale: string): RawEntry | undefined {
+	const statement =
+		/^[-–—•*◦‣·]\s*(عملت|أعمل(?:\s+حالي[ً]?ا)?|عملي\s+الحالي)\s+(.+?)\s+(?:في|لدى)\s+((?:شركة|مؤسسة|هيئة|وزارة|جمعية|مجموعة|مركز|مصنع|مستشفى|جامعة|مدرسة)\s+.+?)\s+(?:منذ|من\s+تاريخ)\s+(\p{Nd}{4}[-/]\p{Nd}{1,2}[-/]\p{Nd}{1,2})(?:\s*م)?[.]?$/u.exec(
+			line,
+		);
+	if (!statement) return undefined;
+	const [, status, position, company, date] = statement;
+	if (!position || !company || !date || !looksLikeRole(position) || !parseSingleDate(date, locale)) return undefined;
+	const period = status === "عملت" ? date : `${date} – حاليًا`;
+	return { period, headerParts: [company, position], body: [] };
+}
+
 function groupEntries(
 	lines: string[],
 	allowSingleDate = false,
 	locale = "en-US",
 	pdfUnits?: readonly PdfParagraph[],
+	experience = false,
 ): RawEntry[] {
 	const cleaned = lines.map((line) => line.trim()).filter(Boolean);
 	const pdf = Boolean(pdfUnits);
 	const entries: RawEntry[] = [];
 	let current: RawEntry | null = null;
 
+	const headerParts = (text: string) => {
+		const location = experience && pdf ? splitRecognizedCityRegion(text) : undefined;
+		if (location) return [...splitHeaderParts(location.header), location.location];
+		const cells = experience && pdf ? text.trim().split(/\s{2,}/u) : [];
+		if (cells.length < 2) return splitHeaderParts(text);
+		return cells.flatMap((cell) =>
+			cell.split(/[,،·]/u).every((part) => isRecognizedLocation(part.trim())) ? [cell] : splitHeaderParts(cell),
+		);
+	};
+
 	const dateOf = (line: string) => {
 		if (BULLET_PATTERN.test(line)) return "";
 
-		const period = pdf
-			? (line
-					.split(/\s*[|•·]\s*|\s{2,}/u)
-					.map((part) => findPeriod(part, locale))
-					.find(Boolean) ?? "")
-			: findPeriod(line, locale);
+		const cells = pdf ? line.split(/\s*[|•·]\s*|\s{2,}/u) : [line];
+		const period = cells.map((part) => findPeriod(part, locale)).find(Boolean);
 		if (period) return period;
+
+		if (experience && pdf) {
+			return cells.find((part) => NAMED_DATE.test(part) && parseSingleDate(part, locale)) ?? "";
+		}
 
 		return allowSingleDate ? findSingleDate(line, locale) : "";
 	};
 
+	let consumedYear = -1;
 	for (const [index, line] of cleaned.entries()) {
+		if (index === consumedYear) continue;
 		const unit = pdfUnits?.[index];
 		if (unit?.entryStart && current) {
 			entries.push(current);
 			current = null;
 		}
+		const job = experience && pdf ? readArabicJobBullet(line, locale) : undefined;
+		if (job && !current?.headerParts.includes(job.headerParts[0] ?? "")) {
+			if (current) entries.push(current);
+			current = job;
+			continue;
+		}
+		if (experience && isGregorianMonthName(line, locale)) {
+			if (current) {
+				const next = pdfUnits?.[index + 1];
+				const year = normalizeNumericDigits(cleaned[index + 1] ?? "");
+				if (
+					!current.period &&
+					current.body.length === 0 &&
+					unit?.sourceLineIds[0] &&
+					next?.sourceLineIds[0]?.split(":")[0] === unit.sourceLineIds[0].split(":")[0] &&
+					!next?.entryStart &&
+					/^\d{4}$/.test(year) &&
+					parseSingleDate(`${line} ${year}`, locale)
+				) {
+					current.period = `${line} ${year}`;
+					consumedYear = index + 1;
+				} else {
+					(current.dateFragments ??= []).push(line);
+				}
+			}
+			continue;
+		}
 		const date = dateOf(line);
 
 		if (date) {
-			const remainder = splitHeaderParts(line.replace(date, " "));
+			const remainder = headerParts(line.replace(date, " "));
 
 			if (current && !current.period) {
 				current.period = date;
@@ -412,7 +490,7 @@ function groupEntries(
 		}
 
 		if (!current) {
-			current = { period: "", headerParts: splitHeaderParts(line), body: [] };
+			current = { period: "", headerParts: headerParts(line), body: [] };
 			continue;
 		}
 
@@ -438,13 +516,13 @@ function groupEntries(
 			);
 
 		if (leadsToDate && !current.period && current.body.length === 0) {
-			current.headerParts.push(...splitHeaderParts(line));
+			current.headerParts.push(...headerParts(line));
 			continue;
 		}
 
 		if (leadsToDate) {
 			entries.push(current);
-			current = { period: "", headerParts: splitHeaderParts(line), body: [] };
+			current = { period: "", headerParts: headerParts(line), body: [] };
 			continue;
 		}
 
@@ -456,9 +534,9 @@ function groupEntries(
 	return entries.map(withHeaderText).filter((entry) => entry.headerParts.length > 0);
 }
 
-function entryDescription(entry: RawEntry, usedParts: number): string {
+function entryDescription(entry: RawEntry, usedParts: number, renderDescription: typeof toHtml): string {
 	const leftover = entry.headerParts.slice(usedParts);
-	return toHtml([...leftover, ...entry.body]);
+	return renderDescription([...leftover, ...entry.body]);
 }
 
 const baseItem = () => ({ id: generateId(), hidden: false });
@@ -467,17 +545,18 @@ const emptyWebsite = { url: "", label: "", inlineLink: false };
 
 // Recognition hints, not a title generator. Unrecognized fields stay reviewable.
 const ROLE_WORD =
-	/(?<![\p{L}\p{M}])(?:engineer|developer|designer|manager|director|analyst|accountant|consultant|specialist|officer|lead|architect|administrator|coordinator|technician|teacher|researcher|intern|founder|supervisor|head|chief|owner|master|vp|cto|sre|(?:مهندس|مطور|مدير|مصمم|محلل|محاسب|استشاري|أخصائي|مسؤول|معلم|باحث|قائد|منسق|مشرف|رئيس|نائب|معماري|مبرمج|فني|مدقق|مراقب|محرر|كاتب|مختص)ة?)(?![\p{L}\p{M}])/iu;
+	/(?<![\p{L}\p{M}])(?:engineer|developer|designer|manager|director|analyst|accountant|consultant|specialist|officer|lead|architect|administrator|coordinator|technician|teacher|researcher|intern|founder|supervisor|head|chief|owner|master|vp|cto|sre|(?:مهندس|مطور|مدير|مصمم|محلل|محاسب|استشاري|أخصائي|مس[ؤئ]ول|مندوب|سكرتير|معلم|باحث|قائد|منسق|مشرف|رئيس|نائب|معماري|مبرمج|فني|مدقق|مراقب|محرر|كاتب|مختص)ة?)(?![\p{L}\p{M}])/iu;
 const WORK_MODE = /^(?:remote|hybrid|on[- ]site|عن بعد|هجين|حضوري)$/iu;
 const PLACE =
-	/^(?:Saudi Arabia|Egypt|United Arab Emirates|UAE|UK|United Kingdom|United States|USA|Germany|France|Canada|India|Berlin|London|Cairo|Riyadh|Dubai|السعودية|مصر|الإمارات|الرياض|القاهرة|جدة|دبي|المملكة العربية السعودية)$/iu;
+	/^(?:Saudi Arabia|Egypt|United Arab Emirates|UAE|UK|United Kingdom|United States|USA|Germany|France|Canada|India|Berlin|London|Cairo|Riyadh|Dubai|السعودية|مصر|الإمارات|الرياض|القاهرة|جدة|دبي|مكة|المدينة المنورة|الدمام|الطائف|تبوك|أبها|حائل|الجوف|بريدة|الخبر|المملكة العربية السعودية)$/iu;
 const NON_LOCATION_TAIL =
 	/\b(?:visa|work[- ]permit|sponsor(?:ship|ed)?|nationality|citizen|work authorization|authorized to work)\b|تأشيرة|تصريح العمل|الجنسية|كفالة/iu;
 
 export function looksLikeRole(value: string): boolean {
+	const title = value.replace(/(?<=\S)\s*\([^()]+\)$/u, "");
 	return (
-		ROLE_WORD.test(value) &&
-		value.split(/\s+/).length <= MAX_ENTRY_HEADER_WORDS &&
+		ROLE_WORD.test(title) &&
+		title.split(/\s+/).length <= MAX_ENTRY_HEADER_WORDS &&
 		!/[.!?•]/u.test(value) &&
 		!/\b(?:built|reduced|developed|led|delivered|improved)\b/iu.test(value)
 	);
@@ -488,7 +567,7 @@ export function isRecognizedLocation(value: string): boolean {
 }
 
 function looksLikeLocation(value: string): boolean {
-	return !looksLikeRole(value) && (isRecognizedLocation(value) || /[,،]/u.test(value));
+	return !looksLikeRole(value) && (value.split(/\s*·\s*/u).every(isRecognizedLocation) || /[,،]/u.test(value));
 }
 
 function credibleLocation(value: string): boolean {
@@ -549,10 +628,14 @@ const SCHOOL_WORD =
 const DEGREE_START = String.raw`(?:(?:درجة|شهادة)\s+)?(?:(?:ال)?(?:بكالوريوس|ماجستير|دكتوراه|دكتوراة|دبلوم|ليسانس)|(?:bachelor|master|associate)(?:['’]s)?|doctorate|diploma|ph\.?d\.?|[bm]\.?\s?(?:sc|eng|ba|a|s)\.?)`;
 const DEGREE_WORD = new RegExp(String.raw`(?<![\p{L}\p{M}])${DEGREE_START}(?![\p{L}\p{M}])`, "iu");
 const BARE_EDUCATION_YEAR = /^\d{4}(?=\s|$)/u;
+const GRADUATION_PERCENTAGE =
+	/^(?:خريج(?:ة)?|تخرجت)\s+[^.!؟]+?\s+(?:بنسبة|بمعدل)\s*\(?(\p{Nd}+(?:[.,٫]\p{Nd}+)?\s*[%٪])/u;
 
 function educationDate(line: string, locale: string): string {
 	const period = findPeriod(line, locale);
 	if (period) return period;
+	const leading = LEADING_NAMED_DATE.exec(line)?.[0];
+	if (leading && parseSingleDate(leading, locale)) return leading;
 	for (const field of line.split(EDUCATION_SEPARATOR)) {
 		const part = field.trim();
 		const date = findSingleDate(part, locale);
@@ -571,7 +654,26 @@ function trimEducationSeparators(text: string): string {
 	return text.replace(/^[\s|•·,،–—-]+|[\s|•·,،–—-]+$/gu, "");
 }
 
+function splitRecognizedCityRegion(text: string) {
+	const line = text.trimEnd();
+	const separator = /([,،])\s*([^,،]+)$/u.exec(line);
+	if (!separator?.[2] || !isRecognizedLocation(separator[2])) return undefined;
+	const before = line.slice(0, separator.index);
+	for (const match of before.matchAll(/(?:^|\s|(?<=[)\]]))(?=\S)/gu)) {
+		const start = match.index + match[0].length;
+		const city = before.slice(start);
+		if (isRecognizedLocation(city)) {
+			const header = before.slice(0, start).trimEnd();
+			if (SCHOOL_WORD.test(header.split(/\s+/u).at(-1) ?? "")) return undefined;
+			return { header, location: `${city}${separator[1]} ${separator[2]}` };
+		}
+	}
+	return undefined;
+}
+
 function educationLocation(text: string): { location: string; header: string } {
+	const recognized = splitRecognizedCityRegion(text);
+	if (recognized) return recognized;
 	const lastField = text.split(EDUCATION_STRONG_SEPARATOR).at(-1) ?? "";
 	const cityRegion = /^([^,،]+)([,،])\s*(.+)$/u.exec(lastField);
 	if (cityRegion?.[1] && cityRegion[3]) {
@@ -656,6 +758,7 @@ type EducationEntry = {
 	degree: string;
 	area: string;
 	location: string;
+	grade: string;
 	period: string;
 	body: string[];
 };
@@ -666,8 +769,15 @@ export function readEducationEntries(lines: readonly string[], locale: string): 
 	for (const [index, raw] of lines.entries()) {
 		const line = raw.trim();
 		if (!line || knownHeading(line) === "education") continue;
-		if (BULLET_PATTERN.test(line) || (SENTENCE_END.test(line) && !isEducationFieldLine(line))) {
-			current?.body.push(line);
+		if (
+			BULLET_PATTERN.test(line) ||
+			(locale === "ar-SA" && TYPED_HYPHEN_PATTERN.test(line)) ||
+			(SENTENCE_END.test(line) && !isEducationFieldLine(line))
+		) {
+			if (current) {
+				current.grade ||= GRADUATION_PERCENTAGE.exec(line.replace(BULLET_PATTERN, ""))?.[1] ?? "";
+				current.body.push(line);
+			}
 			continue;
 		}
 		const row = readEducationHeader(line, locale);
@@ -677,9 +787,9 @@ export function readEducationEntries(lines: readonly string[], locale: string): 
 			current &&
 			((row.school && current.school) ||
 				(row.degree && current.degree && nextSchool) ||
-				(row.period && current.period && (nextSchool || row.degree)));
+				(row.period && current.period && (nextSchool || row.degree || (current.body.length && row.extra.length))));
 		if (!current || startsNext) {
-			current = { startLine: index, school: "", degree: "", area: "", location: "", period: "", body: [] };
+			current = { startLine: index, school: "", degree: "", area: "", location: "", grade: "", period: "", body: [] };
 			entries.push(current);
 		}
 		current.school ||= row.school;
@@ -712,8 +822,21 @@ export function readEducationEntries(lines: readonly string[], locale: string): 
 	return entries.filter(({ school }) => school);
 }
 
-function experienceFields(entry: RawEntry, options: ImportOptions, entryIndex: number) {
-	let parts = [...entry.headerParts];
+function experienceFields(
+	entry: RawEntry,
+	options: ImportOptions,
+	entryIndex: number,
+	locale: string,
+	renderDescription: typeof toHtml,
+) {
+	const dates = [...(entry.dateFragments ?? [])];
+	let parts = entry.headerParts.filter((part) => {
+		if (!isGregorianMonthName(part, locale)) return true;
+		dates.push(part);
+		return false;
+	});
+	if (dates.length)
+		options.onUncertain?.({ field: "dates", source: dates.join(" | "), section: "experience", entryIndex });
 	const first = parts[0] ?? "";
 	const at = /^(.+?)\s+(?:at|@|لدى|في)\s+(.+)$/iu.exec(first);
 	if (at?.[1] && at[2] && looksLikeRole(at[1])) parts = [at[2], at[1], ...parts.slice(1)];
@@ -774,7 +897,7 @@ function experienceFields(entry: RawEntry, options: ImportOptions, entryIndex: n
 		company,
 		position,
 		location: credibleLocation(location) ? location : "",
-		description: toHtml([...unused, ...body]),
+		description: renderDescription([...unused, ...body]),
 	};
 }
 
@@ -826,6 +949,7 @@ function buildSectionItems(
 	lines: string[],
 	locale: string,
 	options: ImportOptions,
+	renderDescription: typeof toHtml,
 	experienceEntryOffset = 0,
 	pdfUnits?: readonly PdfParagraph[],
 ): unknown[] {
@@ -873,28 +997,28 @@ function buildSectionItems(
 	}
 
 	if (key === "education") {
-		return readEducationEntries(lines, locale).map(({ school, degree, area, location, period, body }) => ({
+		return readEducationEntries(lines, locale).map(({ school, degree, area, location, grade, period, body }) => ({
 			...baseItem(),
 			school,
 			degree,
 			area,
 			location,
-			grade: "",
+			grade,
 			period,
 			...(period ? { dates: readEducationDates(period, locale) } : {}),
 			website: emptyWebsite,
-			description: toHtml(body),
+			description: renderDescription(body),
 		}));
 	}
 
 	const dated = key === "awards" || key === "certifications" || key === "publications";
-	const groupedEntries = groupEntries(lines, dated, locale, pdfUnits);
+	const groupedEntries = groupEntries(lines, dated, locale, pdfUnits, key === "experience");
 	const entries = key === "experience" ? attachSharedEmployer(groupedEntries) : groupedEntries;
 
 	if (key === "experience") {
 		return entries.map((entry, entryIndex) => ({
 			...baseItem(),
-			...experienceFields(entry, options, experienceEntryOffset + entryIndex),
+			...experienceFields(entry, options, experienceEntryOffset + entryIndex, locale, renderDescription),
 			period: entry.period,
 			website: emptyWebsite,
 			roles: [],
@@ -907,7 +1031,7 @@ function buildSectionItems(
 			name: entry.headerParts[0] ?? "",
 			period: entry.period,
 			website: emptyWebsite,
-			description: entryDescription(entry, 1),
+			description: entryDescription(entry, 1, renderDescription),
 		}));
 	}
 
@@ -918,7 +1042,7 @@ function buildSectionItems(
 			location: entry.headerParts[1] ?? "",
 			period: entry.period,
 			website: emptyWebsite,
-			description: entryDescription(entry, 2),
+			description: entryDescription(entry, 2, renderDescription),
 		}));
 	}
 
@@ -929,7 +1053,7 @@ function buildSectionItems(
 			awarder: entry.headerParts[1] ?? "",
 			date: entry.period,
 			website: emptyWebsite,
-			description: entryDescription(entry, 2),
+			description: entryDescription(entry, 2, renderDescription),
 		}));
 	}
 
@@ -940,7 +1064,7 @@ function buildSectionItems(
 			issuer: entry.headerParts[1] ?? "",
 			date: entry.period,
 			website: emptyWebsite,
-			description: entryDescription(entry, 2),
+			description: entryDescription(entry, 2, renderDescription),
 		}));
 	}
 
@@ -951,7 +1075,7 @@ function buildSectionItems(
 			publisher: entry.headerParts[1] ?? "",
 			date: entry.period,
 			website: emptyWebsite,
-			description: entryDescription(entry, 2),
+			description: entryDescription(entry, 2, renderDescription),
 		}));
 	}
 
@@ -961,7 +1085,7 @@ function buildSectionItems(
 		position: entry.headerParts[1] ?? "",
 		phone: "",
 		website: emptyWebsite,
-		description: entryDescription(entry, 2),
+		description: entryDescription(entry, 2, renderDescription),
 	}));
 }
 
@@ -973,7 +1097,7 @@ function segment(
 	lines: string[],
 	locale: string,
 	pdfUnits?: readonly PdfParagraph[],
-): { header: string[]; segments: Segment[] } {
+): { header: HeaderLine[]; segments: Segment[] } {
 	const records = lines
 		.map((line, index) => ({
 			line: line.trim(),
@@ -983,7 +1107,7 @@ function segment(
 		.filter((record) => record.line);
 	const cleaned = records.map((record) => record.line);
 	const boundary = headerBoundary(cleaned);
-	const header: string[] = [];
+	const header: HeaderLine[] = [];
 	const segments: Segment[] = [];
 	let current: Segment | null = null;
 
@@ -998,6 +1122,7 @@ function segment(
 		const unknown =
 			key === null &&
 			!nested &&
+			!(locale === "ar-SA" && TYPED_HYPHEN_PATTERN.test(line)) &&
 			!(listField && !precededByBlank && pdfUnits?.[startLine]?.role !== "heading") &&
 			pdfUnits?.[startLine]?.role !== "paragraph" &&
 			pdfUnits?.[startLine]?.role !== "list-item" &&
@@ -1023,7 +1148,10 @@ function segment(
 			current.lines.push(listField ? raw.trimEnd() : line);
 			const unit = pdfUnits?.[startLine];
 			if (unit) current.pdfUnits?.push(unit);
-		} else header.push(line);
+		} else {
+			const unit = pdfUnits?.[startLine];
+			header.push({ text: unit?.text.trim() ?? line, unit });
+		}
 	}
 
 	if (current) segments.push(current);
@@ -1051,21 +1179,83 @@ export function locateResumeTextSections(text: string, locale: string) {
 	}));
 }
 
-function parseHeader(lines: string[], options: ImportOptions) {
+const standardNameExclusions = new Set(
+	[...standardSectionHeadings("en-US"), ...standardSectionHeadings("ar-SA")].map(normalizeHeading),
+);
+
+function isPdfName(value: string): boolean {
+	const normalized = normalizeHeading(value);
+	return (
+		/^[\p{L}\p{M}]+(?:[ .,'’\p{Pd}]+[\p{L}\p{M}]+)*$/u.test(value) &&
+		!knownHeading(value) &&
+		!standardNameExclusions.has(normalized) &&
+		!/^(?:(?:sample|example|draft)(?: (?:cv|résumé|resume|copy))?|confidential|do not distribute|watermark|page|curriculum vitae|cv|résumé|resume|نسخة(?: (?:خيالية|تجريبية|للمراجعة))?|مسودة|صفحة|الصفحة|سري)$/iu.test(
+			normalized,
+		) &&
+		!/^(?:full name|name|first name|last name|job title|contact(?: information| details)?|e-?mail(?: address)?|phone(?: number)?|telephone|mobile|website|address|الاسم|الاسم الكامل|البريد(?: الإلكتروني)?|الهاتف(?: المحمول| المنزلي)?|هاتف(?: المنزل| العمل)?|الجوال|العنوان|السيرة الذاتية|المسمى الوظيفي|معلومات الاتصال)$/iu.test(
+			normalized,
+		) &&
+		!looksLikeRole(value) &&
+		!looksLikeLocation(value)
+	);
+}
+
+function pdfHeaderName(units: readonly PdfParagraph[], firstPageHeight = Infinity) {
+	const pageOf = ({ sourceLineIds }: PdfParagraph) => sourceLineIds[0]?.split(":")[0];
+	const page = units[0]?.sourceLineIds[0]?.split(":")[0];
+	const opening = units.filter((unit) => pageOf(unit) === page);
+	const repeated = new Set(units.slice(opening.length).map(({ text }) => normalizeHeading(text)));
+	const firstSection = Math.min(
+		...opening.filter(({ text }) => knownHeading(text)).map(({ box }) => box?.y ?? Infinity),
+	);
+	const limit = Math.min(firstSection, firstPageHeight / 3);
+	const eligible = (unit?: PdfParagraph) =>
+		Boolean(
+			unit &&
+			pageOf(unit) === page &&
+			(!unit.box || unit.box.y < limit) &&
+			unit.sourceLineIds.length === 1 &&
+			unit.role !== "table" &&
+			unit.role !== "list-item" &&
+			!repeated.has(normalizeHeading(unit.text)),
+		);
+	const peers = opening
+		.filter(({ box }) => box && box.y <= limit)
+		.sort((a, b) => (b.box?.height ?? 0) - (a.box?.height ?? 0));
+	const [largest, next] = peers;
+	// The first page can be read column by column. Only promote an isolated title above
+	// the sections when its size distinguishes it from the other opening lines.
+	const prominent =
+		largest &&
+		next?.box &&
+		(largest.box?.height ?? 0) >= next.box.height * 1.4 &&
+		eligible(largest) &&
+		largest.recovery === "exact" &&
+		isPdfName(normalizeImportedText(largest.text.trim()))
+			? largest
+			: undefined;
+	return { prominent, eligible };
+}
+
+function parseHeader(lines: HeaderLine[], options: PdfImportOptions, pdfUnits?: readonly PdfParagraph[]) {
 	// Split geometry-delimited fields BEFORE normalizing spaces; never scan across a line/column.
 	const fields = lines
-		.flatMap((line) => line.split(/\s*[|•]\s*/))
-		.flatMap((field) => {
-			const value = field.replace(/^(?:phone|tel|الهاتف)\s*[:：]\s*/iu, "").trim();
+		.flatMap(({ text, unit }) => text.split(/\s*[|•]\s*/).map((field) => ({ field, unit })))
+		.flatMap(({ field, unit }) => {
+			const value = normalizeImportedText(field)
+				.replace(/^(?:phone|tel|الهاتف)\s*[:：]\s*/iu, "")
+				.trim();
 			// A standalone phone may deliberately use wide digit grouping. Keep its exact spacing.
-			return value && extractPhone(value) === value ? [field] : field.split(/[ \t]{2,}/);
+			const parts = value && extractPhone(value) === value ? [field] : field.split(/[ \t]{2,}/);
+			return parts.map((part) => ({ raw: normalizeArabicPresentationForms(part.trim()), unit }));
 		})
-		.map((field) => field.trim())
-		.filter((field) => field && !/^(?:Saudi|visa sponsorship not required)$/iu.test(field));
-	const email = fields.map((field) => field.match(EMAIL_PATTERN)?.[0]).find(Boolean) ?? "";
-	const phone = fields.map(extractPhone).find(Boolean) ?? "";
-	const urls = fields.flatMap((field) => field.match(URL_PATTERN) ?? []);
+		.filter(({ raw }) => raw && !/^(?:Saudi|visa sponsorship not required)$/iu.test(raw))
+		.map(({ raw, unit }) => ({ raw, unit, field: normalizeImportedText(raw) }));
+	const email = fields.map(({ field }) => field.match(EMAIL_PATTERN)?.[0]).find(Boolean) ?? "";
+	const phone = fields.map(({ field }) => extractPhone(field)).find(Boolean) ?? "";
+	const urls = fields.flatMap(({ field }) => field.match(URL_PATTERN) ?? []);
 	const remaining: string[] = [];
+	const nameValues = new Map<string, HeaderLine>();
 	const labelled: Partial<Record<"name" | "headline" | "location", string>> = {};
 	const labels: Record<string, "name" | "headline" | "location"> = {
 		name: "name",
@@ -1081,28 +1271,65 @@ function parseHeader(lines: string[], options: ImportOptions) {
 		"المدينة والدولة": "location",
 		الموقع: "location",
 	};
-	for (const field of fields) {
+	for (const { raw, field, unit } of fields) {
 		const label = /^([^:：]+)[:：]\s*(.*)$/u.exec(field);
-		const key = label?.[1] ? labels[label[1].toLowerCase()] : undefined;
+		const key = label?.[1] ? labels[normalizeHeading(label[1])] : undefined;
 		if (key) {
-			labelled[key] = label?.[2] ?? "";
+			const value = label?.[2] ?? "";
+			labelled[key] = value;
+			if (key === "name") nameValues.set(value, { text: raw.replace(/^[^:：]+[:：]\s*/u, ""), unit });
 			continue;
 		}
 		let value = field;
 		if (email) value = value.replace(email, " ");
 		if (phone) value = value.replace(phone, " ");
 		for (const url of urls) value = value.replace(url, " ");
-		// Contact labels on otherwise empty fields aren't candidate facts.
-		value = value
-			.replace(/^(?:e-?mail|phone|tel|website|البريد الإلكتروني|الهاتف|الموقع الإلكتروني)\s*[:：]\s*/iu, "")
-			.trim();
-		if (value && /\p{L}/u.test(value)) remaining.push(value);
+		const parts = value === field ? [value] : value.split(/\s+[-–—]\s+/u);
+		for (const part of parts) {
+			// Contact labels on otherwise empty fields aren't candidate facts.
+			const fact = part
+				.trim()
+				.replace(
+					/^(?:e-?mail|phone|tel|website|البريد الإلكتروني|الإيميل|الهاتف|الجوال|موبايل|الموقع الإلكتروني)\s*[:：]\s*/iu,
+					"",
+				);
+			if (fact && /\p{L}/u.test(fact)) {
+				remaining.push(fact);
+				if (!nameValues.has(fact)) nameValues.set(fact, { text: fact === field ? raw : fact, unit });
+			}
+		}
 	}
 	const commaName = remaining[0]?.match(/^([\p{L}'’-]+),\s*([\p{L}'’-]+)$/u);
 	const nameCandidate = !labelled.name && commaName ? remaining.shift() : undefined;
 	const locationIndex = remaining.findIndex(looksLikeLocation);
 	const locationSource = labelled.location ?? (locationIndex >= 0 ? (remaining.splice(locationIndex, 1)[0] ?? "") : "");
-	const name = labelled.name ?? nameCandidate ?? remaining.shift() ?? "";
+	let name = labelled.name ?? nameCandidate ?? "";
+	if (pdfUnits) {
+		const { prominent, eligible } = pdfHeaderName(pdfUnits, options.firstPageHeight);
+		const candidate = (value: string) => isPdfName(value) && eligible(nameValues.get(value)?.unit);
+		const candidates = [nameCandidate ?? "", ...remaining].filter(candidate);
+		const explicit = labelled.name && candidate(labelled.name) ? labelled.name : "";
+		const inferred = prominent ? normalizeImportedText(prominent.text.trim()) : (candidates[0] ?? "");
+		const selected = explicit || inferred;
+		if (selected) {
+			const index = remaining.indexOf(selected);
+			if (index >= 0) remaining.splice(index, 1);
+		}
+		const evidence =
+			!explicit && prominent ? { text: prominent.text.trim(), unit: prominent } : nameValues.get(selected);
+		name = removeArabicDiacritics(normalizeArabicPresentationForms(evidence?.text ?? selected));
+		const placeholder = /^(?:الاسم الشخصي|الاسم اسم العائلة|personal name|your name)$/iu.test(selected);
+		if (
+			!name ||
+			placeholder ||
+			evidence?.unit?.recovery !== "exact" ||
+			(!explicit && !prominent && candidates.length > 1)
+		) {
+			options.onUncertain?.({ field: "name", source: name, section: "basics" });
+		}
+	} else {
+		name = labelled.name ?? nameCandidate ?? remaining.shift() ?? "";
+	}
 	let location = trimRecognizedLocation(locationSource) || locationSource;
 	if (location && !credibleLocation(location)) {
 		options.onUncertain?.({ field: "location", source: location });
@@ -1122,7 +1349,7 @@ export function parseResumeText(text: string, options: ImportOptions = {}): Resu
 	return parseResumeLines(lines, options);
 }
 
-export function parsePdfResume(units: readonly PdfParagraph[], options: ImportOptions = {}): ResumeData {
+export function parsePdfResume(units: readonly PdfParagraph[], options: PdfImportOptions = {}): ResumeData {
 	return parseResumeLines(
 		units.map((unit) => normalizeImportedText(unit.text)),
 		options,
@@ -1130,27 +1357,15 @@ export function parsePdfResume(units: readonly PdfParagraph[], options: ImportOp
 	);
 }
 
-function summaryHtml(lines: readonly string[]): string {
-	const blocks: string[] = [];
-	let bullets: string[] = [];
-	for (const line of [...lines, ""]) {
-		if (BULLET_PATTERN.test(line)) {
-			bullets.push(line.replace(BULLET_PATTERN, ""));
-			continue;
-		}
-		if (bullets.length) {
-			blocks.push(arrayToHtmlList(bullets));
-			bullets = [];
-		}
-		blocks.push(toHtml([line]));
-	}
-	return blocks.join("");
-}
-
-function parseResumeLines(lines: string[], options: ImportOptions, pdfUnits?: readonly PdfParagraph[]): ResumeData {
+function parseResumeLines(lines: string[], options: PdfImportOptions, pdfUnits?: readonly PdfParagraph[]): ResumeData {
 	const locale = options.locale ?? defaultResumeData.metadata.page.locale;
 	const { header, segments } = segment(lines, locale, pdfUnits);
-	const contact = parseHeader(header, options);
+	const renderDescription = (body: string[]) => {
+		if (locale !== "ar-SA" || (!pdfUnits && body.filter((line) => BULLET_PATTERN.test(line)).length < 2))
+			return toHtml(body);
+		return toHtmlBlocks(body, !pdfUnits);
+	};
+	const contact = parseHeader(header, options, pdfUnits);
 
 	const data: ResumeData = structuredClone(defaultResumeData);
 	const order: string[] = [];
@@ -1168,7 +1383,7 @@ function parseResumeLines(lines: string[], options: ImportOptions, pdfUnits?: re
 		if (item.lines.length === 0) continue;
 
 		if (item.key === "summary") {
-			const content = summaryHtml(item.lines);
+			const content = toHtmlBlocks(item.lines, !pdfUnits);
 			data.summary.content = data.summary.content ? `${data.summary.content}${content}` : content;
 			if (!order.includes("summary")) order.push("summary");
 			continue;
@@ -1185,7 +1400,7 @@ function parseResumeLines(lines: string[], options: ImportOptions, pdfUnits?: re
 				hidden: false,
 				keepTogether: false,
 				startOnNewPage: false,
-				items: [{ id: generateId(), hidden: false, content: toHtml(item.lines) }],
+				items: [{ id: generateId(), hidden: false, content: renderDescription(item.lines) }],
 			});
 			order.push(id);
 			continue;
@@ -1196,6 +1411,7 @@ function parseResumeLines(lines: string[], options: ImportOptions, pdfUnits?: re
 			item.lines,
 			data.metadata.page.locale,
 			options,
+			renderDescription,
 			item.key === "experience" ? experienceEntryOffset : 0,
 			item.pdfUnits,
 		);

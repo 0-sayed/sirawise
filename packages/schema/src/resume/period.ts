@@ -32,7 +32,7 @@ const MAX_YEAR = 2100;
 
 export const ONGOING_TOKENS_BY_LANGUAGE: Readonly<Record<string, readonly string[]>> = {
 	af: ["hede", "tans", "huidig"],
-	ar: ["الآن", "حتى الآن", "الحاضر", "حاليًا", "حالياً", "حاليا", "حتى اليوم"],
+	ar: ["الآن", "حتى الآن", "الحاضر", "حاليًا", "حالياً", "حاليا", "حتى اليوم", "الوقت الحالي"],
 	bg: ["настояще", "сега", "днес"],
 	bn: ["বর্তমান"],
 	ca: ["present", "actual", "actualitat"],
@@ -105,7 +105,7 @@ const normalizeWhitespace = (value: string) => normalizeNumericDigits(value).rep
 function buildMonthLookup(locale: string): ReadonlyMap<string, MonthName> {
 	const lookup = new Map<string, MonthName>();
 
-	for (const tag of new Set(["en-US", locale])) {
+	for (const tag of new Set(["en-US", locale, "ar-SA", "ar-LB"])) {
 		for (const style of ["long", "short"] as const) {
 			let format: Intl.DateTimeFormat;
 
@@ -141,6 +141,10 @@ function getMonthLookup(locale: string): ReadonlyMap<string, MonthName> {
 	return lookup;
 }
 
+export function isGregorianMonthName(value: string, locale: string): boolean {
+	return getMonthLookup(locale).has(normalizeToken(value));
+}
+
 function toEndpoint(year: number, month?: number): PeriodEndpoint | null {
 	if (month === undefined) return { year };
 	if (!Number.isInteger(month) || month < 1 || month > 12) return null;
@@ -163,8 +167,17 @@ function parseEndpoint(raw: string, { months, present }: Tokens, allowAnyYear = 
 	const yearOnly = /^(\d{4})$/.exec(value);
 	if (yearOnly?.[1]) return read(endpoint(Number(yearOnly[1])), "year");
 
-	const iso = /^(\d{4})-(\d{1,2})(?:-(\d{1,2}))?$/.exec(value);
-	if (iso?.[1] && iso[2]) return read(endpoint(Number(iso[1]), Number(iso[2])), iso[3] ? "day" : "iso");
+	const yearFirstDay = /^(\d{4})([-/])(\d{1,2})\2(\d{1,2})$/.exec(value);
+	if (yearFirstDay) {
+		const year = Number(yearFirstDay[1]);
+		const month = Number(yearFirstDay[3]);
+		const day = Number(yearFirstDay[4]);
+		if (day < 1 || day > new Date(Date.UTC(year, month, 0)).getUTCDate()) return null;
+		return read(endpoint(year, month), "day");
+	}
+
+	const iso = /^(\d{4})-(\d{1,2})$/.exec(value);
+	if (iso?.[1] && iso[2]) return read(endpoint(Number(iso[1]), Number(iso[2])), "iso");
 
 	const monthYear = /^(\d{1,2})[/.](\d{4})$/.exec(value);
 	if (monthYear?.[1] && monthYear[2]) return read(endpoint(Number(monthYear[2]), Number(monthYear[1])), "numeric");
@@ -177,7 +190,8 @@ function parseEndpoint(raw: string, { months, present }: Tokens, allowAnyYear = 
 		return read(endpoint(year, first) ?? endpoint(year, second), "day");
 	}
 
-	const named = /^(\p{L}+\.?)\s+(\d{1,2},?\s+)?(\d{4})$/u.exec(value);
+	const spaced = value.replace(/^(\p{Script=Arabic}+)(?=\d{4}$)/u, "$1 ");
+	const named = /^(\p{L}+(?: \p{L}+)?\.?)\s+(\d{1,2},?\s+)?(\d{4})$/u.exec(spaced);
 	if (named?.[1] && named[3]) {
 		const token = normalizeToken(named[1]);
 		const year = Number(named[3]);
@@ -233,11 +247,18 @@ function* dashSplits(value: string): Generator<[string, string]> {
 }
 
 function parseSplit(parts: [string, string], tokens: Tokens): PeriodReading | null {
-	const start = parseEndpoint(parts[0], tokens);
-	if (!start || start === "ongoing") return null;
-
 	const end = parseEndpoint(parts[1], tokens);
-	return end ? toReading(start, end) : null;
+	if (!end) return null;
+	let start = parseEndpoint(parts[0], tokens);
+	// A range can print the common year once, after the second named month.
+	if (!start && end !== "ongoing" && end.endpoint.month !== undefined && /^(?:long|short|name)$/u.test(end.style)) {
+		const month = tokens.months.get(normalizeToken(parts[0]));
+		if (month && month.month <= end.endpoint.month) {
+			start = { endpoint: { year: end.endpoint.year, month: month.month }, style: month.style };
+		}
+	}
+	if (!start || start === "ongoing") return null;
+	return toReading(start, end);
 }
 
 /**

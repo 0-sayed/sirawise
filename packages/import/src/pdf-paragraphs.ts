@@ -1,4 +1,5 @@
 import type { PdfLogicalLine } from "@reactive-resume/resume/ats-pdf";
+import { TYPED_HYPHEN_PATTERN } from "./html";
 import { knownHeading, isPdfEntryDate, isEducationFieldLine } from "./plain-text";
 
 export type PdfParagraph = {
@@ -6,16 +7,45 @@ export type PdfParagraph = {
 	role: PdfLogicalLine["role"];
 	sourceLineIds: string[];
 	recovery: PdfLogicalLine["recovery"];
+	box?: PdfLogicalLine["box"];
 	entryStart?: true;
 	fieldContinuation?: true;
 };
 
 const terminal = /[.!؟?…][”’"')\]]*$/u;
 const fieldLabel = /^[\p{L}\p{M} ]{1,30}:/u;
+const discretionaryHyphen = /\u00ad[-‐]?$/u;
 const narrativeSections = new Set(["summary", "experience", "projects", "education", "volunteer", "publications"]);
 
 function samePageColumn(previous: PdfLogicalLine, next: PdfLogicalLine): boolean {
 	return previous.column === next.column && previous.id.split(":")[0] === next.id.split(":")[0];
+}
+
+function isNearInList(before: PdfLogicalLine, after: PdfLogicalLine): boolean {
+	return canWrap(before, after, Boolean(before.blockId && before.blockId === after.blockId));
+}
+
+function isTypedListItem(
+	line: PdfLogicalLine,
+	before: PdfLogicalLine | undefined,
+	after: PdfLogicalLine | undefined,
+	earlier: PdfLogicalLine | undefined,
+	inSummary: boolean,
+): boolean {
+	if (
+		(line.role !== "line" && line.role !== "paragraph") ||
+		!TYPED_HYPHEN_PATTERN.test(line.text) ||
+		before?.role !== "list-item" ||
+		!isNearInList(before, line)
+	)
+		return false;
+
+	const followedByBullet = after?.role === "list-item" && isNearInList(line, after);
+	if (line.direction === "rtl") {
+		// A typed marker can close the list when two aligned bullets precede it.
+		return followedByBullet || (earlier?.role === "list-item" && isNearInList(earlier, before));
+	}
+	return inSummary && followedByBullet && before.blockId === line.blockId && after.blockId === line.blockId;
 }
 
 function canWrap(previous: PdfLogicalLine, next: PdfLogicalLine, sameBlock: boolean): boolean {
@@ -30,8 +60,8 @@ function canWrap(previous: PdfLogicalLine, next: PdfLogicalLine, sameBlock: bool
 }
 
 function joinWrap(text: string, next: string, layoutOnly: boolean): string {
-	if (text.endsWith("\u00ad")) return text.slice(0, -1) + next;
-	const hyphenated = layoutOnly ? /\b[A-Za-z]{2,}-$/u : /\b[A-Z]{2,}-$/u;
+	if (discretionaryHyphen.test(text)) return text.replace(discretionaryHyphen, "") + next;
+	const hyphenated = layoutOnly ? /\b[A-Za-z]{2,}[-‐]$/u : /\b[A-Z]{2,}[-‐]$/u;
 	if (hyphenated.test(text) && /^\p{Ll}/u.test(next)) return text + next;
 	return `${text} ${next}`;
 }
@@ -60,6 +90,9 @@ function projectStart(
 ): boolean {
 	if (!next || !samePageColumn(line, next) || (line.role !== "line" && line.role !== "paragraph")) return false;
 	if (knownHeading(next.text) || terminal.test(line.text) || fieldLabel.test(line.text)) return false;
+	const cells = line.text.split(/\s{2,}/u);
+	const [title, date] = cells;
+	if (cells.length === 2 && title && date && !isPdfEntryDate(title) && isPdfEntryDate(date)) return true;
 	if (line.words.length > 8 || /^\p{Ll}/u.test(line.text)) return false;
 	if (
 		previous &&
@@ -121,8 +154,11 @@ export function assemblePdfParagraphs(lines: readonly PdfLogicalLine[]): PdfPara
 			fieldHeading = undefined;
 			fieldFonts = undefined;
 		}
-		const role = heading ? "heading" : section === "summary" && line.role === "line" ? "paragraph" : line.role;
+		let role = heading ? "heading" : section === "summary" && line.role === "line" ? "paragraph" : line.role;
 		const previous = paragraphs.at(-1);
+		const typedBullet =
+			!heading && isTypedListItem(line, previousLine, lines[index + 1], lines[index - 2], section === "summary");
+		if (typedBullet) role = "list-item";
 		const sameBlock = Boolean(line.blockId && previousLine?.blockId === line.blockId);
 		const entryStart = section === "projects" && projectStart(line, lines[index + 1], previousLine);
 		const listField = section === "skills" || section === "languages";
@@ -148,17 +184,35 @@ export function assemblePdfParagraphs(lines: readonly PdfLogicalLine[]): PdfPara
 		if (fieldContinuation && fieldHeading?.fontRef && line.fontRef)
 			fieldFonts = { label: fieldHeading.fontRef, value: line.fontRef };
 		if (listField && role !== "heading" && !fieldContinuation) fieldHeading = line;
+		const softWrap =
+			previousLine &&
+			(!previousLine.blockId || !line.blockId || sameBlock) &&
+			discretionaryHyphen.test(previousLine.text) &&
+			/^\p{L}/u.test(line.text);
+		const listWrap =
+			sameBlock &&
+			previous?.role === "list-item" &&
+			(role === "paragraph" || role === "line") &&
+			line.direction === "rtl" &&
+			previousLine &&
+			!terminal.test(previousLine.text) &&
+			!TYPED_HYPHEN_PATTERN.test(line.text) &&
+			!isPdfEntryDate(line.text);
 		if (
 			previousLine &&
 			previous &&
 			!entryStart &&
-			!listField &&
+			(!listField || softWrap || listWrap) &&
 			!previous.entryStart &&
 			previous.role !== "heading" &&
 			role !== "heading" &&
-			(section !== "education" || (!isEducationFieldLine(previousLine.text) && !isEducationFieldLine(line.text))) &&
+			(listWrap ||
+				section !== "education" ||
+				(!isEducationFieldLine(previousLine.text) && !isEducationFieldLine(line.text))) &&
 			canWrap(previousLine, line, sameBlock) &&
-			((sameBlock && previous.role === "paragraph" && role === "paragraph") ||
+			(softWrap ||
+				(sameBlock && previous.role === "paragraph" && role === "paragraph") ||
+				listWrap ||
 				(section !== null &&
 					narrativeSections.has(section) &&
 					(section === "summary" && !line.blockId && previous.role === "paragraph" && role === "paragraph"
@@ -171,10 +225,11 @@ export function assemblePdfParagraphs(lines: readonly PdfLogicalLine[]): PdfPara
 			previous.sourceLineIds.push(line.id);
 		} else {
 			paragraphs.push({
-				text: line.text,
+				text: typedBullet ? line.text.replace(TYPED_HYPHEN_PATTERN, "• ") : line.text,
 				role,
 				sourceLineIds: [line.id],
 				recovery: line.recovery,
+				box: line.box,
 				...(entryStart ? { entryStart: true } : {}),
 				...(fieldContinuation ? { fieldContinuation: true } : {}),
 			});
