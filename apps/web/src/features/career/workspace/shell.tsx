@@ -411,6 +411,7 @@ function WorkspaceHeader({ application, onAskCoach }: WorkspaceHeaderProps) {
 	return (
 		<PageHeader
 			layout={mobile ? "record" : "default"}
+			actionsFullWidthOnMobile
 			title={
 				<>
 					{application.role} · {application.company}

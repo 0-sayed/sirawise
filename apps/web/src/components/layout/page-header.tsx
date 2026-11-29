@@ -38,7 +38,7 @@ export function DashboardHeader({
 				<div data-slot="dashboard-header-search" className="min-w-0">
 					{search}
 				</div>
-				<div data-slot="dashboard-header-controls" className="flex items-center justify-end gap-2">
+				<div data-slot="dashboard-header-controls" className="flex items-center justify-end gap-1.5">
 					{children}
 				</div>
 			</div>
@@ -83,6 +83,8 @@ type PageHeaderProps = {
 	backOnlyOnMobile?: boolean;
 	/** Buttons on the right of the title row. */
 	actions?: ReactNode;
+	/** Give a group of record actions its own row on phones. */
+	actionsFullWidthOnMobile?: boolean;
 	/** The mobile shell already displays this page's title. */
 	mobileTitleInShell?: boolean;
 	/** The toolbar row under the title: navigation or view tabs first, then search, filters and sort. */
@@ -99,6 +101,7 @@ export function PageHeader({
 	back,
 	backOnlyOnMobile,
 	actions,
+	actionsFullWidthOnMobile,
 	children,
 	mobileTitleInShell,
 }: PageHeaderProps) {
@@ -131,7 +134,7 @@ export function PageHeader({
 						className={cn(
 							"flex items-center gap-2",
 							mobileTitleInShell && "max-sm:w-full",
-							layout === "record" && "max-sm:col-span-full",
+							actionsFullWidthOnMobile && "max-sm:col-span-full",
 						)}
 					>
 						{actions}

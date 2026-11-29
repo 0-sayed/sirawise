@@ -33,4 +33,17 @@ it("keeps record navigation above the title and action row", () => {
 	expect(header?.children[0]).toHaveClass("col-span-full");
 	expect(header?.children[1]).toContainElement(screen.getByRole("heading", { level: 1 }));
 	expect(header?.children[2]).toContainElement(screen.getByRole("button", { name: "Options" }));
+	expect(header?.children[2]).not.toHaveClass("max-sm:col-span-full");
+});
+
+it("spans the record action row on mobile when requested", () => {
+	render(
+		<PageHeader
+			title="Career workspace"
+			layout="record"
+			actionsFullWidthOnMobile
+			actions={<button>Open coach</button>}
+		/>,
+	);
+	expect(screen.getByRole("button", { name: "Open coach" }).parentElement).toHaveClass("max-sm:col-span-full");
 });
