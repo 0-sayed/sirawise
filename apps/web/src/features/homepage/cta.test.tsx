@@ -8,6 +8,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from "@tanstack/react-router";
 import { ClosingCta } from "./cta";
 import { LandingHeader } from "./header";
+import { Hero } from "./hero";
 import { sessionQueryKey } from "@/libs/auth/identity";
 import { getUiLocaleMessages } from "@/libs/locale";
 
@@ -21,13 +22,17 @@ async function setup(locale: UiLocale, signedIn = false, resolved = true) {
 	i18n.loadAndActivate(await getUiLocaleMessages(locale));
 	const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 	if (resolved)
-		queryClient.setQueryData(sessionQueryKey, signedIn ? { user: { id: "synthetic", name: "Demo" } } : null);
+		queryClient.setQueryData(
+			sessionQueryKey,
+			signedIn ? { user: { id: "synthetic", name: "Demo", emailVerified: true } } : null,
+		);
 	const root = createRootRoute({
 		component: () => (
 			<>
 				<header>
 					<LandingHeader />
 				</header>
+				<Hero />
 				<ClosingCta />
 			</>
 		),
@@ -57,7 +62,9 @@ it.each(["ar-SA", "en-US"] as const)("offers one truthful action for both %s ide
 	expect(section).toHaveClass("bg-accent-soft", "text-accent-text");
 	expect(section).not.toHaveClass("dark", "landing-aurora");
 	expect(section.querySelector("p, [data-slot=brand-icon]")).toBeNull();
-	await act(() => queryClient.setQueryData(sessionQueryKey, { user: { id: "synthetic", name: "Demo" } }));
+	await act(() =>
+		queryClient.setQueryData(sessionQueryKey, { user: { id: "synthetic", name: "Demo", emailVerified: true } }),
+	);
 	const label = locale === "ar-SA" ? "افتح مساحة عملي" : "Open my workspace";
 	await waitFor(() => expect(within(section).getByRole("link", { name: label })).toBeTruthy());
 	const closing = within(section).getByRole("link", { name: label });
@@ -83,4 +90,36 @@ it("keeps unresolved and failed session reads from becoming guest actions", asyn
 	expect(within(section).queryByRole("link")).toBeNull();
 	expect(within(screen.getByRole("banner")).queryByRole("link")).toBeNull();
 	queryClient.clear();
+});
+
+it.each(["ar-SA", "en-US"] as const)("carries each hero choice in %s", async (locale) => {
+	const queryClient = await setup(locale);
+	const region = screen.getByRole("heading", { level: 1 }).closest("section");
+	if (!region) throw new Error("Hero region missing");
+	const hero = within(region);
+	const [create, improve] =
+		locale === "ar-SA"
+			? (["أنشئ سيرة ذاتية جديدة", "حسّن سيرتي الذاتية الحالية"] as const)
+			: (["Create a new CV", "Improve my existing CV"] as const);
+	const choices = [
+		["create", create],
+		["improve", improve],
+	] as const;
+	for (const [intent, label] of choices) {
+		const link = hero.getByRole("link", { name: label });
+		const url = new URL(link.getAttribute("href") ?? "", "https://sirawise.test");
+		expect(url.pathname).toBe("/auth/register");
+		expect(url.searchParams.get("locale")).toBe(locale);
+		expect(url.searchParams.get("callbackURL")).toBe(`/dashboard?cvIntent=${intent}&locale=${locale}`);
+	}
+	await act(() => queryClient.setQueryData(sessionQueryKey, { user: { id: "synthetic", emailVerified: true } }));
+	await waitFor(() =>
+		expect(hero.getByRole("link", { name: create })).toHaveAttribute("href", expect.stringMatching(/^\/dashboard/)),
+	);
+	for (const [intent, label] of choices) {
+		const url = new URL(hero.getByRole("link", { name: label }).getAttribute("href") ?? "", "https://sirawise.test");
+		expect(url.pathname).toBe("/dashboard");
+		expect(url.searchParams.get("cvIntent")).toBe(intent);
+		expect(url.searchParams.get("locale")).toBe(locale);
+	}
 });

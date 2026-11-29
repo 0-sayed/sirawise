@@ -1,14 +1,15 @@
 import type { ExampleLanguage } from "./example";
 import type { CSSProperties } from "react";
 import { Trans } from "@lingui/react/macro";
-import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { cn } from "@reactive-resume/utils/style";
 import { heroFragments } from "./example";
 import { LiveCv } from "./live-cv";
+import { CvEntryActions } from "@/features/documents/cv-entry-actions";
 import { useUiLocale } from "@/features/locale/provider";
 import { usePublicCopy } from "@/features/public-copy";
+import { usePublicSession } from "@/features/public-session";
 
 /** The document language that matches the interface; the other version sits behind it. */
 export const exampleLanguageFor = (locale: string): ExampleLanguage => (locale === "ar-SA" ? "ar" : "en");
@@ -21,6 +22,8 @@ export function Hero() {
 	const copy = usePublicCopy();
 	const { locale } = useUiLocale();
 	const language = exampleLanguageFor(locale);
+	const { session, pending } = usePublicSession();
+	const signedIn = Boolean(session?.user.emailVerified && !session.user.isAnonymous);
 	return (
 		<section
 			aria-labelledby="landing-title"
@@ -40,16 +43,9 @@ export function Hero() {
 						</Trans>
 					</h1>
 					<p className="max-w-xl type-section font-normal text-ink-2">{copy("landing.hero.subtitle")}</p>
-					<div className="flex flex-wrap items-center gap-3">
-						<Link
-							to="/auth/register"
-							search={{ locale, callbackURL: "/dashboard" }}
-							className={buttonVariants({ size: "lg" })}
-						>
-							{copy("landing.hero.cta")}
-							<Icon name="arrow-right" size={18} />
-						</Link>
-						<a href="#how-it-works" className={buttonVariants({ variant: "secondary", size: "lg" })}>
+					<div className="grid w-full justify-items-start gap-2">
+						{!pending && <CvEntryActions locale={locale} signedIn={signedIn} />}
+						<a href="#how-it-works" className={buttonVariants({ variant: "link", size: "link-touch" })}>
 							{copy("landing.navigation.howItWorks")}
 						</a>
 					</div>

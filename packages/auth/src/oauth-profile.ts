@@ -1,5 +1,6 @@
 import type { SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
+import { randomBytes } from "node:crypto";
 import { BetterAuthError } from "better-auth";
 import { and, eq, or, sql } from "drizzle-orm";
 import { db } from "@reactive-resume/db/client";
@@ -94,6 +95,11 @@ function getEmailLocalPart(email: string): string {
 function appendUsernameSuffix(base: string, suffix: string): string {
 	const maxBaseLength = 64 - suffix.length;
 	return `${base.slice(0, maxBaseLength)}${suffix}`;
+}
+
+export function createEmailSignupUsername(email: string): string {
+	const base = toUsername(getEmailLocalPart(email)) || "user";
+	return appendUsernameSuffix(base, `-${randomBytes(12).toString("hex")}`);
 }
 
 async function isUsernameTaken(candidate: string): Promise<boolean> {

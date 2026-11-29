@@ -34,7 +34,10 @@ const context = vi.hoisted(() => ({
 		}),
 	},
 }));
-vi.mock("@reactive-resume/auth/config", () => ({ auth: { $context: Promise.resolve(context) } }));
+vi.mock("@reactive-resume/auth/config", () => ({
+	auth: { $context: Promise.resolve(context) },
+	withAuthEndpointContext: (operation: (authContext: typeof context) => unknown) => operation(context),
+}));
 vi.mock("@reactive-resume/api/routers", () => ({ default: {} }));
 
 beforeEach(() => {

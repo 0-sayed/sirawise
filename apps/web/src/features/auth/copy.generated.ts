@@ -25,6 +25,13 @@ const messages = {
 		message: "I agree to the terms of use and privacy policy",
 		context: "auth.signUp.consent",
 	}),
+	"auth.signUp.accountLabel": msg({ message: "CV user", context: "auth.signUp.accountLabel" }),
+	"auth.signUp.legalLink": msg({
+		message: "Read the terms of use and privacy policy",
+		context: "auth.signUp.legalLink",
+	}),
+	"auth.signUp.emailDivider": msg({ message: "or sign up with email", context: "auth.signUp.emailDivider" }),
+	"common.auth.continueWithGoogle": msg({ message: "Continue with Google", context: "common.auth.continueWithGoogle" }),
 	"auth.email.label": msg({ message: "Email address", context: "auth.email.label" }),
 	"common.fields.password": msg({ message: "Password", context: "common.fields.password" }),
 	"auth.promo.title": msg({ message: "Your CV, as clear as your experience.", context: "auth.promo.title" }),

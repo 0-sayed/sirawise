@@ -28,6 +28,7 @@ import { useSkeletonLoading } from "@reactive-resume/ui/components/skeleton";
 import { Tabs, TabsCount, TabsList, TabsTrigger } from "@reactive-resume/ui/components/tabs";
 import { cn } from "@reactive-resume/utils/style";
 import { useDocumentsCopy } from "./copy.generated";
+import { CvEntryActions } from "./cv-entry-actions";
 import { LinkApplicationDialog, TagsDialog, useBatchActions } from "./document-actions";
 import { DocumentCard, DocumentRow } from "./document-card";
 import { collectTagCounts, collectTags, filterDocuments } from "./filter";
@@ -159,19 +160,21 @@ export function DocumentsPage({ search: requestedSearch, onSearchChange }: Docum
 				title={copy("editor.navigation.documentsTitle")}
 				description={copy("editor.documents.subtitle")}
 				actions={
-					<Button
-						size="toolbar"
-						aria-keyshortcuts={search.type === "letter" ? undefined : "N"}
-						className="max-sm:w-full"
-						loading={search.type === "letter" && creating}
-						onClick={() => {
-							if (search.type === "letter") void newLetter();
-							else openDialog("document.new", undefined);
-						}}
-					>
-						<Icon name="plus" />
-						<Trans>New</Trans>
-					</Button>
+					search.type !== "all" && (
+						<Button
+							size="toolbar"
+							aria-keyshortcuts={search.type === "letter" ? undefined : "N"}
+							className="max-sm:w-full"
+							loading={search.type === "letter" && creating}
+							onClick={() => {
+								if (search.type === "letter") void newLetter();
+								else openDialog("document.new", undefined);
+							}}
+						>
+							<Icon name="plus" />
+							<Trans>New</Trans>
+						</Button>
+					)
 				}
 			>
 				{!failed && !firstRun && (
@@ -271,10 +274,12 @@ export function DocumentsPage({ search: requestedSearch, onSearchChange }: Docum
 				)}
 			</PageHeader>
 
+			{search.type === "all" && <CvEntryActions onSelect={(intent) => openDialog("document.new", { intent })} />}
+
 			{isError && <LibraryError retrying={isFetching} onRetry={() => void refetch()} />}
 
 			{failed ? null : firstRun ? (
-				<FirstRun />
+				<FirstRun showNew={false} />
 			) : (
 				<>
 					{(tags.length > 0 || hasPublic) && (
@@ -297,7 +302,7 @@ export function DocumentsPage({ search: requestedSearch, onSearchChange }: Docum
 						search.type === "letter" ? (
 							<FirstLetter />
 						) : (
-							<FirstRun />
+							<FirstRun showNew={search.type === "resume"} />
 						)
 					) : shown.length === 0 ? (
 						<EmptyState
@@ -463,7 +468,7 @@ function FirstLetter() {
 	);
 }
 
-function FirstRun() {
+function FirstRun({ showNew }: { showNew: boolean }) {
 	const open = useDialogStore((state) => state.openDialog);
 	return (
 		<EmptyState
@@ -471,10 +476,12 @@ function FirstRun() {
 			title={<Trans>Build a CV that grows with you</Trans>}
 			description={<Trans>Your CVs, tailored copies and cover letters will appear here.</Trans>}
 			actions={
-				<Button onClick={() => open("document.new", undefined)}>
-					<Icon name="plus" />
-					<Trans>New CV</Trans>
-				</Button>
+				showNew && (
+					<Button onClick={() => open("document.new", undefined)}>
+						<Icon name="plus" />
+						<Trans>New CV</Trans>
+					</Button>
+				)
 			}
 		>
 			<p className="type-metadata text-ink-3">

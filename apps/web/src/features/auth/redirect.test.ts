@@ -3,11 +3,46 @@ import {
 	authSearchSchema,
 	verificationSearchSchema,
 	getAuthRedirectOptions,
+	getGoogleSignInOptions,
 	getOAuthPasskeyOptions,
 	getOAuthSignInOptions,
+	verificationCallback,
 } from "./redirect";
+import { cvIntentCallback } from "@/features/documents/cv-intent";
 
 describe("authentication callback", () => {
+	it.each([
+		["create", "ar-SA"],
+		["improve", "en-US"],
+	] as const)("carries %s and %s through verification and Google cancellation", (intent, locale) => {
+		const destination = `/dashboard?cvIntent=${intent}&locale=${locale}`;
+		expect(cvIntentCallback(intent, locale)).toBe(destination);
+		const verification = new URL(verificationCallback("test@example.com", destination, locale), "https://example.test");
+		expect(verification.searchParams.get("callbackURL")).toBe(destination);
+		expect(verification.searchParams.get("locale")).toBe(locale);
+		const google = getGoogleSignInOptions(destination);
+		expect(google.callbackURL).toBe(destination);
+		const cancellation = new URL(google.errorCallbackURL ?? "", "https://example.test");
+		expect(cancellation.pathname).toBe("/auth/error");
+		expect(cancellation.searchParams.get("locale")).toBe(locale);
+		expect(cancellation.searchParams.get("callbackURL")).toBe(destination);
+	});
+
+	it.each([
+		"https://evil.example/dashboard?cvIntent=create&locale=en-US",
+		"/dashboard?cvIntent=delete&locale=en-US",
+		"/dashboard?cvIntent=create&cvIntent=improve&locale=en-US",
+		"/dashboard?cvIntent=create&locale=de-DE",
+	])("drops invalid CV choices from Google return URLs: %s", (value) => {
+		const google = getGoogleSignInOptions(value);
+		expect(google).toEqual({ callbackURL: "/dashboard" });
+	});
+
+	it("only forwards choice and UI locale in a CV intent callback", () => {
+		const destination = "/dashboard?cvIntent=improve&locale=en-US";
+		expect(getAuthRedirectOptions(`${destination}&email=test%40example.com#old`).href).toBe(destination);
+	});
+
 	it.each([{}, { reauthenticate: true }])("accepts auth routes without a callback query: %j", (search) => {
 		expect(authSearchSchema.parse(search)).toEqual(search);
 	});

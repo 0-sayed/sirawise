@@ -2,6 +2,8 @@ import type { AuthSession } from "@reactive-resume/auth/types";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
+import { Avatar, AvatarFallback, AvatarImage } from "@reactive-resume/ui/components/avatar";
+import { Button } from "@reactive-resume/ui/components/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -18,6 +20,7 @@ import {
 } from "@reactive-resume/ui/components/dropdown-menu";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { toast } from "@reactive-resume/ui/components/toast";
+import { getInitials } from "@reactive-resume/utils/string";
 import { useSignOut } from "@/features/auth/use-sign-out";
 import { useUiLocale } from "@/features/locale/provider";
 import { ThemeChoices } from "@/features/theme/choices";
@@ -27,6 +30,28 @@ import { getReadableErrorMessage } from "@/libs/error-message";
 type Props = {
 	children: ({ session }: { session: AuthSession }) => React.ComponentProps<typeof DropdownMenuTrigger>["render"];
 };
+
+export function HeaderAccountMenu({ current = false }: { current?: boolean }) {
+	return (
+		<UserDropdownMenu>
+			{({ session }) => (
+				<Button
+					data-slot="header-account"
+					variant="ghost"
+					size="header-icon"
+					aria-label={t({ message: "Account", context: "account.settings.accountTab" })}
+					aria-current={current ? "page" : undefined}
+					className="aria-[current=page]:bg-accent-soft"
+				>
+					<Avatar size="account">
+						<AvatarImage src={session.user.image ?? undefined} />
+						<AvatarFallback>{getInitials(session.user.name)}</AvatarFallback>
+					</Avatar>
+				</Button>
+			)}
+		</UserDropdownMenu>
+	);
+}
 
 export function UserDropdownMenu({ children }: Props) {
 	const signOut = useSignOut();
@@ -66,7 +91,7 @@ export function UserDropdownMenu({ children }: Props) {
 		<DropdownMenu>
 			<DropdownMenuTrigger render={children({ session: session as AuthSession })} />
 
-			<DropdownMenuContent align="start" side="top" className="w-80 max-w-(--available-width)">
+			<DropdownMenuContent align="end" side="bottom" className="w-80 max-w-(--available-width)">
 				<DropdownMenuGroup>
 					<DropdownMenuLabel className="grid gap-0.5">
 						<bdi className="truncate type-label">{session.user.name}</bdi>

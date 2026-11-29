@@ -6,7 +6,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useMatchRoute, useRouteContext, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { careerCompleteness } from "@reactive-resume/schema/career-completeness";
-import { Avatar, AvatarFallback, AvatarImage } from "@reactive-resume/ui/components/avatar";
 import { SidebarCountBadge } from "@reactive-resume/ui/components/badge";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
@@ -15,7 +14,6 @@ import { ProgressRing } from "@reactive-resume/ui/components/progress-ring";
 import { useSkeletonLoading } from "@reactive-resume/ui/components/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@reactive-resume/ui/components/tooltip";
 import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
-import { getInitials } from "@reactive-resume/utils/string";
 import { cn } from "@reactive-resume/utils/style";
 import { dashboardWidth } from "@/components/layout/dashboard-width";
 import { MobileTabIndicator } from "@/components/layout/mobile-tab-indicator";
@@ -34,7 +32,7 @@ import { dashboardNavigation, trashNavigation } from "@/features/navigation";
 import { usePersonalToolAvailable } from "@/features/personal-tools/availability";
 import { isEditableElementFocused } from "@/features/resume/builder/draft";
 import { ThemeToggleButton } from "@/features/theme/toggle-button";
-import { UserDropdownMenu } from "@/features/user/dropdown-menu";
+import { HeaderAccountMenu } from "@/features/user/dropdown-menu";
 import { useSidebarPreference } from "@/hooks/use-sidebar-preference";
 import { orpc } from "@/libs/orpc/client";
 
@@ -110,6 +108,7 @@ export function AppShell({ children }: AppShellProps) {
 	const rail = breakpoint === "tablet" || (desktop && collapsed);
 	const openDialog = useDialogStore((state) => state.openDialog);
 	const matchRoute = useMatchRoute();
+	const accountCurrent = Boolean(matchRoute({ to: "/dashboard/settings", fuzzy: true }) || matchRoute({ to: "/help" }));
 	const welcome = Boolean(matchRoute({ to: "/dashboard/welcome" }));
 	const careerInformation = Boolean(matchRoute({ to: "/dashboard/career/information" }));
 	// Pending navigation changes the URL before the currently rendered shell unmounts.
@@ -141,7 +140,10 @@ export function AppShell({ children }: AppShellProps) {
 			<div className="flex min-h-svh flex-col bg-bg">
 				<header className="flex h-16 shrink-0 items-center justify-between border-b border-line bg-surface dashboard-inline lg:h-18">
 					<BrandIcon variant="logo" />
-					<LocaleSwitch />
+					<div className="flex items-center gap-2">
+						<LocaleSwitch />
+						<HeaderAccountMenu />
+					</div>
 				</header>
 				<main id="main-content" className="min-w-0 flex-1">
 					<DashboardPage centered width="form">
@@ -153,7 +155,7 @@ export function AppShell({ children }: AppShellProps) {
 
 	return (
 		<div
-			style={{ "--app-mobile-nav-columns": applicationsEnabled ? 5 : 4 } as CSSProperties}
+			style={{ "--app-mobile-nav-columns": applicationsEnabled ? 4 : 3 } as CSSProperties}
 			className={cn(
 				"dashboard-shell grid h-svh min-h-0 overflow-hidden bg-bg",
 				breakpoint === "mobile"
@@ -192,9 +194,14 @@ export function AppShell({ children }: AppShellProps) {
 						}
 					>
 						<LocaleSwitch />
-						<div className={breakpoint === "mobile" && (documents || careerInformation) ? "hidden" : "contents"}>
+						<div
+							className={
+								breakpoint === "mobile" && (documents || careerInformation) ? "hidden" : "contents sm:max-md:hidden"
+							}
+						>
 							<ThemeToggleButton size="header-icon" />
 						</div>
+						<HeaderAccountMenu current={accountCurrent} />
 					</DashboardHeader>
 				)}
 				<main
@@ -230,7 +237,7 @@ function SidebarToggle({ collapsed, toggle }: { collapsed: boolean; toggle: () =
 	);
 }
 
-/** Expanded and rail navigation share every vertical dimension, including the account row. */
+/** Expanded and rail navigation share every vertical dimension, at every breakpoint. */
 function SidebarFrame({ rail = false, children }: { rail?: boolean; children: ReactNode }) {
 	const { t } = useLingui();
 	return (
@@ -271,45 +278,6 @@ function NewCvAction({ rail = false }: { rail?: boolean }) {
 	);
 }
 
-function AccountButton({ rail = false, mobile = false }: { rail?: boolean; mobile?: boolean }) {
-	const { t } = useLingui();
-	const isCurrent = useIsCurrent();
-	const help = useMatchRoute()({ to: "/help" });
-	const current = isCurrent("/dashboard/settings") || Boolean(help);
-	const account = t({ message: "Account", context: "account.settings.accountTab" });
-	return (
-		<UserDropdownMenu>
-			{({ session }) => (
-				<Button
-					data-slot="sidebar-account"
-					variant="ghost"
-					size={mobile ? "mobile-nav" : rail ? "sidebar-account-icon" : "sidebar-account"}
-					aria-label={rail || mobile ? account : undefined}
-					aria-current={current ? "page" : undefined}
-					className={cn("text-start", !rail && "w-full justify-start", current && "bg-accent-soft text-accent-text")}
-				>
-					<Avatar size={mobile ? "sm" : "sidebar"}>
-						<AvatarImage src={session.user.image ?? undefined} />
-						<AvatarFallback>{getInitials(session.user.name)}</AvatarFallback>
-					</Avatar>
-					{!rail &&
-						(mobile ? (
-							<span className="mobile-nav-label">{account}</span>
-						) : (
-							<span className="grid min-w-0 flex-1">
-								<bdi className="truncate type-body font-medium">{session.user.name}</bdi>
-								<bdi dir="ltr" className="truncate type-metadata text-ink-2">
-									{session.user.email || session.user.username}
-								</bdi>
-							</span>
-						))}
-					{!rail && !mobile && <Icon name="caret-down" />}
-				</Button>
-			)}
-		</UserDropdownMenu>
-	);
-}
-
 function Sidebar({ toggle }: { toggle: () => void }) {
 	const { t } = useLingui();
 	const { items, trash } = useNavItems();
@@ -332,9 +300,6 @@ function Sidebar({ toggle }: { toggle: () => void }) {
 				<div className="my-2 border-t border-line" />
 				<NavLink item={trash} current={isCurrent(trash.to)} />
 			</nav>
-			<div className="mt-auto border-t border-line pt-3">
-				<AccountButton />
-			</div>
 		</SidebarFrame>
 	);
 }
@@ -423,14 +388,11 @@ function Rail({ toggle }: { toggle?: (() => void) | undefined }) {
 				<div className="my-2 border-t border-line" />
 				<NavLink rail item={trash} current={isCurrent(trash.to)} />
 			</nav>
-			<div className="mt-auto border-t border-line pt-3">
-				<AccountButton rail />
-			</div>
 		</SidebarFrame>
 	);
 }
 
-/** Phones keep the bottom-tab pattern, including Trash and the shared account menu. */
+/** Phones keep the bottom-tab pattern, including Trash. */
 function MobileTabs() {
 	const { data: master } = useQuery({ ...orpc.career.master.read.queryOptions({ input: {} }), staleTime: 60_000 });
 	const applicationsEnabled = usePersonalToolAvailable("applications");
@@ -492,7 +454,6 @@ function MobileTabs() {
 						{tab(item.icon, i18n._(item.mobileLabel), isCurrent(item.to), item.key === "career")}
 					</Link>
 				))}
-			<AccountButton mobile />
 		</nav>
 	);
 }

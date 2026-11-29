@@ -14,6 +14,11 @@ describe("interface locale preference", () => {
 });
 
 describe("social provider signup policy", () => {
+	it("uses the user info gate for provider claims and retains local email proof for linking", () => {
+		expect(auth.options.user?.validateUserInfo).toBeTypeOf("function");
+		expect(auth.options.account?.accountLinking?.requireLocalEmailVerified).toBe(true);
+	});
+
 	it.each(["google", "github", "linkedin"] as const)(
 		"allows implicit signup through %s while honoring the global signup restriction",
 		(provider) => {

@@ -9,11 +9,13 @@ import { AuthHeading } from "../components/auth-heading";
 import { useAuthCopy } from "../copy.generated";
 import { authErrorMessage } from "../errors";
 import { verificationCallback } from "../redirect";
+import { useUiLocale } from "@/features/locale/provider";
 import { authClient } from "@/libs/auth/client";
 
 export function VerifyEmailPage() {
 	const { email, error: tokenError } = useSearch({ from: "/auth/verify-email" });
 	const { callbackURL } = useSearch({ from: "/auth" });
+	const { locale } = useUiLocale();
 	const copy = useAuthCopy();
 	const [error, setError] = useState<string | null>(null);
 	const [pending, setPending] = useState(false);
@@ -30,7 +32,7 @@ export function VerifyEmailPage() {
 		try {
 			const result = await authClient.sendVerificationEmail({
 				email,
-				callbackURL: verificationCallback(email, callbackURL),
+				callbackURL: verificationCallback(email, callbackURL, locale),
 			});
 			if (result.error) {
 				setError(authErrorMessage(result.error.code));
@@ -50,7 +52,7 @@ export function VerifyEmailPage() {
 			</div>
 			<div className="space-y-1 text-center">
 				<AuthHeading>{copy(tokenError ? "auth.verifyEmail.error.expiredTitle" : "auth.verifyEmail.title")}</AuthHeading>
-				<p className="type-body text-ink-2">
+				<p className="type-body wrap-anywhere text-ink-2">
 					{email
 						? copy(tokenError ? "auth.verifyEmail.error.expiredHint" : "auth.verifyEmail.sentToHint", {
 								email: `\u2066${email}\u2069`,
@@ -77,12 +79,12 @@ export function VerifyEmailPage() {
 			<div aria-live="polite" className="type-body text-ink-2">
 				{remaining > 0 && <Trans>Verification email requested. Check your inbox.</Trans>}
 			</div>
-			<BackNavigation render={<Link to="/auth/login" search={{ callbackURL }} />}>
+			<BackNavigation render={<Link to="/auth/login" search={{ callbackURL, locale }} />}>
 				{copy("auth.navigation.backToSignIn")}
 			</BackNavigation>
 			<Link
 				to="/auth/register"
-				search={{ callbackURL }}
+				search={{ callbackURL, locale }}
 				className={buttonVariants({ variant: "link", size: "link-touch" })}
 			>
 				<span className="font-normal text-ink-2">{copy("auth.verifyEmail.wrongAddress")}</span>

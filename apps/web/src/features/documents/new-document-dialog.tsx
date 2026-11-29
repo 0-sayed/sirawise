@@ -1,3 +1,4 @@
+import type { CvIntent } from "./cv-intent";
 import type { ImportKind } from "@/features/resume/import/read-file";
 import type { CSSProperties, Dispatch, SetStateAction } from "react";
 import { t } from "@lingui/core/macro";
@@ -38,6 +39,7 @@ import { ENTER_CLASS, POP_CLASS } from "@/libs/motion";
 import { client, orpc } from "@/libs/orpc/client";
 
 export type NewDocumentDialogData = {
+	intent?: CvIntent;
 	/** Open on a step other than the three choices. */
 	step?: "copy";
 	/** Copy for a job: the resume to start from. */
@@ -75,6 +77,7 @@ function requireImportKind(kind: ImportKind | null): ImportKind {
 function useResumeImport(
 	setStep: Dispatch<SetStateAction<Step>>,
 	openLetter: (coverLetterId: string) => void,
+	reviewPdf: (file: File) => void,
 	applicationId?: string,
 ) {
 	const queryClient = useQueryClient();
@@ -100,6 +103,11 @@ function useResumeImport(
 		setStep({ name: "importing", file, stage: 0, notes: [] });
 		try {
 			const kind = requireImportKind(await detectImportKind(file));
+			if (!current()) return;
+			if (kind === "pdf") {
+				reviewPdf(file);
+				return;
+			}
 
 			if (kind === "cover-letter-json") {
 				const letter = await client.coverLetters.import({ document: JSON.parse(await file.text()) });
@@ -112,15 +120,12 @@ function useResumeImport(
 			}
 
 			let aiAvailable = hasUsableProvider;
-			if ((kind === "docx" || kind === "pdf") && providerState.isUnavailable) {
+			if (kind === "docx" && providerState.isUnavailable) {
 				try {
 					const providers = await queryClient.fetchQuery({ ...orpc.aiProviders.list.queryOptions(), staleTime: 0 });
 					aiAvailable = providers.some((provider) => provider.enabled && provider.testStatus === "success");
 				} catch {
-					// PDFs have a browser-only reader; a connection outage must not block that local path.
-					if (kind !== "pdf")
-						throw new ImportError(t`Couldn't load AI connections. Try again before importing this file.`);
-					aiAvailable = false;
+					throw new ImportError(t`Couldn't load AI connections. Try again before importing this file.`);
 				}
 			}
 			if (!current()) return;
@@ -169,7 +174,15 @@ function useResumeImport(
  * New: import a file, copy a resume for a job, or start blank; no name, slug or tags are asked for first.
  * Importing shows three labelled steps rather than a spinner, so a slow parse still looks like progress.
  */
-function LegacyNewDocumentDialog({ data, onStart }: { data?: NewDocumentDialogData | undefined; onStart: () => void }) {
+function LegacyNewDocumentDialog({
+	data,
+	onStart,
+	reviewPdf,
+}: {
+	data?: NewDocumentDialogData | undefined;
+	onStart: () => void;
+	reviewPdf: (file: File) => void;
+}) {
 	const lettersEnabled = usePersonalToolAvailable("coverLetters");
 	const navigate = useNavigate();
 	const markNew = useNewDocumentsStore((state) => state.markNew);
@@ -192,7 +205,7 @@ function LegacyNewDocumentDialog({ data, onStart }: { data?: NewDocumentDialogDa
 		void navigate({ to: "/builder/letter/$coverLetterId", params: { coverLetterId } });
 	};
 
-	const { importFile, cancel, refreshDocuments } = useResumeImport(setStep, openLetter, data?.applicationId);
+	const { importFile, cancel, refreshDocuments } = useResumeImport(setStep, openLetter, reviewPdf, data?.applicationId);
 
 	// A file dropped on the page starts importing as soon as the dialog opens.
 	const dropped = useRef(data?.file);
@@ -811,9 +824,14 @@ function CopyForApplication({ initialSourceId, initialJobId, onBack, onCreated }
 
 export function NewDocumentDialog({ data }: { data?: NewDocumentDialogData | undefined }) {
 	const [start, setStart] = useState(false);
+	const [pdf, setPdf] = useState<File>();
 	return data?.step === "copy" && !start ? (
 		<LegacyNewDocumentDialog
 			onStart={() => setStart(true)}
+			reviewPdf={(file) => {
+				setPdf(file);
+				setStart(true);
+			}}
 			data={{
 				step: "copy",
 				...(data.sourceResumeId ? { sourceResumeId: data.sourceResumeId } : {}),
@@ -821,6 +839,6 @@ export function NewDocumentDialog({ data }: { data?: NewDocumentDialogData | und
 			}}
 		/>
 	) : (
-		<StartCvDialog data={data} />
+		<StartCvDialog data={pdf ? { ...data, file: pdf } : data} />
 	);
 }

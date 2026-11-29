@@ -1,9 +1,11 @@
+import type { UiLocale } from "@reactive-resume/utils/locale";
 import z from "zod";
+import { cvIntentCallback, readCvIntentCallback } from "@/features/documents/cv-intent";
 
 // oxlint-disable-next-line no-control-regex -- Reject URL parser whitespace and control-character normalization.
 const unsafeCallbackCharacters = /[\\\u0000-\u0020\u007f]/;
 
-function safeCallbackURL(value: unknown): string | undefined {
+export function safeCallbackURL(value: unknown, locale?: UiLocale): string | undefined {
 	if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//")) return;
 	if (unsafeCallbackCharacters.test(value)) return;
 
@@ -12,22 +14,43 @@ function safeCallbackURL(value: unknown): string | undefined {
 		if (pathname.startsWith("//") || unsafeCallbackCharacters.test(pathname)) return;
 		const url = new URL(value, "https://callback.invalid");
 		if (url.origin !== "https://callback.invalid") return;
+		if (url.searchParams.has("cvIntent") && (url.pathname === "/dashboard" || url.pathname === "/dashboard/")) {
+			const choice = readCvIntentCallback(url);
+			return choice ? cvIntentCallback(choice.intent, locale ?? choice.locale) : undefined;
+		}
 		return value;
 	} catch {
 		return;
 	}
 }
 
-export function verificationCallback(email: string, callbackURL: unknown) {
-	const search = new URLSearchParams({ email, done: "true" });
-	const callback = safeCallbackURL(callbackURL);
+export function cvIntentCallbackLocale(value: unknown) {
+	const callback = safeCallbackURL(value);
+	return callback ? readCvIntentCallback(new URL(callback, "https://callback.invalid"))?.locale : undefined;
+}
+
+export function verificationCallback(email: string, callbackURL: unknown, locale: UiLocale) {
+	const search = new URLSearchParams({ email, done: "true", locale });
+	const callback = safeCallbackURL(callbackURL, locale);
 	if (callback) search.set("callbackURL", callback);
 	return `/auth/verify-email?${search}`;
 }
 
+export function getGoogleSignInOptions(value: unknown) {
+	const callbackURL = safeCallbackURL(value) ?? "/dashboard";
+	const locale = cvIntentCallbackLocale(callbackURL);
+	return {
+		callbackURL,
+		...(locale ? { errorCallbackURL: `/auth/error?${new URLSearchParams({ callbackURL, locale })}` } : {}),
+	};
+}
+
 export const authSearchSchema = z.object({
 	reason: z.enum(["sessionExpired", "passwordChanged", "verificationExpired"]).optional().catch(undefined),
-	callbackURL: z.unknown().transform(safeCallbackURL).optional(),
+	callbackURL: z
+		.unknown()
+		.transform((value) => safeCallbackURL(value))
+		.optional(),
 	reauthenticate: z.boolean().optional().catch(undefined),
 });
 

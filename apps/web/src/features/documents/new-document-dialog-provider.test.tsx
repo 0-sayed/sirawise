@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
@@ -38,6 +38,7 @@ vi.mock("@/libs/orpc/client", () => ({
 
 import { NewDocumentDialog } from "./new-document-dialog";
 import { useDialogStore } from "@/dialogs/store";
+import { getUiLocaleMessages } from "@/libs/locale";
 
 let queryClient: QueryClient;
 beforeEach(() => {
@@ -57,6 +58,7 @@ beforeEach(() => {
 			sourceLineIds: [`1:${index}`],
 		})),
 		partial: false,
+		quality: { tier: "accept", pages: [], reasons: [] },
 		pages: [{ page: 1, text: lines.join("\n") }],
 	});
 });
@@ -64,12 +66,12 @@ afterEach(() => {
 	cleanup();
 	queryClient.clear();
 });
-function mount(file: File) {
+function mount(file: File, applicationId?: string) {
 	return render(
 		<I18nProvider i18n={i18n}>
 			<QueryClientProvider client={queryClient}>
 				<Dialog open>
-					<NewDocumentDialog data={{ file }} />
+					<NewDocumentDialog data={{ file, ...(applicationId ? { applicationId } : {}) }} />
 				</Dialog>
 			</QueryClientProvider>
 		</I18nProvider>,
@@ -78,16 +80,23 @@ function mount(file: File) {
 
 it("reads PDF natively and hands off to the review route without server persistence or a provider", async () => {
 	const file = new File(["%PDF-test"], "resume.pdf", { type: "application/pdf" });
-	mount(file);
+	mount(file, "application-1");
+	const continueButton = await screen.findByRole("button", { name: "Continue to review" });
+	expect(api.saveDraft).not.toHaveBeenCalled();
+	expect(api.navigate).not.toHaveBeenCalled();
+	fireEvent.click(continueButton);
+
 	await waitFor(() =>
 		expect(api.navigate).toHaveBeenCalledWith({
 			to: "/dashboard/import/$flowId",
 			params: { flowId: expect.any(String) },
+			search: { locale: "en-US" },
 		}),
 	);
 	expect(api.saveDraft).toHaveBeenCalledWith(
 		expect.objectContaining({
 			ownerId: "owner",
+			applicationId: "application-1",
 			file,
 			state: expect.objectContaining({
 				data: expect.objectContaining({ basics: expect.objectContaining({ name: "Alex Morgan" }) }),
@@ -110,4 +119,25 @@ it("keeps Word unavailable without a provider lookup or model call", async () =>
 	expect(api.parseDocx).not.toHaveBeenCalled();
 	expect(api.extractPdfText).not.toHaveBeenCalled();
 	expect(api.importResume).not.toHaveBeenCalled();
+});
+
+it.each([
+	["en-US", "This PDF is a scan", "Choose a file", "Write from scratch"],
+	["ar-SA", "ملف PDF هذا ممسوح ضوئيًا", "اختر ملفًا", "الكتابة من الصفر"],
+] as const)("shows translated scan recovery actions in %s", async (locale, message, chooseFile, write) => {
+	i18n.loadAndActivate(await getUiLocaleMessages(locale));
+	api.extractPdfText.mockResolvedValue({
+		lines: [],
+		paragraphUnits: [],
+		partial: false,
+		quality: { tier: "reject", pages: [], reasons: [{ code: "scan", page: 1 }] },
+		pages: [],
+	});
+	mount(new File(["%PDF-test"], "scan.pdf", { type: "application/pdf" }));
+	const description = await screen.findByText(new RegExp(message, "u"));
+	const alert = description.closest<HTMLElement>('[data-slot="alert"]');
+	if (!alert) throw new Error("Missing scan recovery notice");
+	expect(within(alert).getByRole("button", { name: chooseFile })).toBeEnabled();
+	expect(within(alert).getByRole("button", { name: write })).toBeEnabled();
+	expect(api.navigate).not.toHaveBeenCalled();
 });

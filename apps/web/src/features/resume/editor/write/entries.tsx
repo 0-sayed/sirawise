@@ -63,18 +63,19 @@ function Text({
 
 function Dates({ entry, write, page, single }: FieldSetProps & { single?: boolean }) {
 	return (
-		<DatesField
-			className="col-span-full"
-			dates={valuesOf(entry).dates ?? EMPTY_RESUME_DATES}
-			single={single}
-			locale={page.locale}
-			format={page.dateFormat}
-			onChange={(dates) =>
-				write("dates", (target) => {
-					target.dates = dates;
-				})
-			}
-		/>
+		<div className="col-span-full" data-entry-field="dates">
+			<DatesField
+				dates={valuesOf(entry).dates ?? EMPTY_RESUME_DATES}
+				single={single}
+				locale={page.locale}
+				format={page.dateFormat}
+				onChange={(dates) =>
+					write("dates", (target) => {
+						target.dates = dates;
+					})
+				}
+			/>
+		</div>
 	);
 }
 
@@ -99,7 +100,7 @@ function Description({
 	label,
 }: FieldSetProps & { field?: string; label?: string }) {
 	return (
-		<div className="col-span-full grid gap-1.5">
+		<div className="col-span-full grid gap-1.5" data-entry-field={field}>
 			<span className="text-[13px] leading-4 font-medium">{label ?? t`Description`}</span>
 			<RichTextEditor
 				label={label ?? t`Description`}

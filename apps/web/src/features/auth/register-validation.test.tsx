@@ -5,19 +5,33 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { ForgotPasswordPage } from "./pages/forgot-password";
 import { RegisterPage } from "./pages/register";
-const state = vi.hoisted(() => ({ signup: vi.fn(), reset: vi.fn() }));
+const state = vi.hoisted(() => ({
+	signup: vi.fn(),
+	reset: vi.fn(),
+	navigate: vi.fn(),
+	locale: "en-US",
+	google: false,
+}));
 vi.mock("@/libs/auth/client", () => ({
 	authClient: { requestPasswordReset: state.reset, signUp: { email: state.signup } },
 }));
 vi.mock("@tanstack/react-router", () => ({
 	useSearch: () => ({}),
-	useNavigate: () => vi.fn(),
-	Link: ({ children }: { children: React.ReactNode }) => <a href="/auth/login">{children}</a>,
+	useNavigate: () => state.navigate,
+	useRouter: () => ({}),
+	Link: ({ children, to }: { children: React.ReactNode; to: string }) => <a href={to}>{children}</a>,
 }));
-vi.mock("@/features/locale/provider", () => ({ useUiLocale: () => ({ locale: "en-US" }) }));
-vi.mock("./components/social-auth", () => ({ SocialAuth: () => null }));
+vi.mock("@tanstack/react-query", () => ({
+	useQuery: () => ({ data: { google: state.google ? "Google" : undefined } }),
+	useQueryClient: () => ({}),
+}));
+vi.mock("@/libs/orpc/client", () => ({ orpc: { auth: { providers: { list: { queryOptions: () => ({}) } } } } }));
+vi.mock("@/libs/root-context", () => ({ sessionQueryKey: [] }));
+vi.mock("@/features/locale/provider", () => ({ useUiLocale: () => ({ locale: state.locale }) }));
 afterEach(() => {
 	cleanup();
+	state.google = false;
+	state.locale = "en-US";
 	vi.clearAllMocks();
 	vi.restoreAllMocks();
 });
@@ -26,7 +40,7 @@ function element(container: HTMLElement, selector: string) {
 	if (!found) throw new Error("Missing form element");
 	return found;
 }
-function setup(email = "valid@example.com") {
+function setup(email = "valid@example.com", consent = true) {
 	// Native constraint validation belongs to the browser; exercise the submit handler here.
 	vi.spyOn(HTMLFormElement.prototype, "checkValidity").mockReturnValue(true);
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
@@ -35,11 +49,65 @@ function setup(email = "valid@example.com") {
 			<RegisterPage disableEmailAuth={false} />
 		</I18nProvider>,
 	);
-	for (const [name, value] of Object.entries({ name: "Test", username: "testuser", email, password: "valid-password" }))
+	for (const [name, value] of Object.entries({ email, password: "valid-password" }))
 		fireEvent.change(element(view.container, `[name="${name}"]`), { target: { value } });
-	fireEvent.click(screen.getByRole("checkbox"));
+	if (consent) fireEvent.click(element(view.container, 'input[name="consent"]'));
 	return view;
 }
+
+it("offers Google before email signup and links to the terms", () => {
+	state.google = true;
+	const view = setup();
+	const google = screen.getByRole("button", { name: "Continue with Google" });
+	const form = element(view.container, "form");
+	expect(google.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	expect(screen.getByRole("link", { name: "Read the terms of use and privacy policy" })).toHaveAttribute(
+		"href",
+		"/privacy-and-terms",
+	);
+});
+
+it("requires terms before making an email signup request", () => {
+	const view = setup(undefined, false);
+	expect(screen.queryByRole("button", { name: "Continue with Google" })).toBeNull();
+	fireEvent.submit(element(view.container, "form"));
+	expect(state.signup).not.toHaveBeenCalled();
+});
+
+it("submits only email credentials and a neutral account label, once while pending", () => {
+	state.signup.mockReturnValue(new Promise(() => {}));
+	const view = setup();
+	expect(view.container.querySelector('input[name="username"], input[name="name"]')).toBeNull();
+	const form = element(view.container, "form");
+	fireEvent.submit(form);
+	fireEvent.submit(form);
+	expect(state.signup).toHaveBeenCalledTimes(1);
+	expect(state.signup.mock.calls[0]?.[0]).toEqual({
+		email: "valid@example.com",
+		password: "valid-password",
+		name: "CV user",
+		uiLocale: "en-US",
+		callbackURL: expect.any(String),
+	});
+});
+
+it.each(["ar-SA", "en-US"])("carries %s from signup into the pending screen and email link", async (locale) => {
+	state.locale = locale;
+	state.signup.mockResolvedValue({ error: null });
+	const view = setup();
+	fireEvent.submit(element(view.container, "form"));
+
+	await waitFor(() =>
+		expect(state.navigate).toHaveBeenCalledWith({
+			to: "/auth/verify-email",
+			search: { email: "valid@example.com", locale },
+			replace: true,
+		}),
+	);
+	const callback = new URL(state.signup.mock.calls[0]?.[0]?.callbackURL, "https://example.test");
+	expect(callback.pathname).toBe("/auth/verify-email");
+	expect(callback.searchParams.get("locale")).toBe(locale);
+});
 it("blocks an email the server rejects before sending sign-up", async () => {
 	const view = setup("a@a.a");
 	fireEvent.submit(element(view.container, "form"));
@@ -50,8 +118,6 @@ it("blocks an email the server rejects before sending sign-up", async () => {
 it.each([
 	["INVALID_EMAIL", "email"],
 	["USER_ALREADY_EXISTS", "email"],
-	["USERNAME_IS_ALREADY_TAKEN", "username"],
-	["USERNAME_IS_INVALID", "username"],
 	["PASSWORD_TOO_SHORT", "password"],
 	["PASSWORD_TOO_LONG", "password"],
 ])("marks the correct field for %s", async (code, field) => {

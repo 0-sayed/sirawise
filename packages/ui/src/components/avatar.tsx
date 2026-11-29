@@ -8,7 +8,7 @@ function Avatar({
 	shape = "circle",
 	...props
 }: AvatarPrimitive.Root.Props & {
-	size?: "default" | "sm" | "lg" | "sidebar" | "profile" | "preview";
+	size?: "default" | "sm" | "lg" | "account" | "profile" | "preview";
 	shape?: "circle" | "square";
 }) {
 	return (
@@ -17,7 +17,7 @@ function Avatar({
 			data-size={size}
 			data-shape={shape}
 			className={cn(
-				"group/avatar relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-line after:mix-blend-darken data-[shape=square]:rounded-md data-[shape=square]:after:rounded-md data-[size=lg]:size-10 data-[size=preview]:size-18 data-[size=profile]:size-12 data-[size=sidebar]:size-9 data-[size=sm]:size-7 dark:after:mix-blend-lighten",
+				"group/avatar relative flex size-8 shrink-0 rounded-full select-none after:absolute after:inset-0 after:rounded-full after:border after:border-line after:mix-blend-darken data-[shape=square]:rounded-md data-[shape=square]:after:rounded-md data-[size=account]:size-9 data-[size=lg]:size-10 data-[size=preview]:size-18 data-[size=profile]:size-12 data-[size=sm]:size-7 dark:after:mix-blend-lighten",
 				className,
 			)}
 			{...props}
@@ -91,7 +91,7 @@ function AvatarFallback({ className, ...props }: AvatarPrimitive.Fallback.Props)
 		<AvatarPrimitive.Fallback
 			data-slot="avatar-fallback"
 			className={cn(
-				"flex size-full items-center justify-center rounded-full bg-sunken type-metadata font-semibold whitespace-nowrap text-ink-2 group-data-[shape=square]/avatar:rounded-md group-data-[size=sidebar]/avatar:p-1",
+				"flex size-full items-center justify-center rounded-full bg-sunken type-metadata font-semibold whitespace-nowrap text-ink-2 group-data-[shape=square]/avatar:rounded-md group-data-[size=account]/avatar:p-1",
 				className,
 			)}
 			{...props}

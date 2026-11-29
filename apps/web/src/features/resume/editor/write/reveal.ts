@@ -30,7 +30,7 @@ export function selectionFromPanelElement(element: Element): EditorSelection | n
  * collapsed) and scrolls it 60px from the top of the panel (re-aimed once the panels have finished opening and
  * closing), instantly with reduced motion.
  */
-export function revealSelectionInPanel(selection: EditorSelection) {
+export function revealSelectionInPanel(selection: EditorSelection, { focus = false } = {}) {
 	const editor = useEditorStore.getState();
 	editor.select(selection);
 	if (selection.kind === "header") editor.setBasicsOpen(true);
@@ -39,14 +39,18 @@ export function revealSelectionInPanel(selection: EditorSelection) {
 		editor.setSectionOpen(selection.sectionId, true);
 	}
 
-	const scroll = () => {
+	const getTarget = () => {
 		const section = document.getElementById(
 			selection.kind === "header" ? "sidebar-basics" : `sidebar-${selection.sectionId}`,
 		);
 		const entry = selection.kind === "item" ? document.getElementById(entryElementId(selection.itemId)) : null;
-		(entry ?? section)?.scrollIntoView({ block: "start", behavior: getScrollBehavior() });
+		return entry ?? section;
 	};
-	requestAnimationFrame(scroll);
+	const scroll = () => getTarget()?.scrollIntoView({ block: "start", behavior: getScrollBehavior() });
+	requestAnimationFrame(() => {
+		if (focus) getTarget()?.querySelector<HTMLElement>("button[aria-expanded]")?.focus({ preventScroll: true });
+		scroll();
+	});
 	// Opening the target and folding Basics or another entry away animate for D2, moving the target while the first
 	// scroll is under way; aim again once they've settled (a smooth scroll retargets from where it is).
 	window.setTimeout(scroll, D2 * 1000);

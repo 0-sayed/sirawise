@@ -9,7 +9,7 @@ import { oauthProvider } from "@better-auth/oauth-provider";
 import { passkey } from "@better-auth/passkey";
 import { compare, hash } from "bcryptjs";
 import { APIError, betterAuth } from "better-auth";
-import { createAuthMiddleware } from "better-auth/api";
+import { createAuthEndpoint, createAuthMiddleware } from "better-auth/api";
 import { anonymous, jwt, openAPI } from "better-auth/plugins";
 import { genericOAuth } from "better-auth/plugins/generic-oauth";
 import { twoFactor } from "better-auth/plugins/two-factor";
@@ -36,7 +36,7 @@ import { generateId, toUsername } from "@reactive-resume/utils/string";
 import { timezoneSchema } from "@reactive-resume/utils/timezone";
 import { isAllowedOAuthRedirectUri } from "@reactive-resume/utils/url-security.node";
 import { verifyProofPasskey } from "./account-proof-ceremony";
-import { createGithubProfileMapper, createProfileMapper } from "./oauth-profile";
+import { createEmailSignupUsername, createGithubProfileMapper, createProfileMapper } from "./oauth-profile";
 import { authRateLimitStorage } from "./rate-limit";
 import { getTrustedOrigins } from "./trusted-origins";
 
@@ -225,6 +225,16 @@ const getAuthConfig = () => {
 		hooks: {
 			before: createAuthMiddleware(async (ctx) => {
 				if (
+					ctx.path === "/sign-up/email" &&
+					typeof ctx.body?.email === "string" &&
+					ctx.body.username === undefined &&
+					ctx.body.displayUsername === undefined
+				) {
+					const username = createEmailSignupUsername(ctx.body.email);
+					ctx.body.username = username;
+					ctx.body.displayUsername = username;
+				}
+				if (
 					ctx.path === "/update-user" &&
 					(ctx.body?.email !== undefined || (ctx.body?.image !== undefined && !accountUser.getStore()))
 				)
@@ -387,6 +397,11 @@ const getAuthConfig = () => {
 		},
 
 		user: {
+			validateUserInfo: ({ source }) => {
+				if (source.oauth?.providerId === "google" && source.oauth.profile?.email_verified !== true) {
+					return { error: "google_email_not_verified" };
+				}
+			},
 			changeEmail: {
 				enabled: true,
 				sendChangeEmailConfirmation: async ({ user, newEmail, url }) => {
@@ -409,7 +424,7 @@ const getAuthConfig = () => {
 				uiLocale: { type: "string", required: false, validator: { input: uiLocaleSchema } },
 				username: {
 					type: "string",
-					required: true,
+					required: false,
 				},
 				timezone: {
 					type: "string",
@@ -429,6 +444,7 @@ const getAuthConfig = () => {
 		account: {
 			accountLinking: {
 				enabled: true,
+				requireLocalEmailVerified: true,
 				trustedProviders: ["google", "github", "linkedin"],
 			},
 		},
@@ -587,6 +603,14 @@ export const auth: Auth = new Proxy({} as Auth, {
 		return Reflect.get(instance, property, instance);
 	},
 });
+
+export async function withAuthEndpointContext<T>(
+	operation: (context: Awaited<Auth["$context"]>) => Promise<T>,
+): Promise<T> {
+	const context = await auth.$context;
+	const endpoint = createAuthEndpoint({ method: "POST" }, () => operation(context));
+	return endpoint({ context });
+}
 
 type ProfileUpdate = { name?: string; username?: string; image?: string | null; timezone?: string };
 
