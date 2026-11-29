@@ -154,7 +154,7 @@ export function pdfImportText(raw: RawExtraction) {
 	const logical: PdfLogicalLine[] = doc.lines.flatMap(({ logical, spans }) => {
 		if (!logical) return [];
 		if (logical.role === "heading") section = knownHeading(logical.text);
-		if (section !== "experience") return [logical];
+		if (section !== "experience" || logical.role === "list-item" || /[.!?…؛؟]$/u.test(logical.text)) return [logical];
 		const cells = logical.text.split(/\s{2,}/u);
 		const [first, second] = cells;
 		if (

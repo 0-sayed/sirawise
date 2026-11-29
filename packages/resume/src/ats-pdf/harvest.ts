@@ -386,7 +386,6 @@ export async function harvestPdfDocument(document: PdfDocumentLike, options: Har
 			}
 			const state: PageCoverage = { pageNumber, text: "complete", annotations: "complete", operators: "skipped" };
 			coverage.push(state);
-			let retained = false;
 			try {
 				const box = pageBox(page);
 
@@ -442,9 +441,8 @@ export async function harvestPdfDocument(document: PdfDocumentLike, options: Har
 				};
 				pages.push(raw);
 				pending.push({ page, raw, state });
-				retained = true;
 			} finally {
-				if (!retained) page.cleanup?.();
+				page.cleanup?.();
 			}
 		}
 
@@ -506,11 +504,17 @@ export async function harvestPdfDocument(document: PdfDocumentLike, options: Har
 			}
 			const result = extractGlyphClusters(operators, fonts, pageNumber, { deadline });
 			const oblique = result.clusters.some((glyph) => glyphBaselineDirection(glyph) === "oblique");
+			const unmapped = /[\p{Co}\p{Cs}\uFFFD]/u;
 			if (result.incomplete) raw.glyphFallback = "glyph-limit";
 			else if (oblique && raw.items.some((item) => item.str.trim())) {
 				raw.glyphFallback = "glyph-geometry";
 				state.text = "partial";
-			} else if (!result.clusters.length && raw.items.some((item) => item.str.trim()))
+			} else if (
+				raw.items.some(({ str }) => /[\p{L}\p{Nd}]/u.test(str)) &&
+				(!result.clusters.length ||
+					(result.clusters.some(({ text }) => unmapped.test(text)) &&
+						raw.items.every(({ str }) => !unmapped.test(str))))
+			)
 				raw.glyphFallback = "glyph-unavailable";
 			else {
 				raw.glyphs = result.clusters;

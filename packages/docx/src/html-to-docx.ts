@@ -33,7 +33,7 @@ function authoredDirection(element: HTMLElement): Direction | undefined {
 	for (let node: HTMLElement | null = element; node; node = node.parentNode) {
 		const direction = node.getAttribute("dir") ?? styleProperty(node, "direction");
 		if (direction === "rtl" || direction === "ltr") return direction;
-		if (direction === "auto") break;
+		if (direction === "auto") return firstStrongDirection(node.textContent);
 	}
 }
 

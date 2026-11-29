@@ -190,7 +190,7 @@ function parseEndpoint(raw: string, { months, present }: Tokens, allowAnyYear = 
 		return read(endpoint(year, first) ?? endpoint(year, second), "day");
 	}
 
-	const spaced = value.replace(/^(\p{Script=Arabic}+)(?=\d{4}$)/u, "$1 ");
+	const spaced = value.replace(/^(\p{Script=Arabic}+(?: \p{Script=Arabic}+)?)(?=\d{4}$)/u, "$1 ");
 	const named = /^(\p{L}+(?: \p{L}+)?\.?)\s+(\d{1,2},?\s+)?(\d{4})$/u.exec(spaced);
 	if (named?.[1] && named[3]) {
 		const token = normalizeToken(named[1]);

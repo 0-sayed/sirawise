@@ -447,7 +447,7 @@ function groupEntries(
 			current = null;
 		}
 		const job = experience && pdf ? readArabicJobBullet(line, locale) : undefined;
-		if (job && !current?.headerParts.includes(job.headerParts[0] ?? "")) {
+		if (job && !job.headerParts.every((part) => current?.headerParts.includes(part))) {
 			if (current) entries.push(current);
 			current = job;
 			continue;

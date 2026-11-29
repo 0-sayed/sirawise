@@ -7,6 +7,10 @@ if (process.env.DOCX_QUALIFICATION === "1") await import("./docx.qualification")
 const email = "test.person@example.test";
 const expected = [email, "+966 (50) 123-4567", "Company", "First role — 2020 / 2021", "Second role — 2022 / 2023"];
 
+it("compares PDF text without reader-inserted bidirectional controls", () => {
+	expect(comparison.compareWordPdfText("\u202bمهندس برمجيات\u202c", ["مهندس برمجيات"])).toBe(true);
+});
+
 it.each(
 	[
 		expected.slice(1),

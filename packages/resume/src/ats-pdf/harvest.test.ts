@@ -286,6 +286,21 @@ it("keeps readable Forme text on glyph timeout and shares the operator request",
 	expect(raw.coverage?.pages[0]?.text).toBe("partial");
 });
 
+it("keeps readable text when the glyph layer has an unmapped character", async () => {
+	const page = makePage(1, {
+		fontObject: { name: "Example", fontMatrix: [0.001, 0, 0, 0.001, 0, 0] },
+		operatorList: {
+			fnArray: [PDF_OPS.beginText, PDF_OPS.setFont, PDF_OPS.setTextMatrix, PDF_OPS.showText, PDF_OPS.endText],
+			argsArray: [[], ["g_d0_f1", 10], [1, 0, 0, 1, 56, 780], [[{ unicode: "\uFFFD", width: 550 }]], []],
+		},
+	});
+
+	const raw = await harvestPdfDocument(makeDocument([page]), { file: FILE });
+	expect(raw.pages[0]?.items[0]?.str).toBe("Ada Lovelace");
+	expect(raw.pages[0]?.glyphs).toBeUndefined();
+	expect(raw.pages[0]?.glyphFallback).toBe("glyph-unavailable");
+});
+
 it("retains all item pages and stops requesting operators after a timeout", async () => {
 	const first = makePage(1, { operatorDelayMs: 50 });
 	const second = makePage(2);

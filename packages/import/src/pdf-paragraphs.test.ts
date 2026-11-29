@@ -311,6 +311,32 @@ it("starts a dated project when its name and range share a positioned row", () =
 		]),
 	);
 	expect(data.sections.projects.items.map(({ name }) => name)).toEqual(["Dark Factory", "Hena Wadeena"]);
+	expect(data.sections.projects.items[1]?.period).toBe("Mar 2026 – Apr 2026");
+});
+
+it("keeps a body-font sentence with a separated year inside its project", () => {
+	const data = parsePdfResume(
+		assemblePdfParagraphs([
+			line("Projects", 0, { role: "heading" }),
+			line("Review automation", 22, { fontRef: "bold" }),
+			line("Built a system for review automation.", 38, { fontRef: "regular" }),
+			line("Completed the review program  2024", 54, { fontRef: "regular" }),
+			line("Trained staff on the new system.", 70, { fontRef: "regular" }),
+		]),
+	);
+	expect(data.sections.projects.items.map(({ name }) => name)).toEqual(["Review automation"]);
+});
+
+it("keeps distinct dated roles at the same employer", () => {
+	const data = parsePdfResume(
+		assemblePdfParagraphs([
+			line("الخبرة العملية", 0, { role: "heading", direction: "rtl" }),
+			line("• عملت مهندس برمجيات في شركة المثال منذ 2020-01-01", 22, { role: "list-item", direction: "rtl" }),
+			line("• أعمل مهندس أول في شركة المثال منذ 2024-01-01", 40, { role: "list-item", direction: "rtl" }),
+		]),
+		{ locale: "ar-SA" },
+	);
+	expect(data.sections.experience.items.map(({ position }) => position)).toEqual(["مهندس برمجيات", "مهندس أول"]);
 });
 
 it.each([

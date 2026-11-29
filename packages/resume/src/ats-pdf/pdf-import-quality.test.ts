@@ -1,7 +1,15 @@
 import type { RawExtraction, RawPage } from "./types";
 import { describe, expect, it } from "vite-plus/test";
+import { importLineDefects } from "./analyze/text-quality";
 import { assessPdfImport } from "./coverage";
 import { buildExtractedDocument } from "./extract";
+
+it.each(["Experiencedwithandmanagement", "والتِيالعمـلوالمهاراتوالمعلومات"])(
+	"detects an unbroken text run in %s",
+	(word) => {
+		expect(importLineDefects(word).runOn).toBe(true);
+	},
+);
 
 function page(text: string, imageAreaRatio = 0): RawPage {
 	return {

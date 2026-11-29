@@ -59,10 +59,11 @@ export function importLineDefects(text: string) {
 	const runOn = words.some((word) => {
 		if (/[@/:]/u.test(word)) return false;
 		// Only penalize long runs with multiple common words. Length alone also matches rare names.
-		if (/^\p{Script=Arabic}{24,}$/u.test(word))
-			return (word.match(/(?:والتي|وذلك|العمل|والمهارات|المعلومات|الخبرة)/gu)?.length ?? 0) >= 3;
-		if (!/^[a-z]{25,}$/u.test(word)) return false;
-		return (word.match(/(?:the|with|and|from|working|experience|developed|management)/gu)?.length ?? 0) >= 3;
+		const normalized = word.replace(/[\p{M}\u0640]/gu, "").toLowerCase();
+		if (/^\p{Script=Arabic}{24,}$/u.test(normalized))
+			return (normalized.match(/(?:والتي|وذلك|العمل|والمهارات|المعلومات|الخبرة)/gu)?.length ?? 0) >= 3;
+		if (!/^[a-z]{25,}$/u.test(normalized)) return false;
+		return (normalized.match(/(?:the|with|and|from|working|experience|developed|management)/gu)?.length ?? 0) >= 3;
 	});
 	return { unmapped, invalidControls, detachedMark, runOn };
 }

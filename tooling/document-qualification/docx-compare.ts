@@ -13,5 +13,5 @@ export function compareWordParagraphs(actual: readonly string[], source: readonl
 }
 
 export function compareWordPdfText(actual: string, source: readonly string[]): boolean {
-	return compareWordParagraphs([actual], [source.join(" ")]);
+	return compareWordParagraphs([actual.replace(/[\u202a-\u202e\u2066-\u2069]/gu, "")], [source.join(" ")]);
 }
