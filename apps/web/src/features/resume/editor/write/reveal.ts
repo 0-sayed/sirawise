@@ -48,7 +48,13 @@ export function revealSelectionInPanel(selection: EditorSelection, { focus = fal
 	};
 	const scroll = () => getTarget()?.scrollIntoView({ block: "start", behavior: getScrollBehavior() });
 	requestAnimationFrame(() => {
-		if (focus) getTarget()?.querySelector<HTMLElement>("button[aria-expanded]")?.focus({ preventScroll: true });
+		if (focus) {
+			const target = getTarget();
+			const name =
+				selection.kind === "header" ? target?.querySelector<HTMLInputElement>('input[autocomplete="name"]') : null;
+			const control = name?.value === "" ? name : target?.querySelector<HTMLElement>("button[aria-expanded]");
+			control?.focus({ preventScroll: true });
+		}
 		scroll();
 	});
 	// Opening the target and folding Basics or another entry away animate for D2, moving the target while the first

@@ -257,7 +257,7 @@
 		{
 			"key": "onboarding.import.pageLimit",
 			"context": {
-				"surfaces": ["import-error"],
+				"surfaces": ["screens:S06"],
 				"audience": "Candidate / account owner",
 				"translatorNotes": ["The limit is the number of leading PDF pages read. Keep the digits Latin."]
 			},

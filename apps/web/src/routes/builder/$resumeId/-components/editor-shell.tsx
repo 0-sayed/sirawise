@@ -146,13 +146,13 @@ function EditorBody({
 	const recovery = useResumeStore((state) => !!state.recoveryDraft || state.saveStatus === "conflict");
 	const exportOpen = useEditorStore((state) => state.shareTab !== null);
 	const expanded = mode === "check" && !recovery && !exportOpen;
-	const requestedView = useEditorStore((state) => state.mobileView) ?? mode;
-	const view = recovery ? "write" : requestedView;
 	const phone = layout === "mobile";
+	const requestedView = useEditorStore((state) => (phone ? state.mobileView : null)) ?? mode;
+	const view = recovery ? "write" : requestedView;
 	const exportPreview = useEditorStore((state) => state.exportHistorySession?.previewing ?? false);
 	const pageVisible = exportPreview || !phone || view === "page" || view === "design";
 	const drawerOpen = useEditorStore((state) => state.drawerOpen);
-	const finish = () => selectEditorView("check", onModeChange);
+	const finish = () => (phone ? selectEditorView("check", onModeChange) : onModeChange("check"));
 	const setPreviewPaused = usePreviewPausedStore((state) => state.setPaused);
 	useEffect(() => {
 		if (!exportPreview) return;

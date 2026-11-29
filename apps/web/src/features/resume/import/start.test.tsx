@@ -110,6 +110,16 @@ it("suggests Arabic from the extracted text and saves the user's later English s
 	);
 });
 
+it("keeps the language selected before choosing the first PDF", async () => {
+	const upload = renderImport();
+	fireEvent.click(screen.getByRole("radio", { name: "English" }));
+	mockExtraction(arabicCvText);
+	upload("arabic.pdf");
+
+	await screen.findByRole("button", { name: "Continue to review" });
+	expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+});
+
 it("keeps a choice made during extraction and detects again for a replacement file", async () => {
 	const upload = renderImport();
 	const firstRead = deferredRead();

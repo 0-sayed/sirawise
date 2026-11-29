@@ -57,11 +57,11 @@ export const sanitizeFileName = (value: string) => value.replace(UNSAFE_FILE_NAM
 
 /** Normalize a PDF stem while preserving letters and legitimate joining characters. */
 export function normalizePdfFileNameStem(value: string, fallback: string): string {
-	return normalizeExportFileNameStem(value, fallback, "pdf");
+	return normalizeExportFileNameStem(value, fallback);
 }
 
-export function normalizeExportFileNameStem(value: string, fallback: string, format: "pdf" | "docx"): string {
-	const suffix = format === "pdf" ? /(?:\.pdf[. ]*)+$/i : /(?:\.docx[. ]*)+$/i;
+export function normalizeExportFileNameStem(value: string, fallback: string): string {
+	const suffix = /(?:\.(?:pdf|docx)[. ]*)+$/i;
 	const clean = (text: string) =>
 		sanitizeFileName(
 			Array.from(text)
@@ -262,7 +262,7 @@ export function useResumeExport(resume: ExportableResume | undefined, exportOpti
 		inFlight.current = true;
 		setExportState("generating");
 		try {
-			const name = normalizeExportFileNameStem(getDefaultFileName(resume), "Resume", "docx");
+			const name = normalizeExportFileNameStem(getDefaultFileName(resume), "Resume");
 			await downloadWordExport(resume, `${name}.docx`);
 			setExportState("ready");
 		} catch (error) {

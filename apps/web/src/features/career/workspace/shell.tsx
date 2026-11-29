@@ -445,7 +445,7 @@ function WorkspaceHeader({ application, onAskCoach }: WorkspaceHeaderProps) {
 				</span>
 			}
 			actions={
-				<div className={cn("flex flex-wrap items-center gap-4", mobile && "col-span-full")}>
+				<div className="flex flex-wrap items-center gap-4">
 					{mobile && <CommandPaletteTrigger compact />}
 					{application.status !== "closed" && (
 						<div aria-hidden="true" className="hidden gap-1 lg:flex">

@@ -213,6 +213,7 @@ it("never reports ready after rendering or download handoff fails", async () => 
 
 it.each([
 	[" سيرة.PDF.pdf ", "Fallback", "سيرة"],
+	["CV.pdf.DOCX", "Fallback", "CV"],
 	["\u202eCV\u2069\u0000/", "Fallback", "CV"],
 	[" .pdf.pdf ", "Fallback", "Fallback"],
 	["Sara سارة\u200d-CV.pdf", "Fallback", "Sara سارة\u200d-CV"],

@@ -323,7 +323,7 @@ export function DownloadTab({ onReview }: { onReview: () => void }) {
 						: results.pdf.state === "stale"
 							? t`Review is out of date. PDF download is free.`
 							: t`Review has not run. PDF download is free.`;
-	const stem = normalizeExportFileNameStem(name, getDefaultFileName(resume), format);
+	const stem = normalizeExportFileNameStem(name, getDefaultFileName(resume));
 	const active = useRef(true);
 	const inFlight = useRef(false);
 	useEffect(() => {
@@ -334,7 +334,7 @@ export function DownloadTab({ onReview }: { onReview: () => void }) {
 	}, []);
 	const download = async (as: "pdf" | "docx") => {
 		if (inFlight.current || useResumeStore.getState().saveStatus === "conflict") return;
-		const nextStem = normalizeExportFileNameStem(stem, getDefaultFileName(resume), as);
+		const nextStem = normalizeExportFileNameStem(stem, getDefaultFileName(resume));
 		const fileName = `${nextStem}.${as}`;
 		setName(nextStem);
 		setFormat(as);

@@ -100,11 +100,7 @@ async function submitLogin({ value, callbackURL, locale, navigate, queryClient, 
 		toast.close(toastId);
 		if (isOAuthRedirect(result.data)) return;
 		if (result.data?.user && result.data.user.uiLocale !== locale) {
-			const { error } = await authClient.updateUser({ uiLocale: locale });
-			if (error) {
-				onError(error.code);
-				return;
-			}
+			await authClient.updateUser({ uiLocale: locale }).catch(() => undefined);
 		}
 		if (creation) {
 			const continuation = await authClient.oauth2.continue(creation);

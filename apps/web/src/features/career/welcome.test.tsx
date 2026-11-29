@@ -13,8 +13,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@tanstack/react-router", () => ({
-	Link: ({ children, search }: { children: React.ReactNode; search: Record<string, string> }) => (
-		<a href={`/dashboard?${new URLSearchParams(search)}`}>{children}</a>
+	Link: ({ children, search, to }: { children: React.ReactNode; search: Record<string, string>; to: string }) => (
+		<a href={`${to}?${new URLSearchParams(search)}`}>{children}</a>
 	),
 	useNavigate: () => mocks.navigate,
 	useRouteContext: () => ({ session: { user: { name: "Demo User" } } }),

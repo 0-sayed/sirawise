@@ -75,6 +75,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 		attempt.current = controller;
 		setBusy("creating");
 		setError(null);
+		setPdfError(null);
 		const celebrateCreated = prepareFirstCvCelebration(queryClient);
 		try {
 			const resumeId = await client.resume.create(
@@ -121,9 +122,9 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 		const controller = new AbortController();
 		attempt.current = controller;
 		setBusy("reading");
+		if (extractedCv) languageChosenManually.current = false;
 		setExtractedCv(null);
 		setLanguageDetected(false);
-		languageChosenManually.current = false;
 		setError(null);
 		setPdfError(null);
 		setInspectText(false);

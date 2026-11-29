@@ -58,7 +58,7 @@ vi.mock("./review", () => ({
 		onOpenExisting: (id: string) => void;
 	}) => (
 		<>
-			<p>{initial.basics.name}</p>
+			<p lang={initial.metadata.page.locale}>{initial.basics.name}</p>
 			<button onClick={() => onSaved("created-cv")}>Finish review</button>
 			<button onClick={onBack}>Cancel review</button>
 			<button onClick={() => void onCheckpoint(createReviewState(initial, mocks.flowId))}>Checkpoint</button>
@@ -117,6 +117,7 @@ it.each([
 	i18n.loadAndActivate({ locale, messages: {} });
 	if (mocks.draft) mocks.draft.initial.metadata.page.locale = documentLocale;
 	render(page());
+	expect(screen.getByText(mocks.draft?.initial.basics.name ?? "")).toHaveAttribute("lang", documentLocale);
 	fireEvent.click(screen.getByRole("button", { name: "Finish review" }));
 	await waitFor(() => {
 		expect(mocks.navigate).toHaveBeenCalledWith({

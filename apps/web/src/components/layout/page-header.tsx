@@ -127,7 +127,13 @@ export function PageHeader({
 					{description && <p className="type-body text-ink-2">{description}</p>}
 				</div>
 				{collectionState !== "empty" && actions && (
-					<div className={mobileTitleInShell ? "flex items-center gap-2 max-sm:w-full" : "flex items-center gap-2"}>
+					<div
+						className={cn(
+							"flex items-center gap-2",
+							mobileTitleInShell && "max-sm:w-full",
+							layout === "record" && "max-sm:col-span-full",
+						)}
+					>
 						{actions}
 					</div>
 				)}

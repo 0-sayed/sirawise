@@ -170,6 +170,18 @@ it.each([
 	);
 });
 
+it("opens the dashboard when sign-in succeeds and the locale update fails", async () => {
+	mocks.locale = "ar-SA";
+	mocks.callbackURL = "/dashboard";
+	mocks.email.mockResolvedValueOnce({ data: { user: { uiLocale: "en-US" } }, error: null });
+	mocks.updateUser.mockResolvedValueOnce({ error: { code: "FAILED_TO_UPDATE_USER" } });
+	const { container } = renderLogin();
+	submitLogin(container, "user@example.test");
+
+	await waitFor(() => expect(mocks.navigate).toHaveBeenCalled());
+	expect(mocks.queryClient.invalidateQueries).toHaveBeenCalled();
+});
+
 it.each(["TOO_MANY_REQUESTS", "INVALID_EMAIL"])(
 	"marks the reset email invalid only for an invalid-email response (%s)",
 	async (code) => {

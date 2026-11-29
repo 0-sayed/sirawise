@@ -134,7 +134,7 @@
 	--dashboard-form-width: 640px;
 	--dashboard-settings-width: 720px;
 	--header-search-width: calc(var(--space-32) * 20);
-	--header-side-width: calc(var(--space-44) * 3 + var(--space-8) * 2);
+	--header-side-width: calc(var(--space-44) * 4 + var(--space-8) * 2);
 	/* Retain Reactive Resume's bounded dashboard board/skeleton scrolling contract. */
 	--dashboard-workspace-inset: 230px;
 	--sheet-share: 440px;
