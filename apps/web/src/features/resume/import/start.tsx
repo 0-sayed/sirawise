@@ -21,8 +21,9 @@ import {
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { RadioGroup, RadioGroupItem } from "@reactive-resume/ui/components/radio-group";
 import { Spinner } from "@reactive-resume/ui/components/spinner";
-import { detectImportKind, readResumeFile } from "./read-file";
-import { createReviewState, saveReviewDraft } from "./review-draft";
+import { detectCvLanguage } from "./detect-language";
+import { detectImportKind, PdfReadError, readResumeFile } from "./read-file";
+import { createReviewState, saveReviewDraft, type ReviewDraft } from "./review-draft";
 import { useDialogStore } from "@/dialogs/store";
 import { MAX_UPLOAD_BYTES } from "@/features/ats-checker/extract-client";
 import { BaseCvLimitNotice } from "@/features/documents/base-cv-limit";
@@ -33,18 +34,29 @@ import { getOrpcErrorMessage } from "@/libs/error-message";
 import { client, orpc } from "@/libs/orpc/client";
 
 type StartCvDialogProps = { data?: NewDocumentDialogData | undefined };
+type ExtractedCv = Pick<ReviewDraft, "file" | "initial" | "pages" | "partial" | "flaggedPages" | "issues">;
 export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 	const queryClient = useQueryClient();
+	const intent = initial?.intent;
 	const { session } = useRouteContext({ strict: false });
 	const { i18n } = useLingui();
-	const [locale, setLocale] = useState(i18n.locale === "ar-SA" ? "ar-SA" : "en-US");
-	const [busy, setBusy] = useState<"reading" | "creating" | null>(null);
+	const uiLocale = i18n.locale === "ar-SA" ? "ar-SA" : "en-US";
+	const [locale, setLocale] = useState(uiLocale);
+	const [extractedCv, setExtractedCv] = useState<ExtractedCv | null>(null);
+	const [languageDetected, setLanguageDetected] = useState(false);
+	const languageChosenManually = useRef(false);
+	const markManualLanguageChoice = () => {
+		languageChosenManually.current = true;
+	};
+	const [busy, setBusy] = useState<"reading" | "creating" | "saving" | null>(null);
 	const [dragging, setDragging] = useState(false);
 	const maxMb = String(MAX_UPLOAD_BYTES / 1_000_000);
 	const maxPages = String(HARVEST_DEFAULTS.maxPages);
 	const [error, setError] = useState<string | null>(null);
+	const [pdfError, setPdfError] = useState<PdfReadError | null>(null);
+	const [inspectText, setInspectText] = useState(false);
 	const [baseCvLimit, setBaseCvLimit] = useState<unknown>(null);
-	const [failedAction, setFailedAction] = useState<"read" | "create">("read");
+	const [failedAction, setFailedAction] = useState<"read" | "create" | "review">("read");
 	const input = useRef<HTMLInputElement>(null);
 	const attempt = useRef<AbortController | null>(null);
 	const [generation] = useState(() => useDialogStore.getState().openCount);
@@ -58,7 +70,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 		};
 	}, [busy, generation]);
 	const manual = async () => {
-		if (busy) return;
+		if (attempt.current) return;
 		const controller = new AbortController();
 		attempt.current = controller;
 		setBusy("creating");
@@ -89,7 +101,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 			void queryClient.invalidateQueries({ queryKey: orpc.documents.key() });
 			useNewDocumentsStore.getState().markNew(resumeId);
 			close();
-			void navigate({ to: "/builder/$resumeId", params: { resumeId }, search: { mode: "write" } });
+			void navigate({ to: "/builder/$resumeId", params: { resumeId }, search: { mode: "write", locale: uiLocale } });
 		} catch (error) {
 			if (!controller.signal.aborted) {
 				setFailedAction("create");
@@ -100,15 +112,21 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 				setError(getOrpcErrorMessage(error, { fallback: t`Couldn't create the document.` }));
 			}
 		} finally {
+			if (attempt.current === controller) attempt.current = null;
 			if (!controller.signal.aborted) setBusy(null);
 		}
 	};
 	const read = async (file: File) => {
-		attempt.current?.abort();
+		if (attempt.current) return;
 		const controller = new AbortController();
 		attempt.current = controller;
 		setBusy("reading");
+		setExtractedCv(null);
+		setLanguageDetected(false);
+		languageChosenManually.current = false;
 		setError(null);
+		setPdfError(null);
+		setInspectText(false);
 		try {
 			if (!session?.user.id) throw new Error(t`Sign in to continue`);
 			const kind = await detectImportKind(file);
@@ -119,6 +137,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 			}
 			let partial = false;
 			let pages: { page: number; text: string }[] = [];
+			let flaggedPages: number[] = [];
 			const issues: ImportReviewIssue[] = [];
 			const data = await readResumeFile(file, "pdf", {
 				aiAvailable: false,
@@ -126,37 +145,77 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 				signal: controller.signal,
 				onCoverage: (coverage) => {
 					partial = coverage.partial;
-					pages = coverage.pages ?? [];
+					pages = coverage.pages;
+					flaggedPages = coverage.flaggedPages;
 				},
 			});
 			controller.signal.throwIfAborted();
-			data.metadata.page.locale = locale;
+			if (!languageChosenManually.current) {
+				const detected = detectCvLanguage(pages.map((page) => page.text).join("\n"));
+				if (detected) {
+					setLocale(detected);
+					setLanguageDetected(true);
+				}
+			}
+			setExtractedCv({ file, initial: data, pages, partial, flaggedPages, issues });
+		} catch (error) {
+			if (!controller.signal.aborted) {
+				setFailedAction("read");
+				if (error instanceof PdfReadError) setPdfError(error);
+				setError(
+					error instanceof PdfReadError
+						? error.message
+						: getOrpcErrorMessage(error, { fallback: t`The file could not be read.` }),
+				);
+			}
+		} finally {
+			if (attempt.current === controller) attempt.current = null;
+			if (!controller.signal.aborted) setBusy(null);
+		}
+	};
+	const continueToReview = async () => {
+		if (attempt.current || !extractedCv || !session?.user.id) return;
+		const controller = new AbortController();
+		attempt.current = controller;
+		setBusy("saving");
+		setError(null);
+		try {
 			const flowId = crypto.randomUUID();
+			const data = {
+				...extractedCv.initial,
+				metadata: { ...extractedCv.initial.metadata, page: { ...extractedCv.initial.metadata.page, locale } },
+			};
 			await saveReviewDraft({
+				...extractedCv,
 				version: 1,
 				ownerId: session.user.id,
 				flowId,
 				expiresAt: Date.now() + 24 * 60 * 60 * 1000,
-				file,
+				...(initial?.applicationId ? { applicationId: initial.applicationId } : {}),
 				initial: data,
-				pages,
-				partial,
-				issues,
 				state: createReviewState(data, flowId),
 			});
 			controller.signal.throwIfAborted();
 			close();
-			void navigate({ to: "/dashboard/import/$flowId", params: { flowId } });
+			void navigate({ to: "/dashboard/import/$flowId", params: { flowId }, search: { locale: uiLocale } });
 		} catch (error) {
 			if (!controller.signal.aborted) {
-				setFailedAction("read");
-				setError(getOrpcErrorMessage(error, { fallback: t`The file could not be read.` }));
+				setFailedAction("review");
+				setError(
+					getOrpcErrorMessage(error, {
+						fallback: t({
+							context: "onboarding.import.openReviewError",
+							message: "Could not open the review. Try again.",
+						}),
+					}),
+				);
 			}
 		} finally {
+			if (attempt.current === controller) attempt.current = null;
 			if (!controller.signal.aborted) setBusy(null);
 		}
 	};
-	const dropped = useRef(initial?.file);
+	const dropped = useRef(intent === "create" ? undefined : initial?.file);
 	useEffect(() => {
 		if (dropped.current) {
 			const file = dropped.current;
@@ -177,13 +236,21 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 		<DialogContent>
 			<DialogHeader>
 				<DialogTitle>
-					<Trans context="onboarding.method.title">How would you like to start?</Trans>
+					{intent === "create" ? (
+						<Trans context="onboarding.choice.create">Create a new CV</Trans>
+					) : intent === "improve" ? (
+						<Trans context="onboarding.choice.improve">Improve my existing CV</Trans>
+					) : (
+						<Trans context="onboarding.method.title">How would you like to start?</Trans>
+					)}
 				</DialogTitle>
-				<DialogDescription>
-					<Trans context="onboarding.method.startHint">
-						Start with a blank CV, or review a PDF before creating your CV.
-					</Trans>
-				</DialogDescription>
+				{!intent && (
+					<DialogDescription>
+						<Trans context="onboarding.method.startHint">
+							Start with a blank CV, or review a PDF before creating your CV.
+						</Trans>
+					</DialogDescription>
+				)}
 			</DialogHeader>
 			{!!baseCvLimit && (
 				<BaseCvLimitNotice
@@ -191,124 +258,175 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 					busy={busy !== null}
 					onOpen={(resumeId) => {
 						close();
-						void navigate({ to: "/builder/$resumeId", params: { resumeId }, search: { mode: "write" } });
+						void navigate({
+							to: "/builder/$resumeId",
+							params: { resumeId },
+							search: { mode: "write", locale: uiLocale },
+						});
 					}}
 				/>
 			)}
 			{error && (
-				<Alert variant="error">
+				<Alert variant={pdfError ? "warn" : "error"}>
 					<Icon name="warning-circle" />
 					<AlertTitle>
-						<Trans>Something went wrong</Trans>
+						{pdfError ? (
+							<Trans context="onboarding.import.recovery">Choose another PDF or enter your information manually</Trans>
+						) : (
+							<Trans>Something went wrong</Trans>
+						)}
 					</AlertTitle>
 					<AlertDescription>
+						{pdfError?.pageLimitNotice && <p>{pdfError.pageLimitNotice}</p>}
 						<p>{error}</p>
 					</AlertDescription>
 					<AlertActions>
-						<Button
-							variant="secondary"
-							disabled={busy !== null}
-							onClick={() => {
-								if (failedAction === "create") {
-									void manual();
-									return;
-								}
-								setError(null);
-								input.current?.click();
-							}}
-						>
-							{failedAction === "create" ? <Trans>Try again</Trans> : <Trans>Choose a file</Trans>}
-						</Button>
+						{failedAction !== "review" && (
+							<Button
+								variant="secondary"
+								disabled={busy !== null}
+								onClick={() => {
+									if (failedAction === "create") {
+										void manual();
+										return;
+									}
+									setError(null);
+									input.current?.click();
+								}}
+							>
+								{failedAction === "create" ? <Trans>Try again</Trans> : <Trans>Choose a file</Trans>}
+							</Button>
+						)}
+						{pdfError && (
+							<Button variant="secondary" disabled={busy !== null} onClick={() => void manual()}>
+								<Trans context="onboarding.method.write">Write from scratch</Trans>
+							</Button>
+						)}
+						{pdfError?.pages.some(({ text }) => text.trim()) && (
+							<Button variant="secondary" aria-expanded={inspectText} onClick={() => setInspectText(!inspectText)}>
+								<Trans context="review.import.extractedText">View extracted text</Trans>
+							</Button>
+						)}
 					</AlertActions>
+					{inspectText && pdfError && (
+						<pre dir="auto" className="max-h-64 overflow-auto type-body whitespace-pre-wrap">
+							{pdfError.pages.map(({ text }) => text).join("\n\n")}
+						</pre>
+					)}
 				</Alert>
 			)}
-			<fieldset disabled={!!busy} className="grid gap-4">
-				<fieldset className="grid gap-2">
+			<div className="grid gap-4">
+				<fieldset disabled={busy === "creating" || busy === "saving"} className="grid gap-2">
 					<legend className="type-label">
 						<Trans>CV language</Trans>
 					</legend>
-					<RadioGroup value={locale} onValueChange={setLocale} className="flex flex-wrap gap-4">
-						<label htmlFor="cv-language-ar" className="flex items-center gap-2 type-body">
-							<RadioGroupItem id="cv-language-ar" value="ar-SA" />
-							<Trans>Arabic</Trans>
-						</label>
-						<label htmlFor="cv-language-en" className="flex items-center gap-2 type-body">
-							<RadioGroupItem id="cv-language-en" value="en-US" />
-							<Trans>English</Trans>
-						</label>
-					</RadioGroup>
-				</fieldset>
-				<ActionChoice
-					dropzone
-					dragging={dragging}
-					aria-label={t({ context: "onboarding.upload.title", message: "Upload an existing CV" })}
-					aria-describedby="cv-upload-requirements"
-					icon={<Icon name="upload-simple" />}
-					title={t({ context: "onboarding.upload.title", message: "Upload an existing CV" })}
-					description={<Trans context="onboarding.upload.dropAction">Drop a PDF here or choose a file</Trans>}
-					details={
-						<span
-							id="cv-upload-requirements"
-							role="list"
-							aria-label={t({ context: "onboarding.upload.requirements", message: "File requirements" })}
-							className="flex flex-wrap items-center gap-2"
+					<div>
+						<RadioGroup
+							value={locale}
+							onValueChange={(value) => {
+								markManualLanguageChoice();
+								setLocale(value);
+								setLanguageDetected(false);
+							}}
+							className="flex flex-wrap gap-4"
 						>
-							<Badge role="listitem">
-								<Icon name="file-pdf" />
-								<span>
-									<Trans context="onboarding.upload.fileType">PDF only</Trans>
+							<label htmlFor="cv-language-ar" className="flex items-center gap-2 type-body">
+								<RadioGroupItem id="cv-language-ar" value="ar-SA" onClick={markManualLanguageChoice} />
+								<Trans>Arabic</Trans>
+							</label>
+							<label htmlFor="cv-language-en" className="flex items-center gap-2 type-body">
+								<RadioGroupItem id="cv-language-en" value="en-US" onClick={markManualLanguageChoice} />
+								<Trans>English</Trans>
+							</label>
+						</RadioGroup>
+						<div role="status">
+							{languageDetected && (
+								<p className="mt-2 type-metadata text-ink-2">
+									<Trans context="onboarding.import.languageDetected">CV language detected.</Trans>
+								</p>
+							)}
+						</div>
+					</div>
+				</fieldset>
+				{intent !== "create" && (
+					<>
+						<ActionChoice
+							disabled={!!busy}
+							dropzone
+							dragging={dragging}
+							aria-label={t({ context: "onboarding.upload.title", message: "Upload an existing CV" })}
+							aria-describedby="cv-upload-requirements"
+							icon={<Icon name="upload-simple" />}
+							title={t({ context: "onboarding.upload.title", message: "Upload an existing CV" })}
+							description={<Trans context="onboarding.upload.dropAction">Drop a PDF here or choose a file</Trans>}
+							details={
+								<span
+									id="cv-upload-requirements"
+									role="list"
+									aria-label={t({ context: "onboarding.upload.requirements", message: "File requirements" })}
+									className="flex flex-wrap items-center gap-2"
+								>
+									<Badge role="listitem">
+										<Icon name="file-pdf" />
+										<span>
+											<Trans context="onboarding.upload.fileType">PDF only</Trans>
+										</span>
+									</Badge>
+									<Badge role="listitem">
+										<Icon name="scales" />
+										<span>
+											<Trans context="onboarding.upload.sizeLimit">
+												Up to <bdi dir="ltr">{maxMb} MB</bdi>
+											</Trans>
+										</span>
+									</Badge>
+									<Badge role="listitem">
+										<Icon name="files" />
+										<span>
+											<Trans context="onboarding.upload.pageLimit">Up to {maxPages} pages</Trans>
+										</span>
+									</Badge>
 								</span>
-							</Badge>
-							<Badge role="listitem">
-								<Icon name="scales" />
-								<span>
-									<Trans context="onboarding.upload.sizeLimit">
-										Up to <bdi dir="ltr">{maxMb} MB</bdi>
-									</Trans>
-								</span>
-							</Badge>
-							<Badge role="listitem">
-								<Icon name="files" />
-								<span>
-									<Trans context="onboarding.upload.pageLimit">Up to {maxPages} pages</Trans>
-								</span>
-							</Badge>
-						</span>
-					}
-					onClick={() => input.current?.click()}
-					onDragOver={(event) => {
-						event.preventDefault();
-						if (!busy) setDragging(true);
-					}}
-					onDragLeave={(event) => {
-						if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
-					}}
-					onDrop={(event) => {
-						event.preventDefault();
-						setDragging(false);
-						const file = event.dataTransfer.files[0];
-						if (file && !busy) void read(file);
-					}}
-				/>
-				<p className="flex items-start gap-2 type-metadata text-ink-2">
-					<Icon name="info" />
-					<span>
-						<Trans context="onboarding.upload.storageHint">
-							CV and career info saved after review; unfinished review stays on this device for 24 hours.
-						</Trans>
-					</span>
-				</p>
-				<ActionChoice
-					icon={<Icon name="pencil-simple" />}
-					title={t({ context: "onboarding.method.write", message: "Write from scratch" })}
-					description={t({
-						context: "onboarding.method.writeHint",
-						message: "We guide you section by section: basic information, experience, education and skills.",
-					})}
-					onClick={() => void manual()}
-				/>
-			</fieldset>
-			{busy && (
+							}
+							onClick={() => input.current?.click()}
+							onDragOver={(event) => {
+								event.preventDefault();
+								if (!busy) setDragging(true);
+							}}
+							onDragLeave={(event) => {
+								if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+							}}
+							onDrop={(event) => {
+								event.preventDefault();
+								setDragging(false);
+								const file = event.dataTransfer.files[0];
+								if (file && !busy) void read(file);
+							}}
+						/>
+						<p className="flex items-start gap-2 type-metadata text-ink-2">
+							<Icon name="info" />
+							<span>
+								<Trans context="onboarding.upload.storageHint">
+									CV and career info saved after review; unfinished review stays on this device for 24 hours.
+								</Trans>
+							</span>
+						</p>
+					</>
+				)}
+				{!intent && (
+					<ActionChoice
+						disabled={!!busy}
+						icon={<Icon name="pencil-simple" />}
+						title={t({ context: "onboarding.method.write", message: "Write from scratch" })}
+						description={t({
+							context: "onboarding.method.writeHint",
+							message: "We guide you section by section: basic information, experience, education and skills.",
+						})}
+						onClick={() => void manual()}
+					/>
+				)}
+			</div>
+			{(busy === "reading" || busy === "creating") && (
 				<p role="status" className="flex items-center gap-2 type-body">
 					<Spinner decorative />
 					{busy === "reading" ? (
@@ -322,20 +440,32 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 				<Button variant="secondary" disabled={busy === "creating"} onClick={close}>
 					<Trans>Cancel</Trans>
 				</Button>
+				{intent === "create" && (
+					<Button loading={busy === "creating"} onClick={() => void manual()}>
+						<Trans context="onboarding.choice.createAction">Create CV</Trans>
+					</Button>
+				)}
+				{extractedCv && (
+					<Button loading={busy === "saving"} disabled={!!busy} onClick={() => void continueToReview()}>
+						<Trans context="onboarding.import.continueToReview">Continue to review</Trans>
+					</Button>
+				)}
 			</DialogFooter>
-			<input
-				ref={input}
-				className="hidden"
-				type="file"
-				accept=".pdf,application/pdf"
-				disabled={!!busy}
-				aria-label={t`Choose a file to import`}
-				onChange={(event) => {
-					const file = event.target.files?.[0];
-					event.target.value = "";
-					if (file) void read(file);
-				}}
-			/>
+			{intent !== "create" && (
+				<input
+					ref={input}
+					className="hidden"
+					type="file"
+					accept=".pdf,application/pdf"
+					disabled={!!busy}
+					aria-label={t`Choose a file to import`}
+					onChange={(event) => {
+						const file = event.target.files?.[0];
+						event.target.value = "";
+						if (file) void read(file);
+					}}
+				/>
+			)}
 		</DialogContent>
 	);
 }

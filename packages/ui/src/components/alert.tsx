@@ -7,7 +7,7 @@ import { ActionGroup } from "./action-group";
 
 /** Inline notices use shared type, spacing and a text-column action footer. Errors are announced (`role="alert"`); the rest are static. */
 const alertVariants = cva(
-	"group/alert relative grid w-full gap-1 rounded-lg p-4 text-start type-body has-[>[data-slot=icon]]:grid-cols-[auto_minmax(0,1fr)] has-[>[data-slot=icon]]:gap-x-3 has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-[>svg]:gap-x-3 [&>[data-slot=icon]]:row-start-1 [&>[data-slot=icon]]:self-start [&>svg]:row-start-1 [&>svg]:self-start [&>svg]:text-current [&>svg:not([class*='size-'])]:size-5",
+	"group/alert relative grid w-full grid-cols-[minmax(0,1fr)] gap-1 rounded-lg p-4 text-start type-body has-[>[data-slot=icon]]:grid-cols-[auto_minmax(0,1fr)] has-[>[data-slot=icon]]:gap-x-3 has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-[>svg]:gap-x-3 [&:has(>svg,>[data-slot=icon])>:not(svg,[data-slot=icon])]:col-start-2 [&>[data-slot=icon]]:row-start-1 [&>[data-slot=icon]]:self-start [&>svg]:row-start-1 [&>svg]:self-start [&>svg]:text-current [&>svg:not([class*='size-'])]:size-5",
 	{
 		variants: {
 			variant: {
@@ -45,26 +45,14 @@ function Alert({
 }
 
 function AlertTitle({ className, ...props }: React.ComponentProps<"div">) {
-	return (
-		<div
-			data-slot="alert-title"
-			className={cn(
-				"min-w-0 font-semibold wrap-anywhere group-has-[>[data-slot=icon]]/alert:col-start-2 group-has-[>svg]/alert:col-start-2",
-				className,
-			)}
-			{...props}
-		/>
-	);
+	return <div data-slot="alert-title" className={cn("min-w-0 font-semibold wrap-anywhere", className)} {...props} />;
 }
 
 function AlertDescription({ className, ...props }: React.ComponentProps<"div">) {
 	return (
 		<div
 			data-slot="alert-description"
-			className={cn(
-				"min-w-0 text-pretty wrap-anywhere group-has-[>[data-slot=icon]]/alert:col-start-2 group-has-[>svg]/alert:col-start-2 [&_p:not(:last-child)]:mb-2",
-				className,
-			)}
+			className={cn("min-w-0 text-pretty wrap-anywhere [&_p:not(:last-child)]:mb-2", className)}
 			{...props}
 		/>
 	);
@@ -73,15 +61,7 @@ function AlertDescription({ className, ...props }: React.ComponentProps<"div">) 
 function AlertActions({ className, ...props }: React.ComponentProps<"div">) {
 	const tone = useContext(AlertToneContext);
 	return (
-		<ActionGroup
-			data-slot="alert-actions"
-			tone={tone}
-			className={cn(
-				"mt-2 group-has-[>[data-slot=icon]]/alert:col-start-2 group-has-[>svg]/alert:col-start-2 empty:hidden",
-				className,
-			)}
-			{...props}
-		/>
+		<ActionGroup data-slot="alert-actions" tone={tone} className={cn("mt-2 empty:hidden", className)} {...props} />
 	);
 }
 

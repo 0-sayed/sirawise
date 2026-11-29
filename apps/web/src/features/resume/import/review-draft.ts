@@ -8,14 +8,16 @@ import { importReviewInputSchema } from "@reactive-resume/schema/resume/import-r
 
 const issueSchema = z
 	.object({
-		field: z.enum(["name", "headline", "location", "position", "company", "phone"]),
+		field: z.enum(["name", "headline", "location", "position", "company", "phone", "dates", "description"]),
 		source: z.string(),
+		sourcePage: z.number().int().positive().optional(),
 		section: z.enum(["basics", "experience"]).optional(),
 		entryIndex: z.number().int().nonnegative().optional(),
 	})
 	.transform((issue): ImportReviewIssue => ({
 		field: issue.field,
 		source: issue.source,
+		...(issue.sourcePage !== undefined ? { sourcePage: issue.sourcePage } : {}),
 		...(issue.section !== undefined ? { section: issue.section } : {}),
 		...(issue.entryIndex !== undefined ? { entryIndex: issue.entryIndex } : {}),
 	}));
@@ -24,6 +26,7 @@ const stateSchema = z.object({
 	data: resumeDataSchema,
 	confirmed: z.record(z.string(), z.string()).default({}),
 	resolvedIssues: z.record(z.string(), z.boolean()).default({}),
+	reviewedPdfPages: z.array(z.number().int().positive()).optional(),
 	reviewed: z.record(z.string(), z.string()).default({}),
 	active: z.string().default("basics"),
 	reused: z.array(masterFactSchema).default([]),
@@ -66,10 +69,12 @@ const draftSchema = z.object({
 	flowId: z.uuid(),
 	expiresAt: z.number(),
 	file: z.instanceof(File),
+	applicationId: z.string().min(1).optional(),
 	initial: resumeDataSchema,
 	pages: z.array(z.object({ page: z.number().int().positive(), text: z.string() })),
 	issues: z.array(issueSchema),
 	partial: z.boolean(),
+	flaggedPages: z.array(z.number().int().positive()).optional(),
 	state: stateSchema,
 });
 export type ReviewDraft = z.infer<typeof draftSchema>;

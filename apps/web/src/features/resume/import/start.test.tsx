@@ -1,3 +1,4 @@
+import type { ReviewDraft } from "./review-draft";
 // @vitest-environment happy-dom
 import type { Messages } from "@lingui/core";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -6,10 +7,28 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { ORPCError } from "@orpc/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { Dialog } from "@reactive-resume/ui/components/dialog";
 import { StartCvDialog } from "./start";
 import { useDialogStore } from "@/dialogs/store";
-const mocks = vi.hoisted(() => ({ create: vi.fn(), list: vi.fn(), linkApplication: vi.fn(), navigate: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+	create: vi.fn(),
+	list: vi.fn(),
+	linkApplication: vi.fn(),
+	navigate: vi.fn(),
+	readResumeFile: vi.fn(),
+	detectImportKind: vi.fn(),
+	saveReviewDraft: vi.fn<(draft: ReviewDraft) => Promise<void>>(),
+}));
+vi.mock("./read-file", async (importOriginal) => ({
+	...(await importOriginal<typeof import("./read-file")>()),
+	detectImportKind: mocks.detectImportKind,
+	readResumeFile: mocks.readResumeFile,
+}));
+vi.mock("./review-draft", async (importOriginal) => ({
+	...(await importOriginal<typeof import("./review-draft")>()),
+	saveReviewDraft: mocks.saveReviewDraft,
+}));
 vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => mocks.navigate,
 	useRouteContext: () => ({ session: { user: { id: "owner" } } }),
@@ -26,6 +45,154 @@ beforeEach(() => {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	useDialogStore.getState().openDialog("document.new", undefined);
 });
+
+function renderImport() {
+	render(
+		<I18nProvider i18n={i18n}>
+			<QueryClientProvider client={new QueryClient()}>
+				<Dialog open>
+					<StartCvDialog data={{ intent: "improve" }} />
+				</Dialog>
+			</QueryClientProvider>
+		</I18nProvider>,
+	);
+	mocks.detectImportKind.mockResolvedValue("pdf");
+	return (name: string) => {
+		const file = new File([], name, { type: "application/pdf" });
+		const input = screen.getByRole("dialog").querySelector('input[type="file"]');
+		if (!input) throw new Error("Missing CV upload input");
+		fireEvent.change(input, { target: { files: [file] } });
+		return file;
+	};
+}
+
+const arabicCvText = "مهندس برمجيات بخبرة في تطوير التطبيقات";
+
+function deferredRead() {
+	let resolve = () => {};
+	const promise = new Promise<void>((complete) => {
+		resolve = complete;
+	});
+	return { promise, resolve };
+}
+
+function mockExtraction(text: string, ready = Promise.resolve()) {
+	mocks.readResumeFile.mockImplementationOnce(async (_file, _kind, options) => {
+		await ready;
+		options.onCoverage({ partial: false, pages: [{ page: 1, text }], flaggedPages: [] });
+		return structuredClone(defaultResumeData);
+	});
+}
+
+it("suggests Arabic from the extracted text and saves the user's later English selection", async () => {
+	const upload = renderImport();
+	mockExtraction(arabicCvText);
+	const file = upload("arabic.pdf");
+
+	const continueButton = await screen.findByRole("button", { name: "Continue to review" });
+	expect(screen.getByRole("radio", { name: "Arabic" })).toBeChecked();
+	expect(screen.getByRole("status")).toHaveTextContent("CV language detected.");
+	expect(mocks.navigate).not.toHaveBeenCalled();
+	expect(mocks.saveReviewDraft).not.toHaveBeenCalled();
+
+	fireEvent.click(screen.getByRole("radio", { name: "English" }));
+	expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+	fireEvent.click(continueButton);
+	await waitFor(() => expect(mocks.navigate).toHaveBeenCalled());
+	expect(mocks.saveReviewDraft).toHaveBeenCalledWith(
+		expect.objectContaining({
+			file,
+			pages: [{ page: 1, text: arabicCvText }],
+			initial: expect.objectContaining({
+				metadata: expect.objectContaining({ page: expect.objectContaining({ locale: "en-US" }) }),
+			}),
+		}),
+	);
+});
+
+it("keeps a choice made during extraction and detects again for a replacement file", async () => {
+	const upload = renderImport();
+	const firstRead = deferredRead();
+	mockExtraction("Software engineer and product designer", firstRead.promise);
+	upload("english.pdf");
+	await screen.findByText("Reading the file");
+	fireEvent.click(screen.getByRole("radio", { name: "Arabic" }));
+	firstRead.resolve();
+	await screen.findByRole("button", { name: "Continue to review" });
+	expect(screen.getByRole("radio", { name: "Arabic" })).toBeChecked();
+	expect(screen.getByRole("status")).toBeEmptyDOMElement();
+
+	mockExtraction("Software engineer and product designer");
+	upload("replacement.pdf");
+	await screen.findByText("CV language detected.");
+	expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+});
+
+it("keeps the current language if the user explicitly selects it during extraction", async () => {
+	const upload = renderImport();
+	const read = deferredRead();
+	mockExtraction(arabicCvText, read.promise);
+	upload("arabic.pdf");
+
+	await screen.findByText("Reading the file");
+	fireEvent.click(screen.getByRole("radio", { name: "English" }));
+	read.resolve();
+	await screen.findByRole("button", { name: "Continue to review" });
+	expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+});
+
+it("announces detection in the interface language and keeps that language when opening review", async () => {
+	const catalogs = import.meta.glob<{ messages: Messages }>("../../../../locales/*.po");
+	const load = catalogs["../../../../locales/ar-SA.po"];
+	if (!load) throw new Error("Arabic catalog was not found");
+	const { messages } = await load();
+	i18n.loadAndActivate({ locale: "ar-SA", messages });
+
+	const upload = renderImport();
+	mockExtraction("Software engineer and product designer");
+	upload("english.pdf");
+
+	const continueButton = await screen.findByRole("button", { name: "متابعة إلى المراجعة" });
+	expect(screen.getByRole("radio", { name: "الإنجليزية" })).toBeChecked();
+	expect(screen.getByRole("status")).toHaveTextContent("تم تحديد لغة السيرة الذاتية تلقائيًا.");
+	fireEvent.click(continueButton);
+	await waitFor(() =>
+		expect(mocks.navigate).toHaveBeenCalledWith(expect.objectContaining({ search: { locale: "ar-SA" } })),
+	);
+});
+
+it.each([
+	["create", "Create a new CV", "Create CV", "Upload an existing CV"],
+	["improve", "Improve my existing CV", "Upload an existing CV", "Create CV"],
+] as const)(
+	"opens only the %s action and saves nothing on opening or cancellation",
+	(intent, title, action, absent) => {
+		render(
+			<I18nProvider i18n={i18n}>
+				<QueryClientProvider client={new QueryClient()}>
+					<Dialog open>
+						<StartCvDialog data={{ intent }} />
+					</Dialog>
+				</QueryClientProvider>
+			</I18nProvider>,
+		);
+		expect(screen.getByRole("heading", { name: title })).toBeVisible();
+		expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+		expect(screen.getByRole("button", { name: action })).toBeEnabled();
+		expect(screen.queryByRole("button", { name: absent })).toBeNull();
+		if (intent === "improve") {
+			const picker = screen.getByLabelText("Choose a file to import");
+			const choose = vi.spyOn(picker, "click");
+			expect(choose).not.toHaveBeenCalled();
+			fireEvent.click(screen.getByRole("button", { name: action }));
+			expect(choose).toHaveBeenCalledOnce();
+		}
+		fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+		expect(mocks.create).not.toHaveBeenCalled();
+		expect(mocks.navigate).not.toHaveBeenCalled();
+		expect(useDialogStore.getState().open).toBe(false);
+	},
+);
 it("names the 1 base CV limit and opens the existing CV instead of retrying creation", async () => {
 	mocks.create.mockRejectedValue(
 		new ORPCError("PRECONDITION_FAILED", {
@@ -53,7 +220,7 @@ it("names the 1 base CV limit and opens the existing CV instead of retrying crea
 	expect(mocks.navigate).toHaveBeenCalledWith({
 		to: "/builder/$resumeId",
 		params: { resumeId: "existing" },
-		search: { mode: "write" },
+		search: { mode: "write", locale: "en-US" },
 	});
 });
 it.each(["ar-SA", "en-US"])("manual creates an empty %s CV and opens Write without review", async (locale) => {
@@ -73,7 +240,7 @@ it.each(["ar-SA", "en-US"])("manual creates an empty %s CV and opens Write witho
 		expect(mocks.navigate).toHaveBeenCalledWith({
 			to: "/builder/$resumeId",
 			params: { resumeId: "new-cv" },
-			search: { mode: "write" },
+			search: { mode: "write", locale: "en-US" },
 		}),
 	);
 	expect(mocks.create).toHaveBeenCalledWith(
@@ -186,6 +353,8 @@ it("blocks dialog dismissal while manual creation is pending and opens the creat
 		</I18nProvider>,
 	);
 	fireEvent.click(screen.getByRole("button", { name: /^Write from scratch/ }));
+	fireEvent.click(screen.getByRole("button", { name: /^Write from scratch/ }));
+	expect(mocks.create).toHaveBeenCalledOnce();
 	const cancelDismissal = vi.fn();
 	useDialogStore.getState().onOpenChange(false, { cancel: cancelDismissal });
 	await waitFor(() => expect(cancelDismissal).toHaveBeenCalledOnce());
@@ -196,7 +365,7 @@ it("blocks dialog dismissal while manual creation is pending and opens the creat
 		expect(mocks.navigate).toHaveBeenCalledWith({
 			to: "/builder/$resumeId",
 			params: { resumeId: "new-cv" },
-			search: { mode: "write" },
+			search: { mode: "write", locale: "en-US" },
 		}),
 	);
 	expect(useDialogStore.getState().open).toBe(false);

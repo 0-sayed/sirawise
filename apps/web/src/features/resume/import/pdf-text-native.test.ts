@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { expect, it, vi } from "vite-plus/test";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { normalizeImportedText } from "@reactive-resume/import/normalize";
+import { readPdfImport } from "@reactive-resume/import/pdf-lines";
 import { harvestPdfDocument } from "@reactive-resume/resume/ats-pdf";
 import { getImportPassageSelection, getImportSectionText } from "./ai-assistance";
 import { extractPdfText } from "./pdf-text";
@@ -11,6 +12,34 @@ const pdf = vi.hoisted(() => ({
 	extract: vi.fn<(file: File, options: Partial<HarvestOptions>) => Promise<RawExtraction>>(),
 }));
 vi.mock("@/features/ats-checker/extract-client", () => ({ extractPdf: pdf.extract }));
+
+it("removes tashkeel and keeps tatweel and whole words in the imported Arabic Summary", async () => {
+	const bytes = await readFile(
+		new URL("../../../../../../tooling/document-qualification/native/arabic-summary-marks.pdf", import.meta.url),
+	);
+	const file = new File([bytes], "arabic-summary-marks.pdf", { type: "application/pdf" });
+	const task = getDocument({ data: Uint8Array.from(bytes) });
+	try {
+		const document = await task.promise;
+		pdf.extract.mockImplementation((file, options) =>
+			harvestPdfDocument(document, {
+				...options,
+				file: { name: file.name, sizeBytes: file.size, magicBytesOk: true },
+			}),
+		);
+		const extracted = await extractPdfText(file);
+		expect(extracted.lines).toEqual(
+			expect.arrayContaining(["أكتب أيضاً قصصاً قصيرة.", "•  أقول شكراً للفـريق.", "•  أحب القراءة جداً كل يوم."]),
+		);
+		const { data } = readPdfImport(extracted);
+		expect(data?.basics.name).toBe("سارة مثال");
+		expect(data?.summary.content).toBe(
+			"<p>أكتب أيضا قصصا قصيرة.</p><ul><li>أقول شكرا للفـريق.</li><li>أحب القراءة جدا كل يوم.</li></ul>",
+		);
+	} finally {
+		await task.destroy();
+	}
+});
 
 it.each([
 	{ language: "en", school: "Example University", company: "Horizon Systems" },
@@ -42,7 +71,7 @@ it.each([
 });
 
 it.each([
-	{ name: "ambiguous", partial: true, operatorCalls: 0, text: "Retained rotated text" },
+	{ name: "ambiguous", partial: false, operatorCalls: 1, text: "Retained rotated text" },
 	{ name: "app-arabic", partial: false, operatorCalls: 1, text: "مهندس برمجيات يعمل على خدمات آمنة." },
 ])(
 	"keeps $name text with the expected coverage and operator budget",

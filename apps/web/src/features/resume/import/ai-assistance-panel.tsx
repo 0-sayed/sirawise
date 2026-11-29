@@ -146,7 +146,7 @@ export function ImportAssistance({
 							dir="auto"
 							value={sourceText}
 							readOnly
-							aria-describedby={`${id}-selection-help ${id}-selection-count`}
+							aria-describedby={`${id}-read-only ${id}-selection-help ${id}-selection-count`}
 							onSelect={(event) => {
 								const field = event.currentTarget;
 								setSelectedRange({ section, sourceText, start: field.selectionStart, end: field.selectionEnd });
@@ -161,6 +161,11 @@ export function ImportAssistance({
 						)}
 						<p id={`${id}-selection-help`} className="type-body text-ink-2">
 							<Trans>Highlight the text you want help with</Trans>
+						</p>
+						<p id={`${id}-read-only`} className="type-body text-ink-2">
+							<Trans context="review.import.readOnlyText">
+								This text is read-only. To make corrections, edit the fields in Extracted information.
+							</Trans>
 						</p>
 						<p id={`${id}-selection-count`} className="type-meta text-ink-3" role="status">
 							<Trans>{selectionCount} characters selected</Trans>

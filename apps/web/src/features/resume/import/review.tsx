@@ -1,3 +1,4 @@
+import type { Entry } from "../editor/write/model";
 import type { ImportReviewIssue } from "@reactive-resume/import/plain-text";
 import type { MasterFact } from "@reactive-resume/schema/career-master";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
@@ -26,6 +27,7 @@ import {
 	getPrimaryField,
 } from "../editor/write/model";
 import { RichTextEditor } from "../editor/write/rich-text-editor";
+import { RichText } from "../rich-text";
 import { useVariantsCopy } from "../variants/copy.generated";
 import { ImportAssistance } from "./ai-assistance-panel";
 import { fieldLabel } from "./field-label";
@@ -50,6 +52,7 @@ export function ImportReview({
 	flowId,
 	sourceName,
 	pages,
+	flaggedPages,
 	partial,
 	issues,
 	signal,
@@ -64,6 +67,7 @@ export function ImportReview({
 	flowId: string;
 	sourceName?: string | undefined;
 	pages?: { page: number; text: string }[] | undefined;
+	flaggedPages?: number[] | undefined;
 	partial?: boolean | undefined;
 	issues?: ImportReviewIssue[] | undefined;
 	signal?: AbortSignal | undefined;
@@ -87,6 +91,8 @@ export function ImportReview({
 	const [view, setView] = useState("information");
 	const [sourcePage, setSourcePage] = useState(1);
 	const [editing, setEditing] = useState<string | null>(null);
+	const [fieldEdit, setFieldEdit] = useState<{ entry: Entry; changed: string[] } | null>(null);
+	const [reviewedPdfPages, setReviewedPdfPages] = useState(state?.reviewedPdfPages ?? []);
 	const revision = useRef(state?.revision);
 	const confirmationFlow = useRef(state?.confirmationFlow ?? flowId);
 	const submission = useRef(state?.submission);
@@ -110,6 +116,7 @@ export function ImportReview({
 			...createReviewState(data, flowId),
 			confirmed,
 			resolvedIssues,
+			...(reviewedPdfPages.length ? { reviewedPdfPages } : {}),
 			reviewed,
 			active,
 			reused,
@@ -125,6 +132,7 @@ export function ImportReview({
 			flowId,
 			confirmed,
 			resolvedIssues,
+			reviewedPdfPages,
 			reviewed,
 			active,
 			reused,
@@ -384,7 +392,7 @@ export function ImportReview({
 	};
 	const entryKey = (section: string, id: string) => `${section}:${id}`;
 	const issueSection = (issue: ImportReviewIssue) =>
-		issue.section ?? (issue.field === "position" || issue.field === "company" ? "experience" : "basics");
+		issue.section ?? (["position", "company", "dates", "description"].includes(issue.field) ? "experience" : "basics");
 	const issueEntryIndex = (issue: ImportReviewIssue) => {
 		if (issue.entryIndex !== undefined) return issue.entryIndex;
 		return initial.sections.experience.items.findIndex((entry) => {
@@ -426,15 +434,14 @@ export function ImportReview({
 			candidates.filter((fact) => fact.section === section && fact.entityId === entryId && fact.field === field),
 		);
 	};
-	const uncertain = (field: string, value: unknown, section = "basics", entryId = "") =>
+	const uncertain = (field: string, _value: unknown, section = "basics", entryId = "") =>
 		issues?.some(
 			(issue, index) =>
 				!resolvedIssues[index] &&
 				issueSection(issue) === section &&
 				(section !== "experience" ||
 					issueEntryIndex(issue) === initial.sections.experience.items.findIndex((entry) => entry.id === entryId)) &&
-				issue.field === field &&
-				(!value || issue.source.includes(String(value)) || String(value).includes(issue.source)),
+				issue.field === field,
 		) ?? false;
 	const aiUncertain = (section: string, entry: { id: string }, field?: string) => {
 		const key = entryKey(section, entry.id);
@@ -465,7 +472,8 @@ export function ImportReview({
 		const next = { ...reviewed };
 		const accepted: typeof candidates = [];
 		for (const id of ids) {
-			if (safeOnly && partial) continue;
+			if (safeOnly && (partial || unreviewedPdfPages.length)) continue;
+			if (pdfReview && openIssues.some(({ issue }) => issueSection(issue) === id) && !safeOnly) continue;
 			if (id === "basics" || id === "summary") {
 				if (
 					safeOnly &&
@@ -488,27 +496,44 @@ export function ImportReview({
 		confirmFacts(accepted);
 	};
 	const acceptEntry = (section: string, entry: { id: string }) => {
+		if (pdfReview && unresolvedEntry(section, entry.id)) return;
 		setReviewed((current) => ({ ...current, [entryKey(section, entry.id)]: JSON.stringify(entry) }));
 		confirmFacts(candidates.filter((fact) => fact.section === section && fact.entityId === entry.id));
 	};
 	const reviewedCount = groups.filter(isReviewed).length;
 	const total = groups.length;
 	const pdfReview = Boolean(partial || pages?.length);
-	const reviewRequired = pdfReview && reviewedCount < total;
-	const savingCareer = (submittedFacts ?? acceptedCandidates.length) > 0;
-	const openIssues = (issues ?? []).filter((issue, index) => {
-		if (resolvedIssues[index]) return false;
-		return !isReviewed(issueSection(issue));
+	const unreviewedPdfPages = (flaggedPages ?? []).filter((page) => !reviewedPdfPages.includes(page));
+	const openIssues = (issues ?? []).flatMap((issue, index) => {
+		if (resolvedIssues[index]) return [];
+		const section = issueSection(issue);
+		if (!pdfReview && isReviewed(section)) return [];
+		const entryId =
+			section === "experience" ? initial.sections.experience.items[issueEntryIndex(issue)]?.id : undefined;
+		const entry = entryId ? data.sections.experience.items.find((item) => item.id === entryId) : undefined;
+		if (entryId && !entry) return [];
+		const fields: Partial<Record<ImportReviewIssue["field"], unknown>> | undefined =
+			section === "basics" ? data.basics : entry;
+		const value = displayValue(issue.field, fields?.[issue.field], data).trim();
+		return [{ issue, index, value }];
 	});
+	const unresolvedEntry = (section: string, entryId: string) =>
+		openIssues.some(
+			({ issue }) =>
+				issueSection(issue) === section && initial.sections.experience.items[issueEntryIndex(issue)]?.id === entryId,
+		);
+	const reviewRequired = pdfReview && (reviewedCount < total || unreviewedPdfPages.length > 0 || openIssues.length > 0);
+	const savingCareer = (submittedFacts ?? acceptedCandidates.length) > 0;
 	const hasOpenIssues = openIssues.length > 0;
-	const reviewFirstIssue = () => {
-		const issue = openIssues[0];
+	const editField = (issue: ImportReviewIssue | undefined, stage: boolean) => {
 		const field = issue?.field ?? "name";
 		const section = issue ? issueSection(issue) : "basics";
 		const entryIndex = issue && section === "experience" ? issueEntryIndex(issue) : -1;
 		const entryId = entryIndex >= 0 ? initial.sections.experience.items[entryIndex]?.id : undefined;
 		setActive(section);
-		if (entryId) setEditing(entryKey(section, entryId));
+		const entry = data.sections.experience.items.find((item) => item.id === entryId);
+		setFieldEdit(stage && entry ? { entry, changed: [] } : null);
+		setEditing(entryId ? entryKey(section, entryId) : null);
 		setView("information");
 		requestAnimationFrame(() => {
 			const entrySelector = entryId ? `[data-import-entry="${entryId}"] ` : "";
@@ -520,10 +545,15 @@ export function ImportReview({
 			const input = target.matches("input, textarea, button, select")
 				? target
 				: target.querySelector<HTMLElement>(
-						"input:not([disabled]), textarea:not([disabled]), button:not([disabled]), select:not([disabled])",
+						'[contenteditable="true"], input:not([disabled]), textarea:not([disabled]), button:not([disabled]), select:not([disabled])',
 					);
 			input?.focus({ preventScroll: true });
 		});
+	};
+	const reviewFirstIssue = () => editField(openIssues[0]?.issue, pdfReview);
+	const showSource = (page: number) => {
+		setSourcePage(page);
+		setView("source");
 	};
 	const sectionTitle = (id: string) =>
 		id === "basics"
@@ -667,31 +697,66 @@ export function ImportReview({
 					</AlertActions>
 				</Alert>
 			)}
-			{hasOpenIssues && (
+			{(hasOpenIssues || unreviewedPdfPages.length > 0) && (
 				<Alert variant="warn">
 					<Icon name="warning-circle" />
 					<AlertTitle>
 						<Trans context="review.import.title">Review imported information</Trans>
 					</AlertTitle>
 					<AlertDescription>
-						<ul>
-							{openIssues.map((issue, index) => (
-								<li key={index}>
-									{fieldLabel(issue.field)}: <span dir="auto">{issue.source}</span>
-								</li>
-							))}
-						</ul>
+						{pdfReview && (
+							<Trans context="review.import.compareOriginal">
+								Compare the highlighted fields with the original PDF.
+							</Trans>
+						)}
+						{hasOpenIssues && (
+							<ul className="grid gap-2">
+								{openIssues.map(({ issue, index, value }) => {
+									const page = issue.sourcePage ?? (issue.source ? uniqueSourcePage(issue.source, pages) : undefined);
+									return (
+										<li key={index} className="flex flex-wrap items-center gap-2">
+											<span>
+												{fieldLabel(issue.field)}: <span dir="auto">{value || <Trans>Missing information</Trans>}</span>
+											</span>
+											<Button variant="secondary" onClick={() => editField(issue, true)}>
+												<Trans context="review.import.editField">Edit field</Trans>
+											</Button>
+											{file && page && (
+												<Button variant="secondary" onClick={() => showSource(page)}>
+													<Trans context="review.import.viewOriginal">View original PDF</Trans>
+												</Button>
+											)}
+										</li>
+									);
+								})}
+							</ul>
+						)}
+						{unreviewedPdfPages.map((page) => (
+							<div key={page} className="flex flex-wrap items-center gap-2">
+								<Trans context="review.import.checkPage">Check the information from PDF page {page}.</Trans>
+								<Button variant="secondary" onClick={() => showSource(page)}>
+									<Trans context="review.import.viewOriginal">View original PDF</Trans>
+								</Button>
+								{view === "source" && sourcePage === page && (
+									<Button variant="secondary" onClick={() => setReviewedPdfPages([...reviewedPdfPages, page])}>
+										<Trans context="review.import.confirmPage">Confirm page reviewed</Trans>
+									</Button>
+								)}
+							</div>
+						))}
 					</AlertDescription>
-					<AlertActions>
-						<Button
-							variant="secondary"
-							onClick={() => {
-								reviewFirstIssue();
-							}}
-						>
-							<Trans>Review now</Trans>
-						</Button>
-					</AlertActions>
+					{!pdfReview && (
+						<AlertActions>
+							<Button
+								variant="secondary"
+								onClick={() => {
+									reviewFirstIssue();
+								}}
+							>
+								<Trans>Review now</Trans>
+							</Button>
+						</AlertActions>
+					)}
 				</Alert>
 			)}
 			<fieldset disabled={busy || submitted} className="grid min-w-0 gap-4">
@@ -714,7 +779,7 @@ export function ImportReview({
 				<div className="flex flex-wrap items-center gap-3">
 					<Button
 						variant="secondary"
-						disabled={partial || reviewedCount === total}
+						disabled={partial || unreviewedPdfPages.length > 0 || reviewedCount === total}
 						onClick={() => accept(groups, true)}
 					>
 						<Trans>Confirm all remaining</Trans>
@@ -757,6 +822,7 @@ export function ImportReview({
 												: "secondary"
 									}
 									onClick={() => accept([selected])}
+									disabled={pdfReview && openIssues.some(({ issue }) => issueSection(issue) === selected)}
 								>
 									{isReviewed(selected) ? (
 										<Trans context="review.fact.status.confirmed">Confirmed</Trans>
@@ -855,6 +921,15 @@ export function ImportReview({
 												if (required && !values.some(([field]) => field === required)) values.unshift([required, ""]);
 												if (section.type === "experience" && !values.some(([field]) => field === "position"))
 													values.unshift(["position", ""]);
+												for (const { issue } of openIssues) {
+													if (
+														issueSection(issue) === section.id &&
+														initial.sections.experience.items[issueEntryIndex(issue)]?.id === entry.id &&
+														!values.some(([field]) => field === issue.field)
+													)
+														values.push([issue.field, ""]);
+												}
+												const staged = fieldEdit?.entry.id === entry.id ? fieldEdit : null;
 												return (
 													<SectionCardRow
 														key={entry.id}
@@ -867,7 +942,13 @@ export function ImportReview({
 																{title}
 															</h3>
 															<div className="flex flex-wrap gap-2">
-																<Button variant="ghost" onClick={() => setEditing(editing === id ? null : id)}>
+																<Button
+																	variant="ghost"
+																	onClick={() => {
+																		setFieldEdit(null);
+																		setEditing(editing === id ? null : id);
+																	}}
+																>
 																	<Icon name="pencil-simple" />
 																	<Trans>Edit</Trans>
 																</Button>
@@ -917,9 +998,21 @@ export function ImportReview({
 																	))}
 																<EntryFields
 																	type={section.type}
-																	entry={entry}
+																	entry={staged?.entry ?? entry}
 																	page={{ locale: data.metadata.page.locale }}
 																	write={(_field, mutate) => {
+																		if (staged) {
+																			setFieldEdit(
+																				(current) =>
+																					current && {
+																						entry: produce(current.entry, (item) =>
+																							mutate(item as unknown as Record<string, unknown>),
+																						),
+																						changed: [...new Set([...current.changed, _field])],
+																					},
+																			);
+																			return;
+																		}
 																		resolveUncertainty(section.id, entry.id, _field);
 																		write((draft) => {
 																			const item = getEntries(draft, section).find((item) => item.id === entry.id);
@@ -927,6 +1020,39 @@ export function ImportReview({
 																		});
 																	}}
 																/>
+																{staged && (
+																	<div
+																		role="group"
+																		aria-label={t({ context: "review.import.editField", message: "Edit field" })}
+																		className="col-span-full flex flex-wrap justify-end gap-2"
+																	>
+																		<Button
+																			variant="secondary"
+																			onClick={() => {
+																				setFieldEdit(null);
+																				setEditing(null);
+																			}}
+																		>
+																			<Trans>Cancel</Trans>
+																		</Button>
+																		<Button
+																			disabled={!staged.changed.length}
+																			onClick={() => {
+																				write((draft) => {
+																					const entries = getEntries(draft, section);
+																					const index = entries.findIndex((item) => item.id === entry.id);
+																					if (index >= 0) entries[index] = staged.entry;
+																				});
+																				for (const field of staged.changed)
+																					resolveUncertainty(section.id, entry.id, field);
+																				setFieldEdit(null);
+																				setEditing(null);
+																			}}
+																		>
+																			<Trans context="review.import.saveField">Save field changes</Trans>
+																		</Button>
+																	</div>
+																)}
 															</div>
 														) : (
 															<dl className="grid gap-3">
@@ -952,19 +1078,57 @@ export function ImportReview({
 																		>
 																			<dt className="type-meta">{fieldLabel(field)}</dt>
 																			<dd className="type-body wrap-anywhere text-content-start" dir="auto">
-																				{display || <Trans>Missing information</Trans>}
+																				{display &&
+																				typeof value === "string" &&
+																				(field === "description" || field === "content") ? (
+																					<RichText
+																						html={value}
+																						className="space-y-1 field-content-direction"
+																						links={false}
+																					/>
+																				) : (
+																					display || <Trans>Missing information</Trans>
+																				)}
 																			</dd>
 																			{suggested && <p className="type-meta">{copy("review.import.aiUncertain")}</p>}
 																			{parserFlagged && (
-																				<p className="type-meta">
+																				<div className="type-meta flex flex-wrap items-center gap-2">
 																					<Trans>Please confirm this information</Trans>
+																					{pdfReview && (
+																						<Button
+																							variant="secondary"
+																							onClick={() =>
+																								editField(
+																									openIssues.find(
+																										({ issue }) =>
+																											issue.field === field &&
+																											initial.sections.experience.items[issueEntryIndex(issue)]?.id ===
+																												entry.id,
+																									)?.issue ??
+																										(field === "position"
+																											? {
+																													field,
+																													source: "",
+																													section: "experience",
+																													entryIndex: initial.sections.experience.items.findIndex(
+																														(item) => item.id === entry.id,
+																													),
+																												}
+																											: undefined),
+																									true,
+																								)
+																							}
+																						>
+																							<Trans context="review.import.editField">Edit field</Trans>
+																						</Button>
+																					)}
 																					<Button
 																						variant="link"
 																						onClick={() => confirmField(section.id, entry.id, field)}
 																					>
 																						<Trans>Confirm</Trans>
 																					</Button>
-																				</p>
+																				</div>
 																			)}
 																			{sourceTag(sourceFor(section.id, entry.id, field))}
 																		</div>
@@ -975,6 +1139,7 @@ export function ImportReview({
 														<Button
 															variant={reviewed[id] === JSON.stringify(entry) ? "ghost" : "primary"}
 															onClick={() => acceptEntry(section.id, entry)}
+															disabled={pdfReview && unresolvedEntry(section.id, entry.id)}
 														>
 															{reviewed[id] === JSON.stringify(entry) ? (
 																<Trans context="review.fact.status.confirmed">Confirmed</Trans>

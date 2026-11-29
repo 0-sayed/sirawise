@@ -56,6 +56,25 @@ it("imports Arabic month dates using the source PDF language while the interface
 
 beforeAll(() => i18n.loadAndActivate({ locale: "en-US", messages: {} }));
 
+it("blocks a scan with a text footer and keeps local inspection available", async () => {
+	const page = nativeFixture.pages[0];
+	if (!page) throw new Error("Missing synthetic PDF fixture");
+	pdf.extract.mockResolvedValue({
+		...nativeFixture,
+		pages: [
+			{
+				...page,
+				items: [{ ...page.items[0], str: "Page 1", dir: "ltr" }],
+				operators: { imageAreaRatio: 0.99, imageCount: 1, pathOpCount: 0 },
+			},
+		],
+	});
+	await expect(readResumeFile(new File(["%PDF-"], "scan.pdf"), "pdf", { aiAvailable: false })).rejects.toMatchObject({
+		quality: { tier: "reject", reasons: [{ code: "scan", page: 1 }] },
+		pages: [{ page: 1, text: "Page 1" }],
+	});
+});
+
 it("sends uncertain native fields to review without populating a guessed position", async () => {
 	const onUncertain = vi.fn();
 	const page = nativeFixture.pages[0];
@@ -157,4 +176,12 @@ it("keeps PDF native even with a provider, and refuses Word without selecting a 
 	await expect(readResumeFile(new File(["PK"], "cv.docx"), "docx", { aiAvailable: true })).rejects.toThrow(
 		"not available",
 	);
+});
+
+it("reports the page limit even when a PDF cannot enter Import Review", async () => {
+	const pages = Array.from({ length: 30 }, (_, index) => ({ ...nativeFixture.pages[0], pageNumber: index + 1 }));
+	pdf.extract.mockResolvedValue({ ...nativeFixture, pageCount: 31, pages, truncated: true });
+	await expect(readResumeFile(new File(["%PDF-"], "long.pdf"), "pdf", { aiAvailable: false })).rejects.toMatchObject({
+		pageLimitNotice: "Only the first 30 pages were read.",
+	});
 });

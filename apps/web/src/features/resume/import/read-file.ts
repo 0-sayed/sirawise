@@ -1,3 +1,4 @@
+import type { readPdfImport } from "@reactive-resume/import/pdf-lines";
 import type { ImportReviewIssue } from "@reactive-resume/import/plain-text";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { t } from "@lingui/core/macro";
@@ -21,6 +22,41 @@ type ResumeJsonKind = "reactive-resume-json" | "reactive-resume-v4-json" | "json
 
 /** An import failure worded for the person importing. */
 export class ImportError extends Error {}
+
+type PdfImport = ReturnType<typeof readPdfImport>;
+
+export class PdfReadError extends ImportError {
+	readonly pageLimitNotice: string | undefined;
+
+	constructor(
+		readonly quality: PdfImport["quality"],
+		readonly pages: PdfImport["pages"],
+		pageLimit?: number,
+	) {
+		super(
+			quality.tier === "warn"
+				? t({
+						context: "onboarding.import.unreliable",
+						message:
+							"Some text could not be read reliably. Export a new PDF from the original document, or enter your information manually.",
+					})
+				: quality.reasons.some(({ code }) => code === "scan")
+					? t({
+							context: "onboarding.import.scan",
+							message: "This PDF is a scan. Choose a PDF with selectable text or enter your information manually.",
+						})
+					: t({
+							context: "onboarding.import.unreadable",
+							message: "This PDF has no readable text. Choose another PDF or enter your information manually.",
+						}),
+		);
+		if (pageLimit !== undefined)
+			this.pageLimitNotice = t({
+				context: "onboarding.import.pageLimit",
+				message: `Only the first ${pageLimit} pages were read.`,
+			});
+	}
+}
 
 // Exports from before Semantic CSS carry legacy style rules, which nothing renders any more: they come in converted.
 const withLegacyStylesConverted = (data: ResumeData): ResumeData =>
@@ -125,7 +161,7 @@ export async function readResumeFile(
 	options: {
 		aiAvailable: boolean;
 		signal?: AbortSignal;
-		onCoverage?: (value: { partial: boolean; pages?: { page: number; text: string }[] }) => void;
+		onCoverage?: (value: Pick<PdfImport, "partial" | "pages" | "quality" | "flaggedPages">) => void;
 		onRead?: (note: string) => void;
 		onUncertain?: (issue: ImportReviewIssue) => void;
 	},
@@ -146,22 +182,18 @@ export async function readResumeFile(
 	if (kind === "docx")
 		throw new ImportError(t`Word import is not available. Import a readable PDF or enter your information manually.`);
 
-	const [{ extractPdfText }, { parsePdfResume }] = await Promise.all([
+	const [{ extractPdfText }, { readPdfImport }] = await Promise.all([
 		import("./pdf-text"),
-		import("@reactive-resume/import/plain-text"),
+		import("@reactive-resume/import/pdf-lines"),
 	]);
-	const { lines, locale, partial, pages, paragraphUnits } = await extractPdfText(file, options.signal);
-	options.onCoverage?.({ partial, pages });
-	if (lines.length === 0) {
-		throw new ImportError(
-			t`This PDF is a scanned image. There's no text to read. Start blank and enter your information manually.`,
-		);
-	}
+	const { data, issues, partial, pages, quality, flaggedPages, pageLimit } = readPdfImport(
+		await extractPdfText(file, options.signal),
+	);
+	if (!data) throw new PdfReadError(quality, pages, pageLimit);
+	options.onCoverage?.({ partial, pages, quality, flaggedPages });
+	for (const issue of issues) options.onUncertain?.(issue);
 	options.onRead?.(t`text layer found`);
-	return parsePdfResume(paragraphUnits, {
-		...(locale ? { locale } : {}),
-		...(options.onUncertain ? { onUncertain: options.onUncertain } : {}),
-	});
+	return data;
 }
 
 /** What an import found: sections with content, their entries, and dates flagged for a look. */

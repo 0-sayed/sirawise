@@ -2,6 +2,7 @@ import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { useLingui } from "@lingui/react";
 import { sectionTypeSchema } from "@reactive-resume/schema/resume/data";
 import { useVariantsCopy } from "./copy.generated";
+import { countArabicAndLatin } from "@/libs/text-script";
 
 export function useReviewSectionTitle() {
 	const copy = useVariantsCopy();
@@ -19,8 +20,7 @@ export function useReviewInterfaceText() {
 	return (text: string, type: "wording" | "summary" | "requirement" | "import" | "finding") => {
 		// Quoted CV passages and technical names can use a different language from the question.
 		const prose = text.replace(/"[^"]*"|“[^”]*”|«[^»]*»|\[[^\]]+\]/gu, "");
-		const arabic = prose.match(/\p{Script=Arabic}/gu)?.length ?? 0;
-		const latin = prose.match(/\p{Script=Latin}/gu)?.length ?? 0;
+		const { arabic, latin } = countArabicAndLatin(prose);
 		if (i18n.locale === "ar-SA" ? arabic > 0 && arabic >= latin : latin > arabic) return text;
 		return type === "finding" ? copy("review.explanation.checkEvidence") : copy(`review.clarification.${type}`);
 	};

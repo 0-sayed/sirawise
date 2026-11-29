@@ -1,4 +1,5 @@
 import { t } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -16,7 +17,7 @@ import {
 	type ReviewDraft,
 	type ReviewState,
 } from "@/features/resume/import/review-draft";
-import { orpc } from "@/libs/orpc/client";
+import { client, orpc } from "@/libs/orpc/client";
 import { formatPageTitle } from "@/libs/route-titles";
 
 export const Route = createFileRoute("/dashboard/import/$flowId")({
@@ -39,6 +40,8 @@ function ReviewPage() {
 }
 
 function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
+	const { i18n } = useLingui();
+	const uiLocale = i18n.locale === "ar-SA" ? "ar-SA" : "en-US";
 	const { session, queryClient } = Route.useRouteContext();
 	const { flowId } = Route.useParams();
 	const navigate = Route.useNavigate();
@@ -47,6 +50,7 @@ function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
 	const closed = useRef(false);
 	const mounted = useRef(true);
 	const completedResume = useRef<string | undefined>(undefined);
+	const linked = useRef(false);
 	const [error, setError] = useState(false);
 	const [celebrateCreated] = useState(() => prepareFirstCvCelebration(queryClient));
 	useEffect(() => {
@@ -69,6 +73,12 @@ function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
 		closed.current = true;
 		try {
 			await queue.current.catch(() => {});
+			const applicationId = current.current?.applicationId;
+			if (destination && applicationId && !linked.current) {
+				await client.documents.linkApplication({ type: "resume", id: destination, applicationId });
+				linked.current = true;
+				void queryClient.invalidateQueries({ queryKey: orpc.applications.key() });
+			}
 			await removeReviewDraft({ ownerId: session.user.id, flowId });
 			if (!mounted.current) return;
 			if (destination) {
@@ -77,7 +87,7 @@ function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
 				void navigate({
 					to: "/builder/$resumeId",
 					params: { resumeId: destination },
-					search: { mode: "write" },
+					search: { mode: "write", locale: uiLocale },
 					replace: true,
 				});
 			} else void navigate({ to: "/dashboard", replace: true });
@@ -113,11 +123,16 @@ function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
 					file={draft.file}
 					sourceName={draft.file.name}
 					pages={draft.pages}
+					flaggedPages={draft.flaggedPages}
 					partial={draft.partial}
 					issues={draft.issues}
 					onCheckpoint={checkpoint}
 					onOpenExisting={(resumeId) => {
-						void navigate({ to: "/builder/$resumeId", params: { resumeId }, search: { mode: "write" } });
+						void navigate({
+							to: "/builder/$resumeId",
+							params: { resumeId },
+							search: { mode: "write", locale: uiLocale },
+						});
 					}}
 					onBack={() => void leave()}
 					onSaved={(id) => {

@@ -377,6 +377,8 @@ it("disables assistance while the final import confirmation is pending", async (
 	fireEvent.click(
 		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: "Experience" }),
 	);
+	expect(screen.getByRole("button", { name: "Confirm section" })).toBeDisabled();
+	fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
 	fireEvent.click(screen.getByRole("button", { name: "Confirm section" }));
 	fireEvent.click(screen.getByRole("button", { name: "Create CV and save career information" }));
 	await waitFor(() => expect(mocks.confirm).toHaveBeenCalledOnce());
@@ -548,7 +550,7 @@ it.each(["en-US", "ar-SA"])("keeps phone grouping and LTR display in %s review",
 	expect(phone).toHaveAttribute("dir", "ltr");
 });
 
-it("shows uncertain source fields and ongoing dates in the review", () => {
+it("shows the uncertain field's value and ongoing dates in the review", () => {
 	const initial = parseResumeText("EXPERIENCE\nExample Labs | Engineer | 2024-07 – Present");
 	render(
 		<I18nProvider i18n={i18n}>
@@ -558,7 +560,7 @@ it("shows uncertain source fields and ongoing dates in the review", () => {
 						<ImportReview
 							initial={initial}
 							flowId={flowId}
-							issues={[{ field: "position", source: "Ambiguous source field" }]}
+							issues={[{ field: "position", source: "Engineer" }]}
 							onBack={() => {}}
 							onSaved={() => {}}
 						/>
@@ -567,7 +569,7 @@ it("shows uncertain source fields and ongoing dates in the review", () => {
 			</ConfirmDialogProvider>
 		</I18nProvider>,
 	);
-	expect(screen.getByText("Ambiguous source field")).toBeVisible();
+	expect(screen.getByRole("listitem")).toHaveTextContent("Position: Engineer");
 	fireEvent.click(
 		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Experience/ }),
 	);
@@ -686,6 +688,73 @@ it("keeps source navigation quiet and opens the original page", () => {
 	expect(screen.getByRole("tab", { name: "Original PDF" })).toHaveAttribute("aria-selected", "true");
 });
 
+it.each(["position", "dates", "description"] as const)(
+	"opens the flagged %s field and focuses its editor",
+	async (field) => {
+		importedReview(vi.fn(), {
+			file: new File(["pdf"], "fixture.pdf"),
+			pages: [{ page: 1, text: "Engineer" }],
+			issues: () => [{ field, source: "Engineer", section: "experience", entryIndex: 0 }],
+		});
+		fireEvent.click(screen.getByRole("button", { name: "Edit field" }));
+		const target = await screen.findByRole("textbox", {
+			name: field === "dates" ? "Start" : field === "position" ? "Position" : "Description",
+		});
+		await waitFor(() => expect(target).toHaveFocus());
+		expect(screen.getByRole("button", { name: "Save field changes" })).toBeVisible();
+	},
+);
+
+it.each(["", "Designer"])("shows the second job's position %j and focuses that field", async (position) => {
+	const initial = parseResumeText(
+		"Sara Example\nEXPERIENCE\nExample Labs | Engineer | 2024-07 – Present\nOther Labs | Designer | 2022-01 – 2024-06",
+	);
+	const job = initial.sections.experience.items[1];
+	if (!job) throw new Error("Missing second job in the fixture");
+	job.position = position;
+	const source = "مؤسسة المثال للخدمات | سبتمبر";
+	importedReview(vi.fn(), {
+		initial,
+		file: new File(["pdf"], "fixture.pdf"),
+		pages: [{ page: 2, text: source }],
+		issues: () => [{ field: "position", source, section: "experience", entryIndex: 1 }],
+	});
+	const warning = screen.getByRole("listitem");
+	expect(warning).toHaveTextContent(`Position: ${position || "Missing information"}`);
+	expect(warning).not.toHaveTextContent(source);
+	expect(within(warning).getByRole("button", { name: "View original PDF" })).toBeVisible();
+	fireEvent.click(within(warning).getByRole("button", { name: "Edit field" }));
+	const entry = screen.getByRole("article", { name: position || "Other Labs" });
+	const field = within(entry).getByRole("textbox", { name: "Position" });
+	expect(field).toHaveValue(position);
+	await waitFor(() => expect(field).toHaveFocus());
+});
+
+it("keeps changes local until Save and opens the warning's original PDF page", async () => {
+	let saved: ReviewState | undefined;
+	importedReview(vi.fn(), {
+		file: new File(["pdf"], "fixture.pdf"),
+		pages: [
+			{ page: 1, text: "Sara Example" },
+			{ page: 2, text: "Engineer" },
+		],
+		onCheckpoint: async (state) => {
+			saved = state;
+		},
+	});
+	fireEvent.click(screen.getByRole("button", { name: "View original PDF" }));
+	expect(screen.getByRole("tab", { name: "Original PDF" })).toHaveAttribute("aria-selected", "true");
+	fireEvent.click(screen.getByRole("button", { name: "Edit field" }));
+	fireEvent.change(await screen.findByRole("textbox", { name: "Position" }), { target: { value: "Draft role" } });
+	fireEvent.click(within(screen.getByRole("group", { name: "Edit field" })).getByRole("button", { name: "Cancel" }));
+	expect(screen.getByText("Engineer", { selector: "dd" })).toBeVisible();
+	fireEvent.click(screen.getAllByRole("button", { name: "Edit field" })[0] as HTMLElement);
+	fireEvent.change(await screen.findByRole("textbox", { name: "Position" }), { target: { value: "Corrected role" } });
+	fireEvent.click(screen.getByRole("button", { name: "Save field changes" }));
+	await waitFor(() => expect(saved?.data.sections.experience.items[0]?.position).toBe("Corrected role"));
+	expect(saved?.resolvedIssues).toEqual({ 0: true });
+});
+
 it("renders the structured date once instead of the legacy period label", () => {
 	importedReview();
 	fireEvent.click(
@@ -711,6 +780,7 @@ it("does not attribute repeated source text to an arbitrary PDF page", async () 
 	fireEvent.click(
 		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: "Experience" }),
 	);
+	fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
 	fireEvent.click(screen.getByRole("button", { name: "Confirm section" }));
 	fireEvent.click(screen.getByRole("button", { name: "Create CV and save career information" }));
 	await waitFor(() => expect(mocks.confirm).toHaveBeenCalledOnce());
@@ -728,6 +798,7 @@ it("allows partial imports to save only after every current section is reviewed"
 	const navigation = screen.getByRole("navigation", { name: "Review sections" });
 	for (const section of [/^Experience/, /^Skills/]) {
 		fireEvent.click(within(navigation).getByRole("button", { name: section }));
+		if (section.source.includes("Experience")) fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
 		fireEvent.click(screen.getByRole("button", { name: "Confirm section" }));
 	}
 	expect(screen.getByRole("button", { name: "Create CV and save career information" })).toBeEnabled();
@@ -761,4 +832,26 @@ it("preserves decoded description text in the accepted source quote", async () =
 	);
 	expect(description.fact.value).toBe("Saved <5 hours>.");
 	expect(description.fact.source.quote).toBe("Saved <5 hours>.");
+});
+
+it.each([
+	["English", "Developed release tools & documented results.", "Maintained the release notes.", "Measured latency."],
+	["Arabic", "طورت أدوات الإصدار.", "حدثت ملاحظات الإصدار.", "قاست زمن الاستجابة."],
+	["mixed", "طورت أدوات الإصدار باستخدام C++.", "Maintained the release notes.", "حسنت الأداء بنسبة 22%."],
+])("preserves %s paragraphs and bullets in a collapsed description", (_language, first, second, bullet) => {
+	const initial = parseResumeText("Sara Example\nEXPERIENCE\nExample Labs | Engineer | 2020 - 2024");
+	const [entry] = initial.sections.experience.items;
+	if (!entry) throw new Error("Missing experience fixture");
+	entry.description = `<p>${first.replaceAll("&", "&amp;")}</p><p>${second}</p><ul><li>${bullet}</li></ul>`;
+	importedReview(vi.fn(), { initial, issues: () => [] });
+	fireEvent.click(
+		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Experience/ }),
+	);
+	const description = screen.getByText("Description", { selector: "dt" }).nextElementSibling as HTMLElement;
+	expect(
+		within(description)
+			.getAllByRole("paragraph")
+			.map((paragraph) => paragraph.textContent),
+	).toEqual([first, second]);
+	expect(within(within(description).getByRole("list")).getByRole("listitem")).toHaveTextContent(bullet);
 });

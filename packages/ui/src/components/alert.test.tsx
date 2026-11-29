@@ -19,9 +19,24 @@ describe("Alert", () => {
 		const footer = screen.getByText("Got it").parentElement;
 		expect(footer).toHaveAttribute("data-slot", "alert-actions");
 		expect(footer?.previousElementSibling).toHaveAttribute("data-slot", "alert-description");
-		expect(footer).toHaveClass("flex-wrap", "group-has-[>[data-slot=icon]]/alert:col-start-2");
+		expect(footer).toHaveClass("flex-wrap");
 		expect(footer?.className).toContain("border-info-text");
 		expect(container.querySelector('[data-slot="alert"]')).toHaveAttribute("data-variant", "info");
+	});
+	it("keeps expanded details in the text column of an icon notice", () => {
+		render(
+			<Alert variant="warn">
+				<Icon name="warning-circle" />
+				<AlertTitle>Notice</AlertTitle>
+				<AlertDescription>Some text needs review.</AlertDescription>
+				<AlertActions>
+					<Button variant="secondary">Choose another file</Button>
+				</AlertActions>
+				<pre>Extracted text</pre>
+			</Alert>,
+		);
+		const details = screen.getByText("Extracted text");
+		expect(details.parentElement).toHaveClass("[&:has(>svg,>[data-slot=icon])>:not(svg,[data-slot=icon])]:col-start-2");
 	});
 	it("announces only errors", () => {
 		const { rerender } = render(<Alert variant="error">Couldn't reach OpenAI.</Alert>);
