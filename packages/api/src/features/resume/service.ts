@@ -124,12 +124,14 @@ type ResumeUpdateInput = {
 };
 
 export async function updateResumeTx(tx: DbOrTx, input: ResumeUpdateInput, restoringVersion = false) {
-	if (input.isPublic === true) {
-		if (!isFeatureAvailable("publicSharing")) throw new ORPCError("FORBIDDEN", { message: "FEATURE_UNAVAILABLE" });
-		await lockDocumentOwner(tx, input.userId);
-		if (!input.expectedUpdatedAt)
-			throw new ORPCError("CONFLICT", { message: "Review the current document before publishing." });
-	}
+	if (input.isPublic === true && !isFeatureAvailable("publicSharing"))
+		throw new ORPCError("FORBIDDEN", { message: "FEATURE_UNAVAILABLE" });
+
+	// Match the account write guard and concurrent review jobs before locking the CV.
+	await lockDocumentOwner(tx, input.userId);
+	if (input.isPublic === true && !input.expectedUpdatedAt)
+		throw new ORPCError("CONFLICT", { message: "Review the current document before publishing." });
+
 	const [existing] = await tx
 		.select({
 			name: schema.resume.name,
@@ -251,6 +253,7 @@ async function applyResumePatchTx(
 		expectedUpdatedAt?: Date;
 	},
 ) {
+	await lockDocumentOwner(client, input.userId);
 	const [existing] = await client
 		.select({
 			name: schema.resume.name,
@@ -609,6 +612,7 @@ export const resumeService = {
 		// prior versions remain and the restore is itself just another (snapshot-able, undoable) change.
 		restore: async (input: { resumeId: string; versionId: string; userId: string; expectedUpdatedAt?: Date }) => {
 			const updated = await db.transaction(async (tx) => {
+				await lockDocumentOwner(tx, input.userId);
 				const [current] = await tx
 					.select({ data: schema.resume.data, isLocked: schema.resume.isLocked, updatedAt: schema.resume.updatedAt })
 					.from(schema.resume)

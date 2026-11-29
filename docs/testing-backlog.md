@@ -1,5 +1,11 @@
 # Testing backlog
 
+## CV save deadlock in review history
+
+CI run [46290081628](https://github.com/0-sayed/sirawise/actions/runs/46290081628), browser partition 6, reported a retry-only pass.
+The CV save locked the CV row before the account write guard locked the account row. Concurrent review work waited on the CV row.
+Saves, patches, and restores now lock the account first. Integration tests hold the account lock and read the CV while each write waits.
+
 ## Queue expiry recovery retry-only pass
 
 CI run [46284601713](https://github.com/0-sayed/sirawise/actions/runs/46284601713), browser partition 6, reported one retry-only pass.
