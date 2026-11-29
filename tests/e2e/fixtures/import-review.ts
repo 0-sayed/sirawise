@@ -14,13 +14,12 @@ export async function openPdfReview(
 		  } = `tooling/document-qualification/native/${documentLocale === "ar-SA" ? "ar" : "en"}.pdf`,
 ) {
 	const ar = locale === "ar-SA";
-	await page.goto("/dashboard");
+	await page.goto(`/dashboard?locale=${locale}`);
 	await page
 		.locator("main")
-		.getByRole("button", { name: ar ? /^(جديد|سيرة ذاتية جديدة)$/u : /^(New CV|New)$/, exact: true })
+		.getByRole("button", { name: ar ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV", exact: true })
 		.click();
-	await page.getByRole("button", { name: ar ? /^رفع سيرة ذاتية موجودة/ : /^Upload an existing CV/ }).click();
-	const dialog = page.locator('[data-slot="dialog-content"]');
+	const dialog = page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]');
 	if (documentLocale) {
 		const names = ar ? { "ar-SA": "العربية", "en-US": "الإنجليزية" } : { "ar-SA": "Arabic", "en-US": "English" };
 		const language = dialog.getByRole("radio", { name: names[documentLocale], exact: true });

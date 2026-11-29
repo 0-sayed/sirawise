@@ -3,7 +3,7 @@ import { createSampleResumeFromDashboard } from "../fixtures/resume";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
 
-test("resolved identity keeps the account row painted while live session refresh is held", async ({
+test("resolved identity keeps the header account painted while live session refresh is held", async ({
 	authPage: page,
 	baseURL,
 }) => {
@@ -18,8 +18,8 @@ test("resolved identity keeps the account row painted while live session refresh
 		const states: boolean[] = [];
 		(globalThis as typeof globalThis & { firstAccountFrames: boolean[] }).firstAccountFrames = states;
 		const sample = () => {
-			const aside = document.querySelector("aside");
-			if (aside) states.push(!!aside.querySelector('button [data-slot="avatar"]'));
+			const header = document.querySelector(".shell-toolbar");
+			if (header) states.push(!!header.querySelector('[data-slot="header-account"] [data-slot="avatar"]'));
 			requestAnimationFrame(sample);
 		};
 		requestAnimationFrame(sample);
@@ -39,14 +39,14 @@ test("resolved identity keeps the account row painted while live session refresh
 			await page.setViewportSize({ width, height: 900 });
 			await page.goto("/dashboard");
 			await expect.poll(() => reads).toBeGreaterThan(1);
-			const account = page.locator('aside button:has([data-slot="avatar"])');
+			const account = page.locator('header [data-slot="header-account"]');
 			await expect(account).toBeVisible();
 			await expect(account.locator('[data-slot="avatar-fallback"]')).toHaveText("س ع");
 			const frames = await page.evaluate(
 				() => (globalThis as typeof globalThis & { firstAccountFrames: boolean[] }).firstAccountFrames,
 			);
 			expect(frames.length).toBeGreaterThan(0);
-			expect(frames.every(Boolean), "Account row present from the first shell frame").toBe(true);
+			expect(frames.every(Boolean), "Header account present from the first shell frame").toBe(true);
 		} finally {
 			release();
 			await page.unrouteAll({ behavior: "wait" });
@@ -82,18 +82,18 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					await page.goto(path);
 					await settleScreen(page);
 					await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar-SA" ? "rtl" : "ltr");
-					const navigation = page.locator(width === 390 ? '[data-slot="app-bottom-nav"]' : "aside");
-					await expect(navigation.locator('[data-slot="sidebar-account"]')).toBeVisible();
-					await expect(navigation.locator('[data-slot="sidebar-account"]')).toHaveCount(1);
+					const account = page.locator('header [data-slot="header-account"]');
+					await expect(account).toBeVisible();
+					await expect(account).toHaveCount(1);
 					await expect(page.locator('header button[data-size="language"]')).toHaveCount(1);
 					{
 						if (width !== 390)
 							await expect(
 								page
-									.locator('[data-slot="dashboard-header-content"] button[aria-label]')
+									.locator('[data-slot="dashboard-header-content"] button[aria-label]:not([data-slot=header-account])')
 									.filter({ has: page.locator("svg") }),
 							).toHaveCount(3);
-						await navigation.locator('[data-slot="sidebar-account"]').click();
+						await account.click();
 						await expect(page.getByRole("menuitem")).toHaveCount(5);
 						await expect(page.getByRole("menuitem")).toHaveText(
 							locale === "ar-SA"
@@ -101,6 +101,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 								: ["Settings", "Help", "Review guide", "Language", "Sign out"],
 						);
 						await page.keyboard.press("Escape");
+						await expect(account).toBeFocused();
 					}
 				}
 				await page.keyboard.press("ControlOrMeta+k");
@@ -120,7 +121,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				await expect(palette.locator('[data-value="navigation.settings"]')).toBeVisible();
 				await page.keyboard.press("Escape");
 				if (width === 390) {
-					await page.locator('[data-slot="app-bottom-nav"] [data-slot="sidebar-account"]').click();
+					await page.locator('header [data-slot="header-account"]').click();
 					await page.getByRole("menuitem", { name: locale === "ar-SA" ? "الإعدادات" : "Settings", exact: true }).click();
 					const preferences = page.locator('a[href="/dashboard/settings/preferences"]').filter({ visible: true });
 					await expect(preferences).toHaveCount(1);

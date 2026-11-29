@@ -15,14 +15,12 @@ import { test, expect } from "../fixtures/test";
 
 test("auth language changes preserve signup and reset inputs", async ({ page }) => {
 	await page.goto("/auth/register");
-	await page.locator('input[name="name"]').fill("اسم Synthetic");
 	await page.locator('input[name="email"]').fill("synthetic.locale@example.test");
 	await page.locator('input[name="password"]').fill("Synthetic-password-123");
 	await page.getByRole("checkbox").check();
 	await page.getByRole("button", { name: "Switch interface to Arabic" }).click();
 	await expect(page.getByRole("button", { name: "تغيير الواجهة إلى الإنجليزية" })).toBeEnabled();
 	await expect(page).toHaveURL(/locale=ar-SA/);
-	await expect(page.locator('input[name="name"]')).toHaveValue("اسم Synthetic");
 	await expect(page.locator('input[name="email"]')).toHaveValue("synthetic.locale@example.test");
 	await expect(page.locator('input[name="password"]')).toHaveValue("Synthetic-password-123");
 	await expect(page.getByRole("checkbox")).toBeChecked();
@@ -42,8 +40,6 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await page.setViewportSize({ width, height: 950 });
 			await context.addCookies([{ name: "locale", value: locale, url: baseURL ?? "http://localhost:3000" }]);
 			await page.goto("/auth/register");
-			await page.locator('input[name="name"]').fill(account.name);
-			await page.locator('input[name="username"]').fill(account.username);
 			await page.locator('input[name="email"]').fill(account.email);
 			await page.locator('input[name="password"]').fill(account.password);
 			await page.getByRole("checkbox").check();
@@ -94,7 +90,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await expect(
 				page
 					.locator("#main-content")
-					.getByRole("button", { name: locale === "en-US" ? "New CV" : "سيرة ذاتية جديدة", exact: true }),
+					.getByRole("button", { name: locale === "en-US" ? "Create a new CV" : "أنشئ سيرة ذاتية جديدة", exact: true }),
 			).toBeVisible();
 			await settleScreen(page);
 			await page.screenshot({ path: testInfo.outputPath("documents-empty.png"), fullPage: true });
@@ -235,11 +231,13 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				headers: { origin: baseURL ?? "http://localhost:3000" },
 				data: {},
 			});
-			await page.goto("/auth/login");
+			const callbackURL = `/dashboard?cvIntent=improve&locale=${locale}`;
+			await page.goto(`/auth/login?${new URLSearchParams({ callbackURL })}`);
 			await page.locator('input[name="identifier"]').fill(account.email);
 			await page.locator('input[name="password"]').fill(account.password);
 			await page.locator('button[type="submit"]').click();
 			await expect(page).toHaveURL(/verify-2fa/);
+			await expect(page.getByRole("dialog")).toHaveCount(0);
 			await expect(page.locator('[data-slot="otp-field-input"]').first()).toBeVisible();
 			expect(await (await page.request.get("/api/auth/get-session")).json()).toBeNull();
 			await settleScreen(page);
@@ -247,6 +245,10 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await page.locator('[data-slot="otp-field-input"]').first().fill(currentTotp(totpURI));
 			await page.getByRole("button", { name: locale === "en-US" ? "Verify" : "تحقّق", exact: true }).click();
 			await expect(page).toHaveURL(/dashboard/);
+			await expect(
+				page.getByRole("dialog", { name: locale === "en-US" ? "Improve my existing CV" : "حسّن سيرتي الذاتية الحالية" }),
+			).toBeVisible();
+			await expect(page).not.toHaveURL(/cvIntent=/);
 			expect((await page.request.get("/api/openapi/career/master")).ok()).toBe(true);
 		});
 
@@ -257,7 +259,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await page.goto(`/dashboard?locale=${locale}`);
 			await page
 				.locator("#main-content")
-				.getByRole("button", { name: locale === "en-US" ? "New CV" : "سيرة ذاتية جديدة", exact: true })
+				.getByRole("button", { name: locale === "en-US" ? "Create a new CV" : "أنشئ سيرة ذاتية جديدة", exact: true })
 				.click();
 			await page.route("**/api/rpc/resume/create", (route) =>
 				route.fulfill({
@@ -276,7 +278,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			);
 			await page
 				.getByRole("dialog")
-				.getByRole("button", { name: locale === "en-US" ? "Write from scratch" : "الكتابة من الصفر", exact: false })
+				.getByRole("button", { name: locale === "en-US" ? "Create CV" : "إنشاء السيرة الذاتية", exact: true })
 				.click();
 			await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
 			await settleScreen(page);
@@ -290,7 +292,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await expect(
 				page
 					.locator("#main-content")
-					.getByRole("button", { name: locale === "en-US" ? "New CV" : "سيرة ذاتية جديدة", exact: true }),
+					.getByRole("button", { name: locale === "en-US" ? "Create a new CV" : "أنشئ سيرة ذاتية جديدة", exact: true }),
 			).toBeVisible();
 			await expect(page).toHaveURL(/dashboard/);
 		});

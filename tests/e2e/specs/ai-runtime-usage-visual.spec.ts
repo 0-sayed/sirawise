@@ -83,14 +83,14 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				await restore();
 			}
 			await page.goto("/dashboard");
-			await page.getByRole("button", { name: ar ? "جديد" : "New", exact: true }).click();
+			await page.getByRole("button", { name: ar ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV", exact: true }).click();
 			const dialog = page.getByRole("dialog");
 			await expect(dialog).toBeVisible();
 			const english = dialog.getByRole("radio", { name: ar ? "الإنجليزية" : "English", exact: true });
 			await english.click();
 			await settleScreen(page);
 			await page.screenshot({ path: testInfo.outputPath("start-import.png") });
-			await dialog.getByRole("button", { name: ar ? /^الكتابة من الصفر/ : /^Write from scratch/ }).click();
+			await dialog.getByRole("button", { name: ar ? "إنشاء السيرة الذاتية" : "Create CV", exact: true }).click();
 			await expect(dialog.getByRole("alert")).toContainText(copyMessage("allowance.base.title", locale));
 			await expect(english).toBeChecked();
 			await settleScreen(page);

@@ -47,7 +47,8 @@ test("both desktop entry points preserve the panel slot and export the visible P
 	await filename.press("Tab");
 	await expect(filename).toHaveValue("سيرة-Synthetic");
 	await expect(panel.getByText("سيرة-Synthetic.pdf", { exact: true })).toBeVisible();
-	await expect(panel.getByRole("radio")).toHaveCount(0);
+	await expect(panel.getByRole("radio", { name: /^PDF/ })).toHaveAttribute("aria-checked", "true");
+	await expect(panel.getByRole("radio", { name: /Word.*Not available yet/ })).toHaveAttribute("aria-disabled", "true");
 	const event = page.waitForEvent("download");
 	await panel.getByRole("button", { name: "Download PDF", exact: true }).click();
 	const download = await event;
@@ -299,6 +300,7 @@ test("the letter sheet retains generic formats and named history", async ({ auth
 	await page.getByRole("button", { name: "Share", exact: true }).click();
 	const sheet = page.getByRole("dialog");
 	await expect(sheet.getByRole("radio", { name: /PDF/ })).toBeVisible();
+	await expect(sheet.getByRole("radio", { name: /Word/ })).toHaveAttribute("aria-disabled", "true");
 	await sheet.getByRole("tab", { name: "History", exact: true }).click();
 	await sheet.getByRole("textbox", { name: "Name this version" }).fill("Letter draft");
 	await sheet.getByRole("button", { name: "Save", exact: true }).click();

@@ -12,8 +12,8 @@ test("history restore survives sign-out and fresh sign-in without changing the o
 	baseURL,
 }) => {
 	await page.goto("/dashboard");
-	await page.getByRole("button", { name: "New CV", exact: true }).click();
-	await page.getByRole("button", { name: /^Write from scratch/u }).click();
+	await page.getByRole("button", { name: "Create a new CV", exact: true }).click();
+	await page.getByRole("button", { name: "Create CV", exact: true }).click();
 	await expect(page).toHaveURL(/\/builder\//);
 	await page.getByLabel("Full name", { exact: true }).fill("Original reviewed name");
 	await expect(page).toHaveURL(/\/builder\//);
@@ -80,8 +80,8 @@ test("reusing confirmed master facts links the CV while local corrections preser
 	await expect(page.getByRole("dialog")).not.toBeVisible();
 	const master = await (await page.request.get("/api/openapi/career/master")).json();
 	await page.goto("/dashboard");
-	await page.getByRole("button", { name: "New CV", exact: true }).click();
-	await page.getByRole("button", { name: /^Write from scratch/u }).click();
+	await page.getByRole("button", { name: "Create a new CV", exact: true }).click();
+	await page.getByRole("button", { name: "Create CV", exact: true }).click();
 	await expect(page).toHaveURL(/\/builder\//);
 	await page.getByRole("button", { name: "Use confirmed career information", exact: true }).click();
 	await expect(page.getByText("Confirmed synthetic skill", { exact: true })).toBeVisible();
@@ -123,8 +123,8 @@ test("entry hover reveals its reorder handle", async ({ authPage: page }, testIn
 test("ignored writing notes can be restored after reloading on mobile", async ({ authPage: page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/dashboard");
-	await page.getByRole("button", { name: "New CV", exact: true }).click();
-	await page.getByRole("button", { name: /^Write from scratch/u }).click();
+	await page.getByRole("button", { name: "Create a new CV", exact: true }).click();
+	await page.getByRole("button", { name: "Create CV", exact: true }).click();
 	await expect(page).toHaveURL(/\/builder\//);
 	const id = new URL(page.url()).pathname.split("/").at(-1);
 	await openReview(page, 390, "writing");

@@ -19,14 +19,14 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await page.goto(`/dashboard?locale=${locale}`);
 			await page
 				.locator("#main-content")
-				.getByRole("button", { name: ar ? "سيرة ذاتية جديدة" : "New CV", exact: true })
+				.getByRole("button", { name: ar ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV", exact: true })
 				.click();
-			await page.getByRole("button", { name: ar ? /^رفع سيرة ذاتية موجودة/ : /^Upload an existing CV/ }).click();
 			await page
 				.getByRole("dialog")
 				.and(page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]'))
 				.locator('input[type="file"]')
 				.setInputFiles(ownerImportPdf());
+			await page.getByRole("button", { name: ar ? "متابعة إلى المراجعة" : "Continue to review", exact: true }).click();
 			await expect(page).toHaveURL(/\/dashboard\/import\//, { timeout: 30000 });
 			await settleScreen(page);
 			await expect(page.locator('[data-slot="dashboard-page"]')).toHaveCount(1);
@@ -84,9 +84,9 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await expect(page).toHaveURL(/\/dashboard(?:\?|$)/);
 			await page
 				.locator("#main-content")
-				.getByRole("button", { name: ar ? "سيرة ذاتية جديدة" : "New CV", exact: true })
+				.getByRole("button", { name: ar ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV", exact: true })
 				.click();
-			await page.getByRole("button", { name: ar ? /^الكتابة من الصفر/ : /^Write from scratch/ }).click();
+			await page.getByRole("button", { name: ar ? "إنشاء السيرة الذاتية" : "Create CV", exact: true }).click();
 			await expect(page).toHaveURL(/\/builder\//);
 			await expect(
 				page.getByRole("dialog").and(page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]')),

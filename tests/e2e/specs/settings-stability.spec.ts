@@ -80,7 +80,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await page.setViewportSize({ width, height: 1024 });
 			await page.goto(`/dashboard?locale=${locale}`);
 			await page.evaluate(recordTabs);
-			await page.locator('aside [data-slot="sidebar-account"]').click();
+			await page.locator('header [data-slot="header-account"]').click();
 			await page.getByRole("menuitem", { name: locale === "ar-SA" ? "الإعدادات" : "Settings", exact: true }).click();
 			await expect(page.locator('main nav a[href="/dashboard/settings/account"]')).toBeVisible();
 			await page.evaluate(async () => {

@@ -11,34 +11,25 @@ for (const locale of ["ar-SA", "en-US"]) {
 			await page.setViewportSize({ width, height: 1024 });
 			await page.goto("/dashboard");
 			await settleScreen(page);
-			if (width === 390) {
-				const entry = page.locator('[data-slot="app-bottom-nav"] [data-slot="sidebar-account"]');
-				await expect(entry).toBeVisible();
-				const padding = await entry.evaluate((el) => {
-					const style = getComputedStyle(el);
-					return [Number.parseFloat(style.paddingInlineStart), Number.parseFloat(style.paddingInlineEnd)];
-				});
-				expect(Math.abs(padding[0] - padding[1])).toBeLessThanOrEqual(1);
-				continue;
-			}
-			const entry = page.locator('aside button:has([data-slot="avatar"])').filter({ visible: true });
+			const entry = page.locator('header [data-slot="header-account"]');
+			await expect(entry).toHaveCount(1);
+			await expect(entry).toBeVisible();
 			const insets = await entry.evaluate((el) => {
 				const box = el.getBoundingClientRect();
 				const avatarElement = el.querySelector('[data-slot="avatar"]');
 				if (!avatarElement) throw new Error("Account avatar missing");
 				const avatar = avatarElement.getBoundingClientRect();
-				const text = el.lastElementChild?.getBoundingClientRect();
 				const rtl = document.documentElement.dir === "rtl";
 				return {
 					start: rtl ? box.right - avatar.right : avatar.left - box.left,
-					end: text ? (rtl ? text.left - box.left : box.right - text.right) : box.right - avatar.right,
+					end: rtl ? avatar.left - box.left : box.right - avatar.right,
 					top: avatar.top - box.top,
 					bottom: box.bottom - avatar.bottom,
 				};
 			});
 			expect(Math.abs(insets.start - insets.end), JSON.stringify(insets)).toBeLessThanOrEqual(1);
 			expect(Math.abs(insets.top - insets.bottom)).toBeLessThanOrEqual(1);
-			expect(insets.start).toBeGreaterThanOrEqual(width === 1440 ? 10 : 4);
+			expect(insets.start).toBeGreaterThanOrEqual(4);
 		}
 	});
 }
@@ -120,3 +111,23 @@ for (const locale of ["ar-SA", "en-US"]) {
 		});
 	}
 }
+
+test("keeps a visible sign-out error and retries sign-out from the header", async ({ authPage: page }) => {
+	await page.goto("/dashboard?locale=en-US");
+	const trigger = page.getByRole("button", { name: "Account", exact: true });
+	await expect(trigger).toHaveCount(1);
+	await trigger.focus();
+	await page.keyboard.press("Enter");
+	await expect(page.getByRole("menu")).toBeVisible();
+	await page.keyboard.press("Escape");
+	await expect(trigger).toBeFocused();
+	await page.route("**/api/auth/sign-out", (route) => route.abort(), { times: 1 });
+	await trigger.click();
+	await page.getByRole("menuitem", { name: "Sign out" }).click();
+	await expect(page.getByText(/try again|failed to fetch/i)).toBeVisible();
+	await trigger.click();
+	await page.getByRole("menuitem", { name: "Sign out" }).click();
+	await expect(page).toHaveURL(/\/auth\/login/);
+	await page.goto("/dashboard");
+	await expect(page).toHaveURL(/\/auth\/login/);
+});

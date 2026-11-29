@@ -14,19 +14,26 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
 			await page
 				.locator("#main-content")
-				.getByRole("button", { name: ar ? "سيرة ذاتية جديدة" : "New CV", exact: true })
+				.getByRole("button", { name: ar ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV", exact: true })
 				.click();
 			await expect(
-				page.getByRole("heading", { name: ar ? "كيف تحب أن تبدأ؟" : "How would you like to start?", exact: true }),
+				page.getByRole("heading", { name: ar ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV", exact: true }),
 			).toBeVisible();
 			await settleScreen(page);
 			await page.screenshot({ path: testInfo.outputPath("start.png") });
-			await page.getByRole("button", { name: ar ? /^رفع سيرة ذاتية موجودة/ : /^Upload an existing CV/ }).click();
 			await page
 				.getByRole("dialog")
 				.and(page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]'))
 				.locator('input[type="file"]')
 				.setInputFiles("tooling/document-qualification/native/en.pdf");
+			await expect(
+				page
+					.getByRole("status")
+					.filter({ hasText: ar ? "تم تحديد لغة السيرة الذاتية تلقائيًا." : "CV language detected." }),
+			).toBeVisible({ timeout: 30000 });
+			await expect(page.getByRole("radio", { name: ar ? "الإنجليزية" : "English", exact: true })).toBeChecked();
+			await page.screenshot({ path: testInfo.outputPath("language-detected.png") });
+			await page.getByRole("button", { name: ar ? "متابعة إلى المراجعة" : "Continue to review", exact: true }).click();
 			await expect(page).toHaveURL(/\/dashboard\/import\//, { timeout: 30000 });
 			await expect(
 				page.getByRole("heading", {
@@ -46,9 +53,9 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await expect(page).toHaveURL(/\/dashboard(?:\?|$)/);
 			await page
 				.locator("#main-content")
-				.getByRole("button", { name: ar ? "سيرة ذاتية جديدة" : "New CV", exact: true })
+				.getByRole("button", { name: ar ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV", exact: true })
 				.click();
-			await page.getByRole("button", { name: ar ? /^الكتابة من الصفر/u : /^Write from scratch/u }).click();
+			await page.getByRole("button", { name: ar ? "إنشاء السيرة الذاتية" : "Create CV", exact: true }).click();
 			await expect(page).toHaveURL(/\/builder\//);
 			await expect(
 				page.getByRole("dialog").and(page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]')),
@@ -69,8 +76,23 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await settleScreen(page);
 			await page.screenshot({ path: testInfo.outputPath("write.png") });
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-			if (width === 1440) await page.getByRole("tab", { name: /^(Review|مراجعة)/u }).click();
-			else await page.getByRole("button", { name: /^(Review|مراجعة)/u }).click();
+			const steps = page.locator('[data-slot="write-stepper"]');
+			const experience = steps.getByRole("button", { name: ar ? "الخبرة المهنية" : "Experience", exact: true });
+			await experience.focus();
+			await page.keyboard.press("Enter");
+			await expect(experience).toHaveAttribute("aria-current", "step");
+			await expect(page.locator("#sidebar-experience")).toHaveCount(0);
+			const add = page.locator('[data-slot="add-write-step"]');
+			await expect(add).toBeFocused();
+			await add.click();
+			await expect(page.locator("#sidebar-experience")).toBeVisible();
+			if (width < 1024) {
+				await page
+					.getByRole("dialog")
+					.getByRole("button", { name: ar ? "الخبرة" : "Experience", exact: true })
+					.click();
+			}
+			await steps.getByRole("button", { name: ar ? "الإنهاء" : "Finish", exact: true }).click();
 			const pdfLabel = ar ? "قابلية قراءة PDF" : "PDF readability";
 			const pdfReadiness = page.getByRole("region", { name: pdfLabel, exact: true });
 			await expect(

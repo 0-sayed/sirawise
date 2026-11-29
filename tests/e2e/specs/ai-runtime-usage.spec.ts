@@ -56,8 +56,8 @@ test("Start blocks another base while exhausted accounts retain editing and PDF 
 	await page.getByRole("button", { name: "Download PDF", exact: true }).click();
 	expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
 	await page.goto("/dashboard");
-	await page.getByRole("button", { name: "New", exact: true }).click();
-	await page.getByRole("button", { name: /^Write from scratch/ }).click();
+	await page.getByRole("button", { name: "Create a new CV", exact: true }).click();
+	await page.getByRole("button", { name: "Create CV", exact: true }).click();
 	await expect(page.getByRole("dialog").getByRole("alert")).toContainText(copyMessage("allowance.base.title"));
 	await expect(page.getByRole("dialog").getByRole("alert")).toContainText("1 of 1 base CVs used.");
 	await expect(page.getByRole("radio", { name: "English", exact: true })).toBeVisible();

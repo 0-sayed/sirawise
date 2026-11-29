@@ -1,4 +1,32 @@
 {
+	"arabic-review": {
+		"summary": ["أدرت العلاقات مع العملاء في المديرية.", "راجعت أنظمة رسمية وعمل 41 موظف ضمن الفريق."],
+		"basics": {
+			"name": "ريم مثال السالم",
+			"email": "reem.cv@example.com",
+			"phone": "+966 00 000 0000"
+		},
+		"jobs": [
+			{
+				"company": "شركة المثال للتقنية",
+				"position": "مديرة علاقات العملاء",
+				"dates": {
+					"start": "2013-09",
+					"end": "2015-10",
+					"present": false
+				}
+			},
+			{
+				"company": "مؤسسة المثال للخدمات",
+				"position": "",
+				"dates": {
+					"start": "2016",
+					"end": "2018",
+					"present": false
+				}
+			}
+		]
+	},
 	"app-arabic": {
 		"summary": ["مهندس برمجيات يعمل على خدمات آمنة.", "يحافظ على ترتيب البيانات."],
 		"fields": [
@@ -109,6 +137,6 @@
 		"fields": [],
 		"name": "Retained rotated text",
 		"lines": ["Retained rotated text"],
-		"status": "partial"
+		"status": "complete"
 	}
 }

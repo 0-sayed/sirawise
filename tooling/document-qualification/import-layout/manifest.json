@@ -1,4 +1,56 @@
 {
+	"qualityFixtures": [
+		{
+			"id": "arabic-review",
+			"file": "../native/arabic-review.pdf",
+			"source": "../native/arabic-review.html",
+			"producer": "Chromium 156.0.8078.4",
+			"platform": "linux x64",
+			"exportOptions": "A4, tagged, CSS page size, print backgrounds, selectable tagged text and RTL table",
+			"fonts": "System Noto Sans Arabic / Noto Sans",
+			"sha256": "26c53fe3618ac5e59c2f53b3dd8125ae0efb1b38b64f27da8c937b24dbfa0579"
+		},
+		{
+			"id": "arabic-description-review",
+			"file": "../native/arabic-description-review.pdf",
+			"source": "../native/arabic-review.html",
+			"producer": "Chromium 156.0.8078.4",
+			"platform": "linux x64",
+			"exportOptions": "A4, tagged, CSS page size, print backgrounds, one unusable description character",
+			"fonts": "System Noto Sans Arabic / Noto Sans",
+			"sha256": "55db68b2a7547f05db2cfd9f0826b978b2f785641d35a10eacd0fd6599f274a5"
+		},
+		{
+			"id": "blank-native",
+			"file": "../native/blank-native.pdf",
+			"source": "../native/arabic-review.html",
+			"producer": "Chromium 156.0.8078.4",
+			"platform": "linux x64",
+			"exportOptions": "A4, tagged, CSS page size, print backgrounds, blank page",
+			"fonts": "None",
+			"sha256": "f4f84616eb334d06fedeedeb861efa6899e95d5aaf3ccad06638334ed3f6930e"
+		},
+		{
+			"id": "scan-with-footer",
+			"file": "../native/scan-with-footer.pdf",
+			"source": "../native/arabic-review.html",
+			"producer": "Chromium 156.0.8078.4",
+			"platform": "linux x64",
+			"exportOptions": "A4, tagged, CSS page size, print backgrounds, raster page with selectable footer",
+			"fonts": "System Noto Sans Arabic / Noto Sans",
+			"sha256": "00362a3877d22280b32088b9f90a4f0de338cf80811afe3269e676759efbb1c5"
+		},
+		{
+			"id": "arabic-with-scan",
+			"file": "../native/arabic-with-scan.pdf",
+			"source": "../native/arabic-review.html",
+			"producer": "Chromium 156.0.8078.4",
+			"platform": "linux x64",
+			"exportOptions": "A4, tagged, CSS page size, print backgrounds, tagged text and RTL table followed by raster page with selectable footer",
+			"fonts": "System Noto Sans Arabic / Noto Sans",
+			"sha256": "0c37f990e7a1fe14f3cefb7a84dcb25c79e0560dea56eb4c740c529b6438ec8c"
+		}
+	],
 	"version": 1,
 	"entries": [
 		{
@@ -159,7 +211,7 @@
 			"fields": [],
 			"name": "Retained rotated text",
 			"lines": ["Retained rotated text"],
-			"status": "partial"
+			"status": "complete"
 		}
 	]
 }

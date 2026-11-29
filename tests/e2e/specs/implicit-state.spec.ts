@@ -25,10 +25,10 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		try {
 			await other.goto("/dashboard");
 			await settleScreen(other);
-			await other.locator('aside button:has([data-slot="avatar"])').click();
+			await other.locator('header [data-slot="header-account"]').click();
 			await other.getByRole("menuitem", { name: locale === "ar-SA" ? "تسجيل الخروج" : "Sign out" }).click();
 			await expect(other).toHaveURL(/\/auth\/login/);
-			await expect(page.locator('aside button:has([data-slot="avatar"])')).toHaveCount(0);
+			await expect(page.locator('header [data-slot="header-account"]')).toHaveCount(0);
 			await expect(page).toHaveURL(/\/auth\/login/);
 			await expect
 				.poll(() =>
@@ -67,12 +67,13 @@ test("an account switch reconciles router and reactive identity without showing 
 		const other = await page.context().newPage();
 		await other.goto("/dashboard");
 		await settleScreen(other);
-		await other.locator('aside [data-slot="sidebar-account"]').click();
+		await other.locator('header [data-slot="header-account"]').click();
 		await other.getByRole("menuitem", { name: "Settings", exact: true }).click();
 		// A real update-user broadcasts the session notification to the first tab.
 		await other.getByRole("textbox", { name: "Name", exact: true }).fill(next.name + " Updated");
 		await other.getByRole("textbox", { name: "Name", exact: true }).blur();
-		await expect(page.locator('aside button:has([data-slot="avatar"])')).toContainText(next.name);
+		await page.locator('header [data-slot="header-account"]').click();
+		await expect(page.getByRole("menu").getByText(next.name + " Updated", { exact: true })).toBeVisible();
 		await other.close();
 	} finally {
 		await context.close();

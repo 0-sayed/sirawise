@@ -11,8 +11,6 @@ async function assertAuthResponse(response: Awaited<ReturnType<APIRequestContext
 
 export async function registerViaUi(page: Page, account: E2EAccount, callbackURL?: string) {
 	await page.goto(`/auth/register${callbackURL ? `?callbackURL=${encodeURIComponent(callbackURL)}` : ""}`);
-	await page.getByRole("textbox", { name: "Name", exact: true }).fill(account.name);
-	await page.getByLabel("Username").fill(account.username);
 	await page.getByLabel(/^Email address$/i).fill(account.email);
 	await page.getByLabel("Password", { exact: true }).fill(account.password);
 	await page.getByRole("checkbox").check();
@@ -38,12 +36,8 @@ export async function loginViaUi(page: Page, account: E2EAccount, path = "/auth/
 		await page.getByRole("button", { name: "Explore first" }).click();
 }
 
-export async function logoutViaUi(page: Page, account: E2EAccount) {
-	// The avatar row at the foot of the sidebar opens the account menu.
-	await page
-		.getByRole("complementary")
-		.getByRole("button", { name: new RegExp(account.name) })
-		.click();
+export async function logoutViaUi(page: Page) {
+	await page.getByRole("button", { name: "Account", exact: true }).click();
 	await page.getByRole("menuitem", { name: "Sign out" }).click();
 	await page.waitForURL(/\/auth\/login/);
 }

@@ -57,7 +57,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					await expect(ring.locator("svg circle")).toHaveCount(2);
 				} else await expectGlyph(sidebar.locator(`a[href="${href}"] svg`), name);
 			}
-			await sidebar.locator('[data-slot="sidebar-account"]').click();
+			await page.locator('header [data-slot="header-account"]').click();
 			await expectGlyph(
 				page.getByRole("menuitem", { name: locale === "ar-SA" ? "الإعدادات" : "Settings", exact: true }).locator("svg"),
 				"gear-six",
@@ -79,7 +79,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			} else await expectGlyph(item.locator("svg"), name);
 		}
 		await page
-			.getByRole("navigation")
+			.getByRole("banner")
 			.getByRole("button", { name: locale === "ar-SA" ? "الحساب" : "Account", exact: true })
 			.click();
 		await expectGlyph(
@@ -157,13 +157,16 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				: ["Gather your experience", "Review every detail", "Download your CV"];
 		const card = page.locator('[data-slot="section-card"]');
 		await expect(card).toBeVisible();
-		const primary = card.getByRole("button", { name: locale === "ar-SA" ? "لنبدأ" : "Get started" });
+		const primary = card.getByRole("link", { name: locale === "ar-SA" ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV" });
+		await expect(
+			card.getByRole("link", { name: locale === "ar-SA" ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV" }),
+		).toHaveAttribute("href", /cvIntent=improve/);
 		await expect(primary).toBeVisible();
 		await expect(card.locator("ol > li")).toHaveCount(3);
 		const order = await card.evaluate((section) => {
 			const children = [...section.children];
 			return {
-				primary: children.findIndex((element) => element.matches("button")),
+				primary: children.findIndex((element) => element.matches('[data-slot="cv-entry-actions"]')),
 				steps: children.findIndex((element) => element.matches("ol")),
 			};
 		});

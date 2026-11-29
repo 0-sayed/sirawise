@@ -1,5 +1,21 @@
 # Arabic document qualification
 
+## Word export
+
+The document suite checks the DOCX package for four synthetic CVs. The set covers Arabic, English, and mixed text in both base directions.
+
+Set `DOCX_SAMPLE_DIRECTORY` to keep the sample files in a chosen directory. Set `DOCX_OFFICE_QUALIFICATION=1` to add the local reader tests.
+
+```sh
+DOCX_OFFICE_QUALIFICATION=1 DOCX_SAMPLE_DIRECTORY=/tmp/word-samples pnpm --filter @reactive-resume/tooling test:documents docx
+```
+
+The local reader tests need installed Pandoc, LibreOffice, and the repository's pinned Poppler. The tests fail if a requested reader is missing.
+
+Pandoc reads paragraphs, headings, lists, and links. LibreOffice converts each document to PDF. The suite keeps reader output, PDFs, tool versions, and font reports. The comparison collapses whitespace and converts source digits to Western digits under D31. It keeps the exact order and count of words and values.
+
+The local reader tests are separate from the A05 review in desktop Word and Google Docs. Production Word export requires the flag and the owner's approval for the current profile.
+
 D33 makes qualification CI report-only. Historical rendering assertions run separately with
 `DOCUMENT_REGRESSIONS=1 pnpm --filter @reactive-resume/tooling test:documents`; their original
 assertions remain intact, including known failures under the final display decisions. Opened

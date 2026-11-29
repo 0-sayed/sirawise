@@ -30,7 +30,8 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				expect(Math.abs(box.x + box.width / 2 - band.x - band.width / 2)).toBeLessThanOrEqual(1);
 				expect(box.width).toBeGreaterThanOrEqual(width === 640 ? 260 : 280);
 				expect(box.width).toBeLessThanOrEqual(640);
-				if (width >= 1280) expect(box.width).toBe(640);
+				if (width >= 1440) expect(box.width).toBe(640);
+				if (width === 1280) expect(box.width).toBeGreaterThanOrEqual(600);
 				measurements.push({ width, collapsed, search: box, header: band });
 				await expect(search).toHaveCSS("cursor", "pointer");
 				await expect(search).toHaveAccessibleName(locale === "ar-SA" ? "ابحث أو انتقل إلى…" : "Search or jump to…");
@@ -55,7 +56,9 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				await expect(search).toBeFocused();
 				await page.screenshot({ path: info.outputPath(`${locale}-${width}-${collapsed ? "rail" : "sidebar"}.png`) });
 				if (width === 1440 && !collapsed) {
-					const theme = header.locator('[data-slot="dashboard-header-controls"] button[data-size="header-icon"]');
+					const theme = header.locator(
+						'[data-slot="dashboard-header-controls"] button[data-size="header-icon"]:not([data-slot="header-account"])',
+					);
 					await theme.click();
 					await expect(page.locator("html")).toHaveClass(/dark/);
 					await page.screenshot({ path: info.outputPath(`${locale}-1440-dark.png`) });
