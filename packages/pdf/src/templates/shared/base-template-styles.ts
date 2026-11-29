@@ -99,7 +99,7 @@ export function createBaseTemplateStyles({
 		richListItemRow: {
 			// Stays `row` for both LTR and RTL; the <li> renderer swaps DOM order for RTL.
 			flexDirection: "row",
-			columnGap: metrics.gapX(1 / 3),
+			columnGap: Math.max(metrics.gapX(1 / 3), bodyText.fontSize / 3),
 			alignItems: "flex-start",
 		} satisfies Style,
 
@@ -114,6 +114,8 @@ export function createBaseTemplateStyles({
 
 		richListItemContent: {
 			...bodyText,
+			// Prefer optimal wrapping for RTL because greedy lines retain trailing wrap spaces.
+			lineBreaking: r.rtl ? "optimal" : "greedy",
 			flex: 1,
 			minWidth: 0,
 		} satisfies Style,

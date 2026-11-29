@@ -235,6 +235,7 @@ type TextStyle = {
 	fontFeatureSettings?: FontFeatureSettings;
 	letterSpacing?: number | string;
 	lineHeight?: number | string;
+	lineBreaking?: "optimal" | "greedy";
 	maxLines?: number | string;
 	textAlign?: TextAlign;
 	textDecoration?: TextDecoration;
