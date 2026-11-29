@@ -1461,8 +1461,8 @@ msgstr "إنجاز"
 #: src/features/command-palette/pages/navigation.tsx
 #: src/features/homepage/header.tsx
 #: src/features/settings/root.tsx
+#: src/features/user/dropdown-menu.tsx
 #: src/libs/route-titles.ts
-#: src/routes/dashboard/-components/app-shell.tsx
 #: src/routes/dashboard/settings/route.tsx
 msgctxt "account.settings.accountTab"
 msgid "Account"
@@ -3437,6 +3437,7 @@ msgstr "تعذّر المسح؟ استخدم مفتاح الإعداد اليد�
 #: src/features/career/knowledge/stories.tsx
 #: src/features/career/schedule-sheet.tsx
 #: src/features/career/workspace/fit.tsx
+#: src/features/documents/document-actions.tsx
 #: src/features/documents/new-document-dialog.tsx
 #: src/features/resume/builder/password-dialog.tsx
 #: src/features/resume/editor/check/review-findings.tsx
@@ -6221,7 +6222,6 @@ msgstr "تجاهل المسودة"
 msgid "Discard local changes"
 msgstr "تجاهل التغييرات المحلية"
 
-#: src/features/resume/editor/proposals/review-panel.tsx
 #: src/features/resume/editor/write/write-panel.tsx
 #: src/routes/builder/letter/-components/write-panel.tsx
 #: src/routes/dashboard/applications/index.tsx
@@ -10353,7 +10353,6 @@ msgstr "رحلتي"
 #: src/dialogs/resume/index.tsx
 #: src/features/applications/components/detail/contacts.tsx
 #: src/features/applications/components/interview-dialog.tsx
-#: src/features/auth/pages/register.tsx
 #: src/features/career/information/profile-details.tsx
 #: src/features/documents/document-card.tsx
 #: src/features/documents/documents-page.tsx
@@ -12860,6 +12859,21 @@ msgstr "جارٍ قراءة الصفحة…"
 #: src/features/documents/new-document-dialog.tsx
 msgid "Reading the file"
 msgstr "قراءة الملف"
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.import.continueToReview"
+msgid "Continue to review"
+msgstr "متابعة إلى المراجعة"
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.import.openReviewError"
+msgid "Could not open the review. Try again."
+msgstr "تعذّر فتح المراجعة. حاول مرة أخرى."
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.import.languageDetected"
+msgid "CV language detected."
+msgstr "تم تحديد لغة السيرة الذاتية تلقائيًا."
 
 #: src/features/resume/import/start.tsx
 msgctxt "onboarding.import.reading"
@@ -16081,6 +16095,7 @@ msgstr "تصدير PDF بعلامات: مفعّل عند دعمه"
 #: src/features/career/knowledge/stories.tsx
 #: src/features/documents/document-actions.tsx
 #: src/features/documents/documents-page.tsx
+#: src/features/documents/tag-picker.tsx
 msgid "Tags"
 msgstr "الوسوم"
 
@@ -17919,6 +17934,7 @@ msgstr "تغييرات غير محفوظة على هذا الجهاز"
 msgid "Untitled"
 msgstr "بدون عنوان"
 
+#: src/features/resume/editor/write/section-row.tsx
 #: src/features/resume/import/review.tsx
 msgid "Untitled entry"
 msgstr "عنصر بلا عنوان"
@@ -18319,7 +18335,6 @@ msgstr "يُستخدم عندما لا يتمكن {connectedProvider} من قر�
 msgid "Useful content matters more than a fixed page limit."
 msgstr "أهمية المحتوى أولى من الالتزام بعدد ثابت للصفحات."
 
-#: src/features/auth/pages/register.tsx
 #: src/features/resume/editor/write/entries.tsx
 #: src/features/resume/import/field-label.ts
 #: src/features/settings/account/profile.tsx
@@ -20125,3 +20140,211 @@ msgstr "مستوى الإتقان"
 msgctxt "review.summary.field.keywords"
 msgid "Keywords"
 msgstr "الكلمات المفتاحية"
+
+#: src/features/resume/editor/write/add-section.tsx
+msgctxt "editor.write.steps.add"
+msgid "Add {section}"
+msgstr "أضف {section}"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.checkPage"
+msgid "Check the information from PDF page {page}."
+msgstr "راجع المعلومات من الصفحة {page} في ملف PDF."
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.import.recovery"
+msgid "Choose another PDF or enter your information manually"
+msgstr "اختر ملف PDF آخر أو أدخل معلوماتك يدويًا"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.compareOriginal"
+msgid "Compare the highlighted fields with the original PDF."
+msgstr "قارن الحقول المميزة بملف PDF الأصلي."
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.confirmPage"
+msgid "Confirm page reviewed"
+msgstr "تأكيد مراجعة الصفحة"
+
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.contact"
+msgid "Contact"
+msgstr "معلومات التواصل"
+
+#: src/features/auth/copy.generated.ts
+msgctxt "common.auth.continueWithGoogle"
+msgid "Continue with Google"
+msgstr "المتابعة عبر Google"
+
+#: src/features/documents/cv-entry-actions.tsx
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.choice.create"
+msgid "Create a new CV"
+msgstr "أنشئ سيرة ذاتية جديدة"
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.choice.createAction"
+msgid "Create CV"
+msgstr "إنشاء السيرة الذاتية"
+
+#: src/features/auth/copy.generated.ts
+msgctxt "auth.signUp.accountLabel"
+msgid "CV user"
+msgstr "مستخدم السيرة الذاتية"
+
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.navigation"
+msgid "CV writing steps"
+msgstr "خطوات كتابة السيرة الذاتية"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.editField"
+msgid "Edit field"
+msgstr "تعديل الحقل"
+
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.education"
+msgid "Education"
+msgstr "التعليم"
+
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.experience"
+msgid "Experience"
+msgstr "الخبرة المهنية"
+
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.finish"
+msgid "Finish"
+msgstr "الإنهاء"
+
+#: src/features/documents/cv-entry-actions.tsx
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.choice.improve"
+msgid "Improve my existing CV"
+msgstr "حسّن سيرتي الذاتية الحالية"
+
+#: src/features/auth/copy.generated.ts
+msgctxt "auth.signUp.emailDivider"
+msgid "or sign up with email"
+msgstr "أو أنشئ حسابًا بالبريد الإلكتروني"
+
+#: src/features/auth/copy.generated.ts
+msgctxt "auth.signUp.legalLink"
+msgid "Read the terms of use and privacy policy"
+msgstr "اقرأ شروط الاستخدام وسياسة الخصوصية"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.saveField"
+msgid "Save field changes"
+msgstr "حفظ تعديلات الحقول"
+
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.skills"
+msgid "Skills"
+msgstr "المهارات"
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.unreliable"
+msgid "Some text could not be read reliably. Export a new PDF from the original document, or enter your information manually."
+msgstr "تعذّرت قراءة بعض النصوص بدقة. صدّر ملف PDF جديدًا من المستند الأصلي، أو أدخل معلوماتك يدويًا."
+
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.summary"
+msgid "Summary"
+msgstr "الملخص المهني"
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.unreadable"
+msgid "This PDF has no readable text. Choose another PDF or enter your information manually."
+msgstr "لا يحتوي ملف PDF هذا على نص قابل للقراءة. اختر ملف PDF آخر، أو أدخل معلوماتك يدويًا."
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.scan"
+msgid "This PDF is a scan. Choose a PDF with selectable text or enter your information manually."
+msgstr "ملف PDF هذا ممسوح ضوئيًا. اختر ملف PDF بنص قابل للتحديد، أو أدخل معلوماتك يدويًا."
+
+#: src/features/resume/import/read-file.ts
+#~ msgid "This PDF is a scanned image. There's no text to read. Start blank and enter your information manually."
+#~ msgstr "هذا الملف صورة ممسوحة ضوئيًا دون نص قابل للقراءة. ابدأ بسيرة فارغة وأدخل معلوماتك يدويًا."
+
+#: src/features/resume/import/ai-assistance-panel.tsx
+msgctxt "review.import.readOnlyText"
+msgid "This text is read-only. To make corrections, edit the fields in Extracted information."
+msgstr "هذا النص للقراءة فقط. لتصحيحه، عدّل الحقول في المعلومات المستخرجة."
+
+#: src/features/resume/import/start.tsx
+msgctxt "review.import.extractedText"
+msgid "View extracted text"
+msgstr "عرض النص المستخرج"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.viewOriginal"
+msgid "View original PDF"
+msgstr "عرض ملف PDF الأصلي"
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.format.docx.label"
+msgid "Word (DOCX) file"
+msgstr "ملف Word (DOCX)"
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.format.docx.unavailableLabel"
+msgid "Word file (DOCX) · Not available yet"
+msgstr "ملف Word (DOCX) · غير متاح بعد"
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.format.docx.gateHint"
+msgid "Available after Arabic and English document integrity has been verified in Word."
+msgstr "نفعّله بعد التحقق من سلامة العربية والإنجليزية في Word."
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.format.docx.description"
+msgid "Editable, single-column file in Arial."
+msgstr "ملف قابل للتعديل بعمود واحد وخط Arial."
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.format.docx.ineligible"
+msgid "Word is available for Onyx CVs in Arabic or English."
+msgstr "يتوفر Word للسير الذاتية العربية أو الإنجليزية بقالب Onyx."
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.word.download"
+msgid "Download Word"
+msgstr "تنزيل ملف Word"
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.word.preparing"
+msgid "Preparing Word file…"
+msgstr "جارٍ تجهيز ملف Word…"
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.word.ready"
+msgid "Word file ready"
+msgstr "ملف Word جاهز"
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.word.failure"
+msgid "The Word file could not be generated. Try again or download PDF instead."
+msgstr "تعذّر إنشاء ملف Word. حاول مرة أخرى أو نزّل ملف PDF بدلًا منه."
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.word.success"
+msgid "Your Word file is ready. The browser download has started."
+msgstr "ملف Word جاهز. بدأ التنزيل في المتصفح."
+
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Job evidence"
+msgstr "أدلة الوظيفة"
+
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Job tailoring"
+msgstr "تخصيص السيرة للوظيفة"
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.pageLimit"
+msgid "Only the first {pageLimit} pages were read."
+msgstr "تمت قراءة أول {pageLimit} صفحة فقط."
+
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Translation"
+msgstr "الترجمة"

@@ -255,6 +255,429 @@
 	],
 	"entries": [
 		{
+			"key": "onboarding.import.pageLimit",
+			"context": {
+				"surfaces": ["import-error"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": ["The limit is the number of leading PDF pages read. Keep the digits Latin."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "تمت قراءة أول {pageLimit} صفحة فقط.",
+				"en-US": "Only the first {pageLimit} pages were read."
+			},
+			"interpolations": [
+				{
+					"name": "pageLimit",
+					"type": "number"
+				}
+			],
+			"lingui": {
+				"msgid": "Only the first {pageLimit} pages were read.",
+				"msgctxt": "onboarding.import.pageLimit",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/read-file.ts",
+				"verification": "Native PDF import page-limit notice.",
+				"runtimeId": "lxximW"
+			}
+		},
+		{
+			"key": "onboarding.import.unreliable",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "تعذّرت قراءة بعض النصوص بدقة. صدّر ملف PDF جديدًا من المستند الأصلي، أو أدخل معلوماتك يدويًا.",
+				"en-US": "Some text could not be read reliably. Export a new PDF from the original document, or enter your information manually."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Some text could not be read reliably. Export a new PDF from the original document, or enter your information manually.",
+				"msgctxt": "onboarding.import.unreliable",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/read-file.ts",
+				"verification": "Native import and Import Review copy.",
+				"runtimeId": "yDe3g2"
+			}
+		},
+		{
+			"key": "onboarding.import.scan",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "ملف PDF هذا ممسوح ضوئيًا. اختر ملف PDF بنص قابل للتحديد، أو أدخل معلوماتك يدويًا.",
+				"en-US": "This PDF is a scan. Choose a PDF with selectable text or enter your information manually."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "This PDF is a scan. Choose a PDF with selectable text or enter your information manually.",
+				"msgctxt": "onboarding.import.scan",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/read-file.ts",
+				"verification": "Native import and Import Review copy.",
+				"runtimeId": "9e952H"
+			}
+		},
+		{
+			"key": "onboarding.import.unreadable",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "لا يحتوي ملف PDF هذا على نص قابل للقراءة. اختر ملف PDF آخر، أو أدخل معلوماتك يدويًا.",
+				"en-US": "This PDF has no readable text. Choose another PDF or enter your information manually."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "This PDF has no readable text. Choose another PDF or enter your information manually.",
+				"msgctxt": "onboarding.import.unreadable",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/read-file.ts",
+				"verification": "Native import and Import Review copy.",
+				"runtimeId": "vXTqCJ"
+			}
+		},
+		{
+			"key": "onboarding.import.recovery",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "اختر ملف PDF آخر أو أدخل معلوماتك يدويًا",
+				"en-US": "Choose another PDF or enter your information manually"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Choose another PDF or enter your information manually",
+				"msgctxt": "onboarding.import.recovery",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/start.tsx",
+				"verification": "Native import and Import Review copy.",
+				"runtimeId": "ftBYzS"
+			}
+		},
+		{
+			"key": "onboarding.import.languageDetected",
+			"context": {
+				"surfaces": ["screens:S05"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": ["Quiet status under the CV language options after automatic selection."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "تم تحديد لغة السيرة الذاتية تلقائيًا.",
+				"en-US": "CV language detected."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "CV language detected.",
+				"msgctxt": "onboarding.import.languageDetected",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/start.tsx",
+				"runtimeId": "eFNKJZ"
+			}
+		},
+		{
+			"key": "onboarding.import.continueToReview",
+			"context": {
+				"surfaces": ["screens:S05"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": ["Button that opens the import review after the user can check the selected CV language."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "متابعة إلى المراجعة",
+				"en-US": "Continue to review"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Continue to review",
+				"msgctxt": "onboarding.import.continueToReview",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/start.tsx",
+				"runtimeId": "B7-gH5"
+			}
+		},
+		{
+			"key": "onboarding.import.openReviewError",
+			"context": {
+				"surfaces": ["screens:S05"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": ["Show if the review draft cannot be saved. The user can retry with the same file."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "تعذّر فتح المراجعة. حاول مرة أخرى.",
+				"en-US": "Could not open the review. Try again."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Could not open the review. Try again.",
+				"msgctxt": "onboarding.import.openReviewError",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/start.tsx",
+				"runtimeId": "gkQqQA"
+			}
+		},
+		{
+			"key": "review.import.extractedText",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "عرض النص المستخرج",
+				"en-US": "View extracted text"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "View extracted text",
+				"msgctxt": "review.import.extractedText",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/start.tsx",
+				"verification": "Native import and Import Review copy.",
+				"runtimeId": "33nkwO"
+			}
+		},
+		{
+			"key": "review.import.compareOriginal",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "قارن الحقول المميزة بملف PDF الأصلي.",
+				"en-US": "Compare the highlighted fields with the original PDF."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Compare the highlighted fields with the original PDF.",
+				"msgctxt": "review.import.compareOriginal",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"verification": "Native import and Import Review copy.",
+				"runtimeId": "-Muf8R"
+			}
+		},
+		{
+			"key": "review.import.editField",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "تعديل الحقل",
+				"en-US": "Edit field"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Edit field",
+				"msgctxt": "review.import.editField",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"verification": "Native import and Import Review copy.",
+				"runtimeId": "qgYvN-"
+			}
+		},
+		{
+			"key": "review.import.viewOriginal",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "عرض ملف PDF الأصلي",
+				"en-US": "View original PDF"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "View original PDF",
+				"msgctxt": "review.import.viewOriginal",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"verification": "Native import and Import Review copy.",
+				"runtimeId": "spL8ZV"
+			}
+		},
+		{
+			"key": "review.import.saveField",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "حفظ تعديلات الحقول",
+				"en-US": "Save field changes"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Save field changes",
+				"msgctxt": "review.import.saveField",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"verification": "Native import and Import Review copy.",
+				"runtimeId": "6m1dyQ"
+			}
+		},
+		{
+			"key": "review.import.checkPage",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "راجع المعلومات من الصفحة {page} في ملف PDF.",
+				"en-US": "Check the information from PDF page {page}."
+			},
+			"interpolations": [
+				{
+					"name": "page",
+					"type": "number"
+				}
+			],
+			"lingui": {
+				"msgid": "Check the information from PDF page {page}.",
+				"msgctxt": "review.import.checkPage",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"verification": "Native import and Import Review copy.",
+				"runtimeId": "Ez1a-T"
+			}
+		},
+		{
+			"key": "review.import.confirmPage",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "تأكيد مراجعة الصفحة",
+				"en-US": "Confirm page reviewed"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Confirm page reviewed",
+				"msgctxt": "review.import.confirmPage",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"verification": "Native import and Import Review copy.",
+				"runtimeId": "i1rEZp"
+			}
+		},
+		{
+			"key": "review.import.readOnlyText",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "هذا النص للقراءة فقط. لتصحيحه، عدّل الحقول في المعلومات المستخرجة.",
+				"en-US": "This text is read-only. To make corrections, edit the fields in Extracted information."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "This text is read-only. To make corrections, edit the fields in Extracted information.",
+				"msgctxt": "review.import.readOnlyText",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/ai-assistance-panel.tsx",
+				"verification": "Native import and Import Review copy.",
+				"runtimeId": "y9teJT"
+			}
+		},
+		{
 			"key": "review.runtime.decisionPending",
 			"messages": {
 				"ar-SA": "جارٍ حفظ القرار…",
@@ -17318,10 +17741,10 @@
 				"msgid": "Word file (DOCX) · Not available yet",
 				"msgctxt": "export.format.docx.unavailableLabel",
 				"runtimeId": "5Ao63x",
-				"mappingStatus": "verified temporary extraction and compilation",
+				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
-				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
-				"verification": "Saved temporary Lingui extraction and compilation evidence; owner locale review remains pending."
+				"sourcePath": "src/features/resume/share/download-tab.tsx",
+				"verification": "Download tab copy binding."
 			},
 			"review": {
 				"ar-SA": {
@@ -17383,10 +17806,10 @@
 				"msgid": "Available after Arabic and English document integrity has been verified in Word.",
 				"msgctxt": "export.format.docx.gateHint",
 				"runtimeId": "YNn-wv",
-				"mappingStatus": "verified temporary extraction and compilation",
+				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
-				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
-				"verification": "Saved temporary Lingui extraction and compilation evidence; owner locale review remains pending."
+				"sourcePath": "src/features/resume/share/download-tab.tsx",
+				"verification": "Download tab copy binding."
 			},
 			"review": {
 				"ar-SA": {
@@ -17421,10 +17844,10 @@
 				"msgid": "Word (DOCX) file",
 				"msgctxt": "export.format.docx.label",
 				"runtimeId": "6CBofP",
-				"mappingStatus": "verified temporary extraction and compilation",
+				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
-				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
-				"verification": "Saved temporary Lingui extraction and compilation evidence; owner locale review remains pending."
+				"sourcePath": "src/features/resume/share/download-tab.tsx",
+				"verification": "Download tab copy binding."
 			},
 			"review": {
 				"ar-SA": {
@@ -17442,8 +17865,8 @@
 		{
 			"key": "export.format.docx.description",
 			"messages": {
-				"ar-SA": "لمن يطلب ملفًا قابلًا للتعديل.",
-				"en-US": "For requests for an editable file."
+				"ar-SA": "ملف قابل للتعديل بعمود واحد وخط Arial.",
+				"en-US": "Editable, single-column file in Arial."
 			},
 			"context": {
 				"surfaces": ["components:radio.group.export.format"],
@@ -17456,13 +17879,13 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "For requests for an editable file.",
+				"msgid": "Editable, single-column file in Arial.",
 				"msgctxt": "export.format.docx.description",
-				"runtimeId": "PGDvYV",
-				"mappingStatus": "verified temporary extraction and compilation",
+				"runtimeId": "paLto0",
+				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
-				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
-				"verification": "Saved temporary Lingui extraction and compilation evidence; owner locale review remains pending."
+				"sourcePath": "src/features/resume/share/download-tab.tsx",
+				"verification": "Download tab copy binding."
 			},
 			"review": {
 				"ar-SA": {
@@ -17475,6 +17898,162 @@
 					"owner": "product owner",
 					"version": "export9 / 2026-11-03"
 				}
+			}
+		},
+		{
+			"key": "export.format.docx.ineligible",
+			"messages": {
+				"ar-SA": "يتوفر Word للسير الذاتية العربية أو الإنجليزية بقالب Onyx.",
+				"en-US": "Word is available for Onyx CVs in Arabic or English."
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["S12 Word export and recovery"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Word is available for Onyx CVs in Arabic or English.",
+				"msgctxt": "export.format.docx.ineligible",
+				"runtimeId": "0zKMkt",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/share/download-tab.tsx",
+				"verification": "Download tab copy binding."
+			}
+		},
+		{
+			"key": "export.word.download",
+			"messages": {
+				"ar-SA": "تنزيل ملف Word",
+				"en-US": "Download Word"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["S12 Word export and recovery"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Download Word",
+				"msgctxt": "export.word.download",
+				"runtimeId": "5d8iri",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/share/download-tab.tsx",
+				"verification": "Download tab copy binding."
+			}
+		},
+		{
+			"key": "export.word.preparing",
+			"messages": {
+				"ar-SA": "جارٍ تجهيز ملف Word…",
+				"en-US": "Preparing Word file…"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["S12 Word export and recovery"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Preparing Word file…",
+				"msgctxt": "export.word.preparing",
+				"runtimeId": "oy4pZV",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/share/download-tab.tsx",
+				"verification": "Download tab copy binding."
+			}
+		},
+		{
+			"key": "export.word.ready",
+			"messages": {
+				"ar-SA": "ملف Word جاهز",
+				"en-US": "Word file ready"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["S12 Word export and recovery"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Word file ready",
+				"msgctxt": "export.word.ready",
+				"runtimeId": "fFJ0cb",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/share/download-tab.tsx",
+				"verification": "Download tab copy binding."
+			}
+		},
+		{
+			"key": "export.word.failure",
+			"messages": {
+				"ar-SA": "تعذّر إنشاء ملف Word. حاول مرة أخرى أو نزّل ملف PDF بدلًا منه.",
+				"en-US": "The Word file could not be generated. Try again or download PDF instead."
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["S12 Word export and recovery"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "The Word file could not be generated. Try again or download PDF instead.",
+				"msgctxt": "export.word.failure",
+				"runtimeId": "g8RfOF",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/share/download-tab.tsx",
+				"verification": "Download tab copy binding."
+			}
+		},
+		{
+			"key": "export.word.success",
+			"messages": {
+				"ar-SA": "ملف Word جاهز. بدأ التنزيل في المتصفح.",
+				"en-US": "Your Word file is ready. The browser download has started."
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["S12 Word export and recovery"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Your Word file is ready. The browser download has started.",
+				"msgctxt": "export.word.success",
+				"runtimeId": "lTYBRA",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/share/download-tab.tsx",
+				"verification": "Download tab copy binding."
 			}
 		},
 		{
@@ -26494,6 +27073,120 @@
 					"status": "pending owner review",
 					"owner": "product owner",
 					"version": "export9 / 2026-11-03"
+				}
+			}
+		},
+		{
+			"key": "auth.signUp.accountLabel",
+			"messages": {
+				"en-US": "CV user",
+				"ar-SA": "مستخدم السيرة الذاتية"
+			},
+			"context": {
+				"surfaces": ["screens:S02"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "CV user",
+				"msgctxt": "auth.signUp.accountLabel",
+				"runtimeId": "varewf",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/auth/copy.generated.ts",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				}
+			}
+		},
+		{
+			"key": "auth.signUp.legalLink",
+			"messages": {
+				"en-US": "Read the terms of use and privacy policy",
+				"ar-SA": "اقرأ شروط الاستخدام وسياسة الخصوصية"
+			},
+			"context": {
+				"surfaces": ["screens:S02"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Read the terms of use and privacy policy",
+				"msgctxt": "auth.signUp.legalLink",
+				"runtimeId": "TiucVn",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/auth/copy.generated.ts",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				}
+			}
+		},
+		{
+			"key": "auth.signUp.emailDivider",
+			"messages": {
+				"en-US": "or sign up with email",
+				"ar-SA": "أو أنشئ حسابًا بالبريد الإلكتروني"
+			},
+			"context": {
+				"surfaces": ["screens:S02"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "or sign up with email",
+				"msgctxt": "auth.signUp.emailDivider",
+				"runtimeId": "bbScAY",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/auth/copy.generated.ts",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
 				}
 			}
 		},
@@ -73114,6 +73807,424 @@
 					"status": "pending owner review",
 					"owner": "product owner",
 					"version": "T004 D36 / 2026-11-11"
+				}
+			}
+		},
+		{
+			"key": "editor.write.steps.contact",
+			"messages": {
+				"en-US": "Contact",
+				"ar-SA": "معلومات التواصل"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Contact",
+				"msgctxt": "editor.write.steps.contact",
+				"runtimeId": "RXXnGR",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/write/write-stepper.tsx",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				}
+			}
+		},
+		{
+			"key": "editor.write.steps.experience",
+			"messages": {
+				"en-US": "Experience",
+				"ar-SA": "الخبرة المهنية"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Experience",
+				"msgctxt": "editor.write.steps.experience",
+				"runtimeId": "Do3xFF",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/write/write-stepper.tsx",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				}
+			}
+		},
+		{
+			"key": "editor.write.steps.education",
+			"messages": {
+				"en-US": "Education",
+				"ar-SA": "التعليم"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Education",
+				"msgctxt": "editor.write.steps.education",
+				"runtimeId": "FlmGPu",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/write/write-stepper.tsx",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				}
+			}
+		},
+		{
+			"key": "editor.write.steps.skills",
+			"messages": {
+				"en-US": "Skills",
+				"ar-SA": "المهارات"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Skills",
+				"msgctxt": "editor.write.steps.skills",
+				"runtimeId": "C2EK6C",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/write/write-stepper.tsx",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				}
+			}
+		},
+		{
+			"key": "editor.write.steps.summary",
+			"messages": {
+				"en-US": "Summary",
+				"ar-SA": "الملخص المهني"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Summary",
+				"msgctxt": "editor.write.steps.summary",
+				"runtimeId": "hq8OEK",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/write/write-stepper.tsx",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				}
+			}
+		},
+		{
+			"key": "editor.write.steps.finish",
+			"messages": {
+				"en-US": "Finish",
+				"ar-SA": "الإنهاء"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Finish",
+				"msgctxt": "editor.write.steps.finish",
+				"runtimeId": "XPrzYh",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/write/write-stepper.tsx",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				}
+			}
+		},
+		{
+			"key": "editor.write.steps.navigation",
+			"messages": {
+				"en-US": "CV writing steps",
+				"ar-SA": "خطوات كتابة السيرة الذاتية"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "CV writing steps",
+				"msgctxt": "editor.write.steps.navigation",
+				"runtimeId": "znGMGi",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/write/write-stepper.tsx",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				}
+			}
+		},
+		{
+			"key": "editor.write.steps.add",
+			"messages": {
+				"en-US": "Add {section}",
+				"ar-SA": "أضف {section}"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [{ "name": "section", "type": "string" }],
+			"variants": [],
+			"lingui": {
+				"msgid": "Add {section}",
+				"msgctxt": "editor.write.steps.add",
+				"runtimeId": "YOr4pS",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/write/add-section.tsx",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				}
+			}
+		},
+		{
+			"key": "onboarding.choice.create",
+			"messages": {
+				"en-US": "Create a new CV",
+				"ar-SA": "أنشئ سيرة ذاتية جديدة"
+			},
+			"context": {
+				"surfaces": ["screens:S01", "screens:S04", "screens:S05"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Create a new CV",
+				"msgctxt": "onboarding.choice.create",
+				"runtimeId": "CMtXjJ",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/import/start.tsx",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				}
+			}
+		},
+		{
+			"key": "onboarding.choice.improve",
+			"messages": {
+				"en-US": "Improve my existing CV",
+				"ar-SA": "حسّن سيرتي الذاتية الحالية"
+			},
+			"context": {
+				"surfaces": ["screens:S01", "screens:S04", "screens:S06"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Improve my existing CV",
+				"msgctxt": "onboarding.choice.improve",
+				"runtimeId": "p0C_N2",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/import/start.tsx",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				}
+			}
+		},
+		{
+			"key": "onboarding.choice.createAction",
+			"messages": {
+				"en-US": "Create CV",
+				"ar-SA": "إنشاء السيرة الذاتية"
+			},
+			"context": {
+				"surfaces": ["screens:S05"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Create CV",
+				"msgctxt": "onboarding.choice.createAction",
+				"runtimeId": "uLxmpu",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/import/start.tsx",
+				"verification": "Lingui extraction; pending owner review."
+			},
+			"review": {
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
+				},
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "Onboarding D36"
 				}
 			}
 		},
@@ -146940,6 +148051,8 @@
 			"title": "Landing",
 			"nodeIds": ["39:3454", "49:2147", "63:2"],
 			"strings": [
+				"onboarding.choice.create",
+				"onboarding.choice.improve",
 				"common.brand.name",
 				"language.switch.english",
 				"language.switch.arabic",
@@ -147196,6 +148309,9 @@
 			"title": "Create account",
 			"nodeIds": ["25:677", "41:692"],
 			"strings": [
+				"auth.signUp.accountLabel",
+				"auth.signUp.legalLink",
+				"auth.signUp.emailDivider",
 				"common.brand.name",
 				"auth.brand.home",
 				"auth.email.label",
@@ -147247,6 +148363,8 @@
 			"title": "Welcome / first visit",
 			"nodeIds": ["25:845", "43:607"],
 			"strings": [
+				"onboarding.choice.create",
+				"onboarding.choice.improve",
 				"common.brand.name",
 				"language.switch.english",
 				"auth.welcome.title",
@@ -147274,6 +148392,11 @@
 			"title": "Start a CV",
 			"nodeIds": ["28:769", "43:668"],
 			"strings": [
+				"onboarding.import.languageDetected",
+				"onboarding.import.continueToReview",
+				"onboarding.import.openReviewError",
+				"onboarding.choice.create",
+				"onboarding.choice.createAction",
 				"common.brand.name",
 				"onboarding.upload.title",
 				"language.switch.arabicName",
@@ -147336,6 +148459,7 @@
 			"title": "Import CV",
 			"nodeIds": ["28:820", "43:717"],
 			"strings": [
+				"onboarding.choice.improve",
 				"common.brand.name",
 				"onboarding.upload.dropLabel",
 				"onboarding.upload.formatsHint",
@@ -147717,6 +148841,20 @@
 			"title": "Export",
 			"nodeIds": ["31:1468", "44:1149", "64:885"],
 			"strings": [
+				"export.format.docx.ineligible",
+				"export.word.download",
+				"export.word.preparing",
+				"export.word.ready",
+				"export.word.failure",
+				"export.word.success",
+				"editor.write.steps.contact",
+				"editor.write.steps.experience",
+				"editor.write.steps.education",
+				"editor.write.steps.skills",
+				"editor.write.steps.summary",
+				"editor.write.steps.finish",
+				"editor.write.steps.navigation",
+				"editor.write.steps.add",
 				"common.brand.name",
 				"language.switch.english",
 				"language.switch.arabic",
