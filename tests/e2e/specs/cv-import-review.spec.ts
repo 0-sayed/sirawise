@@ -393,7 +393,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await page.context().addCookies([{ name: "locale", value: locale, url: baseURL }]);
 			const before = await (await page.request.get("/api/openapi/career/master")).json();
 			expect(before.facts).toEqual([]);
-			await openPdfReview(page, locale);
+			await openPdfReview(page, locale, locale);
 			await expect(
 				page.getByRole("button", { name: ar ? "إنشاء السيرة فقط" : "Create CV only", exact: true }),
 			).toBeVisible();

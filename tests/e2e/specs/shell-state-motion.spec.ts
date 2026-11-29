@@ -64,9 +64,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				await expect(page.getByRole("dialog")).toHaveCount(1);
 				await settleScreen(page);
 				await page.keyboard.press("Escape");
-				const themeButton = page
-					.locator('.shell-toolbar button[data-size="header-icon"]:not([data-slot="shell-search"])')
-					.filter({ visible: true });
+				const themeButton = page.locator('.shell-toolbar [data-slot="theme-toggle"]').filter({ visible: true });
 				if (width >= 640) {
 					await themeButton.click();
 					if (theme === "light") await expect(page.locator("html")).toHaveClass(/dark/);

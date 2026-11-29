@@ -49,7 +49,7 @@ for (const width of [1280, 1440]) {
 			expect(clipped).toEqual([]);
 		}
 		await page.goto("/dashboard?locale=ar-SA");
-		await page.getByRole("button", { name: "جديد", exact: true }).click();
+		await page.getByRole("button", { name: "سيرة ذاتية جديدة", exact: true }).click();
 		const dialog = page.getByRole("dialog");
 		await expect(dialog).toBeVisible();
 		await expect(dialog.getByRole("button", { name: /^الكتابة من الصفر/u })).toBeVisible();

@@ -16,6 +16,12 @@ for (const { uiLocale, direction, documentLocale, pdf } of [
 		await dialog.locator('input[type="file"]').setInputFiles(`tooling/document-qualification/native/${pdf}.pdf`);
 		await expect(dialog.getByRole("radio", { name: ar ? "الإنجليزية" : "Arabic", exact: true })).toBeChecked();
 		await dialog.getByRole("button", { name: ar ? "متابعة إلى المراجعة" : "Continue to review", exact: true }).click();
+		await expect(
+			page.getByRole("button", {
+				name: ar ? "استخدام المعلومات المهنية المؤكدة" : "Use confirmed career information",
+				exact: true,
+			}),
+		).toBeVisible();
 		const review = page.getByRole("navigation", { name: ar ? "أقسام المراجعة" : "Review sections", exact: true });
 		await expect(review).toBeVisible();
 		for (const section of await review.getByRole("button").all()) {
@@ -28,12 +34,6 @@ for (const { uiLocale, direction, documentLocale, pdf } of [
 		expect(url.searchParams.get("locale")).toBe(uiLocale);
 		await expect(page.locator("html")).toHaveAttribute("lang", uiLocale);
 		await expect(page.locator("html")).toHaveAttribute("dir", direction);
-		await expect(
-			page.getByRole("button", {
-				name: ar ? "استخدام المعلومات المهنية المؤكدة" : "Use confirmed career information",
-				exact: true,
-			}),
-		).toBeVisible();
 		const id = url.pathname.split("/").at(-1);
 		const response = await page.request.get(`/api/openapi/resumes/${id}`);
 		await expect(response).toBeOK();

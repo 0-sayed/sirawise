@@ -27,6 +27,7 @@ export async function openPdfReview(
 		await expect(language).toBeChecked();
 	}
 	await dialog.locator('input[type="file"]').setInputFiles(pdf);
+	await dialog.getByRole("button", { name: ar ? "متابعة إلى المراجعة" : "Continue to review", exact: true }).click();
 	await expect(page).toHaveURL(/\/dashboard\/import\/[\w-]+/, { timeout: 30000 });
 	await expect(
 		page.getByRole("heading", { name: ar ? "راجع المعلومات المستوردة" : "Review imported information", exact: true }),

@@ -72,11 +72,16 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await page.goto("/dashboard");
 			const empty = page.locator('[data-slot="empty-state"]');
 			await expect(empty).toBeVisible();
-			await expect(empty.getByRole("button")).toHaveCount(1);
+			await expect(empty.getByRole("button")).toHaveCount(0);
+			const create = page.locator("main").getByRole("button", {
+				name: locale === "ar-SA" ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV",
+				exact: true,
+			});
+			await expect(create).toBeVisible();
 			await expect(empty.locator('[data-slot="icon"]').first()).toHaveAttribute("aria-hidden", "true");
 			await expect(page.locator("html")).toHaveAttribute("dir", locale === "en-US" ? "ltr" : "rtl");
 			await shot("documents-first-use");
-			await empty.getByRole("button").first().click();
+			await create.click();
 			await expect(page.getByRole("dialog")).toBeVisible();
 			await page
 				.getByRole("dialog")
