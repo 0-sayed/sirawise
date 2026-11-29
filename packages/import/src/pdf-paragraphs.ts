@@ -92,10 +92,10 @@ function projectStart(
 	if (knownHeading(next.text) || terminal.test(line.text) || fieldLabel.test(line.text)) return false;
 	const cells = line.text.split(/\s{2,}/u);
 	const [title, date] = cells;
-	const distinctFont = Boolean(line.fontRef) && line.fontRef !== next.fontRef && line.fontRef !== previous?.fontRef;
+	const differsFromBody = Boolean(line.fontRef) && line.fontRef !== next.fontRef;
 	const followedByLinks = /^(?:Links?|الروابط)\s*:/iu.test(next.text);
 	if (cells.length === 2 && title && date && !isPdfEntryDate(title) && isPdfEntryDate(date))
-		return distinctFont || followedByLinks;
+		return differsFromBody || followedByLinks;
 	if (line.words.length > 8 || /^\p{Ll}/u.test(line.text)) return false;
 	if (
 		previous &&
@@ -104,7 +104,7 @@ function projectStart(
 		line.box.y - previous.box.y <= line.box.height * 1.8
 	)
 		return false;
-	return distinctFont || followedByLinks;
+	return (differsFromBody && line.fontRef !== previous?.fontRef) || followedByLinks;
 }
 
 function followsField(previous: PdfLogicalLine, line: PdfLogicalLine, heading: PdfLogicalLine): boolean {

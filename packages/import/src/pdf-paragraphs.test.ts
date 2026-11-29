@@ -327,6 +327,23 @@ it("keeps a body-font sentence with a separated year inside its project", () => 
 	expect(data.sections.projects.items.map(({ name }) => name)).toEqual(["Review automation"]);
 });
 
+it("recognizes a dated project title that shares a font with the preceding link", () => {
+	const data = parsePdfResume(
+		assemblePdfParagraphs([
+			line("Projects", 0, { role: "heading" }),
+			line("Review automation", 22, { fontRef: "linked" }),
+			line("Built a system for review automation.", 38, { fontRef: "regular" }),
+			line("Repository", 54, { fontRef: "linked" }),
+			line("Events directory  03/2026-04/2026", 75, { fontRef: "linked" }),
+			line("Created a directory for local events.", 91, { fontRef: "regular" }),
+		]),
+	);
+	expect(data.sections.projects.items.map(({ name, period }) => ({ name, period }))).toEqual([
+		{ name: "Review automation", period: "" },
+		{ name: "Events directory", period: "Mar 2026 – Apr 2026" },
+	]);
+});
+
 it("keeps distinct dated roles at the same employer", () => {
 	const data = parsePdfResume(
 		assemblePdfParagraphs([
