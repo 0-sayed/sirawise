@@ -1,6 +1,6 @@
 import type { ExtractedDocument, TextLine } from "../types";
 import { normalizeSectionHeading, PDF_SECTION_HEADING_LOOKUP } from "../../ats/section-aliases";
-import { columnSegments } from "../extract";
+import { pageColumnSegments } from "../extract";
 import { hasArabicContent } from "./arabic-content";
 
 const PREFIX = /^\s*(?:[•▪◦‣·∙●○■□▶▸\uE000-\uF8FF]|[-–—*+]\s)\s*/u;
@@ -9,7 +9,7 @@ const SUFFIX = /\s*[•▪◦‣·∙●○■□▶▸\uE000-\uF8FF]\s*$/u;
 /** Join adjacent, aligned continuation lines in either language, never whole roles or columns. */
 export function collectBullets(document: ExtractedDocument): { text: string; lines: TextLine[] }[] {
 	const bullets: { text: string; lines: TextLine[] }[] = [];
-	for (const line of document.lines.flatMap(columnSegments)) {
+	for (const line of document.pages.flatMap((page) => pageColumnSegments(page).flat())) {
 		const text = line.text.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069]/gu, "").trim();
 		if (PREFIX.test(text) || (hasArabicContent(text) && SUFFIX.test(text))) {
 			bullets.push({ text: text.replace(PREFIX, "").replace(SUFFIX, "").trim(), lines: [line] });

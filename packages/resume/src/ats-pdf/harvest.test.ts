@@ -1,9 +1,62 @@
 import type { PdfDocumentLike, PdfPageLike } from "./harvest";
 import { describe, expect, it, vi } from "vite-plus/test";
+import { assessPdfImport } from "./coverage";
+import { buildExtractedDocument } from "./extract";
 import { harvestPdfDocument, PDF_IMPORT_OPERATOR_BUDGET_MS } from "./harvest";
 import { PDF_OPS } from "./pdf-ops";
 
 const FILE = { name: "resume.pdf", sizeBytes: 120_000, magicBytesOk: true };
+
+it.each([
+	{ name: "warns when all readable text is sideways", includeBody: false, tier: "warn" },
+	{ name: "accepts sideways text with a readable page body", includeBody: true, tier: "accept" },
+])("$name", async ({ includeBody, tier }) => {
+	const bodyTransform = [10, 0, 0, 10, 100, 220];
+	const page = makePage(1, {
+		items: [
+			{
+				str: "Resume",
+				width: 30,
+				height: 10,
+				fontName: "font",
+				transform: [0, -10, 10, 0, 50, 200],
+				hasEOL: true,
+			},
+			...(includeBody
+				? [{ str: "Experience", width: 50, height: 10, fontName: "font", transform: bodyTransform, hasEOL: true }]
+				: []),
+		],
+		fontObject: { name: "Example", fontMatrix: [0.001, 0, 0, 0.001, 0, 0] },
+		operatorList: {
+			fnArray: [
+				PDF_OPS.beginText,
+				PDF_OPS.setFont,
+				PDF_OPS.setTextMatrix,
+				PDF_OPS.showText,
+				...(includeBody ? [PDF_OPS.setTextMatrix, PDF_OPS.showText] : []),
+				PDF_OPS.endText,
+			],
+			argsArray: [
+				[],
+				["font", 10],
+				[0, -1, 1, 0, 50, 200],
+				[[{ unicode: "Resume", width: 3000 }]],
+				...(includeBody ? [[1, 0, 0, 1, 100, 220], [[{ unicode: "Experience", width: 5000 }]]] : []),
+				[],
+			],
+		},
+	});
+	const raw = await harvestPdfDocument(makeDocument([page]), {
+		file: FILE,
+		operatorBudgetMs: PDF_IMPORT_OPERATOR_BUDGET_MS,
+	});
+	const document = buildExtractedDocument(raw);
+	expect(document.fullText).toContain("Resume");
+	expect(assessPdfImport(raw, document)).toMatchObject({
+		tier,
+		reasons: includeBody ? [] : [{ code: "ambiguous-order", page: 1 }],
+	});
+});
 
 type PageOptions = {
 	items?: unknown[];
@@ -201,7 +254,7 @@ it("binds marked content and font metrics to unmodified reader strings", async (
 		operatorBudgetMs: PDF_IMPORT_OPERATOR_BUDGET_MS,
 	});
 	expect(page.getTextContent).toHaveBeenCalledWith({ disableNormalization: true, includeMarkedContent: true });
-	expect(page.getOperatorList).not.toHaveBeenCalled();
+	expect(page.getOperatorList).toHaveBeenCalledTimes(1);
 	expect(raw.pages[0]?.structure).toContainEqual(expect.objectContaining({ role: "P", contentIds: ["p0"] }));
 	expect(raw.pages[0]?.items[0]).toMatchObject({
 		str: text,
@@ -231,4 +284,21 @@ it("keeps readable Forme text on glyph timeout and shares the operator request",
 	expect(page.getOperatorList).toHaveBeenCalledTimes(1);
 	expect(raw.pages[0]?.items[0]?.str).toBe("مهندس");
 	expect(raw.coverage?.pages[0]?.text).toBe("partial");
+});
+
+it("retains all item pages and stops requesting operators after a timeout", async () => {
+	const first = makePage(1, { operatorDelayMs: 50 });
+	const second = makePage(2);
+	const stop = vi.fn();
+	const raw = await harvestPdfDocument(makeDocument([first, second]), {
+		file: FILE,
+		operatorBudgetMs: PDF_IMPORT_OPERATOR_BUDGET_MS,
+		operatorBudgetPerPageMs: 5,
+		onOperatorTimeout: stop,
+	});
+	expect(stop).toHaveBeenCalledTimes(1);
+	expect(first.getOperatorList).toHaveBeenCalledTimes(1);
+	expect(second.getOperatorList).not.toHaveBeenCalled();
+	expect(raw.pages.map((page) => page.items[0]?.str)).toEqual(["Ada Lovelace", "Ada Lovelace"]);
+	expect(raw.pages.map((page) => page.glyphFallback)).toEqual(["operator-timeout", "operator-timeout"]);
 });

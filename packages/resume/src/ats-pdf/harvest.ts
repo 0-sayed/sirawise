@@ -1,7 +1,6 @@
 import type { OperatorListLike } from "./analyze/operators";
 import type {
 	PageCoverage,
-	PageOperatorSummary,
 	RawExtraction,
 	RawFont,
 	RawLinkAnnotation,
@@ -9,8 +8,10 @@ import type {
 	RawTextItem,
 	PdfStructureBlock,
 } from "./types";
-import { summarizePageOperators } from "./analyze/operators";
+import { summarizePageOperators, toMatrix } from "./analyze/operators";
 import { restoreFormatMarkGlyphs } from "./extract";
+import { extractGlyphClusters, glyphBaselineDirection, PDF_GLYPH_OPERATION_LIMIT } from "./glyph-clusters";
+import { PDF_OPS } from "./pdf-ops";
 
 // ---------------------------------------------------------------------------
 // Structural views of the reader API.
@@ -80,6 +81,7 @@ export type HarvestOptions = {
 	operatorBudgetMs?: number;
 	operatorBudgetPerPageMs?: number;
 	onProgress?: (progress: HarvestProgress) => void;
+	onOperatorTimeout?: () => void;
 	signal?: { aborted: boolean };
 };
 
@@ -88,9 +90,8 @@ export const HARVEST_DEFAULTS = {
 	operatorBudgetMs: 30_000,
 	operatorBudgetPerPageMs: 10_000,
 } as const;
-export const PDF_IMPORT_OPERATOR_BUDGET_MS = 0;
-const GLYPH_RECOVERY_DOCUMENT_MS = 5000;
-const GLYPH_RECOVERY_PAGE_MS = 1000;
+export const PDF_IMPORT_OPERATOR_BUDGET_MS = 5000;
+export const PDF_IMPORT_OPERATOR_PAGE_BUDGET_MS = 1000;
 
 class HarvestAbortedError extends Error {
 	constructor() {
@@ -249,6 +250,7 @@ function toRawFont(ref: string, value: unknown): RawFont {
 	}
 
 	const font = value as Record<string, unknown>;
+	const fontMatrix = toMatrix(font.fontMatrix);
 
 	return {
 		ref,
@@ -259,6 +261,10 @@ function toRawFont(ref: string, value: unknown): RawFont {
 		isMonospace: asNullableBoolean(font.isMonospace),
 		isSerif: asNullableBoolean(font.isSerifFont),
 		vertical: asNullableBoolean(font.vertical),
+		...(typeof font._spaceWidth === "number" && Number.isFinite(font._spaceWidth)
+			? { spaceWidth: font._spaceWidth }
+			: {}),
+		...(fontMatrix ? { fontMatrixScale: fontMatrix[0] } : {}),
 	};
 }
 
@@ -361,136 +367,174 @@ export async function harvestPdfDocument(document: PdfDocumentLike, options: Har
 	const fontRefs = new Set<string>();
 	const fonts = new Map<string, RawFont>();
 
-	const operatorStartedAt = Date.now();
-	let operatorsAttempted = false;
+	const pending: { page: PdfPageLike; raw: RawPage; state: PageCoverage }[] = [];
 	let operatorsSucceeded = false;
-	let remainingRecoveryMs = GLYPH_RECOVERY_DOCUMENT_MS;
 
-	for (let pageNumber = 1; pageNumber <= harvestedPageCount; pageNumber += 1) {
-		throwIfAborted();
-		options.onProgress?.({ phase: "text", page: pageNumber, pageCount: harvestedPageCount });
-
-		let page: PdfPageLike;
-		try {
-			page = await document.getPage(pageNumber);
-		} catch {
+	try {
+		for (let pageNumber = 1; pageNumber <= harvestedPageCount; pageNumber += 1) {
 			throwIfAborted();
-			coverage.push({ pageNumber, text: "failed", annotations: "failed", operators: "failed" });
-			reasons.push(`page-${pageNumber}-failed`);
-			continue;
-		}
-		const state: PageCoverage = { pageNumber, text: "complete", annotations: "complete", operators: "skipped" };
-		coverage.push(state);
-		try {
-			const box = pageBox(page);
+			options.onProgress?.({ phase: "text", page: pageNumber, pageCount: harvestedPageCount });
 
-			const [textContent, annotations, structure] = await Promise.all([
-				// Keep presentation ligatures intact until layout can decode their logical order.
-				page.getTextContent({ disableNormalization: true, includeMarkedContent: true }).catch(() => {
-					state.text = "failed";
-					reasons.push(`page-${pageNumber}-text-failed`);
-					return null;
-				}),
-				page.getAnnotations({ intent: "display" }).catch(() => {
-					state.annotations = "failed";
-					reasons.push(`page-${pageNumber}-annotations-failed`);
-					return null;
-				}),
-				page.getStructTree
-					? withTimeout(
-							page.getStructTree().catch(() => null),
-							perPageBudgetMs,
-						)
-					: null,
-			]);
-			throwIfAborted();
-
-			const rawItems = (textContent as PdfTextContentLike | null)?.items;
-			if (!Array.isArray(annotations) && state.annotations !== "failed") {
-				state.annotations = "failed";
-				reasons.push(`page-${pageNumber}-annotations-invalid`);
-			}
-			if (!Array.isArray(rawItems) && state.text !== "failed") {
-				state.text = "failed";
-				reasons.push(`page-${pageNumber}-text-invalid`);
-			}
-			let items: RawTextItem[] = [];
-
-			if (Array.isArray(rawItems)) {
-				items = textItems(textContent as PdfTextContentLike);
-				for (const item of items) if (item.fontRef) fontRefs.add(item.fontRef);
-				if (items.some((item) => item.geometryUncertain)) {
-					state.text = "partial";
-					reasons.push(`page-${pageNumber}-text-geometry-uncertain`);
-				}
-			}
-			// Forme can map a visible Arabic letter and a direction mark to one glyph.
-			// PDF.js drops that entire glyph. Keep this bounded recovery separate from optional ATS diagnostics.
-			let operatorRequest: Promise<unknown> | undefined;
-			const readOperators = () => (operatorRequest ??= page.getOperatorList().catch(() => null));
-			if (metadata.producer === "Forme" && items.some((item) => item.dir === "rtl" && item.str.trim())) {
-				const budget = Math.min(perPageBudgetMs, GLYPH_RECOVERY_PAGE_MS, remainingRecoveryMs);
-				const startedAt = Date.now();
-				const glyphOperators = budget > 0 ? toOperatorList(await withTimeout(readOperators(), budget)) : null;
-				remainingRecoveryMs = Math.max(0, remainingRecoveryMs - (Date.now() - startedAt));
+			let page: PdfPageLike;
+			try {
+				page = await document.getPage(pageNumber);
+			} catch {
 				throwIfAborted();
-				if (glyphOperators) {
-					items = [...restoreFormatMarkGlyphs(items, glyphOperators)];
-					if (items.some((item) => item.glyphRecoveryUncertain)) {
+				coverage.push({ pageNumber, text: "failed", annotations: "failed", operators: "failed" });
+				reasons.push(`page-${pageNumber}-failed`);
+				continue;
+			}
+			const state: PageCoverage = { pageNumber, text: "complete", annotations: "complete", operators: "skipped" };
+			coverage.push(state);
+			let retained = false;
+			try {
+				const box = pageBox(page);
+
+				const [textContent, annotations, structure] = await Promise.all([
+					// Keep presentation ligatures intact until layout can decode their logical order.
+					page.getTextContent({ disableNormalization: true, includeMarkedContent: true }).catch(() => {
+						state.text = "failed";
+						reasons.push(`page-${pageNumber}-text-failed`);
+						return null;
+					}),
+					page.getAnnotations({ intent: "display" }).catch(() => {
+						state.annotations = "failed";
+						reasons.push(`page-${pageNumber}-annotations-failed`);
+						return null;
+					}),
+					page.getStructTree
+						? withTimeout(
+								page.getStructTree().catch(() => null),
+								perPageBudgetMs,
+							)
+						: null,
+				]);
+				throwIfAborted();
+
+				const rawItems = (textContent as PdfTextContentLike | null)?.items;
+				if (!Array.isArray(annotations) && state.annotations !== "failed") {
+					state.annotations = "failed";
+					reasons.push(`page-${pageNumber}-annotations-invalid`);
+				}
+				if (!Array.isArray(rawItems) && state.text !== "failed") {
+					state.text = "failed";
+					reasons.push(`page-${pageNumber}-text-invalid`);
+				}
+				let items: RawTextItem[] = [];
+
+				if (Array.isArray(rawItems)) {
+					items = textItems(textContent as PdfTextContentLike);
+					for (const item of items) if (item.fontRef) fontRefs.add(item.fontRef);
+					if (items.some((item) => item.geometryUncertain)) {
 						state.text = "partial";
-						reasons.push(`page-${pageNumber}-glyph-recovery-ambiguous`);
+						reasons.push(`page-${pageNumber}-text-geometry-uncertain`);
 					}
-				} else {
-					state.text = "partial";
-					reasons.push(`page-${pageNumber}-glyph-recovery-failed`);
 				}
+				links.push(...toLinkAnnotations(annotations, pageNumber));
+				const raw: RawPage = {
+					pageNumber,
+					width: box.width,
+					height: box.height,
+					rotation: typeof page.rotate === "number" ? page.rotate : 0,
+					items,
+					structure: structureBlocks(structure),
+					operators: null,
+				};
+				pages.push(raw);
+				pending.push({ page, raw, state });
+				retained = true;
+			} finally {
+				if (!retained) page.cleanup?.();
 			}
+		}
 
-			links.push(...toLinkAnnotations(annotations, pageNumber));
-
-			let operators: PageOperatorSummary | null = null;
-			const elapsed = Date.now() - operatorStartedAt;
-			const remaining = Math.min(perPageBudgetMs, totalBudgetMs - elapsed);
-
-			if (remaining > 0) {
-				operatorsAttempted = true;
-				options.onProgress?.({ phase: "operators", page: pageNumber, pageCount: harvestedPageCount });
-
-				const operatorList = await withTimeout(readOperators(), remaining);
-				const parsed = toOperatorList(operatorList);
-				if (parsed) {
-					state.operators = "complete";
-					operators = summarizePageOperators(parsed, box);
-					operatorsSucceeded = true;
-				} else {
-					state.operators = "failed";
-					reasons.push(`page-${pageNumber}-operators-failed`);
-				}
-			} else {
+		let timedOut = false;
+		const operatorStartedAt = Date.now();
+		for (const { page, raw, state } of pending) {
+			throwIfAborted();
+			const pageNumber = raw.pageNumber;
+			const remaining = Math.min(perPageBudgetMs, totalBudgetMs - (Date.now() - operatorStartedAt));
+			if (timedOut || remaining <= 0) {
+				raw.glyphFallback = timedOut ? "operator-timeout" : "operator-budget";
 				reasons.push(`page-${pageNumber}-operators-skipped`);
+				continue;
 			}
 
-			// commonObjs is only populated once the page's operator list has been built, so fonts are
-			// read here rather than up front, and only for refs this page actually used.
+			options.onProgress?.({ phase: "operators", page: pageNumber, pageCount: harvestedPageCount });
+			const deadline = Date.now() + remaining;
+			const response = await withTimeout(
+				Promise.resolve()
+					.then(() => page.getOperatorList())
+					.then(
+						(value) => ({ operators: toOperatorList(value) }),
+						() => ({ operators: null }),
+					),
+				remaining,
+			);
+			throwIfAborted();
+			const operators = response?.operators;
+			if (!operators) {
+				state.operators = "failed";
+				timedOut = response === null;
+				raw.glyphFallback = timedOut ? "operator-timeout" : "operator-failed";
+				reasons.push(`page-${pageNumber}-operators-failed`);
+				if (timedOut) {
+					options.onOperatorTimeout?.();
+					if (metadata.producer === "Forme" && raw.items.some((item) => item.dir === "rtl")) state.text = "partial";
+				}
+				continue;
+			}
+
+			if (operators.fnArray.length > PDF_GLYPH_OPERATION_LIMIT) {
+				raw.glyphFallback = "glyph-limit";
+				state.operators = "failed";
+				reasons.push(`page-${pageNumber}-operators-limit`);
+				continue;
+			}
+			state.operators = "complete";
+			raw.operators = summarizePageOperators(operators, raw);
+			operatorsSucceeded = true;
+			for (let index = 0; index < operators.fnArray.length; index += 1) {
+				if (operators.fnArray[index] !== PDF_OPS.setFont) continue;
+				const args = operators.argsArray[index];
+				if (Array.isArray(args) && typeof args[0] === "string") fontRefs.add(args[0]);
+			}
 			for (const ref of fontRefs) {
 				if (fonts.has(ref)) continue;
 				const resolved = readCommonObject(page.commonObjs, ref);
 				if (resolved !== undefined) fonts.set(ref, toRawFont(ref, resolved));
 			}
+			const result = extractGlyphClusters(operators, fonts, pageNumber, { deadline });
+			const oblique = result.clusters.some((glyph) => glyphBaselineDirection(glyph) === "oblique");
+			if (result.incomplete) raw.glyphFallback = "glyph-limit";
+			else if (oblique && raw.items.some((item) => item.str.trim())) {
+				raw.glyphFallback = "glyph-geometry";
+				state.text = "partial";
+			} else if (!result.clusters.length && raw.items.some((item) => item.str.trim()))
+				raw.glyphFallback = "glyph-unavailable";
+			else {
+				raw.glyphs = result.clusters;
+				const textGeometry = reasons.indexOf(`page-${pageNumber}-text-geometry-uncertain`);
+				if (textGeometry >= 0 && result.clusters.some(({ text }) => /[\p{L}\p{Nd}]/u.test(text))) {
+					state.text = "complete";
+					reasons.splice(textGeometry, 1);
+				}
+			}
 
-			pages.push({
-				pageNumber,
-				width: box.width,
-				height: box.height,
-				rotation: typeof page.rotate === "number" ? page.rotate : 0,
-				items,
-				structure: structureBlocks(structure),
-				operators,
-			});
-		} finally {
-			page.cleanup?.();
+			if (
+				!raw.glyphs &&
+				metadata.producer === "Forme" &&
+				raw.items.some((item) => item.dir === "rtl" && item.str.trim())
+			) {
+				raw.items = restoreFormatMarkGlyphs(raw.items, operators);
+				if (raw.items.some((item) => item.glyphRecoveryUncertain)) {
+					state.text = "partial";
+					reasons.push(`page-${pageNumber}-glyph-recovery-ambiguous`);
+				}
+			}
 		}
-		throwIfAborted();
+	} finally {
+		for (const { page } of pending) page.cleanup?.();
 	}
 
 	return {
@@ -503,7 +547,7 @@ export async function harvestPdfDocument(document: PdfDocumentLike, options: Har
 		fonts: [...fonts.values()],
 		links,
 		metadata,
-		operatorsAvailable: operatorsAttempted && operatorsSucceeded,
+		operatorsAvailable: operatorsSucceeded,
 	};
 }
 

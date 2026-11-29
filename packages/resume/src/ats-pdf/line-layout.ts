@@ -1,8 +1,16 @@
 import type { PageGeometry, PdfLogicalLine, PdfTextRun, RawPage, TextLine, TextSpan } from "./types";
 import { normalizeArabicPresentationForms } from "@reactive-resume/utils/string";
 import { normalizeSectionHeading, PDF_SECTION_HEADING_LOOKUP } from "../ats/section-aliases";
-import { bidi, resolvePdfLineOrder } from "./bidi";
-import { buildPage, hasIndependentColumns, isPdfSpanScriptBoundary, isReversedPdfRtlWordPair, toLine } from "./extract";
+import { bidi, recoverPositionedBidi, resolvePdfLineOrder } from "./bidi";
+import {
+	buildPage,
+	hasIndependentColumns,
+	isRtlText,
+	isPdfSpanScriptBoundary,
+	isReversedPdfRtlWordPair,
+	orderTextSpans,
+	toLine,
+} from "./extract";
 
 type Direction = PdfLogicalLine["direction"];
 type PreparedLine = { line: TextLine; runs: PdfTextRun[]; logical: PdfLogicalLine; isolatedFields: boolean };
@@ -15,6 +23,7 @@ const DIGITS = /^\p{Nd}+$/u;
 const ALPHABETIC_LATIN = /^\p{Script=Latin}+$/u;
 const HIJRI_DATE = /^\d{4}\s+هـ(?:\s*-\s*\d{4}\s+هـ)?$/u;
 const NUMERIC_RANGE = /^(?:\p{Nd}{1,2}\/)?\p{Nd}{4}\s*[-–—]\s*(?:\p{Nd}{1,2}\/)?\p{Nd}{4}$/u;
+const tableRole = /^(?:Table|TR|TH|TD)$/u;
 
 function explicitSpace(a: TextSpan, b: TextSpan): boolean {
 	const [first, last] = a.streamIndex < b.streamIndex ? [a, b] : [b, a];
@@ -173,6 +182,252 @@ function taggedContactFields(line: TextLine, page: RawPage, direction: Direction
 	return fields.map(({ spans }) => logicalOrder(spans, spans.some((span) => RTL.test(span.text)) ? "rtl" : "ltr"));
 }
 
+type GlyphToken = { text: string; bidiText?: string; streamIndex: number; markedContentId?: string };
+
+const CONTACT_OR_NUMBER =
+	/https?:\/\/[^\s<>]+|[\p{L}\p{N}._%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}|\+\p{Nd}(?:[\p{Nd}(). -]*\p{Nd})|(?<!\p{Nd})(?:\p{Nd}{4}[-/]\p{Nd}{1,2}[-/]\p{Nd}{1,2}|\p{Nd}{1,2}[-/]\p{Nd}{1,2}[-/]\p{Nd}{4})(?!\p{Nd})|(?:\p{Nd}{1,2}\/)?\p{Nd}{4} *[-–—] *(?:\p{Nd}{1,2}\/)?\p{Nd}{4}|[%٪]\p{Nd}+(?:[.,٫]\p{Nd}+)?|\p{Nd}+(?:[.,٫]\p{Nd}+)?[%٪]|\+{2}[A-Z](?![A-Za-z])|[A-Za-z]\+{2}/gu;
+
+function readTaggedYearRange(
+	value: string,
+	tokens: readonly GlyphToken[],
+	offsets: ReadonlyMap<number, number>,
+	start: number,
+) {
+	const range = /^(\p{Nd}{4})( *[-–—] *)(\p{Nd}{4})$/u.exec(value);
+	if (!range) return value;
+	const [, leftYear = "", separator = "", rightYear = ""] = range;
+	const left = tokens[offsets.get(start) ?? -1];
+	const dash = tokens[offsets.get(start + leftYear.length + separator.length - separator.trimStart().length) ?? -1];
+	const right = tokens[offsets.get(start + leftYear.length + separator.length) ?? -1];
+	if (
+		left?.markedContentId &&
+		right?.markedContentId &&
+		left.markedContentId !== right.markedContentId &&
+		dash &&
+		right.streamIndex < dash.streamIndex &&
+		dash.streamIndex < left.streamIndex
+	)
+		return rightYear + separator + leftYear;
+	return value;
+}
+
+function retainVisualIslands(tokens: readonly GlyphToken[], direction: Direction): GlyphToken[] {
+	const offsets = new Map<number, number>();
+	let text = "";
+	for (const [index, token] of tokens.entries()) {
+		offsets.set(text.length, index);
+		text += token.text;
+	}
+	offsets.set(text.length, tokens.length);
+	const result: GlyphToken[] = [];
+	let start = 0;
+	for (const match of text.matchAll(CONTACT_OR_NUMBER)) {
+		const first = offsets.get(match.index);
+		const last = offsets.get(match.index + match[0].length);
+		const token = first === undefined ? undefined : tokens[first];
+		if (first === undefined || last === undefined || !token) continue;
+		const value = match[0];
+		const rtlPercentage = direction === "rtl" && /[%٪]/u.test(value) && /^[%٪\p{Nd}.,٫]+$/u.test(value);
+		result.push(...tokens.slice(start, first), {
+			...token,
+			text:
+				direction === "rtl" && /^(?:[%٪]\p{Nd}|\+{2}[A-Z])/u.test(value)
+					? value.replace(/^([%٪+]+)(.+)$/u, "$2$1")
+					: direction === "rtl"
+						? readTaggedYearRange(value, tokens, offsets, match.index)
+						: value,
+			bidiText: rtlPercentage ? "ا" : /^[%٪+]?\p{Nd}/u.test(value) ? "1" : "A",
+		});
+		start = last;
+	}
+	return [...result, ...tokens.slice(start)];
+}
+
+function taggedLogicalBrackets(cell: readonly TextSpan[]) {
+	const closing: TextSpan[] = [];
+	const logical = new Set<TextSpan>();
+	for (const span of cell) {
+		if (!span.glyph?.source.markedContentId || span.glyph.mirroredText) continue;
+		if (/^[)\]}]$/u.test(span.text)) closing.push(span);
+		if (!/^[([{]$/u.test(span.text)) continue;
+		const end = closing.at(-1);
+		if (!end || bidi.getMirroredCharacter(span.text) !== end.text) continue;
+		closing.pop();
+		// A tagged closing bracket on the left and opening bracket on the right already use logical characters.
+		logical.add(span);
+		logical.add(end);
+	}
+	return logical;
+}
+
+export function readGlyphCell(cell: readonly TextSpan[], direction: Direction, visualMappings: boolean) {
+	const tokens: GlyphToken[] = [];
+	const logicalBrackets = direction === "rtl" ? taggedLogicalBrackets(cell) : undefined;
+	let previous: TextSpan | undefined;
+	for (const [index, span] of cell.entries()) {
+		if (previous && !/\s$/u.test(previous.text) && !/^\s/u.test(span.text)) {
+			const gap = spanGap(previous, span);
+			const space = Math.min(previous.glyph?.spaceWidth ?? 0, span.glyph?.spaceWidth ?? 0);
+			const crossScript =
+				(RTL.test(previous.text) && /[\p{Script=Latin}\p{Nd}]/u.test(span.text)) ||
+				(RTL.test(span.text) && /[\p{Script=Latin}\p{Nd}]/u.test(previous.text));
+			const beforeTag = previous.glyph?.source.markedContentId;
+			const afterTag = span.glyph?.source.markedContentId;
+			// A separator can touch the next tagged contact while its own tag carries the space.
+			const contactSeparator =
+				beforeTag &&
+				afterTag &&
+				beforeTag !== afterTag &&
+				((previous.text === "-" && /^\s+$/u.test(cell[index - 2]?.text ?? "")) ||
+					(span.text === "-" && /^\s+$/u.test(cell[index + 1]?.text ?? "")));
+			if (
+				contactSeparator ||
+				/^[•●▪◦]$/u.test(previous.text) ||
+				(space > 0 && gap >= space * (crossScript ? 0.5 : 0.65))
+			) {
+				tokens.push({ text: " ", streamIndex: (previous.streamIndex + span.streamIndex) / 2 });
+			}
+		}
+		const mirroredBracket = logicalBrackets?.has(span) ? bidi.getMirroredCharacter(span.text) : undefined;
+		let value = span.glyph?.mirroredText ?? mirroredBracket ?? span.text;
+		if (span.glyph?.visualReplacement) {
+			value = value
+				.trim()
+				.split(/ {2,}/u)
+				.reverse()
+				.map((field) => {
+					const characters = [...field].map((text, streamIndex) => ({ text, streamIndex }));
+					return recoverPositionedBidi(retainVisualIslands(characters, "rtl"), "rtl")
+						.tokens.map((token) => token.text)
+						.join("");
+				})
+				.join("  ");
+		} else if (!span.glyph?.actualText) {
+			// This verified export stores shaped Arabic mappings in visual order.
+			if (visualMappings && /^[\p{Script=Arabic}\u200E\u200F\u061C]+$/u.test(value))
+				value = [...value].reverse().join("");
+			// A PDF glyph cluster keeps decorative ligatures whose expansion introduces extra words.
+			value = value.replace(/[\uFB50-\uFDF9\uFE70-\uFEFC]/gu, (glyph) => glyph.normalize("NFKC"));
+		}
+		tokens.push({
+			text: value + (span.attachedMarks?.map(({ text }) => text).join("") ?? ""),
+			streamIndex: span.streamIndex,
+			...(span.glyph?.source.markedContentId ? { markedContentId: span.glyph.source.markedContentId } : {}),
+		});
+		previous = span;
+	}
+	const cellDirection = tokens.some((token) => RTL.test(token.text)) ? direction : "ltr";
+	const recovered = recoverPositionedBidi(retainVisualIslands(tokens, direction), cellDirection);
+	return {
+		text: recovered.tokens
+			.map((token) => token.text)
+			.join("")
+			.replace(/ـ{2,}/gu, "")
+			.replace(/^[\u200E\u200F\u061C\s]+|[\u200E\u200F\u061C\s]+$/gu, ""),
+		uncertain: recovered.uncertain || cell.some(({ text }) => /^\p{M}+$/u.test(text)),
+	};
+}
+
+function prepareGlyphLine(
+	line: TextLine,
+	page: RawPage,
+	blocks: ReadonlyMap<string, Block>,
+	declared: Direction | undefined,
+	visualMappings: boolean,
+	column?: number,
+): PreparedLine {
+	const spans = line.spans.filter((span, index, positioned) => {
+		if (!/^\s+$/u.test(span.text) || span.width <= 0) return true;
+		return ![positioned[index - 1], positioned[index + 1]].some((neighbor) => {
+			if (!neighbor || /^\s+$/u.test(neighbor.text)) return false;
+			const overlap = Math.min(span.x + span.width, neighbor.x + neighbor.width) - Math.max(span.x, neighbor.x);
+			return overlap >= span.width * 0.8;
+		});
+	});
+	const hasRtl = spans.some((span) => RTL.test(span.text));
+	const hasLatin = spans.some((span) => LATIN.test(span.text));
+	const mixedField = hasRtl && hasLatin && spans.some((span) => span.text === "|");
+	const direction =
+		mixedField && RTL.test(spans[0]?.text ?? "")
+			? "ltr"
+			: hasRtl
+				? hasLatin
+					? (declared ?? (isRtlText(spans) ? "rtl" : "ltr"))
+					: "rtl"
+				: (declared ?? "ltr");
+	const ids = new Set(spans.flatMap((span) => span.glyph?.source.markedContentId ?? []));
+	const sourceBlocks = [...new Set([...ids].flatMap((id) => blocks.get(id) ?? []))];
+	const isTable = sourceBlocks.some((block) => tableRole.test(block.role));
+	const positionedText = spans.map((span) => span.text).join("");
+	const taggedContacts = ids.size > 1 && positionedText.includes("@");
+	const cells: TextSpan[][] = [];
+	let previous: TextSpan | undefined;
+	let spaces = 0;
+	for (const span of spans) {
+		const before = previous?.glyph?.source.markedContentId;
+		const after = span.glyph?.source.markedContentId;
+		const gap = previous ? spanGap(previous, span) : 0;
+		const tagBoundary =
+			before &&
+			after &&
+			((isTable && blocks.get(before) !== blocks.get(after)) ||
+				(taggedContacts && before !== after && gap > 0.15 * span.fontSize));
+		const blank = /^\s+$/u.test(span.text);
+		if (
+			!previous ||
+			tagBoundary ||
+			(!blank && spaces >= 2) ||
+			(previous.glyph?.visualReplacement && / {2,}$/u.test(previous.text)) ||
+			(span.glyph?.visualReplacement && /^ {2,}/u.test(span.text)) ||
+			gap > 1.5 * Math.max(previous.fontSize, span.fontSize, 1)
+		)
+			cells.push([]);
+		cells.at(-1)?.push(span);
+		spaces = blank ? spaces + span.text.length : 0;
+		previous = span;
+	}
+	if (direction === "rtl") cells.reverse();
+
+	const readings = cells.map((cell) => readGlyphCell(cell, direction, visualMappings));
+	const uncertain = readings.some((reading) => reading.uncertain);
+	const text = readings
+		.map((reading) => reading.text)
+		.filter(Boolean)
+		.join("  ");
+	const role = isTable
+		? "table"
+		: PDF_SECTION_HEADING_LOOKUP.has(normalizeSectionHeading(text)) ||
+			  sourceBlocks.some((block) => /^H[1-6]?$/u.test(block.role))
+			? "heading"
+			: /^(?:[•●▪◦]|[-*]\s)/u.test(text) || sourceBlocks.some((block) => /^(?:LI|LBody|Lbl)$/u.test(block.role))
+				? "list-item"
+				: sourceBlocks.some((block) => block.role === "P")
+					? "paragraph"
+					: "line";
+	const { x, y, width, height } = line;
+	return {
+		line,
+		runs: [],
+		isolatedFields: cells.length > 1,
+		logical: {
+			id: [page.pageNumber, Math.min(...spans.map((span) => span.streamIndex))].join(":"),
+			text,
+			words: text.split(/\s+/u).filter(Boolean),
+			box: { x, y, width, height },
+			blockId: sourceBlocks.length === 1 ? (sourceBlocks[0]?.id ?? null) : null,
+			role,
+			direction,
+			recovery: uncertain ? "ambiguous" : "exact",
+			sources: spans.flatMap((span) =>
+				[span.glyph, ...(span.attachedMarks ?? [])].flatMap((glyph) => glyph?.source ?? []),
+			),
+			...(line.fontRef ? { fontRef: line.fontRef } : {}),
+			...(visualMappings ? { producer: "Forme" } : {}),
+			...(column === undefined ? {} : { column }),
+		},
+	};
+}
+
 function prepareLine(
 	line: TextLine,
 	page: RawPage,
@@ -203,7 +458,7 @@ function prepareLine(
 			if (block.role === "P") role = "paragraph";
 			if (/^H[1-6]?$/u.test(block.role)) role = "heading";
 			if (/^(?:LI|LBody|Lbl)$/u.test(block.role)) role = "list-item";
-			if (/^(?:Table|TR|TH|TD)$/u.test(block.role)) role = "table";
+			if (tableRole.test(block.role)) role = "table";
 		}
 		let value = normalizeArabicPresentationForms(recovered ?? span.text);
 		if ((direction === "rtl" || declared === "rtl") && /^[%٪]\p{Nd}+(?:[.,٫]\p{Nd}+)?$/u.test(value))
@@ -267,10 +522,35 @@ function splitSeparatedBlocks(
 	page: RawPage,
 	blocks: ReadonlyMap<string, Block>,
 ): { line: TextLine; column?: number }[] {
+	// A standalone section label can share a baseline with its body across a wide gap.
+	const cells: TextSpan[][] = [];
+	for (const span of entry.line.spans) {
+		const cell = cells.at(-1);
+		const previous = cell?.findLast(({ text }) => text.trim());
+		if (
+			!cell ||
+			(previous && span.text.trim() && spanGap(previous, span) > 1.5 * Math.max(previous.fontSize, span.fontSize))
+		) {
+			cells.push([span]);
+		} else cell.push(span);
+	}
+	const hasHeading =
+		cells.length > 1 &&
+		cells.some((cell) => {
+			const direction = isRtlText(cell) ? "rtl" : "ltr";
+			const text = page.glyphs
+				? readGlyphCell(cell, direction, false).text
+				: orderTextSpans(cell, direction)
+						.map(({ text }) => text)
+						.join(" ");
+			return PDF_SECTION_HEADING_LOOKUP.has(normalizeSectionHeading(text));
+		});
+	if (hasHeading) return cells.map((group) => ({ ...entry, line: toLine(group, page.pageNumber, true) }));
+
 	const groups: TextSpan[][] = [];
 	let previousBlock: Block | undefined;
 	for (const span of entry.line.spans) {
-		const contentId = page.items[span.streamIndex]?.markedContentId;
+		const contentId = span.glyph ? span.glyph.source.markedContentId : page.items[span.streamIndex]?.markedContentId;
 		const block = contentId ? blocks.get(contentId) : undefined;
 		if (!block) return [entry];
 		const group = groups.at(-1);
@@ -292,19 +572,26 @@ function splitSeparatedBlocks(
 function selectColumns(
 	page: PageGeometry,
 	direction: Direction | undefined,
+	isHeading: (line: TextLine) => boolean,
+	isTableCell: (span: TextSpan) => boolean,
 ): { line: TextLine; column?: number; ambiguous?: boolean }[] {
 	const gutter = page.gutter;
-	if (!gutter || gutter.coverage < 0.85 || !hasIndependentColumns(page)) return page.lines.map((line) => ({ line }));
+	const rows = page.lines.map((line) => ({ line }));
+	if (!gutter || gutter.coverage < 0.6 || !hasIndependentColumns(page)) return rows;
 	const split = gutter.x + gutter.width / 2;
 	const columns = [[], []] as [TextLine[], TextLine[]];
 	const fullWidth: TextLine[] = [];
 	for (const line of page.lines) {
-		if (line.spans.some((span) => span.x < gutter.x && span.x + span.width > gutter.x + gutter.width)) {
-			fullWidth.push(line);
+		if (line.spans.some((span) => span.text.trim() && span.x < split && span.x + span.width > split)) {
+			const overhang = line.height * 0.5;
+			if (line.x + line.width <= gutter.x + gutter.width + overhang) columns[0].push(line);
+			else if (line.x >= gutter.x - overhang) columns[1].push(line);
+			else fullWidth.push(line);
 			continue;
 		}
 		const left = line.spans.filter((span) => span.x + span.width / 2 < split);
 		const right = line.spans.filter((span) => span.x + span.width / 2 >= split);
+		if (left.some(isTableCell) && right.some(isTableCell)) return rows;
 		if (left.length) columns[0].push(toLine(left, page.pageNumber, true));
 		if (right.length) columns[1].push(toLine(right, page.pageNumber, true));
 	}
@@ -312,42 +599,38 @@ function selectColumns(
 	const bottom = (lines: TextLine[]) => Math.max(...lines.map((line) => line.y + line.height));
 	const top = (lines: TextLine[]) => Math.min(...lines.map((line) => line.y));
 	const bodyStart = Math.max(...columns.map(top));
-	if (bodyStart >= Math.min(...columns.map(bottom))) return page.lines.map((line) => ({ line }));
+	if (bodyStart >= Math.min(...columns.map(bottom))) return rows;
 	if (
-		gutter.splitRatio < 0.25 &&
-		!columns.every((lines) =>
-			lines.some(
-				(line) =>
-					line.y >= bodyStart &&
-					line.spans.some((span) => PDF_SECTION_HEADING_LOOKUP.has(normalizeSectionHeading(span.text))),
-			),
-		)
+		(gutter.coverage < 0.85 || gutter.splitRatio < 0.25) &&
+		!columns.every((lines) => lines.some((line) => line.y >= bodyStart && isHeading(line)))
 	)
-		return page.lines.map((line) => ({ line }));
-	const headers = columns.flatMap((lines, column) =>
-		lines
-			.filter(
-				(line) =>
-					line.y < bodyStart &&
-					line === lines[0] &&
-					!line.spans.some((span) => PDF_SECTION_HEADING_LOOKUP.has(normalizeSectionHeading(span.text))),
-			)
-			.map((line) => ({ line, column })),
+		return rows;
+	const fullWidthHeaders = fullWidth.filter((line) => line.y < bodyStart);
+	const beforeBody = columns.flat().filter((line) => line.y < bodyStart);
+	const firstLine = beforeBody[0];
+	const standaloneTitle =
+		beforeBody.length === 1 &&
+		firstLine &&
+		!isHeading(firstLine) &&
+		columns.every((lines) =>
+			lines.some((line) => line.y >= bodyStart && line.y - bodyStart <= line.height && isHeading(line)),
+		);
+	const headerEnd = Math.max(
+		standaloneTitle ? bodyStart : -Infinity,
+		...fullWidthHeaders.map((line) => line.y + line.height),
 	);
-	const headerLines = new Set(headers.map(({ line }) => line));
+	const headers = columns.flatMap((lines) => lines.filter((line) => line.y < headerEnd));
 	const body = columns.map((lines, column) =>
-		lines.filter((line) => !headerLines.has(line)).map((line) => ({ line, column })),
+		lines.filter((line) => line.y >= headerEnd).map((line) => ({ line, column })),
 	);
 	const bodyLines = body.flat().map(({ line }) => line);
-	const firstBodyY = top(bodyLines);
 	const lastBodyY = bottom(bodyLines);
-	const fullWidthHeaders = fullWidth.filter((line) => line.y + line.height <= firstBodyY);
 	const footers = fullWidth.filter((line) => line.y >= lastBodyY);
 	const inBody = new Set(fullWidth.filter((line) => !fullWidthHeaders.includes(line) && !footers.includes(line)));
 	if (inBody.size) return page.lines.map((line) => ({ line, ambiguous: inBody.has(line) }));
 
 	return [
-		...[...fullWidthHeaders, ...headerLines].sort((a, b) => a.y - b.y).map((line) => ({ line })),
+		...[...fullWidthHeaders, ...headers].sort((a, b) => a.y - b.y).map((line) => ({ line })),
 		...(direction === "rtl" ? body.reverse() : body).flat(),
 		...footers.map((line) => ({ line })),
 	];
@@ -389,17 +672,33 @@ export function layoutPdfPage(
 	declared?: Direction,
 	producer: string | null = null,
 ): PageGeometry {
-	const blocks = new Map(
-		page.structure?.flatMap((block, index) =>
-			block.contentIds.map((key) => [key, { id: `${page.pageNumber}:${index}`, role: block.role }] as const),
-		),
-	);
-	const prepared = selectColumns(geometry, declared).flatMap(({ line, column, ambiguous }) => {
-		const separated = splitSeparatedBlocks(column === undefined ? { line } : { line, column }, page, blocks);
-		if (declared === "rtl") separated.reverse();
+	const blocks = new Map<string, Block>();
+	for (const [index, { role, contentIds }] of (page.structure ?? []).entries()) {
+		const block = { id: `${page.pageNumber}:${index}`, role };
+		for (const id of contentIds) blocks.set(id, block);
+	}
+	const horizontal = geometry.lines.filter((line) => !line.rotatedBox);
+	const direction = isRtlText(horizontal.flatMap((line) => line.spans)) ? "rtl" : declared;
+	const isHeading = (line: TextLine) =>
+		page.glyphs
+			? prepareGlyphLine(line, page, blocks, declared, producer === "Forme").logical.role === "heading"
+			: line.spans.some((span) => PDF_SECTION_HEADING_LOOKUP.has(normalizeSectionHeading(span.text)));
+	const isTableCell = (span: TextSpan) => {
+		const id = span.glyph ? span.glyph.source.markedContentId : page.items[span.streamIndex]?.markedContentId;
+		return Boolean(id && tableRole.test(blocks.get(id)?.role ?? ""));
+	};
+	const entries = selectColumns({ ...geometry, lines: horizontal }, direction, isHeading, isTableCell);
+	entries.push(...geometry.lines.filter((line) => line.rotatedBox).map((line) => ({ line })));
+	const prepared = entries.flatMap(({ line, column, ambiguous }) => {
+		const entry = column === undefined ? { line } : { line, column };
+		const separated = line.rotatedBox ? [entry] : splitSeparatedBlocks(entry, page, blocks);
+		if (direction === "rtl") separated.reverse();
 		return separated.map(({ line, column }) => {
-			const entry = prepareLine(line, page, blocks, declared, producer, column);
+			const entry = page.glyphs
+				? prepareGlyphLine(line, page, blocks, declared, producer === "Forme", column)
+				: prepareLine(line, page, blocks, declared, producer, column);
 			if (ambiguous) entry.logical.recovery = "ambiguous";
+			if (line.rotatedBox) entry.logical.box = line.rotatedBox;
 			return entry;
 		});
 	});
@@ -407,6 +706,7 @@ export function layoutPdfPage(
 
 	const paragraphs = new Map<string, { text: string; lines: { entry: PreparedLine; start: number; end: number }[] }>();
 	for (const entry of prepared) {
+		if (entry.runs.length === 0) continue;
 		const key = entry.logical.blockId ?? `line:${entry.logical.id}`;
 		const paragraph = paragraphs.get(key) ?? { text: "", lines: [] };
 		const start = paragraph.text.length;
@@ -438,7 +738,7 @@ export function layoutPdfPage(
 	}
 	return {
 		...geometry,
-		lines: prepared.map(({ line, logical }) => ({ ...line, logical, text: logical.text })),
+		lines: prepared.map(({ line, logical }) => ({ ...line, ...line.rotatedBox, logical, text: logical.text })),
 	};
 }
 

@@ -1,0 +1,45 @@
+diff --git a/legacy/build/pdf.worker.mjs b/legacy/build/pdf.worker.mjs
+--- a/legacy/build/pdf.worker.mjs
++++ b/legacy/build/pdf.worker.mjs
+@@ -31931,7 +31931,7 @@
+ const PRIVATE_USE_AREAS = [[0xe000, 0xf8ff], [0x100000, 0x10fffd]];
+ const PDF_GLYPH_SPACE_UNITS = 1000;
+ const EXPORT_DATA_PROPERTIES = ["bbox", "black", "bold", "cssFontInfo", "data", "disableFontFace", "fallbackName", "fontExtraProperties", "fontMatrix", "isInvalidPDFjsFont", "isType3Font", "italic", "loadedName", "missingFile", "remeasure", "systemFontInfo", "vertical"];
+-const EXPORT_DATA_EXTRA_PROPERTIES = ["ascent", "composite", "defaultEncoding", "defaultVMetrics", "defaultWidth", "descent", "differences", "isMonospace", "isSerifFont", "isSymbolicFont", "name", "seacMap", "subtype", "toFontChar", "type", "vmetrics", "widths"];
++const EXPORT_DATA_EXTRA_PROPERTIES = ["_spaceWidth", "ascent", "composite", "defaultEncoding", "defaultVMetrics", "defaultWidth", "descent", "differences", "isMonospace", "isSerifFont", "isSymbolicFont", "name", "seacMap", "subtype", "toFontChar", "type", "vmetrics", "widths"];
+ function adjustWidths(properties) {
+   if (!properties.fontMatrix || properties.fontMatrix[0] === FONT_IDENTITY_MATRIX[0]) {
+     return;
+@@ -34478,6 +34478,7 @@
+       }
+     }
+     glyph = new fonts_Glyph(charcode, fontChar, unicode, accent, width, vmetric, operatorListId, isSpace, isInFont);
++    glyph.mappingMissing = !this.toUnicode.has(charcode);
+     this.#glyphCache.set(charcode, glyph);
+     return glyph;
+   }
+@@ -41369,7 +41370,13 @@
+               }));
+               return;
+             }
+-            args = [args[0].name, args[1] instanceof Dict ? args[1].get("MCID") : null];
++            {
++              const props = args[1] instanceof Name ? resources.get("Properties")?.get?.(args[1].name) : args[1];
++              const mcid = props instanceof Dict ? props.get("MCID") : null;
++              const actualText = props instanceof Dict ? props.get("ActualText") : null;
++              args = [args[0].name, mcid, typeof actualText === "string" ? stringToPDFString(actualText, true) : null,
++                Number.isInteger(mcid) ? `${self.idFactory.getPageObjId()}_mc${mcid}` : null];
++            }
+             break;
+           case OPS.beginMarkedContent:
+             if (args?.some(argIsDict)) {
+@@ -42211,7 +42218,8 @@
+             flushTextContentItem();
+             if (includeMarkedContent) {
+               markedContentLevel++;
+-              const mcid = args[1] instanceof Dict ? args[1].get("MCID") : null;
++              const props = args[1] instanceof Name ? resources.get("Properties")?.get?.(args[1].name) : args[1];
++              const mcid = props instanceof Dict ? props.get("MCID") : null;
+               textContent.items.push({
+                 type: "beginMarkedContentProps",
+                 id: Number.isInteger(mcid) ? `${self.idFactory.getPageObjId()}_mc${mcid}` : null,

@@ -11,6 +11,7 @@ import { lintResumeForAts } from "@reactive-resume/resume/ats";
 import { analyzePdfResume, harvestPdfDocument, PDF_OPS } from "@reactive-resume/resume/ats-pdf";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { createSampleResumeData } from "@reactive-resume/schema/resume/sample";
+import { arabicGlyphPdf } from "./arabic-pdf-fixture";
 import { ResumeDocument } from "./document";
 import { renderToBuffer } from "./forme/testing";
 
@@ -260,4 +261,14 @@ describe("adversarial files", () => {
 		expect(raw.pages[0]?.operators?.pathOpCount ?? 0).toBeGreaterThan(0);
 		expect(failedCodes(report)).toContain("NO_TEXT_LAYER");
 	});
+});
+
+it("keeps PDF.js glyph mappings and applies inline and named authored replacements once", async () => {
+	const { raw } = await analyze(arabicGlyphPdf());
+	expect(raw.pages[0]?.glyphs?.map((glyph) => glyph.text).slice(0, 5)).toEqual(["لا", "لم", "لح", "لا", "لح"]);
+	expect(
+		raw.pages[0]?.glyphs?.filter((glyph) => glyph.actualText).map((glyph) => glyph.source.markedContentId),
+	).toEqual([expect.stringMatching(/_mc0$/), expect.stringMatching(/_mc1$/)]);
+	expect(raw.fonts[0]?.spaceWidth).toBeGreaterThan(0);
+	expect(raw.pages[0]?.glyphs?.slice(-3).map((glyph) => glyph.baseline[0][1])).toEqual([694, 694, 694]);
 });

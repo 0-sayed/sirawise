@@ -48,6 +48,8 @@ export type RawFont = {
 	isMonospace: boolean | null;
 	isSerif: boolean | null;
 	vertical: boolean | null;
+	spaceWidth?: number;
+	fontMatrixScale?: number;
 };
 
 export type RawLinkAnnotation = {
@@ -107,12 +109,44 @@ export type RawExtraction = {
 	operatorsAvailable: boolean;
 };
 
+type PdfGlyphSource = {
+	page: number;
+	operatorStart: number;
+	operatorEnd: number;
+	glyphStart: number;
+	glyphEnd: number;
+	markedContentId?: string;
+};
+
+export type PdfGlyphCluster = {
+	text: string;
+	baseline: readonly [readonly [number, number], readonly [number, number]];
+	box: PdfBox;
+	fontRef: string;
+	fontSize: number;
+	spaceWidth: number;
+	quarterTurn?: "up" | "down";
+	actualText?: boolean;
+	mirroredText?: string;
+	visualReplacement?: boolean;
+	uncertain?: boolean;
+	source: PdfGlyphSource;
+};
+
 export type RawPage = {
 	pageNumber: number;
 	width: number;
 	height: number;
 	rotation: number;
 	items: readonly RawTextItem[];
+	glyphs?: readonly PdfGlyphCluster[];
+	glyphFallback?:
+		| "operator-timeout"
+		| "operator-budget"
+		| "operator-failed"
+		| "glyph-limit"
+		| "glyph-unavailable"
+		| "glyph-geometry";
 	structure?: readonly PdfStructureBlock[];
 	operators: PageOperatorSummary | null;
 };
@@ -149,6 +183,7 @@ export type PdfLogicalLine = {
 	recovery: PdfLineOrder["recovery"];
 	fontRef?: string;
 	producer?: string;
+	sources?: readonly PdfGlyphSource[];
 	column?: number;
 };
 
@@ -159,12 +194,15 @@ export type TextSpan = BoundingBox & {
 	fontSize: number;
 	/** Index of the source item in the page's stream order. */
 	streamIndex: number;
+	glyph?: PdfGlyphCluster;
+	attachedMarks?: readonly PdfGlyphCluster[];
 	/** True when an explicit whitespace PDF item immediately preceded or followed this span in stream order. */
 	spaceBefore?: boolean;
 	spaceAfter?: boolean;
 };
 
 export type TextLine = BoundingBox & {
+	rotatedBox?: BoundingBox;
 	page: number;
 	text: string;
 	spans: readonly TextSpan[];

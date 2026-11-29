@@ -43,7 +43,29 @@ function countCharsIn(text: string, predicate: (codePoint: number) => boolean): 
 }
 
 const isReplacement = (codePoint: number) => codePoint === 0xff_fd;
-const isPrivateUse = (codePoint: number) => codePoint >= 0xe0_00 && codePoint <= 0xf8_ff;
+const isPrivateUse = (codePoint: number) =>
+	(codePoint >= 0xe0_00 && codePoint <= 0xf8_ff) ||
+	(codePoint >= 0xf0000 && codePoint <= 0xffffd) ||
+	(codePoint >= 0x100000 && codePoint <= 0x10fffd);
+
+export function importLineDefects(text: string) {
+	const invalidControls = countCharsIn(
+		text,
+		(value) => value < 9 || (value >= 14 && value <= 31) || (value >= 127 && value <= 159),
+	);
+	const unmapped = countCharsIn(text, (value) => isReplacement(value) || isPrivateUse(value)) + invalidControls;
+	const detachedMark = /(?:^|\s)\p{M}/u.test(text);
+	const words = text.match(/[^\s|]+/gu) ?? [];
+	const runOn = words.some((word) => {
+		if (/[@/:]/u.test(word)) return false;
+		// Only penalize long runs with multiple common words. Length alone also matches rare names.
+		if (/^\p{Script=Arabic}{24,}$/u.test(word))
+			return (word.match(/(?:والتي|وذلك|العمل|والمهارات|المعلومات|الخبرة)/gu)?.length ?? 0) >= 3;
+		if (!/^[a-z]{25,}$/u.test(word)) return false;
+		return (word.match(/(?:the|with|and|from|working|experience|developed|management)/gu)?.length ?? 0) >= 3;
+	});
+	return { unmapped, invalidControls, detachedMark, runOn };
+}
 const isLigature = (codePoint: number) => codePoint >= 0xfb_00 && codePoint <= 0xfb_06;
 
 /**

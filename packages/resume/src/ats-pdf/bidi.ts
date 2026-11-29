@@ -44,3 +44,44 @@ export function resolvePdfLineOrder(runs: readonly PdfTextRun[], paragraph: PdfB
 	}
 	return ambiguous;
 }
+
+type PositionedBidiToken = { text: string; bidiText?: string; streamIndex: number };
+
+function projectTokens(tokens: readonly PositionedBidiToken[], direction: PdfBidiParagraph["baseDirection"]) {
+	const offsets: number[] = [];
+	const starts: number[] = [];
+	let text = "";
+	for (const [index, token] of tokens.entries()) {
+		const value = token.bidiText ?? token.text;
+		starts.push(text.length);
+		for (let offset = 0; offset < value.length; offset++) offsets.push(index);
+		text += value;
+	}
+	const embedding = bidi.getEmbeddingLevels(text, direction);
+	const mirrors = bidi.getMirroredCharactersMap(text, embedding.levels);
+	const indices = [...new Set(bidi.getReorderedIndices(text, embedding).map((offset) => offsets[offset] ?? -1))];
+	return indices.flatMap((index) => {
+		const token = tokens[index];
+		if (!token) return [];
+		const mirror = token.text.length === 1 && !token.bidiText ? mirrors.get(starts[index] ?? -1) : undefined;
+		return [{ ...token, text: mirror ?? token.text }];
+	});
+}
+
+/** Candidate orders must reproduce the positioned cluster sequence under forward UAX #9. */
+export function recoverPositionedBidi(
+	visual: readonly PositionedBidiToken[],
+	direction: PdfBidiParagraph["baseDirection"],
+) {
+	const projected = projectTokens(visual, direction);
+	const stream = [...visual].sort((a, b) => a.streamIndex - b.streamIndex);
+	const same = (a: readonly PositionedBidiToken[], b: readonly PositionedBidiToken[]) =>
+		a.length === b.length &&
+		a.every((token, index) => token.streamIndex === b[index]?.streamIndex && token.text === b[index]?.text);
+	const projectedFits = same(projectTokens(projected, direction), visual);
+	const streamFits = same(projectTokens(stream, direction), visual);
+	return {
+		tokens: !projectedFits && streamFits ? stream : projected,
+		uncertain: (!projectedFits && !streamFits) || (projectedFits && streamFits && !same(projected, stream)),
+	};
+}

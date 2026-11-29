@@ -330,6 +330,7 @@ overrides:
   uuid@<11.1.1: ^11.1.1
 
 patchedDependencies:
+  pdfjs-dist@6.4.299: cb00d23c7d0e8ba89fb831df56104a060d6bbcabc8106aaa6a8c762a414445d0
   '@dnd-kit/core@6.3.1': 15a22c8ffdbf3452e890b142d88f377529d2d6bc2b34944e2f68dbce72fb4bd6
   react-native-enriched-html@1.1.1: f031f2a0f7f317ba78b7d2c9de7bbf60383c916c2fcda373df4dc1fe982600c1
 
@@ -844,7 +845,7 @@ importers:
         version: 4.0.1(ai@7.0.148(zod@4.6.7))(zod@4.6.7)
       pdfjs-dist:
         specifier: 6.4.299
-        version: 6.4.299
+        version: 6.4.299(patch_hash=cb00d23c7d0e8ba89fb831df56104a060d6bbcabc8106aaa6a8c762a414445d0)
       pg:
         specifier: 'catalog:'
         version: 8.23.1
@@ -1100,7 +1101,7 @@ importers:
         version: 14.4.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       pdfjs-dist:
         specifier: 6.4.299
-        version: 6.4.299
+        version: 6.4.299(patch_hash=cb00d23c7d0e8ba89fb831df56104a060d6bbcabc8106aaa6a8c762a414445d0)
       prettier:
         specifier: ^3.9.10
         version: 3.9.10
@@ -1354,7 +1355,7 @@ importers:
         version: 4.0.1(ai@7.0.148(zod@4.6.7))(zod@4.6.7)
       pdfjs-dist:
         specifier: 6.4.299
-        version: 6.4.299
+        version: 6.4.299(patch_hash=cb00d23c7d0e8ba89fb831df56104a060d6bbcabc8106aaa6a8c762a414445d0)
       resumable-stream:
         specifier: ^2.2.13
         version: 2.2.13
@@ -1392,6 +1393,9 @@ importers:
       tsrs:
         specifier: 'catalog:'
         version: 0.18.0-ts7.1.0-dev.20260929
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
       typescript:
         specifier: 'catalog:'
         version: 7.0.2
@@ -1842,7 +1846,7 @@ importers:
         version: 0.34.0(@types/react@19.3.0)
       pdfjs-dist:
         specifier: 6.4.299
-        version: 6.4.299
+        version: 6.4.299(patch_hash=cb00d23c7d0e8ba89fb831df56104a060d6bbcabc8106aaa6a8c762a414445d0)
       tsrs:
         specifier: 'catalog:'
         version: 0.18.0-ts7.1.0-dev.20260929
@@ -2105,7 +2109,7 @@ importers:
         version: 9.0.5
       pdfjs-dist:
         specifier: 6.4.299
-        version: 6.4.299
+        version: 6.4.299(patch_hash=cb00d23c7d0e8ba89fb831df56104a060d6bbcabc8106aaa6a8c762a414445d0)
       pg:
         specifier: 'catalog:'
         version: 8.23.1
@@ -20627,7 +20631,7 @@ snapshots:
 
   pathe@2.0.3: {}
 
-  pdfjs-dist@6.4.299:
+  pdfjs-dist@6.4.299(patch_hash=cb00d23c7d0e8ba89fb831df56104a060d6bbcabc8106aaa6a8c762a414445d0):
     optionalDependencies:
       '@napi-rs/canvas': 1.0.11
 
