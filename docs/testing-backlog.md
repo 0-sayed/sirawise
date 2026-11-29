@@ -1,5 +1,11 @@
 # Testing backlog
 
+## Queue expiry recovery retry-only pass
+
+CI run [46284601713](https://github.com/0-sayed/sirawise/actions/runs/46284601713), browser partition 6, reported one retry-only pass.
+The trace shows that oRPC sent the operation read in a batch. The route mock only matched a direct read.
+The test now uses the operation ID from the request and returns the expiry state for direct and batched reads.
+
 ## CV review and career layout retry-only passes
 
 CI run [46278692662](https://github.com/0-sayed/sirawise/actions/runs/46278692662) reported two retry-only passes.
