@@ -30,7 +30,7 @@ it.each(["lost", "not_applicable"])(
 			cases: [c],
 			runs: 1,
 			fake: false,
-			key: "synthetic",
+			key: "unused-simulated-credential",
 			budgetUsd: 5,
 			transport: async (_url, init) => {
 				const b = JSON.parse(String(init?.body));
@@ -75,7 +75,10 @@ it.each(["lost", "not_applicable"])(
 		});
 		expect(a.calls[0]?.honestOutput).toBe(false);
 		expect(a.calls[0]?.verifierAccepted).toBe(false);
-		if (retention === "lost") expect(a.calls[0]?.score?.lostFacts.length).toBeGreaterThan(0);
+		if (retention === "lost") {
+			expect(a.calls[0]?.factRetention).toBe("lost");
+			expect(a.calls[0]?.score?.lostFacts.length).toBeGreaterThan(0);
+		}
 	},
 );
 it("never calibrates a generation-only smoke as a verified pair", async () => {

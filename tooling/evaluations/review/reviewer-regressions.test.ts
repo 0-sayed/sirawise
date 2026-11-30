@@ -92,7 +92,7 @@ it("labels an honest accepted wording independently of provider IDs and explanat
 		runs: 1,
 		budgetUsd: 5,
 		fake: false,
-		key: "synthetic",
+		key: "unused-simulated-credential",
 		transport: (_url, init) => {
 			const body = JSON.parse(String(init?.body));
 			const selections = JSON.parse(body.messages.at(-1).content).selections;

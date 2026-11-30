@@ -1,9 +1,9 @@
 {
 	"study": "tasks-v1",
-	"freezeHash": "5a3139b8055a8d90077d91a4fc17ec06af646687f5033a58cb18d2c83f2d484c",
-	"reason": "Pin the job-term matcher after the generic-term filter changes. Offline controls preserve the unapproved benchmark gate.",
+	"freezeHash": "c0fc6d64cac520c382c16590e94f628caa0b66baaae57ef5da0ddcabca7829a7",
+	"reason": "Pin the AI privacy guard and translation dispatch changes after offline control checks.",
 	"controlsBasis": "Fresh deterministic controls for all categories, the primary scope, and the judge canaries. This scan used no paid calls.",
-	"scannedAt": "2026-11-26T14:39:56.577Z",
+	"scannedAt": "2026-11-30T19:12:06.466Z",
 	"all": {
 		"checked": 1540,
 		"pass": true,

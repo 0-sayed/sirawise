@@ -1,5 +1,25 @@
 import { expect, it } from "vite-plus/test";
-import { buildModelPayload, redactModelText } from "./payload";
+import { buildModelPayload, personalDataBlocked, protectPromptRequest, redactModelText } from "./payload";
+
+it("accepts a standard schema URL in an inline JSON schema and blocks extra URLs", () => {
+	const request = (schema: object) =>
+		JSON.stringify({
+			messages: [
+				{ role: "system", content: `Return an object conforming to this schema: ${JSON.stringify(schema)}` },
+				{ role: "user", content: JSON.stringify({ selections: [] }) },
+			],
+		});
+	const schema = { $schema: "https://json-schema.org/draft/2020-12/schema", type: "object" };
+
+	expect(() => protectPromptRequest(request(schema))).not.toThrow();
+	expect(() =>
+		protectPromptRequest(request({ ...schema, description: "https://personal.example.test/profile" })),
+	).toThrow(personalDataBlocked);
+});
+
+it("preserves a technology name attached to an Arabic conjunction", () => {
+	expect(redactModelText("Node.js وASP.NET.", []).text).toBe("Node.js وASP.NET.");
+});
 
 it("keeps earlier redactions intact when a shorter contact resembles a redaction marker", () => {
 	expect(redactModelText("Taylor Example worked with Ed.", ["Taylor Example", "Ed"])).toEqual({

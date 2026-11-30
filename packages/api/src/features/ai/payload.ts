@@ -244,10 +244,11 @@ export function redactModelText(
 		clean = clean.slice(0, start) + masked + clean.slice(start + value.length);
 	}
 	clean = clean
-		.replace(/[\p{L}\p{M}\p{N}_.+%-]+@[\p{L}\p{M}\p{N}.-]+\.(?:xn--[a-z0-9-]+|[\p{L}\p{M}]{2,})/giu, (match) =>
-			mark(match),
+		.replace(
+			/(?<![\p{L}\p{M}\p{N}_.+%-])[\p{L}\p{M}\p{N}_.+%-]+@[\p{L}\p{M}\p{N}.-]+\.(?:xn--[a-z0-9-]+|[\p{L}\p{M}]{2,})/giu,
+			(match) => mark(match),
 		)
-		.replace(/(?:https?:\/\/|www\.)[^\s<>]+/giu, (value) => redactUrl(value, mark))
+		.replace(/(?:https?:\/\/|www\.)[^\s<>"]+/giu, (value) => redactUrl(value, mark))
 		.replace(
 			/((?:website|profile|portfolio|url|link|الموقع|الرابط)\s*[:：]\s*)([^\s<>]+\.[^\s<>]+)/giu,
 			(_value, label: string, url: string) => `${label}${mark(url)}`,
@@ -262,7 +263,7 @@ export function redactModelText(
 		)
 		.replace(
 			/(?<![\p{L}\p{M}\p{N}_.-])(?:[\p{L}\p{N}][\p{L}\p{M}\p{N}-]*\.)+(?:academy|aero|ai|app|biz|blog|cloud|com|coop|dev|edu|example|gov|info|int|invalid|io|jobs|live|media|mil|mobi|museum|name|net|news|online|org|pro|site|social|space|store|tech|tel|test|travel|world|xyz|[a-z]{2}|xn--[a-z0-9-]+|[\p{Script=Arabic}]{2,})(?![\p{L}\p{M}\p{N}_-]|\.[\p{L}\p{N}])/giu,
-			(value) => (/^(?:node|vue|react)\.js$|^asp\.net$/iu.test(value) ? value : mark(value)),
+			(value) => (/^و?(?:(?:node|vue|react)\.js|asp\.net)$/iu.test(value) ? value : mark(value)),
 		)
 		.replace(/@[\p{L}\p{M}\p{N}_][\p{L}\p{M}\p{N}_.-]*/gu, (match) => mark(match))
 		.replace(/(?<![\p{L}\p{M}\p{N}_.-])[A-Z]{1,2}\p{Nd}{6,9}(?![\p{L}\p{M}\p{N}_.-])/gu, mark);
