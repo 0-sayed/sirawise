@@ -20,7 +20,127 @@ import { buildModelPayload } from "./payload";
 import { reviewHandlers } from "./review-handlers";
 import { boundQuestionEvidence } from "./review-sources";
 import { withAiRuntime } from "./route-policy";
-import { syntheticRoute, syntheticRuntime } from "./testing/runtime";
+import { syntheticReviewRuntime, syntheticRoute, syntheticRuntime } from "./testing/runtime";
+
+it.each(["extraction", "wording", "job-evidence", "tailoring", "summary", "translation", "cover-letter"])(
+	"keeps personal values out of the %s writer, verifier and retry prompts",
+	async (kind) => {
+		const transport = syntheticRuntime.fetch;
+		if (!transport) throw new Error("Missing synthetic transport");
+		const handler = syntheticReviewRuntime.handlers[`review.${kind}`];
+		if (!handler) throw new Error("Missing review handler");
+		const fetch = vi.fn(transport);
+		const contacts = ["Rania Imaginary", "Fiction Heights"];
+		const values = [...contacts, "رقم جواز السفر: ZX٨٠٤١٢٦", "rania-folio.test", "۰۵۵ ۴۳۲ ۱۰۹۸"];
+		const career = "Cedar Fabrication, Fiction University, 2018–2023";
+		const source = { quote: values.join(" | "), career };
+		await withAiRuntime({ ...syntheticRuntime, fetch }, async () => {
+			for (const [index, stepId] of ["writer", "verify", "writer"].entries()) {
+				const systemPrompt = stepId === "verify" ? handler.verifier?.systemPrompt : handler.systemPrompt;
+				const result = await executeApprovedStep({
+					route: syntheticRoute,
+					operationId: kind,
+					attemptId: String(index),
+					stepId,
+					...(systemPrompt ? { systemPrompt } : {}),
+					payload: { selections: [{ section: "summary", text: JSON.stringify({ source }) }] },
+					outputSchema: z.strictObject({ text: z.string() }),
+					signal: new AbortController().signal,
+					withDispatch: (send) => send({ contacts, imports: [] }),
+				});
+				expect(result.outcome).toBe("valid");
+				const wire = JSON.parse(String(fetch.mock.calls[index]?.[1]?.body));
+				const prompt = JSON.parse(wire.messages[1].content);
+				const sent = JSON.parse(prompt.selections[0].text);
+				expect(sent.source.career).toBe(career);
+				for (const value of [...values, "ZX٨٠٤١٢٦"]) expect(sent.source.quote).not.toContain(value);
+				expect(sent.source.quote).toContain("[redacted]");
+			}
+		});
+	},
+);
+
+it("blocks personal data in a fully built system prompt before transport", async () => {
+	const fetch = vi.fn(syntheticRuntime.fetch);
+	const result = await withAiRuntime({ ...syntheticRuntime, fetch }, () =>
+		executeApprovedStep({
+			route: syntheticRoute,
+			operationId: "operation",
+			attemptId: "attempt",
+			stepId: "verify",
+			systemPrompt: "Check the source. rania@example.test",
+			payload: { selections: [{ section: "summary", text: "Synthetic career evidence" }] },
+			outputSchema: z.strictObject({ text: z.string() }),
+			signal: new AbortController().signal,
+		}),
+	);
+	expect(fetch).not.toHaveBeenCalled();
+	expect(result.failure).toMatchObject({ dispatchFailureCode: "AI_PERSONAL_DATA_BLOCKED", requestSent: false });
+});
+
+it("rejects a redaction placeholder returned as model-authored CV text", async () => {
+	const transport = syntheticRuntime.fetch;
+	if (!transport) throw new Error("Missing synthetic transport");
+	const result = await withAiRuntime(
+		{
+			...syntheticRuntime,
+			fetch: async (url, init) => {
+				const response = await transport(url, init);
+				return new Response(
+					(await response.text()).replace("Synthetic review", "Experience with [redacted]"),
+					response,
+				);
+			},
+		},
+		() =>
+			executeApprovedStep({
+				route: syntheticRoute,
+				operationId: "operation",
+				attemptId: "attempt",
+				stepId: "writer",
+				payload: { selections: [{ section: "summary", text: "Synthetic career evidence" }] },
+				outputSchema: z.strictObject({ text: z.string() }),
+				signal: new AbortController().signal,
+			}),
+	);
+	expect(result).toMatchObject({ outcome: "invalid", output: null });
+});
+
+it("blocks a personal value hidden in a structured prompt key", async () => {
+	const fetch = vi.fn(syntheticRuntime.fetch);
+	const result = await withAiRuntime({ ...syntheticRuntime, fetch }, () =>
+		executeApprovedStep({
+			route: syntheticRoute,
+			operationId: "operation",
+			attemptId: "attempt",
+			stepId: "verify",
+			payload: { selections: [{ section: "summary", text: '{"rania@example.test":"Synthetic career evidence"}' }] },
+			outputSchema: z.strictObject({ text: z.string() }),
+			signal: new AbortController().signal,
+		}),
+	);
+	expect(fetch).not.toHaveBeenCalled();
+	expect(result.failure).toMatchObject({ dispatchFailureCode: "AI_PERSONAL_DATA_BLOCKED", requestSent: false });
+});
+
+it("blocks a known name split by markup in the assembled prompt", async () => {
+	const fetch = vi.fn(syntheticRuntime.fetch);
+	const result = await withAiRuntime({ ...syntheticRuntime, fetch }, () =>
+		executeApprovedStep({
+			route: syntheticRoute,
+			operationId: "operation",
+			attemptId: "attempt",
+			stepId: "verify",
+			systemPrompt: "Check this passage from Rania <strong>Imaginary</strong>.",
+			payload: { selections: [{ section: "summary", text: "Synthetic career evidence" }] },
+			outputSchema: z.strictObject({ text: z.string() }),
+			signal: new AbortController().signal,
+			withDispatch: (send) => send({ contacts: ["Rania Imaginary"], imports: [] }),
+		}),
+	);
+	expect(fetch).not.toHaveBeenCalled();
+	expect(result.failure).toMatchObject({ dispatchFailureCode: "AI_PERSONAL_DATA_BLOCKED", requestSent: false });
+});
 
 it("enforces the priced verifier's journaled bound before sending the exact structured request", async () => {
 	const route = {

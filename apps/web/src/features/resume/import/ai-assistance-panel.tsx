@@ -2,6 +2,7 @@ import type { ReviewState } from "./review-draft";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
+import { importPersonalValues } from "@reactive-resume/import/personal-values";
 import { masterSectionSchema } from "@reactive-resume/schema/career-master";
 import { formatResumeDates, type ResumeDates } from "@reactive-resume/schema/resume/dates";
 import { Button } from "@reactive-resume/ui/components/button";
@@ -196,13 +197,7 @@ export function ImportAssistance({
 									section,
 									text: selection,
 									partial,
-									contactValues: [
-										state.data.basics.name,
-										state.data.basics.email,
-										state.data.basics.phone,
-										state.data.basics.location,
-										state.data.basics.website.url,
-									],
+									contactValues: importPersonalValues(state.data, pages.map(({ text }) => text).join("\n")),
 								});
 								pending.current = {
 									version: 1,

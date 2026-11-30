@@ -24,7 +24,7 @@ import {
 	observeJobEvidenceCancellation,
 	type OperationLease,
 } from "./operations";
-import { buildModelPayload } from "./payload";
+import { buildModelPayload, personalDataBlocked, type PromptPrivacy } from "./payload";
 import { getOperationHandler, resolveApprovedRoute } from "./route-policy";
 import {
 	VerificationGateError,
@@ -226,17 +226,18 @@ export async function executeLease(lease: OperationLease, shutdown?: AbortSignal
 			handler.systemPrompt && isUiLocale(interfaceLocale)
 				? `${handler.systemPrompt}\nWrite questions, explanations and notes addressed to the user in ${interfaceLocale === "ar-SA" ? "Arabic (ar-SA)" : "English (en-US)"}. Keep CV text, letter text, extracted values and evidence in their required document or source language.`
 				: handler.systemPrompt;
-		const withDispatch = (send: () => Promise<void>) =>
+		const withDispatch = (send: (privacy: PromptPrivacy) => Promise<void>) =>
 			withOperationLease(lease, async (tx, current) => {
 				if (current.state === "cancel_requested") throw new Error("AI_CANCELLED");
 				if (current.deadlineAt.getTime() <= Date.now()) throw new Error("AI_DEADLINE");
-				await assertSourceRevisions(tx, lease.ownerId, request);
+				const privacy: PromptPrivacy = { contacts: [], imports: [] };
+				await assertSourceRevisions(tx, lease.ownerId, request, privacy);
 				await resolveApprovedRoute(lease.ownerId, request, tx);
 				const budget = await tx.execute<{ allowed: boolean }>(
 					sql`SELECT master_cv_ai_can_dispatch(${lease.operationId}) AS allowed`,
 				);
 				if (!budget.rows[0]?.allowed) throw new Error("AI_REQUEST_COST_LIMIT");
-				await send();
+				await send(privacy);
 			});
 		const translationRootId =
 			request.kind === "review.translation"
@@ -806,6 +807,7 @@ export async function executeLease(lease: OperationLease, shutdown?: AbortSignal
 									verificationBoundMicros: call.boundMicros,
 									signal: waveSignal,
 									withDispatch,
+									allowTranslationPlaceholders: request.kind === "review.translation",
 								},
 								{
 									retry: false,
@@ -1068,6 +1070,7 @@ export async function executeLease(lease: OperationLease, shutdown?: AbortSignal
 					...(sharesTranslationBudget ? { verificationBoundMicros: callBoundMicros } : {}),
 					signal,
 					withDispatch,
+					allowTranslationPlaceholders: request.kind === "review.translation",
 				},
 				{
 					retry: false,
@@ -1242,11 +1245,13 @@ export async function executeLease(lease: OperationLease, shutdown?: AbortSignal
 		// Public/diagnostic outcomes are bounded codes; never attach SDK exceptions or content.
 		await failOperation(
 			lease,
-			error instanceof Error && error.message === "AI_REQUEST_COST_LIMIT"
-				? error.message
-				: deadlineAt !== undefined && Date.now() >= deadlineAt
-					? "AI_DEADLINE"
-					: "AI_EXECUTION_FAILED",
+			error instanceof Error && (error.message === personalDataBlocked || error.message === "AI_PAYLOAD_ENCODING")
+				? personalDataBlocked
+				: error instanceof Error && error.message === "AI_REQUEST_COST_LIMIT"
+					? error.message
+					: deadlineAt !== undefined && Date.now() >= deadlineAt
+						? "AI_DEADLINE"
+						: "AI_EXECUTION_FAILED",
 			verificationFailureDetail(error),
 		).catch(() => {
 			/* A recovered/cancelled worker owns the final state. */

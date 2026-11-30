@@ -1060,6 +1060,41 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("AI delivery and gl
 			).rows,
 		).toEqual([{ actual_micros: null, reserved_micros: 10000 }]);
 	});
+	it.each(["writer", "verifier"])("fails the operation when the %s cannot send a safe prompt", async (stage) => {
+		const review = syntheticRuntime.handlers.review;
+		const transport = syntheticRuntime.fetch;
+		if (!review || !transport) throw new Error("Missing synthetic handler or transport");
+		const unsafePrompt = "Review the source from rania@example.test.";
+		let calls = 0;
+		const runtime = {
+			...syntheticRuntime,
+			handlers: {
+				review: {
+					...review,
+					systemPrompt: stage === "writer" ? unsafePrompt : "Write the review.",
+					verifier: {
+						output: review.output,
+						systemPrompt: stage === "verifier" ? unsafePrompt : "Verify the review.",
+						buildInput: (payload: ReturnType<typeof buildModelPayload>) => payload,
+						validate: () => undefined,
+					},
+				},
+			},
+			fetch: (...args: Parameters<typeof fetch>) => {
+				calls++;
+				return transport(...args);
+			},
+		};
+		const work = <T>(fn: () => T) => database.run(() => withAiRuntime(runtime, fn));
+		const operation = await work(() => operationService.start("alice", request("alice", `privacy-${stage}`)));
+		await work(() => runAiOperations());
+		expect(calls).toBe(stage === "writer" ? 0 : 1);
+		expect(await work(() => operationService.get("alice", operation.id))).toMatchObject({
+			state: "failed",
+			failureCode: "AI_PERSONAL_DATA_BLOCKED",
+			resultId: null,
+		});
+	});
 	it("makes no provider call when consent is revoked while preparing its input", async () => {
 		const review = syntheticRuntime.handlers.review;
 		const transport = syntheticRuntime.fetch;

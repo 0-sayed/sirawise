@@ -143346,6 +143346,28 @@
 			}
 		},
 		{
+			"key": "review.failure.personalData",
+			"context": { "surfaces": [], "audience": "Candidate / account owner", "translatorNotes": [] },
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner-approved AI prompt privacy block, 2026-11-30"],
+			"variants": [],
+			"messages": {
+				"en-US": "The review stopped to protect your personal data. Remove personal details from the selected text and start a new review.",
+				"ar-SA": "توقفت المراجعة لحماية بياناتك الشخصية. أزل البيانات الشخصية من النص المحدد وابدأ مراجعة جديدة."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "The review stopped to protect your personal data. Remove personal details from the selected text and start a new review.",
+				"msgctxt": "review.failure.personalData",
+				"runtimeId": "auR46W",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/editor/proposals/review-failure.tsx",
+				"verification": "Delivered copy bindings and regression tests."
+			}
+		},
+		{
 			"key": "review.failure.inputLimit",
 			"context": {
 				"surfaces": [],

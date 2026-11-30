@@ -17176,6 +17176,11 @@ msgid "This request expired while waiting to start. Your draft is kept. Retry to
 msgstr "انتهت مهلة الطلب قبل بدء المعالجة. بقيت مسودتك محفوظة. أعد المحاولة لإضافته إلى قائمة الانتظار."
 
 #: src/features/resume/editor/proposals/review-failure.tsx
+msgctxt "review.failure.personalData"
+msgid "The review stopped to protect your personal data. Remove personal details from the selected text and start a new review."
+msgstr "توقفت المراجعة لحماية بياناتك الشخصية. أزل البيانات الشخصية من النص المحدد وابدأ مراجعة جديدة."
+
+#: src/features/resume/editor/proposals/review-failure.tsx
 msgctxt "review.failure.inputLimit"
 msgid "This request is too large. Select fewer facts or a shorter passage, then start a new review."
 msgstr "هذا الطلب كبير جدًا. اختر حقائق أقل أو مقطعًا أقصر، ثم ابدأ مراجعة جديدة."

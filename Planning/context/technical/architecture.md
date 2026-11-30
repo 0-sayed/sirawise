@@ -203,7 +203,7 @@ Editing a CV changes only that CV and its revision. Offer an explicit, reviewed 
 
 ### Import processing boundary
 
-T004 owns native text extraction and contact separation before any optional AI normalization. In the current fork, `apps/web/src/features/resume/import/read-file.ts` sends original PDF/DOCX files through AI paths when available; `packages/api/src/features/ai/service.ts` builds file model messages for PDFs/attachments and model-bound DOCX text. Disable those inherited paths at the server boundary as well as in the UI. Keep original files private; only minimized, contact-separated extracted text may reach a consented approved model. Test direct endpoint bypass and verify payloads contain neither contacts nor original bytes. If native DOCX import proves costly, defer DOCX input explicitly and keep native readable PDF and manual entry.
+T004 extracts readable PDFs locally. If the user starts an extraction review, the server reads only the selected text and contact values from the unsaved draft. It stores a masked selection and expiring contact fingerprints. The shared provider check protects extraction, verification, and retries. Original files stay private.
 
 ### Proposed mobile identity and fresh-proof records
 

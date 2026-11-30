@@ -9,6 +9,7 @@
 		"./pdf-lines": "./src/pdf-lines.ts",
 		"./normalize": "./src/normalize.ts",
 		"./plain-text": "./src/plain-text.ts",
+		"./personal-values": "./src/personal-values.ts",
 		"./reactive-resume-json": "./src/reactive-resume-json.tsx",
 		"./reactive-resume-v4-json": "./src/reactive-resume-v4-json.tsx",
 		"./career-facts": "./src/career-facts.ts"

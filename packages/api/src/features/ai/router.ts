@@ -161,7 +161,7 @@ export const aiRouter = {
 					section: masterSectionSchema,
 					text: z.string().min(1).max(128000),
 					partial: z.boolean(),
-					contactValues: z.array(z.string().max(1000)).max(20),
+					contactValues: z.array(z.string().max(1000)).max(100),
 				}),
 			)
 			.output(z.strictObject({ source: sourceRevisionSchema, expiresAt: z.iso.datetime() }))
