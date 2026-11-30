@@ -5,6 +5,7 @@ import {
 	menuItemClassName,
 	menuLabelClassName,
 	menuPopupClassName,
+	menuRowInsetClassName,
 	menuSeparatorClassName,
 	menuShortcutClassName,
 } from "@reactive-resume/ui/components/menu-styles";
@@ -57,6 +58,10 @@ function DropdownMenuContent({
 
 function DropdownMenuGroup({ ...props }: MenuPrimitive.Group.Props) {
 	return <MenuPrimitive.Group data-slot="dropdown-menu-group" {...props} />;
+}
+
+function DropdownMenuControl({ children }: React.PropsWithChildren) {
+	return <div className={cn(menuRowInsetClassName, "grid pb-1")}>{children}</div>;
 }
 
 function DropdownMenuLabel({
@@ -223,6 +228,7 @@ export {
 	DropdownMenuCheckboxItem,
 	DropdownMenuContent,
 	type DropdownMenuContentProps,
+	DropdownMenuControl,
 	DropdownMenuGroup,
 	DropdownMenuItem,
 	DropdownMenuLabel,

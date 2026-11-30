@@ -7,6 +7,7 @@ import { Button } from "@reactive-resume/ui/components/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
+	DropdownMenuControl,
 	DropdownMenuItem,
 	DropdownMenuGroup,
 	DropdownMenuLabel,
@@ -91,17 +92,19 @@ export function UserDropdownMenu({ children }: Props) {
 		<DropdownMenu>
 			<DropdownMenuTrigger render={children({ session: session as AuthSession })} />
 
-			<DropdownMenuContent align="end" side="bottom" className="w-80 max-w-(--available-width)">
+			<DropdownMenuContent align="end" side="bottom" className="w-86 max-w-(--available-width)">
 				<DropdownMenuGroup>
-					<DropdownMenuLabel className="grid gap-0.5">
-						<bdi className="truncate type-label">{session.user.name}</bdi>
-						<bdi dir="ltr" className="truncate type-metadata font-normal text-ink-2">
+					<DropdownMenuLabel className="grid justify-items-start gap-0.5">
+						<bdi dir="auto" className="max-w-full truncate type-label">
+							{session.user.name}
+						</bdi>
+						<bdi dir="auto" className="max-w-full truncate type-metadata font-normal text-ink-2">
 							{session.user.email}
 						</bdi>
 					</DropdownMenuLabel>
 					<DropdownMenuSeparator />
 					<DropdownMenuItem render={<Link to="/dashboard/settings" />}>
-						<Icon name="gear-six" size={16} />
+						<Icon name="gear-six" />
 						<Trans context="account.navigation.settings">Settings</Trans>
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
@@ -129,15 +132,18 @@ export function UserDropdownMenu({ children }: Props) {
 						</DropdownMenuRadioGroup>
 					</DropdownMenuSubContent>
 				</DropdownMenuSub>
+				<DropdownMenuSeparator />
 				<DropdownMenuGroup>
 					<DropdownMenuLabel>
 						<Trans context="account.menu.theme">Theme</Trans>
 					</DropdownMenuLabel>
-					<ThemeChoices />
+					<DropdownMenuControl>
+						<ThemeChoices />
+					</DropdownMenuControl>
 				</DropdownMenuGroup>
 				<DropdownMenuSeparator />
 				<DropdownMenuItem onClick={handleLogout}>
-					<Icon name="sign-out" size={16} />
+					<Icon name="sign-out" />
 					<Trans context="account.session.signOut" comment="User menu action to sign out of current account">
 						Sign out
 					</Trans>
