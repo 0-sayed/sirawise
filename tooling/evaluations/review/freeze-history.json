@@ -2580,5 +2580,24 @@
 		"freezeHash": "5a3139b8055a8d90077d91a4fc17ec06af646687f5033a58cb18d2c83f2d484c",
 		"sha256": "2d5ffca0051329fc96e27c5fc342c259793e14997eca918fed65c0b04095303b",
 		"gitBlob": "d0d5359ef8cd492d557455c8f835780d4d9505d9"
+	},
+	{
+		"name": "tasks-study-before-privacy-scan-optimization.json",
+		"date": "2026-11-30",
+		"reason": "Pin privacy scan performance changes after offline control checks.",
+		"originalName": "tasks-study.json",
+		"studyId": "tasks-v1-personal-career-0af23253b24c",
+		"studyHash": "c0fc6d64cac520c382c16590e94f628caa0b66baaae57ef5da0ddcabca7829a7",
+		"sha256": "697145c3c7baf356c23fd76efd6c7434dcee4457c6f051fb0a8a897dde062b4b",
+		"gitBlob": "f9518454fbdddea18f6d8f705a0d913a9ad605c1"
+	},
+	{
+		"name": "guard-controls-before-privacy-scan-optimization.json",
+		"date": "2026-11-30",
+		"reason": "Pin privacy scan performance changes after offline control checks.",
+		"originalName": "guard-controls-tasks-v1.json",
+		"freezeHash": "c0fc6d64cac520c382c16590e94f628caa0b66baaae57ef5da0ddcabca7829a7",
+		"sha256": "c7b1721404bac25a23777373e24ef938760761bec4957f0b5840a449bcb1556b",
+		"gitBlob": "1e1479d6023983844ed16dec1ab4427b11ab7e34"
 	}
 ]

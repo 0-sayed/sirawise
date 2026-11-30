@@ -1,9 +1,9 @@
 {
 	"study": "tasks-v1",
-	"freezeHash": "c0fc6d64cac520c382c16590e94f628caa0b66baaae57ef5da0ddcabca7829a7",
-	"reason": "Pin the AI privacy guard and translation dispatch changes after offline control checks.",
+	"freezeHash": "de1318fcc4540127e0b57e84eca7825d4a6f5298cec78546bc8892516ddcb6d7",
+	"reason": "Pin privacy scan performance changes after offline control checks.",
 	"controlsBasis": "Fresh deterministic controls for all categories, the primary scope, and the judge canaries. This scan used no paid calls.",
-	"scannedAt": "2026-11-30T19:12:06.466Z",
+	"scannedAt": "2026-11-30T19:38:46.117Z",
 	"all": {
 		"checked": 1540,
 		"pass": true,

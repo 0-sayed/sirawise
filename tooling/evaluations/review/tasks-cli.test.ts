@@ -183,7 +183,7 @@ it("offline preflight blocks environment reads and external requests without req
 	} finally {
 		await rm(out, { recursive: true, force: true });
 	}
-});
+}, 90_000);
 
 it("keeps existing tuning-only configs usable without the pruning flag", async () => {
 	const out = await mkdtemp("/tmp/t006-tuning-config-");

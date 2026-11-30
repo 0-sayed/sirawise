@@ -11,6 +11,9 @@ const labelledValues = [
 ];
 
 export function labelledPersonalValues(text: string): { start: number; value: string }[] {
+	// Only these two address labels can match without a colon or a decimal digit.
+	if (!/[:：\p{Nd}]|حي|شارع/u.test(text)) return [];
+
 	const matches = labelledValues
 		.flatMap((pattern) =>
 			Array.from(text.matchAll(pattern), (match) => {

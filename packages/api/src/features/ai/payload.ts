@@ -243,31 +243,41 @@ export function redactModelText(
 			.join("");
 		clean = clean.slice(0, start) + masked + clean.slice(start + value.length);
 	}
-	clean = clean
-		.replace(
+	if (clean.includes("@")) {
+		clean = clean.replace(
 			/(?<![\p{L}\p{M}\p{N}_.+%-])[\p{L}\p{M}\p{N}_.+%-]+@[\p{L}\p{M}\p{N}.-]+\.(?:xn--[a-z0-9-]+|[\p{L}\p{M}]{2,})/giu,
 			(match) => mark(match),
-		)
-		.replace(/(?:https?:\/\/|www\.)[^\s<>"]+/giu, (value) => redactUrl(value, mark))
-		.replace(
-			/((?:website|profile|portfolio|url|link|الموقع|الرابط)\s*[:：]\s*)([^\s<>]+\.[^\s<>]+)/giu,
-			(_value, label: string, url: string) => `${label}${mark(url)}`,
-		)
-		.replace(
-			// Bare links need URL structure, not merely a dotted technology name.
-			/(?<![\p{L}\p{M}\p{N}_])[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?)*\.(?:xn--[a-z0-9-]+|[\p{L}\p{M}]{2,})[/?#][^\s<>]*/giu,
-			(value) =>
-				/^(?:(?:node|vue)\.js\/(?:typescript|javascript)|asp\.net\/c#)[),.;!?]*$/iu.test(value)
-					? value
-					: redactUrl(value, mark),
-		)
-		.replace(
-			/(?<![\p{L}\p{M}\p{N}_.-])(?:[\p{L}\p{N}][\p{L}\p{M}\p{N}-]*\.)+(?:academy|aero|ai|app|biz|blog|cloud|com|coop|dev|edu|example|gov|info|int|invalid|io|jobs|live|media|mil|mobi|museum|name|net|news|online|org|pro|site|social|space|store|tech|tel|test|travel|world|xyz|[a-z]{2}|xn--[a-z0-9-]+|[\p{Script=Arabic}]{2,})(?![\p{L}\p{M}\p{N}_-]|\.[\p{L}\p{N}])/giu,
-			(value) => (/^و?(?:(?:node|vue|react)\.js|asp\.net)$/iu.test(value) ? value : mark(value)),
-		)
-		.replace(/@[\p{L}\p{M}\p{N}_][\p{L}\p{M}\p{N}_.-]*/gu, (match) => mark(match))
-		.replace(/(?<![\p{L}\p{M}\p{N}_.-])[A-Z]{1,2}\p{Nd}{6,9}(?![\p{L}\p{M}\p{N}_.-])/gu, mark);
-	clean = redactContactNumbers(clean, mark);
+		);
+	}
+	if (clean.includes("://") || clean.includes(".")) {
+		clean = clean.replace(/(?:https?:\/\/|www\.)[^\s<>"]+/giu, (value) => redactUrl(value, mark));
+	}
+	if (clean.includes(".")) {
+		clean = clean
+			.replace(
+				/((?:website|profile|portfolio|url|link|الموقع|الرابط)\s*[:：]\s*)([^\s<>]+\.[^\s<>]+)/giu,
+				(_value, label: string, url: string) => `${label}${mark(url)}`,
+			)
+			.replace(
+				// Bare links need URL structure, not merely a dotted technology name.
+				/(?<![\p{L}\p{M}\p{N}_])[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?(?:\.[\p{L}\p{M}\p{N}](?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?)*\.(?:xn--[a-z0-9-]+|[\p{L}\p{M}]{2,})[/?#][^\s<>]*/giu,
+				(value) =>
+					/^(?:(?:node|vue)\.js\/(?:typescript|javascript)|asp\.net\/c#)[),.;!?]*$/iu.test(value)
+						? value
+						: redactUrl(value, mark),
+			)
+			.replace(
+				/(?<![\p{L}\p{M}\p{N}_.-])(?:[\p{L}\p{N}][\p{L}\p{M}\p{N}-]*\.)+(?:academy|aero|ai|app|biz|blog|cloud|com|coop|dev|edu|example|gov|info|int|invalid|io|jobs|live|media|mil|mobi|museum|name|net|news|online|org|pro|site|social|space|store|tech|tel|test|travel|world|xyz|[a-z]{2}|xn--[a-z0-9-]+|[\p{Script=Arabic}]{2,})(?![\p{L}\p{M}\p{N}_-]|\.[\p{L}\p{N}])/giu,
+				(value) => (/^و?(?:(?:node|vue|react)\.js|asp\.net)$/iu.test(value) ? value : mark(value)),
+			);
+	}
+	if (clean.includes("@")) {
+		clean = clean.replace(/@[\p{L}\p{M}\p{N}_][\p{L}\p{M}\p{N}_.-]*/gu, (match) => mark(match));
+	}
+	if (/\p{Nd}/u.test(clean)) {
+		clean = clean.replace(/(?<![\p{L}\p{M}\p{N}_.-])[A-Z]{1,2}\p{Nd}{6,9}(?![\p{L}\p{M}\p{N}_.-])/gu, mark);
+		clean = redactContactNumbers(clean, mark);
+	}
 	const redactedValues: string[] = [];
 	const restored = clean.replace(/\uE000REDACTED_(\d+)\uE001/gu, (_match, index: string) => {
 		const raw = captured[Number(index)];
@@ -331,13 +341,18 @@ export function protectPromptRequest(rawBody: unknown, privacy = emptyPrivacy) {
 	const [system, user] = request.data.messages;
 	const userPrompt = parsePromptJson(user.content);
 	if (!userPrompt || typeof userPrompt !== "object") throw new Error(personalDataBlocked);
+	const inspected = new Map<string, ReturnType<typeof redactModelText>>();
 	const inspect = (text: string) => {
+		const previous = inspected.get(text);
+		if (previous) return previous;
 		try {
-			return redactModelText(text, privacy.contacts, {
+			const result = redactModelText(text, privacy.contacts, {
 				plainText: true,
 				preserveFormatting: true,
 				imports: privacy.imports,
 			});
+			inspected.set(text, result);
+			return result;
 		} catch {
 			throw new Error(personalDataBlocked);
 		}
@@ -347,11 +362,14 @@ export function protectPromptRequest(rawBody: unknown, privacy = emptyPrivacy) {
 	mapPromptText(
 		[system.content, user.content, request.data.response_format],
 		(text) => {
-			const values = inspect(text).redactedValues;
+			let values = inspect(text).redactedValues;
 			const markup = /<\/?[a-z][^>]*>/giu;
 			if (markup.test(text)) {
-				values.push(...inspect(text.replace(markup, " ")).redactedValues);
-				values.push(...inspect(text.replace(markup, "")).redactedValues);
+				values = [
+					...values,
+					...inspect(text.replace(markup, " ")).redactedValues,
+					...inspect(text.replace(markup, "")).redactedValues,
+				];
 			}
 			const unexpected = values.filter(
 				(value) =>
