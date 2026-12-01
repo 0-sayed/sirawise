@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { confirmPdfSections, openPdfReview } from "../fixtures/import-review";
@@ -27,6 +27,40 @@ async function shot(page: Page, name: string) {
 	await mkdir(evidence, { recursive: true });
 	await settleScreen(page);
 	await page.screenshot({ path: join(evidence, `${name}.png`) });
+}
+
+async function expectArabicLegacyFileOrder(message: Locator) {
+	const { dot, letters, first, as, period } = await message.evaluate(async (paragraph) => {
+		await document.fonts.ready;
+		const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+		const nodes: Node[] = [];
+		for (let node = walker.nextNode(); node; node = walker.nextNode()) nodes.push(node);
+		const range = document.createRange();
+		function box(token: string, offset = 0, length = token.length) {
+			const node = nodes.find((node) => node.textContent?.includes(token));
+			if (!node?.textContent) throw new Error(`Missing text: ${token}`);
+			const start = node.textContent.indexOf(token) + offset;
+			range.setStart(node, start);
+			range.setEnd(node, start + length);
+			const [rect, extra] = range.getClientRects();
+			if (!rect?.width || extra) throw new Error(`Expected one visible text box: ${token}`);
+			return { left: rect.left, right: rect.right, top: rect.top };
+		}
+		return {
+			dot: box(".docx", 0, 1),
+			letters: box("docx"),
+			first: box("أولاً"),
+			as: box("باسم"),
+			period: box("أولاً.", "أولاً".length, 1),
+		};
+	});
+	expect(dot.top, "the extension dot and letters share a line").toBe(letters.top);
+	expect(dot.left, "the extension dot precedes docx visually").toBeLessThan(letters.left);
+	expect(letters.top, "the extension and أولاً share a line").toBe(first.top);
+	expect(dot.left, "the extension is to the right of أولاً").toBeGreaterThan(first.right);
+	expect(as.top, "باسم stays on the same line as the extension").toBe(letters.top);
+	expect(letters.right, "the extension is to the left of باسم").toBeLessThan(as.left);
+	expect(period.left, "the sentence ends to the left of أولاً").toBeLessThan(first.left);
 }
 
 for (const locale of ["en-US", "ar-SA"] as const)
@@ -65,7 +99,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 					"File type not supported",
 					"نوع الملف غير مدعوم",
 					"save it as .docx",
-					`واحفظه باسم ${isolateLtr(".docx")} أولاً.`,
+					`واحفظه باسم\u00a0${isolateLtr(".docx")}\u00a0أولاً.`,
 				],
 				[
 					"macros.docm",
@@ -98,6 +132,14 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				const alert = dialog.getByRole("alert");
 				await expect(alert.locator('[data-slot="alert-title"]')).toHaveText(ar ? arabicTitle : title);
 				await expect(alert).toContainText(ar ? arabicExplanation : explanation);
+				if (name === "legacy.doc") {
+					const message = alert.locator('[data-slot="alert-description"] p');
+					if (ar) await expectArabicLegacyFileOrder(message);
+					else
+						await expect(message).toHaveText(
+							"Legacy Word files aren't supported. Open the file in Word and save it as .docx first.",
+						);
+				}
 				await expect(alert.getByRole("button", { name: ar ? "اختر ملفًا" : "Choose a file" })).toBeVisible();
 				await expect(alert.getByRole("button", { name: ar ? "الكتابة من الصفر" : "Write from scratch" })).toBeVisible();
 				await expect(next).toHaveCount(0);

@@ -9392,7 +9392,7 @@ msgstr "يسار"
 
 #: src/features/resume/import/read-file.ts
 msgid "Legacy Word files aren't supported. Open the file in Word and save it as .docx first."
-msgstr "ملفات ⁦Word⁩ القديمة غير مدعومة. افتح الملف في ⁦Word⁩ واحفظه باسم ⁦.docx⁩ أولاً."
+msgstr "ملفات ⁦Word⁩ القديمة غير مدعومة. افتح الملف في ⁦Word⁩ واحفظه باسم ⁦.docx⁩ أولاً."
 
 #: src/features/public-copy.ts
 msgctxt "landing.footer.legal"

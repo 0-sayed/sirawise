@@ -77,7 +77,7 @@ it("isolates the Word tokens in Arabic legacy-file recovery", async () => {
 	upload("legacy.doc");
 	const alert = await screen.findByRole("alert");
 	expect(alert.querySelector('[data-slot="alert-title"]')).toHaveTextContent("نوع الملف غير مدعوم");
-	expect(alert.textContent).toContain("افتح الملف في \u2066Word\u2069 واحفظه باسم \u2066.docx\u2069 أولاً.");
+	expect(alert.textContent).toContain("افتح الملف في \u2066Word\u2069 واحفظه باسم\u00a0\u2066.docx\u2069\u00a0أولاً.");
 });
 
 it("reviews Word text in the chosen CV language without adding a page count", async () => {
