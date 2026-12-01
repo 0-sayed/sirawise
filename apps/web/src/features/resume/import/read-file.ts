@@ -250,7 +250,7 @@ export async function readResumeFile(
 
 	if (kind === "docx") {
 		if ((await detectNativeImportKind(file)) !== "docx") throw new DocxImportError("invalid");
-		const [{ extractDocxParts }, { extractDocxText }, { parseResumeText }, { detectCvLanguage }] = await Promise.all([
+		const [{ extractDocxParts }, { extractDocxText }, { parseDocxResume }, { detectCvLanguage }] = await Promise.all([
 			import("./docx-extract-client"),
 			import("@reactive-resume/import/docx-text"),
 			import("@reactive-resume/import/plain-text"),
@@ -260,12 +260,16 @@ export async function readResumeFile(
 		options.signal?.throwIfAborted();
 		const source = extractDocxText(parts);
 		const locale = detectCvLanguage(source.parseText);
-		const data = parseResumeText(source.parseText, {
+		const data = parseDocxResume(source, {
 			locale: locale ?? options.fallbackLocale ?? "en-US",
-			preserveListBlocks: true,
 			...(options.onUncertain ? { onUncertain: options.onUncertain } : {}),
 		});
-		options.onDocxSource?.({ ...source, locale });
+		options.onDocxSource?.({
+			sourceText: source.sourceText,
+			parseText: source.parseText,
+			partial: source.partial,
+			locale,
+		});
 		return data;
 	}
 

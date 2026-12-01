@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { strToU8, strFromU8, zipSync } from "fflate";
 import { extractDocxText } from "./docx-text";
 import { readDocxZip } from "./docx-zip";
-import { parseResumeText } from "./plain-text";
+import { parseDocxResume, parseResumeText } from "./plain-text";
 
 const root = existsSync("pnpm-workspace.yaml") ? process.cwd() : resolve("../..");
 const fixture = (name: string) => readFileSync(resolve(root, "packages/import/src/fixtures/docx", `${name}.docx`));
@@ -51,6 +51,72 @@ describe("Word text", () => {
 	});
 
 	afterEach(() => vi.restoreAllMocks());
+
+	it("keeps Word heading levels, table columns and nested list levels", () => {
+		const source = extract("structured-sections-english");
+		expect(source.sourceText).toContain("Degree\t\tInstitution\t\tYear");
+		expect(source).toMatchObject({
+			partial: false,
+			lines: expect.arrayContaining([
+				{ text: "Rowan Example", headingLevel: 1 },
+				{ text: "Experience", headingLevel: 2 },
+				{ text: "Research Lead — Example Labs, Austin, TX", headingLevel: 3 },
+				{ text: "Checked the sources", listLevel: 1 },
+				expect.objectContaining({ text: "Area\t\tSkills", cells: ["Area", "Skills"] }),
+			]),
+		});
+	});
+
+	it("maps English headings, columns and list items to distinct CV facts", () => {
+		const data = parseDocxResume(extract("structured-sections-english"), { locale: "en-US" });
+		expect(data.basics).toMatchObject({
+			name: "Rowan Example",
+			headline: "Data Science & Research",
+			location: "Austin, TX, USA (open to relocation to Riyadh)",
+		});
+		expect(data.sections.experience.items).toMatchObject([
+			{ position: "Research Lead", company: "Example Labs", location: "Austin, TX", period: "2021 – Present" },
+			{ position: "Research Intern", company: "Fictional Studio", location: "Boston, MA", period: "Summer 2020" },
+		]);
+		expect(data.sections.experience.items[0]?.description).toBe(
+			"<ul><li>Published a guide<ul><li>Checked the sources</li></ul></li></ul>",
+		);
+		expect(data.sections.education.items).toMatchObject([
+			{ degree: "BSc Mathematics, with distinction", school: "Example College", period: "2020" },
+		]);
+		expect(data.sections.skills.items).toMatchObject([{ name: "Analysis", keywords: ["SQL", "R", "Python"] }]);
+		expect(data.sections.certifications.items).toMatchObject([
+			{ title: "Data Methods", date: "2021" },
+			{ title: "Survey Design", date: "2023" },
+		]);
+		expect(data.sections.publications.items).toMatchObject([
+			{ title: "Guide to public data", publisher: "Example Press", date: "2024" },
+			{ title: "Field Notes", date: "2020" },
+		]);
+	});
+
+	it("maps RTL sections and numbered certificates without changing tatweel", () => {
+		const data = parseDocxResume(extract("structured-sections-arabic"), { locale: "ar-SA" });
+		expect(data.basics.name).toBe("نورة مثال");
+		expect(data.sections.experience.items[0]).toMatchObject({
+			position: "مديرة برامج",
+			company: "شركة المثال",
+			location: "الرياض",
+			description: "<ul><li>طورت أدوات الـبحث</li></ul>",
+		});
+		expect(data.sections.education.items).toMatchObject([
+			{ degree: "ماجستير إدارة الأعمال (MBA)", school: "جامعة المثال", period: "2019" },
+		]);
+		expect(data.sections.skills.items).toMatchObject([{ name: "الإدارة", keywords: ["Scrum", "Azure", "SQL"] }]);
+		expect(data.sections.languages.items).toMatchObject([{ language: "العربية" }]);
+		expect(data.sections.projects.items).toMatchObject([{ name: "دليل البيانات" }, { name: "أرشيف رقمي" }]);
+		expect(data.sections.volunteer.items).toMatchObject([{ organization: "نادي المثال" }]);
+		expect(data.sections.awards.items).toMatchObject([{ title: "جائزة البحث" }]);
+		expect(data.sections.certifications.items.map((item) => item.title)).toEqual(["Scrum", "Azure", "SQL", "ITIL"]);
+		expect(data.customSections).toMatchObject([
+			{ title: "العمل التطوعي والجوائز", items: [{ content: "<p>نشاط مشترك</p>" }, { content: "<p>مساهمة أخرى</p>" }] },
+		]);
+	});
 
 	it.each(["english", "mixed-layout"])("extracts exact role and date pairs from %s", (name) => {
 		const { sourceText, parseText, partial } = extract(name);

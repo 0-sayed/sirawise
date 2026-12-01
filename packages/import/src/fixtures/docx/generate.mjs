@@ -8,8 +8,10 @@ const office = "http://schemas.openxmlformats.org/officeDocument/2006/relationsh
 const escape = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const run = (text) => `<w:r><w:t xml:space="preserve">${escape(text)}</w:t></w:r>`;
 const paragraph = (text, properties = "") => `<w:p>${properties}${run(text)}</w:p>`;
-const heading = (text) => paragraph(text, '<w:pPr><w:pStyle w:val="Heading1"/></w:pPr>');
-const bullet = (text) => paragraph(text, '<w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr>');
+const heading = (text, level = 1) => paragraph(text, `<w:pPr><w:pStyle w:val="Heading${level}"/></w:pPr>`);
+const listItem = (text, number, level = 0) =>
+	paragraph(text, `<w:pPr><w:numPr><w:ilvl w:val="${level}"/><w:numId w:val="${number}"/></w:numPr></w:pPr>`);
+const bullet = (text) => listItem(text, 1);
 const inheritedList = (text) => paragraph(text, '<w:pPr><w:pStyle w:val="ListDerived"/></w:pPr>');
 const rtl = (text) => paragraph(text, "<w:pPr><w:bidi/></w:pPr>");
 const row = (...cells) => `<w:tr>${cells.map((cell) => `<w:tc>${cell}</w:tc>`).join("")}</w:tr>`;
@@ -53,11 +55,52 @@ const contactTable = (name, details, summary) =>
 	paragraph(name) +
 	table(...details.map(([label, value]) => row(paragraph(label), paragraph(value)))) +
 	heading(summary);
+const section = (name, body) => heading(name, 2) + body;
+const job = (title, dates, ...details) =>
+	heading(title, 3) + `<w:p><w:r><w:rPr><w:b/></w:rPr><w:t>${escape(dates)}</w:t></w:r></w:p>` + details.join("");
+const grid = (...rows) => table(...rows.map((values) => row(...values.map((value) => paragraph(value)))));
+const numbered = (...items) => items.map((item) => listItem(item, 2)).join("");
+const structuredEnglish =
+	heading("Rowan Example") +
+	grid(["Title", "Data Science & Research"], ["Location", "Austin, TX, USA (open to relocation to Riyadh)"]) +
+	section(
+		"Experience",
+		job(
+			"Research Lead — Example Labs, Austin, TX",
+			"2021 – Present",
+			bullet("Published a guide"),
+			listItem("Checked the sources", 1, 1),
+		) + job("Research Intern — Fictional Studio, Boston, MA", "Summer 2020", bullet("Cataloged research notes")),
+	) +
+	section(
+		"Education",
+		grid(["Degree", "Institution", "Year"], ["BSc Mathematics, with distinction", "Example College", "2020"]),
+	) +
+	section("Skills", grid(["Area", "Skills"], ["Analysis", "SQL, R، Python"])) +
+	section("Certificates", numbered("Data Methods (2021)", "Survey Design (2023)")) +
+	section("Publications", numbered("Guide to public data — Example Press, 2024", "Field Notes, 2020."));
+const structuredArabic =
+	heading("نُورَة مِثال") +
+	grid(["المسمّى الوظيفي", "مديرة البرامج الرقمية — PMP®"]) +
+	section(
+		"الخبرة العملية",
+		job("مديرة برامج — شركة المثال (الرياض)", "يناير 2021 – حتى الآن", bullet("طوّرت أدوات الـبحث")),
+	) +
+	section("التعليم", grid(["السنة", "الدرجة", "الجهة"], ["2019", "ماجستير إدارة الأعمال (MBA)", "جامعة المثال"])) +
+	section("المهارات", grid(["المجال", "المهارات"], ["الإدارة", "Scrum، Azure, SQL"])) +
+	section("اللغات", bullet("العربية: اللغة الأم")) +
+	section("المشاريع البارزة", bullet("دليل البيانات") + bullet("أرشيف رقمي")) +
+	section("العمل التطوعي", bullet("نادي المثال")) +
+	section("الجوائز", bullet("جائزة البحث")) +
+	section("العمل التطوعي والجوائز", bullet("نشاط مشترك") + bullet("مساهمة أخرى")) +
+	section("الشهادات", numbered("Scrum (2019)", "Azure (2020)", "SQL (2021)", "ITIL (2022)"));
 
 for (const [name, body, images, omitHeader] of [
 	["english", english, false],
 	["arabic", arabic, false],
 	["mixed-layout", mixed, false],
+	["structured-sections-english", structuredEnglish, false, true],
+	["structured-sections-arabic", structuredArabic, false, true],
 	["image-only", image, true, true],
 	["text-with-image", english + image, true],
 	[

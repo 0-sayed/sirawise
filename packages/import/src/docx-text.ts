@@ -29,7 +29,16 @@ const suppressed = new Set(["del", "moveFrom", "instrText", "delText"]);
 const relationshipKinds = new Set(["officeDocument", "header", "footer", "styles", "numbering"]);
 const maxText = 128_000;
 
-type Line = { text: string; bullet?: boolean };
+export type DocxLine = {
+	text: string;
+	headingLevel?: number;
+	headerField?: "name" | "headline";
+	listLevel?: number;
+	cells?: string[];
+	tableHeader?: boolean;
+	tableStart?: boolean;
+};
+type Line = DocxLine;
 type Relationship = { type: string; path: string };
 
 function requireDocument(condition: unknown): asserts condition {
@@ -200,7 +209,7 @@ class WordText {
 		}
 		const visible = this.fields.at(-1) ?? true;
 		if (visible && isWord(node, "t") && node.parentElement && isWord(node.parentElement, "r")) {
-			return node.textContent ?? "";
+			return (node.textContent ?? "").replace(/[\u2066-\u2069]/gu, "");
 		}
 		if (visible && word) {
 			if (node.localName === "tab" || node.localName === "ptab") return "\t";
@@ -211,24 +220,41 @@ class WordText {
 		return Array.from(node.children, (child) => this.inline(child)).join("");
 	}
 
-	private list(properties: Element | undefined) {
-		const direct = wordAttribute(wordChild(wordChild(properties, "numPr"), "numId"));
-		let id = direct;
+	private paragraphStructure(properties: Element | undefined): Omit<Line, "text"> {
+		const styles = [properties];
 		let style = wordAttribute(wordChild(properties, "pStyle"));
+		const styleId = style;
 		const checked = new Set<string>();
-		while (id === undefined && style) {
+		while (style) {
 			if (checked.size >= 64 || checked.has(style)) {
 				this.partial = true;
 				break;
 			}
 			checked.add(style);
 			const entry = this.styles.get(style);
-			id = wordAttribute(wordChild(wordChild(wordChild(entry, "pPr"), "numPr"), "numId"));
+			styles.push(wordChild(entry, "pPr"));
 			style = wordAttribute(wordChild(entry, "basedOn"));
 		}
-		if (!id || id === "0") return false;
-		if (!this.numbering.has(id)) this.partial = true;
-		return true;
+		const property = (name: string) =>
+			styles.map((entry) => wordAttribute(wordChild(entry, name))).find((value) => value !== undefined);
+		const outline = property("outlineLvl");
+		const heading = [...checked].map((id) => /^heading\s*([1-9])$/iu.exec(id)?.[1]).find(Boolean);
+		const level = outline === undefined ? Number(heading) : Number(outline) + 1;
+		const result: Omit<Line, "text"> = {};
+		if (level >= 1 && level <= 9) result.headingLevel = level;
+		if (styleId === "Title") result.headerField = "name";
+		if (styleId === "Subtitle") result.headerField = "headline";
+		const numbering = (name: string) =>
+			styles
+				.map((entry) => wordAttribute(wordChild(wordChild(entry, "numPr"), name)))
+				.find((value) => value !== undefined);
+		const id = numbering("numId");
+		if (id && id !== "0") {
+			if (!this.numbering.has(id)) this.partial = true;
+			const depth = Number(numbering("ilvl"));
+			result.listLevel = Number.isInteger(depth) && depth >= 0 && depth <= 8 ? depth : 0;
+		}
+		return result;
 	}
 
 	private blocks(node: Element): Line[] {
@@ -237,11 +263,11 @@ class WordText {
 			if (this.unsupported(child)) continue;
 			if (isWord(child, "p")) {
 				const text = this.inline(child);
-				const bullet = this.list(wordChild(child, "pPr"));
-				this.length += text.length + 1 + (bullet ? 2 : 0);
+				const structure = this.paragraphStructure(wordChild(child, "pPr"));
+				this.length += text.length + 1 + (structure.listLevel === undefined ? 0 : 2);
 				if (this.length > maxText) throw new DocxImportError("limits");
 				const [first = "", ...rest] = text.split("\n");
-				lines.push({ text: first, bullet }, ...rest.map((value) => ({ text: value })));
+				lines.push({ text: first, ...structure }, ...rest.map((value) => ({ text: value })));
 			} else if (isWord(child, "tbl")) {
 				lines.push(...this.table(child));
 			} else if (["sdt", "sdtContent", "ins", "moveTo", "customXml"].some((tag) => isWord(child, tag))) {
@@ -253,27 +279,33 @@ class WordText {
 
 	private table(node: Element): Line[] {
 		if (wordChild(wordChild(node, "tblPr"), "tblpPr")) this.partial = true;
-		return wordChildren(node, "tr").flatMap((row) => {
-			const columns = wordChildren(row, "tc")
-				.map((cell) => {
-					const properties = wordChild(cell, "tcPr");
-					if (
-						wordChild(properties, "vMerge") ||
-						wordChild(properties, "hMerge") ||
-						Number(wordAttribute(wordChild(properties, "gridSpan"))) > 1
-					)
-						this.partial = true;
-					return this.blocks(cell).filter((line) => line.text.trim());
-				})
-				.filter((column) => column.length);
+		return wordChildren(node, "tr").flatMap((row, index) => {
+			const columns = wordChildren(row, "tc").map((cell) => {
+				const properties = wordChild(cell, "tcPr");
+				if (
+					wordChild(properties, "vMerge") ||
+					wordChild(properties, "hMerge") ||
+					Number(wordAttribute(wordChild(properties, "gridSpan"))) > 1
+				)
+					this.partial = true;
+				return this.blocks(cell).filter((line) => line.text.trim());
+			});
 			if (columns.length < 2) return columns.flat();
 			if (columns.every((column) => column[0] && knownHeading(column[0].text))) return columns.flat();
-			if (columns.some((column) => column.length > 1 || column[0]?.bullet)) {
+			if (columns.some((column) => column.length > 1 || column[0]?.listLevel !== undefined)) {
 				this.partial = true;
 				return columns.flat();
 			}
 			const values = columns.map(([line]) => line?.text.trim() ?? "");
-			return [{ text: values.join(/[:：]$/u.test(values[0] ?? "") ? " " : "\t\t") }];
+			const header = wordChild(wordChild(row, "trPr"), "tblHeader");
+			return [
+				{
+					text: values.filter(Boolean).join(/[:：]$/u.test(values[0] ?? "") ? " " : "\t\t"),
+					cells: values,
+					...(header && !["false", "0", "off"].includes(wordAttribute(header) ?? "") ? { tableHeader: true } : {}),
+					...(index === 0 ? { tableStart: true } : {}),
+				},
+			];
 		});
 	}
 }
@@ -282,6 +314,7 @@ export function extractDocxText(parts: ReadonlyMap<string, Uint8Array>): {
 	sourceText: string;
 	parseText: string;
 	partial: boolean;
+	lines: DocxLine[];
 } {
 	const archive = new WordPackage(parts);
 	const types = archive.contentTypes();
@@ -330,9 +363,9 @@ export function extractDocxText(parts: ReadonlyMap<string, Uint8Array>): {
 	const lines = [...headers, ...reader.part(body), ...footers];
 	const sourceText = lines.map(({ text }) => text).join("\n");
 	const parseText = normalizeImportedText(
-		lines.map(({ text, bullet }) => (bullet && text.trim() ? "• " + text : text)).join("\n"),
+		lines.map(({ text, listLevel }) => (listLevel !== undefined && text.trim() ? "• " + text : text)).join("\n"),
 	);
 	if (parseText.length > maxText || sourceText.length > maxText) throw new DocxImportError("limits");
 	if (!parseText.trim()) throw new DocxImportError(reader.images ? "image-only" : "unreadable");
-	return { sourceText, parseText, partial: reader.partial };
+	return { sourceText, parseText, partial: reader.partial, lines };
 }

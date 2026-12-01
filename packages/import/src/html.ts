@@ -59,3 +59,30 @@ export function toHtmlBlocks(lines: readonly string[], recognizeTyped = false): 
 	}
 	return blocks.join("");
 }
+
+/** Word list levels are carried as tabs before the synthetic bullet marker. */
+export function toDocxHtml(lines: readonly string[]): string {
+	const depth = (line: string) => /^(\t*)•\s+/u.exec(line)?.[1]?.length;
+	let index = 0;
+	const list = (level: number): string => {
+		let html = "<ul>";
+		while (index < lines.length) {
+			const line = lines[index] ?? "";
+			const next = depth(line);
+			if (next === undefined || next < level) break;
+			index++;
+			html += "<li>" + escapeHtml(line.replace(BULLET_PATTERN, ""));
+			const nested = depth(lines[index] ?? "");
+			if (nested !== undefined && nested > next) html += list(nested);
+			html += "</li>";
+		}
+		return html + "</ul>";
+	};
+	let html = "";
+	while (index < lines.length) {
+		const line = lines[index] ?? "";
+		const level = depth(line);
+		html += level === undefined ? toHtml([lines[index++] ?? ""]) : list(level);
+	}
+	return html;
+}

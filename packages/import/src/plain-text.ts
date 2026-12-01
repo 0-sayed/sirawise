@@ -1,3 +1,4 @@
+import type { DocxLine } from "./docx-text";
 import type { PdfParagraph } from "./pdf-paragraphs";
 import type { ResumeData, SectionType } from "@reactive-resume/schema/resume/data";
 import { normalizeSectionHeading, standardSectionHeadings } from "@reactive-resume/resume/ats";
@@ -11,7 +12,7 @@ import {
 	normalizeNumericDigits,
 	removeArabicDiacritics,
 } from "@reactive-resume/utils/string";
-import { BULLET_PATTERN, toHtml, toHtmlBlocks, TYPED_HYPHEN_PATTERN } from "./html";
+import { BULLET_PATTERN, toDocxHtml, toHtml, toHtmlBlocks, TYPED_HYPHEN_PATTERN } from "./html";
 import { normalizeImportedText } from "./normalize";
 
 export type ImportReviewIssue = {
@@ -27,7 +28,7 @@ type ImportOptions = {
 	preserveListBlocks?: boolean;
 };
 type PdfImportOptions = ImportOptions & { firstPageHeight?: number };
-type HeaderLine = { text: string; unit?: PdfParagraph | undefined };
+type HeaderLine = { text: string; unit?: PdfParagraph | undefined; word?: DocxLine | undefined };
 
 type SectionKey = SectionType | "summary";
 
@@ -37,6 +38,7 @@ type Segment = {
 	lines: string[];
 	startLine: number;
 	pdfUnits?: PdfParagraph[];
+	wordLines?: DocxLine[];
 };
 
 type RawEntry = {
@@ -44,6 +46,7 @@ type RawEntry = {
 	headerParts: string[];
 	body: string[];
 	dateFragments?: string[];
+	wordHeading?: string;
 };
 
 const MAX_HEADING_WORDS = 4;
@@ -74,12 +77,14 @@ const SECTION_ALIASES: Readonly<Record<string, SectionKey>> = {
 	المهارات: "skills",
 	"المهارات التقنية": "skills",
 	المشاريع: "projects",
+	"المشاريع البارزة": "projects",
 	اللغات: "languages",
 	الشهادات: "certifications",
 	"الدورات والشهادات": "certifications",
 	الجوائز: "awards",
 	المنشورات: "publications",
 	التطوع: "volunteer",
+	"العمل التطوعي": "volunteer",
 	الاهتمامات: "interests",
 	المراجع: "references",
 	الروابط: "profiles",
@@ -591,6 +596,73 @@ const baseItem = () => ({ id: generateId(), hidden: false });
 
 const emptyWebsite = { url: "", label: "", inlineLink: false };
 
+const wordEntrySeparator = /\s+[–—]\s+/u;
+
+function docxLineText(line: DocxLine): string {
+	return line.listLevel === undefined ? line.text : "\t".repeat(line.listLevel) + "• " + line.text;
+}
+
+function splitDocxEntries(lines: DocxLine[], splitListItems: boolean): DocxLine[][] | undefined {
+	const hasHeading = lines.some((line) => (line.headingLevel ?? 0) >= 3);
+	const startsEntry = (line: DocxLine) =>
+		(line.headingLevel ?? 0) >= 3 || (!hasHeading && splitListItems && line.listLevel === 0);
+	if (!lines.some(startsEntry)) return undefined;
+	const entries: DocxLine[][] = [];
+	for (const line of lines) {
+		const current = entries.at(-1);
+		if (!current || startsEntry(line)) entries.push([line]);
+		else current.push(line);
+	}
+	return entries;
+}
+
+function wordPeriod(text: string, locale: string): boolean {
+	return (
+		Boolean(parseSingleDate(text, locale) || findPeriod(text, locale) === text) ||
+		/^(?:spring|summer|autumn|fall|winter) \d{4}$/iu.test(text)
+	);
+}
+
+function readDocxEntry(lines: DocxLine[], locale: string, dated: boolean): RawEntry {
+	const [first, ...details] = lines;
+	const heading = first?.text.trim() ?? "";
+	const next = details[0];
+	let period = "";
+	let title = heading;
+	if (next && next.listLevel === undefined && wordPeriod(next.text.trim(), locale)) {
+		period = next.text.trim();
+		details.shift();
+	} else if (dated) {
+		const tail = /[\s,،(]+((?:19|20)\d{2})\)?\.?$/u.exec(heading);
+		if (tail?.[1]) {
+			period = tail[1];
+			title = heading.slice(0, tail.index);
+		}
+	}
+	const separator = /\s+—\s+/u.exec(title);
+	return {
+		period,
+		headerParts: separator
+			? [title.slice(0, separator.index).trim(), title.slice(separator.index + separator[0].length).trim()]
+			: [title],
+		body: details.map(docxLineText),
+		...((first?.headingLevel ?? 0) >= 3 ? { wordHeading: title } : {}),
+	};
+}
+
+function docxJobHeading(heading: string) {
+	const separator = wordEntrySeparator.exec(heading);
+	if (!separator) return undefined;
+	const position = heading.slice(0, separator.index).trim();
+	const employer = heading.slice(separator.index + separator[0].length).trim();
+	const location = /\s+\(([^()]+)\)$/u.exec(employer);
+	const comma = employer.search(/[,،]\s*/u);
+	if (location?.[1]) return { position, company: employer.slice(0, location.index), location: location[1] };
+	if (comma !== -1)
+		return { position, company: employer.slice(0, comma).trim(), location: employer.slice(comma + 1).trim() };
+	return { position, company: employer, location: "" };
+}
+
 // Recognition hints, not a title generator. Unrecognized fields stay reviewable.
 const ROLE_WORD =
 	/(?<![\p{L}\p{M}])(?:engineer|developer|designer|manager|director|analyst|accountant|consultant|specialist|officer|lead|architect|administrator|coordinator|technician|teacher|researcher|intern|founder|supervisor|head|chief|owner|master|vp|cto|sre|(?:مهندس|مطور|مدير|مصمم|محلل|محاسب|استشاري|أخصائي|مس[ؤئ]ول|مندوب|سكرتير|معلم|باحث|قائد|منسق|مشرف|رئيس|نائب|معماري|مبرمج|فني|مدقق|مراقب|محرر|كاتب|مختص)ة?)(?![\p{L}\p{M}])/iu;
@@ -877,6 +949,9 @@ function experienceFields(
 	locale: string,
 	renderDescription: typeof toHtml,
 ) {
+	const wordJob = entry.wordHeading ? docxJobHeading(entry.wordHeading) : undefined;
+	if (wordJob) return { ...wordJob, description: renderDescription(entry.body) };
+
 	const dates = [...(entry.dateFragments ?? [])];
 	let parts = entry.headerParts.filter((part) => {
 		if (!isGregorianMonthName(part, locale)) return true;
@@ -992,6 +1067,56 @@ function attachSharedEmployer(entries: RawEntry[]): RawEntry[] {
 	return expanded;
 }
 
+const educationColumns = {
+	degree: ["degree", "qualification", "الدرجة", "المؤهل"],
+	school: ["institution", "school", "university", "الجهة", "المؤسسة", "الجامعة"],
+	period: ["year", "date", "dates", "السنة", "العام", "التاريخ"],
+};
+const skillColumns = {
+	name: ["area", "category", "المجال", "الفئة"],
+	keywords: ["skills", "keywords", "المهارات", "الكلمات المفتاحية"],
+};
+
+function mapDocxRows<K extends string, T>(
+	lines: DocxLine[] | undefined,
+	columns: Record<K, string[]>,
+	fromRow: (fields: Partial<Record<K, string>>) => T[],
+	fromText: (lines: DocxLine[]) => T[],
+): T[] {
+	const items: T[] = [];
+	let pending: DocxLine[] = [];
+	let fields: [K, number][] = [];
+	const flush = () => {
+		if (pending.length) items.push(...fromText(pending));
+		pending = [];
+	};
+	for (const line of lines ?? []) {
+		if (!line.cells || line.tableStart) fields = [];
+		if (line.cells) {
+			const labels = line.cells.map(normalizeHeading);
+			const matched = (Object.keys(columns) as K[])
+				.map((key): [K, number] => [key, labels.findIndex((label) => columns[key].includes(label))])
+				.filter(([, index]) => index >= 0);
+			if (matched.length >= 2 || line.tableHeader) {
+				flush();
+				fields = matched;
+				continue;
+			}
+			if (fields.length >= 2) {
+				flush();
+				const cells = line.cells;
+				const row: Partial<Record<K, string>> = {};
+				for (const [key, index] of fields) row[key] = cells[index] ?? "";
+				items.push(...fromRow(row));
+				continue;
+			}
+		}
+		pending.push(line);
+	}
+	flush();
+	return items;
+}
+
 function buildSectionItems(
 	key: SectionKey,
 	lines: string[],
@@ -1000,9 +1125,27 @@ function buildSectionItems(
 	renderDescription: typeof toHtml,
 	experienceEntryOffset = 0,
 	pdfUnits?: readonly PdfParagraph[],
+	wordLines?: DocxLine[],
 ): unknown[] {
 	if (key === "skills") {
-		return parseSkills(lines, pdfUnits).map((skill) => ({
+		const skills = wordLines
+			? mapDocxRows(
+					wordLines,
+					skillColumns,
+					({ name, keywords }) => (name ? [{ name, keywords: splitList([keywords ?? ""]) }] : []),
+					(paragraphs) => {
+						const entries = splitDocxEntries(paragraphs, false);
+						if (!entries) return parseSkills(paragraphs.map(docxLineText));
+						return entries.flatMap(([title, ...keywords]) => {
+							const [skill] = parseSkills([title?.text ?? ""]);
+							return skill
+								? [{ name: skill.name, keywords: splitList([...skill.keywords, ...keywords.map(docxLineText)]) }]
+								: [];
+						});
+					},
+				)
+			: parseSkills(lines, pdfUnits);
+		return skills.map((skill) => ({
 			...baseItem(),
 			...skill,
 			icon: "",
@@ -1045,7 +1188,27 @@ function buildSectionItems(
 	}
 
 	if (key === "education") {
-		return readEducationEntries(lines, locale).map(({ school, degree, area, location, grade, period, body }) => ({
+		const education = wordLines
+			? mapDocxRows(
+					wordLines,
+					educationColumns,
+					({ school, degree = "", period = "" }) =>
+						school ? [{ school, degree, period, area: "", location: "", grade: "", body: [] }] : [],
+					(paragraphs) => {
+						const entries = splitDocxEntries(paragraphs, false);
+						if (!entries) return readEducationEntries(paragraphs.map(docxLineText), locale);
+						return entries.flatMap((entry) => {
+							const {
+								period,
+								headerParts: [school = "", degree = ""],
+								body,
+							} = readDocxEntry(entry, locale, false);
+							return school ? [{ school, degree, period, area: "", location: "", grade: "", body }] : [];
+						});
+					},
+				)
+			: readEducationEntries(lines, locale);
+		return education.map(({ school, degree, area, location, grade, period, body }) => ({
 			...baseItem(),
 			school,
 			degree,
@@ -1060,8 +1223,11 @@ function buildSectionItems(
 	}
 
 	const dated = key === "awards" || key === "certifications" || key === "publications";
-	const groupedEntries = groupEntries(lines, dated, locale, pdfUnits, key === "experience");
-	const entries = key === "experience" ? attachSharedEmployer(groupedEntries) : groupedEntries;
+	const structured = wordLines && splitDocxEntries(wordLines, key !== "experience");
+	const groupedEntries = structured
+		? structured.map((entry) => readDocxEntry(entry, locale, dated))
+		: groupEntries(lines, dated, locale, pdfUnits, key === "experience");
+	const entries = key === "experience" && !structured ? attachSharedEmployer(groupedEntries) : groupedEntries;
 
 	if (key === "experience") {
 		return entries.map((entry, entryIndex) => ({
@@ -1145,7 +1311,10 @@ function segment(
 	lines: string[],
 	locale: string,
 	pdfUnits?: readonly PdfParagraph[],
+	wordLines?: readonly DocxLine[],
 ): { header: HeaderLine[]; segments: Segment[] } {
+	const hasHeading2 = wordLines?.some((line) => line.headingLevel === 2);
+	const hasWordTitle = wordLines?.some((line) => line.headerField === "name");
 	const records = lines
 		.map((line, index) => ({
 			line: line.trim(),
@@ -1161,13 +1330,24 @@ function segment(
 
 	for (const [index, { line, startLine, precededByBlank }] of records.entries()) {
 		const raw = lines[startLine] ?? line;
+		const word = wordLines?.[startLine];
 		const listField = hasFieldContinuations(current);
 		const nested = listField && /^(?: {2,}|\t)/u.test(raw);
-		const key = nested ? null : knownHeading(line);
+		const sectionHeading = word?.headingLevel === 2 || (!hasHeading2 && hasWordTitle && word?.headingLevel === 1);
+		const wordTitle = !current && word?.headingLevel === 1 && hasHeading2 && !hasWordTitle;
+		const useHeuristics =
+			!word ||
+			(!hasHeading2 &&
+				!word.headerField &&
+				(word.headingLevel ?? 0) <= 1 &&
+				word.listLevel === undefined &&
+				!word.cells);
+		const key = sectionHeading || (useHeuristics && !nested) ? knownHeading(line) : null;
 		const isolatedTitleCase = precededByBlank && looksLikeTitleCaseHeading(line);
 		// With no section open the entry-preamble guard has nothing to protect: skipping it there keeps
 		// a dated custom section that opens the body from being swallowed into the contact header.
 		const unknown =
+			useHeuristics &&
 			key === null &&
 			!nested &&
 			!(locale === "ar-SA" && TYPED_HYPHEN_PATTERN.test(line)) &&
@@ -1179,7 +1359,7 @@ function segment(
 			(looksLikeHeading(line) || isolatedTitleCase) &&
 			(current === null || isolatedTitleCase || !introducesEntry(cleaned, index, true, locale));
 
-		if (key !== null || unknown) {
+		if (sectionHeading || key !== null || unknown) {
 			if (current) segments.push(current);
 			current = {
 				key,
@@ -1187,18 +1367,20 @@ function segment(
 				lines: [],
 				startLine,
 				...(pdfUnits ? { pdfUnits: [] } : {}),
+				...(wordLines ? { wordLines: [] } : {}),
 			};
 			continue;
 		}
 
 		if (current) {
 			if (current.key === "summary" && precededByBlank && current.lines.length) current.lines.push("");
-			current.lines.push(listField ? raw.trimEnd() : line);
+			current.lines.push(word ? docxLineText(word) : listField ? raw.trimEnd() : line);
+			if (word) current.wordLines?.push(word);
 			const unit = pdfUnits?.[startLine];
 			if (unit) current.pdfUnits?.push(unit);
 		} else {
 			const unit = pdfUnits?.[startLine];
-			header.push({ text: unit?.text.trim() ?? line, unit });
+			header.push({ text: unit?.text.trim() ?? line, unit, word: wordTitle ? { ...word, headerField: "name" } : word });
 		}
 	}
 
@@ -1288,8 +1470,9 @@ function pdfHeaderName(units: readonly PdfParagraph[], firstPageHeight = Infinit
 function parseHeader(lines: HeaderLine[], options: PdfImportOptions, pdfUnits?: readonly PdfParagraph[]) {
 	// Split geometry-delimited fields BEFORE normalizing spaces; never scan across a line/column.
 	const fields = lines
-		.flatMap<{ raw: string; unit: HeaderLine["unit"]; tableField?: ContactTableField }>(({ text, unit }) => {
-			const tableField = readContactTableField(text);
+		.flatMap<{ raw: string; unit: HeaderLine["unit"]; tableField?: ContactTableField }>(({ text, unit, word }) => {
+			if (word?.headerField) return [{ raw: word.text, unit, tableField: word.headerField }];
+			const tableField = readContactTableField(word?.cells?.join("\t\t") ?? text);
 			if (tableField)
 				return [{ raw: normalizeArabicPresentationForms(tableField.value), unit, tableField: tableField.field }];
 			return text.split(/\s*[|•]\s*/).flatMap((field) => {
@@ -1347,9 +1530,12 @@ function parseHeader(lines: HeaderLine[], options: PdfImportOptions, pdfUnits?: 
 	}
 	const commaName = remaining[0]?.match(/^([\p{L}'’-]+),\s*([\p{L}'’-]+)$/u);
 	const nameCandidate = !labelled.name && commaName ? remaining.shift() : undefined;
-	const locationIndex = remaining.findIndex(looksLikeLocation);
+	const word = lines.some((line) => line.word);
+	const removeRelocation = (value: string) =>
+		value.replace(/\s+\((?:open to relocation|willing to relocate)\b[^()]*\)$/iu, "");
+	const locationIndex = remaining.findIndex((value) => looksLikeLocation(word ? removeRelocation(value) : value));
 	const locationSource =
-		labelled.location?.replace(/\s+\((?:open to relocation|willing to relocate)\b[^()]*\)$/iu, "") ??
+		(word || labelled.location === undefined ? labelled.location : removeRelocation(labelled.location)) ??
 		(locationIndex >= 0 ? (remaining.splice(locationIndex, 1)[0] ?? "") : "");
 	let name = labelled.name ?? nameCandidate ?? "";
 	if (pdfUnits) {
@@ -1378,8 +1564,10 @@ function parseHeader(lines: HeaderLine[], options: PdfImportOptions, pdfUnits?: 
 	} else {
 		name = labelled.name ?? nameCandidate ?? remaining.shift() ?? "";
 	}
-	let location = trimRecognizedLocation(locationSource) || locationSource;
-	if (location && !credibleLocation(location)) {
+	const locationBase = removeRelocation(locationSource);
+	let location =
+		word && labelled.location ? labelled.location : trimRecognizedLocation(locationSource) || locationSource;
+	if (location && !(word && labelled.location) && !credibleLocation(word ? locationBase : location)) {
 		options.onUncertain?.({ field: "location", source: location });
 		location = "";
 	}
@@ -1398,6 +1586,15 @@ export function parseResumeText(text: string, options: ImportOptions = {}): Resu
 	return parseResumeLines(lines, options);
 }
 
+export function parseDocxResume(source: { lines: readonly DocxLine[] }, options: ImportOptions = {}): ResumeData {
+	const lines = source.lines.map((line) => ({
+		...line,
+		text: normalizeImportedText(line.text).trim(),
+		...(line.cells ? { cells: line.cells.map((cell) => normalizeImportedText(cell).trim()) } : {}),
+	}));
+	return parseResumeLines(lines.map(docxLineText), options, undefined, lines);
+}
+
 export function parsePdfResume(units: readonly PdfParagraph[], options: PdfImportOptions = {}): ResumeData {
 	return parseResumeLines(
 		units.map((unit) => normalizeImportedText(unit.text)),
@@ -1406,10 +1603,16 @@ export function parsePdfResume(units: readonly PdfParagraph[], options: PdfImpor
 	);
 }
 
-function parseResumeLines(lines: string[], options: PdfImportOptions, pdfUnits?: readonly PdfParagraph[]): ResumeData {
+function parseResumeLines(
+	lines: string[],
+	options: PdfImportOptions,
+	pdfUnits?: readonly PdfParagraph[],
+	wordLines?: readonly DocxLine[],
+): ResumeData {
 	const locale = options.locale ?? defaultResumeData.metadata.page.locale;
-	const { header, segments } = segment(lines, locale, pdfUnits);
+	const { header, segments } = segment(lines, locale, pdfUnits, wordLines);
 	const renderDescription = (body: string[]) => {
+		if (wordLines) return toDocxHtml(body);
 		if (options.preserveListBlocks) return toHtmlBlocks(body);
 		if (locale !== "ar-SA" || (!pdfUnits && body.filter((line) => BULLET_PATTERN.test(line)).length < 2))
 			return toHtml(body);
@@ -1433,7 +1636,7 @@ function parseResumeLines(lines: string[], options: PdfImportOptions, pdfUnits?:
 		if (item.lines.length === 0) continue;
 
 		if (item.key === "summary") {
-			const content = toHtmlBlocks(item.lines, !pdfUnits);
+			const content = wordLines ? toDocxHtml(item.lines) : toHtmlBlocks(item.lines, !pdfUnits);
 			data.summary.content = data.summary.content ? `${data.summary.content}${content}` : content;
 			if (!order.includes("summary")) order.push("summary");
 			continue;
@@ -1441,6 +1644,7 @@ function parseResumeLines(lines: string[], options: PdfImportOptions, pdfUnits?:
 
 		if (item.key === null) {
 			const id = generateId();
+			const groups = item.wordLines && splitDocxEntries(item.wordLines, true);
 			data.customSections.push({
 				id,
 				type: "summary",
@@ -1450,7 +1654,10 @@ function parseResumeLines(lines: string[], options: PdfImportOptions, pdfUnits?:
 				hidden: false,
 				keepTogether: false,
 				startOnNewPage: false,
-				items: [{ id: generateId(), hidden: false, content: renderDescription(item.lines) }],
+				items: (groups
+					? groups.map(([first, ...rest]) => [first?.text ?? "", ...rest.map(docxLineText)])
+					: [item.lines]
+				).map((lines) => ({ id: generateId(), hidden: false, content: renderDescription(lines) })),
 			});
 			order.push(id);
 			continue;
@@ -1464,6 +1671,7 @@ function parseResumeLines(lines: string[], options: PdfImportOptions, pdfUnits?:
 			renderDescription,
 			item.key === "experience" ? experienceEntryOffset : 0,
 			item.pdfUnits,
+			item.wordLines,
 		);
 		if (items.length === 0) continue;
 		if (item.key === "experience") experienceEntryOffset += items.length;
