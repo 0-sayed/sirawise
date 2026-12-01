@@ -141,9 +141,9 @@ Implement this inventory with existing shared components, the appropriate shared
 ### Word import evidence
 
 - S05 starts the CV. Under D04, S06 accepts `.docx` files. Under D36, S07 shows selectable Word text because the browser does not paginate Word files. The mobile label “Word text” lets both tabs fit on screen.
-- Confirmed live Figma metadata for S05–S07 and the unsupported-file recovery. The browser screenshots use the built application, fictional responses, and the real local Word worker.
-- Inspected Arabic and English captures at 1440 and 390 pixels for upload, language choice, review, legacy and macro files, broken files, and image-only recovery. The [Arabic review capture](../../../docs/images/guides/t004/review-ar-desktop.png) shows the text source.
-- The database-backed browser run needs a synthetic `E2E_DATABASE_ADMIN_URL`. Document qualification failed PDF cases AR02, AR03, MX02 and MX03. Word export still requires A05.
+- The map lists S06 upload at `28:820` and `43:717`, with unsupported-file states `51:89` and `120:10350`. It lists S07 review at `28:875` and `43:755`. The headless browser used fictional responses and the local Word worker.
+- Inspected Arabic and English captures at 1440 and 390 pixels for upload, language choice, review and all four file errors. S06 shows specific recovery titles and isolates Latin file formats in Arabic. Both pickers accept `.docx`. The [Arabic review capture](../../../docs/images/guides/t004/review-ar-desktop.png) shows the source.
+- Document qualification failed AR02, AR03, MX02 and MX03 on `feat/word-import` (`132d0e05d`), `fixes-batch-4` (`7890e973b`) and `main` (`8ac056ac2`). The PDF hashes and reader verdicts matched across all three runs. The branch and `fixes-batch-4` also produced identical reader reports. The database-backed browser run needs a synthetic `E2E_DATABASE_ADMIN_URL`. Word export still requires A05.
 
 ## Open approvals/blockers affecting the task
 
