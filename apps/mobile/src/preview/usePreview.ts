@@ -69,7 +69,7 @@ export function usePreview(data: ResumeData | null, template?: Template, options
 			worker.current?.cancel();
 			return;
 		}
-		let active = true;
+		const controller = new AbortController();
 		void worker.current
 			?.schedule({
 				...job,
@@ -77,13 +77,13 @@ export function usePreview(data: ResumeData | null, template?: Template, options
 				pages: job.pageKey === undefined ? undefined : job.pageKey.split(",").filter(Boolean).map(Number),
 			})
 			.then((result) => {
-				if (active && result) setState({ result, error: false, job });
+				if (!controller.signal.aborted && result) setState({ result, error: false, job });
 			})
 			.catch(() => {
-				if (active) setState((previous) => ({ ...previous, error: true, job }));
+				if (!controller.signal.aborted) setState((previous) => ({ ...previous, error: true, job }));
 			});
 		return () => {
-			active = false;
+			controller.abort();
 		};
 	}, [job]);
 

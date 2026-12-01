@@ -9,7 +9,7 @@ function useDraftOwner(id: string, draft: typeof resume | typeof letter) {
 	const session = useSession();
 	const owner = useRef<string | null>(null);
 	useEffect(() => {
-		let cancelled = false;
+		const controller = new AbortController();
 		if (session.status !== "signed-in") {
 			if (session.status === "signed-out") {
 				if (owner.current) draft.clearDraftsFor(owner.current);
@@ -21,7 +21,7 @@ function useDraftOwner(id: string, draft: typeof resume | typeof letter) {
 		void nativeEnvironment
 			.scope()
 			.then(async (scope) => {
-				if (cancelled) return;
+				if (controller.signal.aborted) return;
 				if (!scope) {
 					owner.current = null;
 					draft.suspend();
@@ -34,7 +34,7 @@ function useDraftOwner(id: string, draft: typeof resume | typeof letter) {
 			})
 			.catch(() => {});
 		return () => {
-			cancelled = true;
+			controller.abort();
 		};
 	}, [id, session, draft]);
 	useEffect(

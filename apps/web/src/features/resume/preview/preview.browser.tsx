@@ -167,42 +167,37 @@ export function ResumePreviewClient({
 		// Mobile hides the preview behind the Edit/Design overlay; skip re-rendering and keep the last PDF shown.
 		if (paused) return;
 
-		let cancelled = false;
+		const controller = new AbortController();
 		const requestId = ++requestIdRef.current;
 		const delay = !hasPreviewRef.current ? 0 : isEditableElementFocused() ? TYPING_DEBOUNCE_MS : UPDATE_DEBOUNCE_MS;
 
-		const stale = () => cancelled || requestId !== requestIdRef.current;
+		const stale = () => controller.signal.aborted || requestId !== requestIdRef.current;
 		const renderOptions = includeCoverLetterHeader ? { includeCoverLetterHeader } : undefined;
 		const renderKey = JSON.stringify([resumeData, includeCoverLetterHeader]);
 
 		const generatePdfPreview = async () => {
 			try {
 				if (stale()) return;
-				let pageMap: PageMap | undefined;
-				let lost: string[] | null = null;
+				const result: { pageMap?: PageMap; lost: string[] | null } = { lost: null };
 				const artifact =
 					identity && !includeCoverLetterHeader ? await getPdfArtifact({ identity, data: resumeData }) : null;
 				const blob = artifact
 					? artifact.blob
 					: await createResumePdfBlob(resumeData, undefined, renderOptions, {
 							onPageMap: (map) => {
-								pageMap = map;
+								result.pageMap = map;
 							},
 							onLostCharacters: (characters) => {
-								lost = characters;
+								result.lost = characters;
 							},
 						});
-				if (artifact) {
-					pageMap = artifact.pageMap;
-					lost = artifact.lostCharacters;
-				}
 
 				if (!stale()) {
 					const nextPdf = createPreviewPdf(
 						blob,
 						pdfIdRef.current++,
 						resumeData.metadata.template,
-						pageMap,
+						artifact?.pageMap ?? result.pageMap,
 						resumeData,
 						highlightEdits ? changedPreviewTargets(publishedData.current, resumeData) : [],
 						renderKey,
@@ -211,7 +206,7 @@ export function ResumePreviewClient({
 
 					hasPreviewRef.current = true;
 					setFailure(null);
-					setLostCharacters(lost);
+					setLostCharacters(artifact ? artifact.lostCharacters : result.lost);
 					setPreviewLayers((current) => queuePreviewLayer(current, nextPdf));
 				}
 			} catch (error) {
@@ -236,7 +231,7 @@ export function ResumePreviewClient({
 		}, delay);
 
 		return () => {
-			cancelled = true;
+			controller.abort();
 			window.clearTimeout(timeoutId);
 		};
 	}, [paused, resumeData, includeCoverLetterHeader, attempt, highlightEdits, identity]);

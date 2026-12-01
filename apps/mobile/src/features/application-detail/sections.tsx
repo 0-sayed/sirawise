@@ -553,9 +553,9 @@ export function Notes({ application }: SectionProps) {
 	const unsent = useRef<string | null>(null);
 
 	useEffect(() => {
-		let live = true;
+		const controller = new AbortController();
 		void notesKey(id).then((resolved) => {
-			if (!live) return;
+			if (controller.signal.aborted) return;
 			const kept = notesQueue.kept(resolved);
 			if (kept !== null && unsent.current === null) {
 				unsent.current = kept;
@@ -564,7 +564,7 @@ export function Notes({ application }: SectionProps) {
 			setKey(resolved);
 		});
 		return () => {
-			live = false;
+			controller.abort();
 		};
 	}, [id]);
 

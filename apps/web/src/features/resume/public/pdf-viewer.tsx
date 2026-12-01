@@ -90,7 +90,7 @@ export function PdfViewer({
 	);
 
 	useEffect(() => {
-		let isCancelled = false;
+		const controller = new AbortController();
 
 		fileRef.current = null;
 		dispatch({ type: "resetForData" });
@@ -106,20 +106,20 @@ export function PdfViewer({
 
 		void createPdf()
 			.then((blob) => {
-				if (isCancelled) return;
+				if (controller.signal.aborted) return;
 
 				fileRef.current = blob;
 				dispatch({ type: "fileLoaded" });
 			})
 			.catch((error: unknown) => {
-				if (!isCancelled) {
+				if (!controller.signal.aborted) {
 					console.error("Failed to generate public resume PDF", error);
 					dispatch({ type: "error" });
 				}
 			});
 
 		return () => {
-			isCancelled = true;
+			controller.abort();
 		};
 	}, [data, givenFile, publicResume, includeCoverLetterHeader]);
 
@@ -133,13 +133,8 @@ export function PdfViewer({
 
 		if (!file || !root || !container || !viewer) return;
 
-		let isCancelled = false;
-		let animationFrameId = 0;
-		let resizeObserver: ResizeObserver | undefined;
 		const abortController = new AbortController();
-		let loadingTask: PDFDocumentLoadingTask | undefined;
-		let pdfDocument: PDFDocumentProxy | undefined;
-		let pdfViewer: PDFViewer | undefined;
+		const runtime: { frame: number; task?: PDFDocumentLoadingTask; viewer?: PDFViewer } = { frame: 0 };
 
 		const eventBus = new EventBus();
 		const linkService = new PDFLinkService({
@@ -149,15 +144,15 @@ export function PdfViewer({
 		});
 
 		const syncViewerHeight = () => {
-			if (isCancelled) return;
+			if (abortController.signal.aborted) return;
 
-			window.cancelAnimationFrame(animationFrameId);
-			animationFrameId = window.requestAnimationFrame(() => {
-				if (isCancelled) return;
+			window.cancelAnimationFrame(runtime.frame);
+			runtime.frame = window.requestAnimationFrame(() => {
+				if (abortController.signal.aborted) return;
 
 				const nextHeight = Math.ceil(viewer.scrollHeight);
 				dispatch({ type: "height", height: nextHeight });
-				pdfViewer?.update();
+				runtime.viewer?.update();
 			});
 		};
 
@@ -168,8 +163,8 @@ export function PdfViewer({
 		};
 
 		const setInitialScale = () => {
-			if (!isCancelled && pdfViewer) {
-				pdfViewer.currentScaleValue = "page-width";
+			if (!abortController.signal.aborted && runtime.viewer) {
+				runtime.viewer.currentScaleValue = "page-width";
 				syncViewerHeight();
 			}
 		};
@@ -179,25 +174,24 @@ export function PdfViewer({
 		eventBus.on("pagerendered", reveal);
 		viewer.replaceChildren();
 		dispatch({ type: "viewerLoading" });
-		resizeObserver = new ResizeObserver(syncViewerHeight);
+		const resizeObserver = new ResizeObserver(syncViewerHeight);
 		resizeObserver.observe(viewer);
 
 		const loadDocument = async () => {
-			if (isCancelled) return;
+			if (abortController.signal.aborted) return;
 			const arrayBuffer = await file.arrayBuffer();
 
-			if (!isCancelled) {
-				loadingTask = getDocument({
+			if (!abortController.signal.aborted) {
+				runtime.task = getDocument({
 					data: new Uint8Array(arrayBuffer),
 					docBaseUrl: window.location.href,
 				});
 
-				const nextDocument = await loadingTask.promise;
+				const nextDocument = await runtime.task.promise;
 
-				if (isCancelled) {
-					void loadingTask.destroy();
+				if (abortController.signal.aborted) {
+					void runtime.task.destroy();
 				} else {
-					pdfDocument = nextDocument;
 					const pdfViewerOptions = {
 						annotationMode: AnnotationMode.ENABLE_FORMS,
 						container,
@@ -208,33 +202,32 @@ export function PdfViewer({
 						viewer,
 					} satisfies PdfViewerOptions;
 
-					pdfViewer = new PDFViewer(pdfViewerOptions);
+					runtime.viewer = new PDFViewer(pdfViewerOptions);
 
-					linkService.setViewer(pdfViewer);
-					pdfViewer.setDocument(pdfDocument);
-					linkService.setDocument(pdfDocument);
+					linkService.setViewer(runtime.viewer);
+					runtime.viewer.setDocument(nextDocument);
+					linkService.setDocument(nextDocument);
 					syncViewerHeight();
 				}
 			}
 		};
 
 		void loadDocument().catch((error: unknown) => {
-			if (!isCancelled) {
+			if (!abortController.signal.aborted) {
 				console.error("Failed to render public resume PDF with PDF.js", error);
 				dispatch({ type: "error" });
 			}
 		});
 
 		return () => {
-			isCancelled = true;
 			eventBus.off("pagesinit", setInitialScale);
 			eventBus.off("pagesloaded", syncViewerHeight);
 			eventBus.off("pagerendered", reveal);
 			abortController.abort();
-			window.cancelAnimationFrame(animationFrameId);
-			resizeObserver?.disconnect();
-			if (pdfViewer) clearPdfViewerDocument(pdfViewer);
-			void loadingTask?.destroy();
+			window.cancelAnimationFrame(runtime.frame);
+			resizeObserver.disconnect();
+			if (runtime.viewer) clearPdfViewerDocument(runtime.viewer);
+			void runtime.task?.destroy();
 			viewer.replaceChildren();
 		};
 	}, [fileVersion]);

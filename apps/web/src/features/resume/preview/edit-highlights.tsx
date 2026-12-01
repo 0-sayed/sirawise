@@ -36,14 +36,14 @@ export function EditHighlights({ pageIndex, pageMap, targets, feedback }: EditHi
 	useEffect(() => {
 		if (!feedback || !hasTarget) return;
 		const delay = reduced ? 0 : Math.max(0, D3 * 1000 - (Date.now() - feedback.startedAt));
-		let clear: number | undefined;
+		const timers: { clear?: number } = {};
 		const show = window.setTimeout(() => {
 			setVisible(true);
-			clear = window.setTimeout(() => setVisible(false), REVIEW_HIGHLIGHT_MS);
+			timers.clear = window.setTimeout(() => setVisible(false), REVIEW_HIGHLIGHT_MS);
 		}, delay);
 		return () => {
 			window.clearTimeout(show);
-			window.clearTimeout(clear);
+			window.clearTimeout(timers.clear);
 		};
 	}, [feedback, hasTarget, reduced]);
 	const firstPage = nodes?.[0]?.page;

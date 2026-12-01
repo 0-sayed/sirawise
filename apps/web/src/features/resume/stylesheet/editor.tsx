@@ -439,7 +439,7 @@ function StylesheetEditorShell({ readOnly = false }: StylesheetEditorShellProps)
 
 	useEffect(() => {
 		if (!compiler || !data) return;
-		let cancelled = false;
+		const controller = new AbortController();
 		const editGeneration = ++compileGenerationRef.current;
 		const timer = window.setTimeout(() => {
 			void compiler
@@ -458,7 +458,7 @@ function StylesheetEditorShell({ readOnly = false }: StylesheetEditorShellProps)
 					pages: pageDimensions(data),
 				})
 				.then((result) => {
-					if (cancelled || result.editGeneration !== compileGenerationRef.current) return;
+					if (controller.signal.aborted || result.editGeneration !== compileGenerationRef.current) return;
 					setCompiled({
 						source,
 						tokens: result.colorTokens ?? [],
@@ -470,7 +470,7 @@ function StylesheetEditorShell({ readOnly = false }: StylesheetEditorShellProps)
 		}, 180);
 
 		return () => {
-			cancelled = true;
+			controller.abort();
 			window.clearTimeout(timer);
 		};
 	}, [compiler, data, metadata, source]);

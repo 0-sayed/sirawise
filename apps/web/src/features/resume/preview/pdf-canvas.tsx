@@ -57,21 +57,21 @@ export function PdfCanvasDocument({ children, file, onLoadSuccess }: PdfCanvasDo
 	}, [onLoadSuccess]);
 
 	useEffect(() => {
-		let isCancelled = false;
-		let loadingTask: PDFDocumentLoadingTask | undefined;
+		const controller = new AbortController();
+		const task: { loadingTask: PDFDocumentLoadingTask | undefined } = { loadingTask: undefined };
 
 		const loadDocument = async () => {
 			setDocument(null);
-			if (isCancelled) return;
+			if (controller.signal.aborted) return;
 
 			const arrayBuffer = await file.arrayBuffer();
 
-			if (!isCancelled) {
-				loadingTask = getDocument({ data: new Uint8Array(arrayBuffer) });
-				const pdfDocument = await loadingTask.promise;
+			if (!controller.signal.aborted) {
+				task.loadingTask = getDocument({ data: new Uint8Array(arrayBuffer) });
+				const pdfDocument = await task.loadingTask.promise;
 
-				if (isCancelled) {
-					void loadingTask.destroy();
+				if (controller.signal.aborted) {
+					void task.loadingTask.destroy();
 				} else {
 					setDocument(pdfDocument);
 					onLoadSuccessRef.current(pdfDocument);
@@ -80,14 +80,14 @@ export function PdfCanvasDocument({ children, file, onLoadSuccess }: PdfCanvasDo
 		};
 
 		void loadDocument().catch((error: unknown) => {
-			if (isCancelled) return;
+			if (controller.signal.aborted) return;
 
 			console.error("Failed to load PDF document", error);
 		});
 
 		return () => {
-			isCancelled = true;
-			void loadingTask?.destroy();
+			controller.abort();
+			void task.loadingTask?.destroy();
 		};
 	}, [file]);
 
@@ -142,11 +142,11 @@ export function PdfCanvasPage({
 
 	useEffect(() => {
 		if (!nearViewport) return;
-		let isCancelled = false;
-		let renderTask: RenderTask | undefined;
+		const controller = new AbortController();
+		const task: { renderTask: RenderTask | undefined } = { renderTask: undefined };
 
 		const drawPage = async (page: PDFPageProxy, canvas: HTMLCanvasElement) => {
-			if (isCancelled) {
+			if (controller.signal.aborted) {
 				page.cleanup();
 				return;
 			}
@@ -175,7 +175,7 @@ export function PdfCanvasPage({
 			// Include integer backing/CSS rounding in the transform so the full page fits without clipping.
 			const transform = [buffer.width / viewport.width, 0, 0, buffer.height / viewport.height, 0, 0];
 
-			renderTask = page.render({
+			task.renderTask = page.render({
 				canvas: buffer,
 				canvasContext: bufferContext,
 				viewport,
@@ -184,10 +184,10 @@ export function PdfCanvasPage({
 				background: "white",
 			});
 
-			await renderTask.promise;
-			renderTask = undefined;
+			await task.renderTask.promise;
+			task.renderTask = undefined;
 
-			if (isCancelled) return;
+			if (controller.signal.aborted) return;
 
 			canvas.width = buffer.width;
 			canvas.height = buffer.height;
@@ -219,9 +219,9 @@ export function PdfCanvasPage({
 		);
 
 		return () => {
-			isCancelled = true;
+			controller.abort();
 			window.clearTimeout(timeoutId);
-			renderTask?.cancel();
+			task.renderTask?.cancel();
 		};
 	}, [document, pageNumber, pageScale, devicePixelRatio, nearViewport]);
 

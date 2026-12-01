@@ -158,12 +158,14 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 				setError({ message: t`Choose a readable PDF or Word (.docx) file.` });
 				return;
 			}
-			let partial = false;
-			let pages: { page: number; text: string }[] = [];
-			let flaggedPages: number[] = [];
-			let pageCount: number | undefined;
-			let docxSourceText: string | undefined;
-			let detected: "ar-SA" | "en-US" | null = null;
+			const sourceDetails: {
+				partial: boolean;
+				pages: { page: number; text: string }[];
+				flaggedPages: number[];
+				pageCount?: number;
+				docxSourceText?: string;
+				detected: "ar-SA" | "en-US" | null;
+			} = { partial: false, pages: [], flaggedPages: [], detected: null };
 			const issues: ImportReviewIssue[] = [];
 			const data = await readResumeFile(file, kind, {
 				aiAvailable: false,
@@ -171,21 +173,23 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 				onUncertain: (issue) => issues.push(issue),
 				signal: controller.signal,
 				onDocxSource: (source) => {
-					docxSourceText = source.sourceText;
-					partial = source.partial;
-					pages = [{ page: 1, text: source.parseText }];
-					detected = source.locale;
+					sourceDetails.docxSourceText = source.sourceText;
+					sourceDetails.partial = source.partial;
+					sourceDetails.pages = [{ page: 1, text: source.parseText }];
+					sourceDetails.detected = source.locale;
 				},
 				onCoverage: (coverage) => {
-					partial = coverage.partial;
-					pages = coverage.pages;
-					flaggedPages = coverage.flaggedPages;
-					pageCount = coverage.pageCount;
+					sourceDetails.partial = coverage.partial;
+					sourceDetails.pages = coverage.pages;
+					sourceDetails.flaggedPages = coverage.flaggedPages;
+					sourceDetails.pageCount = coverage.pageCount;
 				},
 			});
 			controller.signal.throwIfAborted();
+			const { partial, pages, flaggedPages, pageCount, docxSourceText } = sourceDetails;
 			if (isImprove || !languageChosenManually.current) {
-				if (kind === "pdf") detected = detectCvLanguage(pages.map((page) => page.text).join("\n"));
+				const detected =
+					kind === "pdf" ? detectCvLanguage(pages.map((page) => page.text).join("\n")) : sourceDetails.detected;
 				if (detected) {
 					setLocale(detected);
 					setLanguageDetected(true);

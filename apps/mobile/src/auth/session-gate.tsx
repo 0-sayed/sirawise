@@ -48,11 +48,11 @@ export function SessionGate() {
 	});
 
 	useEffect(() => {
-		let last = getSession().status;
+		const observed = { status: getSession().status };
 		return subscribeSession(() => {
 			const { status: next, server } = getSession();
-			const leaving = next === "signed-out" && (last === "signed-in" || last === "expired");
-			last = next;
+			const leaving = next === "signed-out" && (observed.status === "signed-in" || observed.status === "expired");
+			observed.status = next;
 			if (!leaving) return;
 			if (!where.current.inAuth) router.replace(routes.signIn());
 			showToast({ message: t`Signed out of ${hostOf(server)}. Your documents are still there.` });

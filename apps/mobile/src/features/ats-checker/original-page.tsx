@@ -22,26 +22,26 @@ export function OriginalPage({ uri }: OriginalPageProps) {
 
 	useEffect(() => {
 		if (width <= 0) return;
-		let id: string | undefined;
-		let active = true;
+		const controller = new AbortController();
+		const opened: { id?: string } = {};
 		void (async () => {
 			try {
 				const document = await pdfPages.open(new Uint8Array(await new File(uri).arrayBuffer()));
-				if (!active) return void pdfPages.close(document.id).catch(() => {});
-				id = document.id;
+				if (controller.signal.aborted) return void pdfPages.close(document.id).catch(() => {});
+				opened.id = document.id;
 				const first = document.pages[0];
 				if (!first) return;
 				const scale = Math.min(6, (width * PixelRatio.get()) / first.width);
 				const indices = document.pages.slice(0, MAX_PAGES).map((_, index) => index);
 				const images = await pdfPages.rasterize(document.id, indices, scale);
-				if (active) setPages(images);
+				if (!controller.signal.aborted) setPages(images);
 			} catch {
-				if (active) setFailed(true);
+				if (!controller.signal.aborted) setFailed(true);
 			}
 		})();
 		return () => {
-			active = false;
-			if (id) void pdfPages.close(id).catch(() => {});
+			controller.abort();
+			if (opened.id) void pdfPages.close(opened.id).catch(() => {});
 		};
 	}, [uri, width]);
 

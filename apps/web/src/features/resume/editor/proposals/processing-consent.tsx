@@ -152,12 +152,12 @@ export function useTranslationRetryConsent(
 		if (!open || !autoSubmit.current) return;
 		if (processing.failed || (notice && !notice.alreadyGranted)) autoSubmit.current = false;
 		if (!notice?.alreadyGranted) return;
-		let active = true;
+		const controller = new AbortController();
 		void Promise.resolve().then(() => {
-			if (active) void submitAutomatically(notice);
+			if (!controller.signal.aborted) void submitAutomatically(notice);
 		});
 		return () => {
-			active = false;
+			controller.abort();
 		};
 	}, [open, notice, processing.failed]);
 	return {

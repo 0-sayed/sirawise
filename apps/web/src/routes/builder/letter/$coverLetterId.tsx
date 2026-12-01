@@ -59,14 +59,14 @@ function RouteComponent() {
 	useBlocker({
 		shouldBlockFn: async ({ next }) => {
 			if ("coverLetterId" in next.params && next.params.coverLetterId === coverLetterId) return false;
-			let timeout: ReturnType<typeof setTimeout> | undefined;
+			const timer: { id?: ReturnType<typeof setTimeout> } = {};
 			const saved = await Promise.race([
 				useLetterEditorStore.getState().flush(),
 				new Promise<boolean>((resolve) => {
-					timeout = setTimeout(() => resolve(false), 10_000);
+					timer.id = setTimeout(() => resolve(false), 10_000);
 				}),
 			]);
-			clearTimeout(timeout);
+			clearTimeout(timer.id);
 			if (!saved)
 				toast.add({ type: "error", description: t`Couldn't save your changes. Try again before continuing.` });
 			return !saved;

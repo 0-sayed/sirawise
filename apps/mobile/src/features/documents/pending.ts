@@ -13,13 +13,18 @@ export function usePendingDocuments() {
 	const [snapshot, setSnapshot] = useState<PendingSnapshot | null>(null);
 	useEffect(() => {
 		if (!scope) return;
-		let active = true;
-		let request = 0;
+		const controller = new AbortController();
+		const requests = { latest: 0 };
 		const refresh = () => {
-			const current = ++request;
+			const current = ++requests.latest;
 			void listPendingDrafts()
 				.then((documents) => {
-					if (active && current === request && getAccountScope() === scope && getSession() === session)
+					if (
+						!controller.signal.aborted &&
+						current === requests.latest &&
+						getAccountScope() === scope &&
+						getSession() === session
+					)
 						setSnapshot({ session, scope, documents });
 				})
 				.catch(() => {});
@@ -27,7 +32,7 @@ export function usePendingDocuments() {
 		const stop = subscribePendingDrafts(refresh);
 		refresh();
 		return () => {
-			active = false;
+			controller.abort();
 			stop();
 		};
 	}, [scope, session]);
