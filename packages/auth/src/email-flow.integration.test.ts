@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { betterAuth } from "better-auth";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
+import { SignJWT } from "jose";
 import { Pool } from "pg";
 import { withDatabasePool } from "@reactive-resume/db/client";
 import { env } from "@reactive-resume/env/server";
@@ -56,6 +57,87 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("verified email acc
 			),
 		);
 
+	it.each([
+		["signup", true, true],
+		["signup", false, false],
+		["signup", undefined, false],
+		["link", true, true],
+		["link", false, false],
+		["link", undefined, false],
+		["unverified-local", true, false],
+		["return", true, true],
+		["return", false, false],
+		["return", undefined, false],
+	] as const)("validates the raw Google claim for %s (%s)", async (flow, claim, allowed) => {
+		const suffix = `${flow}-${claim}`;
+		const email = `google-${suffix}@example.test`;
+		const subject = `test-google-${suffix}`;
+		const google = auth.options.socialProviders.google;
+		if (typeof google === "function") throw new Error("Expected a static Google provider");
+		const instance = betterAuth({
+			...auth.options,
+			socialProviders: {
+				google: { ...google, enabled: true, clientId: "synthetic-google", clientSecret: "synthetic-google-secret" },
+			},
+		});
+		const provider = (await instance.$context).socialProviders.find(({ id }) => id === "google");
+		if (!provider) throw new Error("Missing Google provider");
+		const token = await new SignJWT({ sub: subject, email, name: "Synthetic Google User", email_verified: claim })
+			.setProtectedHeader({ alg: "HS256" })
+			.sign(new TextEncoder().encode("synthetic-signing-key"));
+		// Replace Google's code exchange only. The app mapper, callback, and database are real.
+		vi.spyOn(provider, "validateAuthorizationCode").mockResolvedValue({ accessToken: "synthetic", idToken: token });
+		if (flow !== "signup") {
+			const signup = await request("sign-up/email", {
+				name: "Local",
+				email,
+				username: `local-${suffix}`,
+				password: fixturePassword,
+			});
+			expect(signup.status).toBe(200);
+			if (flow !== "unverified-local")
+				await pool.query('UPDATE "user" SET email_verified = true WHERE email = $1', [email]);
+			if (flow === "return")
+				await pool.query(
+					`INSERT INTO account (id, account_id, provider_id, user_id, created_at, updated_at)
+					 SELECT $1, $1, 'google', id, now(), now() FROM "user" WHERE email = $2`,
+					[subject, email],
+				);
+		}
+		const call = (path: string, body?: object, cookie = "") =>
+			withDatabasePool(pool, () =>
+				instance.handler(
+					new Request(`${env.APP_URL}/api/auth/${path}`, {
+						method: body ? "POST" : "GET",
+						headers: { origin: env.APP_URL, "content-type": "application/json", cookie },
+						...(body ? { body: JSON.stringify(body) } : {}),
+					}),
+				),
+			);
+		const start = await call("sign-in/social", {
+			provider: "google",
+			callbackURL: "/dashboard",
+			disableRedirect: true,
+		});
+		expect(start.status, await start.clone().text()).toBe(200);
+		const state = new URL((await start.json()).url).searchParams.get("state");
+		const callback = await call(`callback/google?code=synthetic&state=${state}`, undefined, cookieOf(start));
+		expect(callback.status).toBe(302);
+		const destination = new URL(callback.headers.get("location") ?? "", env.APP_URL);
+		expect(destination.pathname).toBe(allowed ? "/dashboard" : "/auth/error");
+		if (!allowed && flow !== "unverified-local")
+			expect(destination.searchParams.get("error")).toBe("google_email_not_verified");
+		const session = await (await call("get-session", undefined, cookieOf(callback))).json();
+		if (allowed) expect(session.user).toMatchObject({ email, emailVerified: true });
+		else expect(session).toBeNull();
+		const accounts = await pool.query("SELECT 1 FROM account WHERE provider_id = 'google' AND account_id = $1", [
+			subject,
+		]);
+		expect(accounts.rowCount).toBe(allowed || flow === "return" ? 1 : 0);
+		if (!allowed && flow === "signup")
+			expect((await pool.query('SELECT 1 FROM "user" WHERE email = $1', [email])).rowCount).toBe(0);
+	});
+
 	it("keeps legacy admin columns private and ignores attempts to change them", async () => {
 		const email = "privacy@example.test";
 		await request("sign-up/email", { name: "Private", email, username: "privacy", password: fixturePassword });
@@ -83,7 +165,6 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("verified email acc
 		const signup = await request("sign-up/email", {
 			name: "Synthetic Account",
 			email: "alice@example.test",
-			username: "alice",
 			password: fixturePassword,
 			uiLocale: "ar-SA",
 		});
@@ -103,6 +184,58 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("verified email acc
 		expect(login.status, await login.clone().text()).toBe(200);
 		expect(await (await request("get-session", undefined, cookieOf(login))).json()).toMatchObject({
 			user: { emailVerified: true, uiLocale: "ar-SA" },
+		});
+	});
+
+	it("assigns distinct normalized usernames to concurrent email-only signups", async () => {
+		const prefixes = ["A", "A", "a+_.-b", "a".repeat(64)];
+		const emails = prefixes.map((prefix, index) => `${prefix}@generated${index}.example.test`);
+		const responses = await Promise.all(
+			emails.map((email) => request("sign-up/email", { name: "CV user", email, password: fixturePassword })),
+		);
+		for (const response of responses) expect(response.status, await response.clone().text()).toBe(200);
+		const users = await Promise.all(responses.map(async (response) => (await response.json()).user));
+		expect(new Set(users.map((user) => user.username)).size).toBe(emails.length);
+		expect(users.map((user) => user.username)).toEqual([
+			expect.stringMatching(/^a-[a-f0-9]{24}$/),
+			expect.stringMatching(/^a-[a-f0-9]{24}$/),
+			expect.stringMatching(/^a_\.-b-[a-f0-9]{24}$/),
+			expect.stringMatching(/^a{39}-[a-f0-9]{24}$/),
+		]);
+		for (const user of users) expect(user.displayUsername).toBe(user.username);
+	});
+
+	it("keeps email-only duplicate responses generic and sends no duplicate signup mail", async () => {
+		mail.send.mockClear();
+		const body = { name: "CV user", email: "duplicate@example.test", password: fixturePassword, uiLocale: "en-US" };
+		const first = await request("sign-up/email", body);
+		const again = await request("sign-up/email", body);
+		expect(first.status, await first.clone().text()).toBe(200);
+		expect(again.status).toBe(200);
+		for (const response of [first, again]) {
+			const user = expect.objectContaining({
+				name: body.name,
+				email: body.email,
+				emailVerified: false,
+				uiLocale: "en-US",
+				username: expect.stringMatching(/^duplicate-[a-f0-9]{24}$/),
+				displayUsername: expect.stringMatching(/^duplicate-[a-f0-9]{24}$/),
+			});
+			expect(await response.json()).toEqual({ token: null, user });
+			expect(await (await request("get-session", undefined, cookieOf(response))).json()).toBeNull();
+		}
+		expect(mail.send).toHaveBeenCalledTimes(1);
+	});
+
+	it("retains and validates explicit usernames from existing clients", async () => {
+		const body = { name: "Legacy", email: "legacy-signup@example.test", password: fixturePassword };
+		const invalid = await request("sign-up/email", { ...body, username: "!" });
+		expect(invalid.status).toBe(400);
+		const explicit = await request("sign-up/email", { ...body, username: "Legacy-Client" });
+		expect(explicit.status).toBe(200);
+		expect((await explicit.json()).user).toMatchObject({
+			username: "legacy-client",
+			displayUsername: "legacy-client",
 		});
 	});
 	it("keeps legacy administration columns private and rejects client changes to them", async () => {

@@ -1,3 +1,4 @@
+import type { CvIntent } from "./cv-intent";
 import type { ImportKind } from "@/features/resume/import/read-file";
 import type { CSSProperties, Dispatch, SetStateAction } from "react";
 import { t } from "@lingui/core/macro";
@@ -6,6 +7,7 @@ import { Trans } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
+import { DocxImportError } from "@reactive-resume/import/docx-zip";
 import { ActionChoice } from "@reactive-resume/ui/components/action-choice";
 import { Alert, AlertDescription } from "@reactive-resume/ui/components/alert";
 import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
@@ -28,7 +30,16 @@ import { useDialogStore } from "@/dialogs/store";
 import { ApplicationPicker, applicationCompany } from "@/features/applications/components/application-picker";
 import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { usePersonalToolAvailable } from "@/features/personal-tools/availability";
-import { detectImportKind, ImportError, readResumeFile, summarizeImport } from "@/features/resume/import/read-file";
+import { ImportFileRow } from "@/features/resume/import/file-row";
+import {
+	detectImportKind,
+	ImportError,
+	type ImportNotice,
+	nativeImportAccept,
+	readResumeFile,
+	summarizeImport,
+	wordImportError,
+} from "@/features/resume/import/read-file";
 import { AiProviderLoadState } from "@/features/settings/integrations/ai-provider-load-state";
 import { useHasUsableAiProvider } from "@/features/settings/integrations/hooks/use-has-usable-ai-provider";
 import { AllowanceLimitNotice, getAllowanceReason } from "@/features/usage/allowance-limit";
@@ -38,6 +49,7 @@ import { ENTER_CLASS, POP_CLASS } from "@/libs/motion";
 import { client, orpc } from "@/libs/orpc/client";
 
 export type NewDocumentDialogData = {
+	intent?: CvIntent;
 	/** Open on a step other than the three choices. */
 	step?: "copy";
 	/** Copy for a job: the resume to start from. */
@@ -52,15 +64,12 @@ type Step =
 	| { name: "choose" }
 	| { name: "importing"; file: File; stage: number; notes: string[] }
 	| { name: "imported"; file: File; resumeId: string; sections: number; entries: number; flagged: number }
-	| { name: "failed"; file: File; message: string; error: unknown }
+	| { name: "failed"; file: File; notice: ImportNotice; error: unknown }
 	| { name: "copy" };
 
 type OpenResumeOptions = { importedFrom?: string };
 
-const ACCEPT = ".pdf,.docx,.json,.zip,application/pdf,application/json,application/zip";
-
-const formatSize = (bytes: number) =>
-	bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+const ACCEPT = `${nativeImportAccept},.json,.zip,application/json,application/zip`;
 
 function requireImportKind(kind: ImportKind | null): ImportKind {
 	if (!kind) {
@@ -75,12 +84,11 @@ function requireImportKind(kind: ImportKind | null): ImportKind {
 function useResumeImport(
 	setStep: Dispatch<SetStateAction<Step>>,
 	openLetter: (coverLetterId: string) => void,
+	reviewDocument: (file: File) => void,
 	applicationId?: string,
 ) {
 	const queryClient = useQueryClient();
 	const markNew = useNewDocumentsStore((state) => state.markNew);
-	const providerState = useHasUsableAiProvider();
-	const { hasUsableProvider } = providerState;
 	const run = useRef(0);
 	const refreshDocuments = () => queryClient.invalidateQueries({ queryKey: orpc.documents.key() });
 
@@ -100,6 +108,11 @@ function useResumeImport(
 		setStep({ name: "importing", file, stage: 0, notes: [] });
 		try {
 			const kind = requireImportKind(await detectImportKind(file));
+			if (!current()) return;
+			if (kind === "pdf" || kind === "docx") {
+				reviewDocument(file);
+				return;
+			}
 
 			if (kind === "cover-letter-json") {
 				const letter = await client.coverLetters.import({ document: JSON.parse(await file.text()) });
@@ -111,21 +124,8 @@ function useResumeImport(
 				return;
 			}
 
-			let aiAvailable = hasUsableProvider;
-			if ((kind === "docx" || kind === "pdf") && providerState.isUnavailable) {
-				try {
-					const providers = await queryClient.fetchQuery({ ...orpc.aiProviders.list.queryOptions(), staleTime: 0 });
-					aiAvailable = providers.some((provider) => provider.enabled && provider.testStatus === "success");
-				} catch {
-					// PDFs have a browser-only reader; a connection outage must not block that local path.
-					if (kind !== "pdf")
-						throw new ImportError(t`Couldn't load AI connections. Try again before importing this file.`);
-					aiAvailable = false;
-				}
-			}
-			if (!current()) return;
 			const resume = await readResumeFile(file, kind, {
-				aiAvailable,
+				aiAvailable: false,
 				onRead: (note) => advance(1, note),
 			});
 			if (!current()) return;
@@ -143,17 +143,21 @@ function useResumeImport(
 			setStep({ name: "imported", file, resumeId, ...summary });
 		} catch (error) {
 			if (!current()) return;
-			const message =
-				error instanceof ImportError
-					? error.message
-					: getOrpcErrorMessage(error, {
-							byCode: {
-								BAD_REQUEST: t`The file couldn't be read as a resume.`,
-								BAD_GATEWAY: t`Couldn't reach the AI provider. Try again in a moment.`,
-							},
-							fallback: t`Something went wrong while importing. Try again, or start blank.`,
-						});
-			setStep({ name: "failed", file, message, error });
+			const notice =
+				error instanceof DocxImportError
+					? wordImportError(error.code)
+					: error instanceof ImportError
+						? error
+						: {
+								message: getOrpcErrorMessage(error, {
+									byCode: {
+										BAD_REQUEST: t`The file couldn't be read as a resume.`,
+										BAD_GATEWAY: t`Couldn't reach the AI provider. Try again in a moment.`,
+									},
+									fallback: t`Something went wrong while importing. Try again, or start blank.`,
+								}),
+							};
+			setStep({ name: "failed", file, notice, error });
 		}
 	};
 
@@ -169,7 +173,15 @@ function useResumeImport(
  * New: import a file, copy a resume for a job, or start blank; no name, slug or tags are asked for first.
  * Importing shows three labelled steps rather than a spinner, so a slow parse still looks like progress.
  */
-function LegacyNewDocumentDialog({ data, onStart }: { data?: NewDocumentDialogData | undefined; onStart: () => void }) {
+function LegacyNewDocumentDialog({
+	data,
+	onStart,
+	reviewDocument,
+}: {
+	data?: NewDocumentDialogData | undefined;
+	onStart: () => void;
+	reviewDocument: (file: File) => void;
+}) {
 	const lettersEnabled = usePersonalToolAvailable("coverLetters");
 	const navigate = useNavigate();
 	const markNew = useNewDocumentsStore((state) => state.markNew);
@@ -192,7 +204,12 @@ function LegacyNewDocumentDialog({ data, onStart }: { data?: NewDocumentDialogDa
 		void navigate({ to: "/builder/letter/$coverLetterId", params: { coverLetterId } });
 	};
 
-	const { importFile, cancel, refreshDocuments } = useResumeImport(setStep, openLetter, data?.applicationId);
+	const { importFile, cancel, refreshDocuments } = useResumeImport(
+		setStep,
+		openLetter,
+		reviewDocument,
+		data?.applicationId,
+	);
 
 	// A file dropped on the page starts importing as soon as the dialog opens.
 	const dropped = useRef(data?.file);
@@ -349,7 +366,7 @@ function ImportStep({ step, creating, onCancel, onStartBlank, onChooseFile, onCl
 			<DialogHeader>
 				<DialogTitle className="type-title-s">
 					{step.name === "failed" ? (
-						<Trans>Couldn't import</Trans>
+						(step.notice.title ?? <Trans>Couldn't import</Trans>)
 					) : step.name === "imported" ? (
 						<Trans>Imported</Trans>
 					) : (
@@ -357,18 +374,16 @@ function ImportStep({ step, creating, onCancel, onStartBlank, onChooseFile, onCl
 					)}
 				</DialogTitle>
 			</DialogHeader>
-			<div className="flex items-center gap-3 rounded-lg border border-line p-3">
-				<Icon name={step.file.name.toLowerCase().endsWith(".pdf") ? "file-pdf" : "file-text"} className="text-ink-2" />
-				<span className="grid min-w-0 flex-1">
-					<span className="truncate type-body font-medium">{step.file.name}</span>
-					<span className="type-metadata text-ink-3">{formatSize(step.file.size)}</span>
-				</span>
-				{step.name === "importing" && (
-					<Button variant="ghost" size="sm" onClick={onCancel}>
-						<Trans>Cancel</Trans>
-					</Button>
-				)}
-			</div>
+			<ImportFileRow
+				file={step.file}
+				actions={
+					step.name === "importing" && (
+						<Button variant="ghost" size="sm" onClick={onCancel}>
+							<Trans>Cancel</Trans>
+						</Button>
+					)
+				}
+			/>
 
 			{/* One ImportProgress for importing and imported, so its checks don't replay when the import finishes. */}
 			{step.name !== "failed" && (
@@ -389,7 +404,7 @@ function ImportStep({ step, creating, onCancel, onStartBlank, onChooseFile, onCl
 						className={cn(ENTER_CLASS, "flex gap-2.5 rounded-lg bg-danger-soft p-3 type-body text-danger-text")}
 					>
 						<Icon name="warning-circle" size={20} />
-						<span>{step.message}</span>
+						<span>{step.notice.message}</span>
 					</div>
 					<div className={cn(ENTER_CLASS, "flex flex-wrap justify-end gap-2")}>
 						<Button variant="secondary" onClick={onStartBlank} disabled={creating}>
@@ -811,16 +826,22 @@ function CopyForApplication({ initialSourceId, initialJobId, onBack, onCreated }
 
 export function NewDocumentDialog({ data }: { data?: NewDocumentDialogData | undefined }) {
 	const [start, setStart] = useState(false);
+	const [documentFile, setDocumentFile] = useState<File>();
 	return data?.step === "copy" && !start ? (
 		<LegacyNewDocumentDialog
 			onStart={() => setStart(true)}
+			reviewDocument={(file) => {
+				setDocumentFile(file);
+				setStart(true);
+			}}
 			data={{
 				step: "copy",
+				...(data.file ? { file: data.file } : {}),
 				...(data.sourceResumeId ? { sourceResumeId: data.sourceResumeId } : {}),
 				...(data.applicationId ? { applicationId: data.applicationId } : {}),
 			}}
 		/>
 	) : (
-		<StartCvDialog data={data} />
+		<StartCvDialog data={documentFile ? { ...data, file: documentFile } : data} />
 	);
 }

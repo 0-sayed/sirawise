@@ -1,10 +1,14 @@
 import { beforeAll, describe, expect, it } from "vite-plus/test";
+import { vi } from "vite-plus/test";
 import { sql } from "drizzle-orm";
+import { z } from "zod";
 import { withOwnerDatabase } from "@reactive-resume/db/owner-scope";
 import { splitReviewClaims } from "@reactive-resume/schema/resume/ai-review";
 import { experienceItemSchema } from "@reactive-resume/schema/resume/data";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
-import { discoverAiOwners } from "./operations";
+import { executeApprovedStep } from "./adapter";
+import { assertSourceRevisions, discoverAiOwners } from "./operations";
+import { buildModelPayload, type PromptPrivacy } from "./payload";
 import { reviewHandlers } from "./review-handlers";
 import {
 	createImportReviewSource,
@@ -12,7 +16,9 @@ import {
 	prepareResumeReview,
 	removeExpiredReviewSources,
 } from "./review-sources";
+import { withAiRuntime } from "./route-policy";
 import { aiTestDatabase } from "./testing/database";
+import { syntheticRoute, syntheticRuntime } from "./testing/runtime";
 
 describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("private review sources", () => {
 	const database = aiTestDatabase();
@@ -66,6 +72,64 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("private review sou
 		await database.run(() => removeExpiredReviewSources("alice"));
 		await expect(load("alice")).rejects.toMatchObject({ code: "NOT_FOUND" });
 	});
+	it("protects unsaved import contacts in both the extraction and verifier prompts", async () => {
+		const transport = syntheticRuntime.fetch;
+		if (!transport) throw new Error("Missing synthetic transport");
+		const fetch = vi.fn(transport);
+		const contacts = ["Rania Imaginary", "Fiction Heights", "Fictionland", "May 6, 1991", "ZX804126"];
+		const staged = await database.run(() =>
+			createImportReviewSource("alice", {
+				flowId: "unsaved-draft",
+				section: "experience",
+				text: `2018–2023 | Fiction University | ${contacts.join(" | ")}`,
+				partial: false,
+				contactValues: contacts,
+			}),
+		);
+		const request = {
+			requestKey: "unsaved",
+			kind: "review.extraction",
+			sources: [staged.source],
+			route: { routeId: "synthetic", routeRevision: "1", configRevision: "1" },
+			consentVersion: "1",
+			parameters: { sourceId: staged.source.id },
+		};
+		const handler = reviewHandlers["review.extraction"];
+		const payload = buildModelPayload(await database.run(() => handler.buildInput("alice", request)), true);
+		const check = (send: (privacy: PromptPrivacy) => Promise<void>) =>
+			database.run(() =>
+				withOwnerDatabase("alice", async (tx) => {
+					const privacy: PromptPrivacy = { contacts: [], imports: [] };
+					await assertSourceRevisions(tx, "alice", request, privacy);
+					await send(privacy);
+				}),
+			);
+		await withAiRuntime({ ...syntheticRuntime, fetch }, async () => {
+			for (const stepId of ["writer", "verify"]) {
+				const result = await executeApprovedStep({
+					route: syntheticRoute,
+					operationId: "unsaved",
+					attemptId: stepId,
+					stepId,
+					payload:
+						stepId === "writer"
+							? payload
+							: {
+									selections: [{ section: "summary", text: `Recheck ${contacts.join(" | ")}` }],
+								},
+					outputSchema: z.strictObject({ text: z.string() }),
+					signal: new AbortController().signal,
+					withDispatch: check,
+				});
+				expect(result.outcome).toBe("valid");
+			}
+		});
+		expect(fetch).toHaveBeenCalledTimes(2);
+		for (const [, init] of fetch.mock.calls) {
+			for (const value of contacts) expect(String(init?.body)).not.toContain(value);
+		}
+	});
+
 	it("prepares saved passages only and rejects stale, locked or foreign CVs", async () => {
 		const revision = (
 			await database.admin().query("SELECT updated_at FROM resume WHERE id='cv'")

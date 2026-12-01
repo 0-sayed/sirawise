@@ -10,7 +10,11 @@ import { buildDocument } from "./builder";
  * locale-aware section headings (titles are stored empty and resolved at render time).
  */
 // oxlint-disable-next-line require-await -- keep synchronous renderer errors on the public Promise rejection path.
-export async function buildDocx(data: ResumeData, resolveTitle?: SectionTitleResolver): Promise<Blob> {
-	const doc = buildDocument(localizeResumeEntries(parseResumeData(data)), resolveTitle);
+export async function buildDocx(
+	data: ResumeData,
+	resolveTitle?: SectionTitleResolver,
+	options?: { profile: "a05" },
+): Promise<Blob> {
+	const doc = buildDocument(localizeResumeEntries(parseResumeData(data)), resolveTitle, options?.profile === "a05");
 	return Packer.toBlob(doc);
 }

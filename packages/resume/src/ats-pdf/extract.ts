@@ -11,8 +11,9 @@ import type {
 import { normalizeArabicPresentationForms } from "@reactive-resume/utils/string";
 import { normalizeSectionHeading, PDF_SECTION_HEADING_LOOKUP } from "../ats/section-aliases";
 import { IDENTITY, multiply, toMatrix } from "./analyze/operators";
-import { bidi } from "./bidi";
-import { layoutPdfPage } from "./line-layout";
+import { bidi, recoverPositionedBidi } from "./bidi";
+import { attachPositionedMarks, glyphBaselineDirection } from "./glyph-clusters";
+import { layoutPdfPage, readGlyphCell } from "./line-layout";
 import { PDF_OPS } from "./pdf-ops";
 
 /** Vertical slack when deciding two spans share a line, as a share of the modal font size. */
@@ -545,9 +546,11 @@ function inversionRatioOf(lines: readonly TextLine[]): number {
  * hide the very thing being looked for.
  */
 function findGutter(spans: readonly TextSpan[], page: RawPage): ColumnGutter | null {
-	if (spans.length < 12 || page.width <= 0 || page.height <= 0) return null;
+	if (spans.length < 6 || page.width <= 0 || page.height <= 0) return null;
 
 	const binCount = Math.max(1, Math.ceil(page.width / HISTOGRAM_BIN_PT));
+	const rowCount = Math.max(1, Math.ceil(page.height / ROW_BIN_PT));
+	if (binCount > 1_000 || rowCount > 1_000) return null;
 	const rowsByBin = Array.from({ length: binCount }, () => new Set<number>());
 	const textRows = new Set<number>();
 
@@ -555,7 +558,7 @@ function findGutter(spans: readonly TextSpan[], page: RawPage): ColumnGutter | n
 		const from = Math.max(0, Math.floor(span.x / HISTOGRAM_BIN_PT));
 		const to = Math.min(binCount - 1, Math.floor((span.x + span.width) / HISTOGRAM_BIN_PT));
 		const firstRow = Math.max(0, Math.floor(span.y / ROW_BIN_PT));
-		const lastRow = Math.floor((span.y + span.height) / ROW_BIN_PT);
+		const lastRow = Math.min(rowCount - 1, Math.floor((span.y + span.height) / ROW_BIN_PT));
 		for (let row = firstRow; row <= lastRow; row += 1) {
 			textRows.add(row);
 			for (let bin = from; bin <= to; bin += 1) rowsByBin[bin]?.add(row);
@@ -589,7 +592,17 @@ function findGutter(spans: readonly TextSpan[], page: RawPage): ColumnGutter | n
 	};
 	let best = emptyBand(strictOccupied);
 	if (!best || (best.end - best.start) * HISTOGRAM_BIN_PT < MIN_GUTTER_WIDTH_PT) {
-		best = emptyBand(rowsByBin.map((rows) => rows.size / Math.max(1, textRows.size) > 0.15));
+		// Measure crossing rows across a minimum-width band. A wider band can
+		// include sparse text belonging to a column even if each bin looks empty.
+		const bins = Math.ceil(MIN_GUTTER_WIDTH_PT / HISTOGRAM_BIN_PT);
+		let fewestCrossings = textRows.size;
+		for (let start = Math.max(0, searchFrom); start + bins <= Math.min(binCount, searchTo + 1); start++) {
+			const end = start + bins;
+			const crossings = new Set(rowsByBin.slice(start, end).flatMap((rows) => [...rows])).size;
+			if (crossings >= fewestCrossings) continue;
+			fewestCrossings = crossings;
+			best = { start, end };
+		}
 	}
 
 	if (!best) return null;
@@ -601,9 +614,10 @@ function findGutter(spans: readonly TextSpan[], page: RawPage): ColumnGutter | n
 	const bandLeft = x;
 	const bandRight = x + width;
 
-	const rowCount = Math.max(1, Math.ceil(page.height / ROW_BIN_PT));
 	const rowHasText = new Array<boolean>(rowCount).fill(false);
 	const rowCrossesBand = new Array<boolean>(rowCount).fill(false);
+	const leftBaselines = new Set<number>();
+	const rightBaselines = new Set<number>();
 
 	let leftSpans = 0;
 	let rightSpans = 0;
@@ -618,9 +632,16 @@ function findGutter(spans: readonly TextSpan[], page: RawPage): ColumnGutter | n
 			if (crosses) rowCrossesBand[row] = true;
 		}
 
-		if (span.x + span.width <= bandLeft) leftSpans += 1;
-		else if (span.x >= bandRight) rightSpans += 1;
+		const baseline = Math.round((span.y + span.height) / ROW_BIN_PT);
+		if (span.x + span.width <= bandLeft) {
+			leftSpans += 1;
+			leftBaselines.add(baseline);
+		} else if (span.x >= bandRight) {
+			rightSpans += 1;
+			rightBaselines.add(baseline);
+		}
 	}
+	if (leftBaselines.size < 3 || rightBaselines.size < 3) return null;
 
 	const textRowCount = rowHasText.filter(Boolean).length;
 	if (textRowCount === 0) return null;
@@ -642,6 +663,25 @@ export function hasIndependentColumns(page: PageGeometry): boolean {
 	const left = spans.filter((span) => span.x + span.width <= gutter.x);
 	const right = spans.filter((span) => span.x >= gutter.x + gutter.width);
 	const minority = left.length <= right.length ? left : right;
+	if (spans.some((span) => span.glyph)) {
+		const inMinority = new Set(minority);
+		let standaloneRows = 0;
+		for (const line of page.lines) {
+			const occupied = line.spans.filter((span) => span.text.trim());
+			const fragment = line.spans.filter((span) => inMinority.has(span));
+			const visual = fragment.map((span) => span.text).join("");
+			const text = ARABIC_LETTER.test(visual)
+				? recoverPositionedBidi(fragment, "rtl")
+						.tokens.map((token) => token.text)
+						.join("")
+				: visual;
+			if (PDF_SECTION_HEADING_LOOKUP.has(normalizeSectionHeading(text))) return true;
+			// Space beside a short label or a right-aligned date does not create a second column.
+			if (/\p{L}/u.test(text) && !/\b(?:19|20)\d{2}\b/u.test(text) && occupied.every((span) => inMinority.has(span)))
+				standaloneRows++;
+		}
+		return standaloneRows >= 2;
+	}
 	if (minority.some((span) => PDF_SECTION_HEADING_LOOKUP.has(normalizeSectionHeading(span.text)))) return true;
 	return (
 		minority.length > 0 &&
@@ -660,23 +700,43 @@ export function hasIndependentColumns(page: PageGeometry): boolean {
  * this view exists for consumers that need the column-separated parts.
  */
 export function columnSegments(line: TextLine): TextLine[] {
+	return splitColumnSegments(line);
+}
+
+function splitColumnSegments(line: TextLine, gutterMidpoint?: number): TextLine[] {
 	const [first, ...rest] = line.spans;
 	if (!first || rest.length === 0) return [line];
 
 	const groups: TextSpan[][] = [[first]];
 	let previous = first;
 	for (const span of rest) {
-		const gap = span.x - (previous.x + previous.width);
-		const threshold = Math.max(MIN_COLUMN_GAP_PT, COLUMN_GAP_RATIO * Math.max(previous.fontSize, span.fontSize, 1));
+		const previousEnd = previous.x + previous.width;
+		const gap = span.x - previousEnd;
+		const fontSize = Math.max(previous.fontSize, span.fontSize, 1);
+		const threshold = Math.max(MIN_COLUMN_GAP_PT, COLUMN_GAP_RATIO * fontSize);
+		const crossesGutter = gutterMidpoint !== undefined && previousEnd <= gutterMidpoint && span.x >= gutterMidpoint;
 
-		if (gap > threshold) groups.push([span]);
+		if (gap > threshold || (crossesGutter && gap >= fontSize)) groups.push([span]);
 		else groups[groups.length - 1]?.push(span);
 		previous = span;
 	}
 
 	if (groups.length === 1) return [line];
 
-	return groups.map((group) => toLine(group, line.page));
+	return groups.map((group) => {
+		const segment = toLine(group, line.page);
+		if (line.logical && group[0]?.glyph) {
+			segment.text = readGlyphCell(group, line.logical.direction, line.logical.producer === "Forme").text;
+		}
+		return segment;
+	});
+}
+
+export function pageColumnSegments(page: PageGeometry): TextLine[][] {
+	const gutter = page.gutter;
+	const midpoint =
+		gutter && gutter.coverage >= 0.6 && hasIndependentColumns(page) ? gutter.x + gutter.width / 2 : undefined;
+	return page.lines.map((line) => splitColumnSegments(line, midpoint));
 }
 
 /**
@@ -693,45 +753,85 @@ function percentile(values: readonly number[], fraction: number): number {
 }
 
 export function buildPage(page: RawPage, tolerance: number, semantic = false): PageGeometry {
-	const spans = buildSpans(page);
-	const lines = clusterLines(spans, page.pageNumber, tolerance, semantic);
+	const textSpans = buildSpans(page);
+	const rotated = { up: [] as TextSpan[], down: [] as TextSpan[] };
+	const spans =
+		page.glyphs?.flatMap((glyph, streamIndex): TextSpan[] => {
+			if (!glyph.text || !Number.isFinite(glyph.box.x + glyph.box.y + glyph.box.width + glyph.box.height)) return [];
+			const direction = glyphBaselineDirection(glyph);
+			const span: TextSpan = {
+				text: glyph.actualText ? glyph.text : glyph.text.replace(/[\t\n\r\f\v]/gu, " "),
+				x: glyph.box.x,
+				y: page.height - glyph.baseline[0][1] - glyph.fontSize,
+				width: glyph.box.width,
+				height: glyph.fontSize,
+				fontSize: glyph.fontSize,
+				fontRef: glyph.fontRef,
+				streamIndex,
+				glyph,
+			};
+			if (direction !== "up" && direction !== "down") return [span];
+			const sign = direction === "up" ? 1 : -1;
+			rotated[direction].push({
+				...span,
+				x: sign * glyph.baseline[0][1],
+				y: sign * glyph.baseline[0][0] - glyph.fontSize,
+				width: Math.abs(glyph.baseline[0][1] - glyph.baseline[1][1]),
+			});
+			return [];
+		}) ?? textSpans;
+	const lines = clusterLines(page.glyphs ? attachPositionedMarks(spans) : spans, page.pageNumber, tolerance, semantic);
+	const rotatedLines = Object.values(rotated).flatMap((group) =>
+		clusterLines(attachPositionedMarks(group), page.pageNumber, tolerance, true).map((line) => {
+			const boxes = line.spans.flatMap(({ glyph }) => (glyph ? [glyph.box] : []));
+			const x = Math.min(...boxes.map((box) => box.x));
+			const y = page.height - Math.max(...boxes.map((box) => box.y + box.height));
+			const width = Math.max(...boxes.map((box) => box.x + box.width)) - x;
+			const height = page.height - Math.min(...boxes.map((box) => box.y)) - y;
+			return { ...line, rotatedBox: { x, y, width, height } };
+		}),
+	);
+	// Keep layout measurements on the text layer. Counting individual letters as spans
+	// gives long words extra weight and admits false gutters through a single text run.
+	const layoutSpans = textSpans.length ? textSpans : spans;
+	const layoutLines = layoutSpans === spans ? lines : clusterLines(layoutSpans, page.pageNumber, tolerance, semantic);
 
 	const margins =
-		spans.length === 0
+		layoutSpans.length === 0
 			? { top: 0, right: 0, bottom: 0, left: 0 }
 			: {
 					top: percentile(
-						spans.map((span) => span.y),
+						layoutSpans.map((span) => span.y),
 						MARGIN_PERCENTILE,
 					),
 					left: percentile(
-						spans.map((span) => span.x),
+						layoutSpans.map((span) => span.x),
 						MARGIN_PERCENTILE,
 					),
 					right:
 						page.width -
 						percentile(
-							spans.map((span) => span.x + span.width),
+							layoutSpans.map((span) => span.x + span.width),
 							1 - MARGIN_PERCENTILE,
 						),
 					bottom:
 						page.height -
 						percentile(
-							spans.map((span) => span.y + span.height),
+							layoutSpans.map((span) => span.y + span.height),
 							1 - MARGIN_PERCENTILE,
 						),
 				};
 
 	const pageArea = page.width * page.height;
-	const lineArea = lines.reduce((total, line) => total + Math.max(0, line.width) * Math.max(0, line.height), 0);
+	const lineArea = layoutLines.reduce((total, line) => total + Math.max(0, line.width) * Math.max(0, line.height), 0);
 
 	return {
 		pageNumber: page.pageNumber,
 		width: page.width,
 		height: page.height,
-		lines,
-		inversionRatio: inversionRatioOf(lines),
-		gutter: findGutter(spans, page),
+		lines: [...lines, ...rotatedLines],
+		inversionRatio: inversionRatioOf(layoutLines),
+		gutter: findGutter(layoutSpans, page),
 		margins,
 		textAreaRatio: pageArea > 0 ? Math.min(1, lineArea / pageArea) : 0,
 	};
@@ -753,9 +853,21 @@ export function buildExtractedDocument(raw: RawExtraction): ExtractedDocument {
 			: language === "en"
 				? "ltr"
 				: undefined;
-	const pages = raw.pages.map((page) => {
-		const geometry = buildPage(page, tolerance, page.structure !== undefined);
-		return page.structure === undefined ? geometry : layoutPdfPage(page, geometry, direction, raw.metadata.producer);
+	const pages = raw.pages.map((source) => {
+		const { glyphs, ...textPage } = source;
+		// Forme writes complete left-to-right text runs. Retain their boundaries for
+		// layout unless the PDF.js text layer needs cluster recovery.
+		const hasReliableLtrRuns =
+			glyphs &&
+			raw.metadata.producer === "Forme" &&
+			direction === "ltr" &&
+			source.items.some((item) => item.str.trim()) &&
+			source.items.every((item) => item.dir !== "rtl" && !item.geometryUncertain && !/\uFFFD/u.test(item.str));
+		const page: RawPage = hasReliableLtrRuns ? textPage : source;
+		const geometry = buildPage(page, tolerance, page.structure !== undefined || Boolean(page.glyphs));
+		return page.structure === undefined && !page.glyphs
+			? geometry
+			: layoutPdfPage(page, geometry, direction, raw.metadata.producer);
 	});
 	const lines = pages.flatMap((page) => page.lines);
 

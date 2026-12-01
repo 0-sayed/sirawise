@@ -10,7 +10,7 @@ import { selectionFromPanelElement } from "@/features/resume/editor/write/reveal
 import { WritePanel } from "@/features/resume/editor/write/write-panel";
 import { VariantBanner } from "@/features/resume/variants/variant-banner";
 
-function WriteMode() {
+function WriteMode({ onFinish }: { onFinish: () => void }) {
 	const select = useEditorStore((state) => state.select);
 
 	return (
@@ -24,12 +24,12 @@ function WriteMode() {
 				if (selection) select(selection);
 			}}
 		>
-			<WritePanel />
+			<WritePanel onFinish={onFinish} />
 		</div>
 	);
 }
 
-export function ModePanel({ mode }: { mode: EditorMode }) {
+export function ModePanel({ mode, onFinish }: { mode: EditorMode; onFinish: () => void }) {
 	const resumeId = useResumeStore((state) => state.resume?.id);
 	const conflict = useResumeStore((state) => state.saveStatus === "conflict");
 	const recovery = useResumeStore((state) => !!state.recoveryDraft);
@@ -39,7 +39,7 @@ export function ModePanel({ mode }: { mode: EditorMode }) {
 		<>
 			<OfflineBanner className="mx-4 mt-4 w-auto" />
 			{resumeId && <VariantBanner resumeId={resumeId} className="mx-4 mt-4 w-auto" />}
-			{mode === "design" ? <DesignPanel /> : mode === "check" ? <CheckPanel /> : <WriteMode />}
+			{mode === "design" ? <DesignPanel /> : mode === "check" ? <CheckPanel /> : <WriteMode onFinish={onFinish} />}
 		</>
 	);
 }

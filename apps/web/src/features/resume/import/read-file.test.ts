@@ -1,10 +1,16 @@
 import { beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { i18n } from "@lingui/core";
 import { sampleResumeData } from "@reactive-resume/schema/resume/sample";
-import { detectImportKind, detectJsonImportKind, parseResumeJson, readResumeFile } from "./read-file";
+import {
+	detectImportKind,
+	detectJsonImportKind,
+	detectNativeImportKind,
+	parseResumeJson,
+	readResumeFile,
+} from "./read-file";
 
 const pdf = vi.hoisted(() => ({ extract: vi.fn() }));
-vi.mock("@/features/ats-checker/extract-client", () => ({ extractPdf: pdf.extract }));
+vi.mock("@/features/ats-checker/extract-client", () => ({ extractPdf: pdf.extract, MAX_UPLOAD_BYTES: 25_000_000 }));
 
 const lines = [
 	"أحمد العتيبي",
@@ -49,12 +55,33 @@ const nativeFixture = {
 
 it("imports Arabic month dates using the source PDF language while the interface is English", async () => {
 	pdf.extract.mockResolvedValue(nativeFixture);
-	const data = await readResumeFile(new File(["%PDF-"], "ar.pdf"), "pdf", { aiAvailable: false });
+	const onCoverage = vi.fn();
+	const data = await readResumeFile(new File(["%PDF-"], "ar.pdf"), "pdf", { aiAvailable: false, onCoverage });
 	expect(data.metadata.page.locale).toBe("ar-SA");
 	expect(data.sections.experience.items[0]?.dates).toMatchObject({ start: "2020-01", end: "2022-03" });
+	expect(onCoverage).toHaveBeenCalledWith(expect.objectContaining({ pageCount: 1 }));
 });
 
 beforeAll(() => i18n.loadAndActivate({ locale: "en-US", messages: {} }));
+
+it("blocks a scan with a text footer and keeps local inspection available", async () => {
+	const page = nativeFixture.pages[0];
+	if (!page) throw new Error("Missing synthetic PDF fixture");
+	pdf.extract.mockResolvedValue({
+		...nativeFixture,
+		pages: [
+			{
+				...page,
+				items: [{ ...page.items[0], str: "Page 1", dir: "ltr" }],
+				operators: { imageAreaRatio: 0.99, imageCount: 1, pathOpCount: 0 },
+			},
+		],
+	});
+	await expect(readResumeFile(new File(["%PDF-"], "scan.pdf"), "pdf", { aiAvailable: false })).rejects.toMatchObject({
+		quality: { tier: "reject", reasons: [{ code: "scan", page: 1 }] },
+		pages: [{ page: 1, text: "Page 1" }],
+	});
+});
 
 it("sends uncertain native fields to review without populating a guessed position", async () => {
 	const onUncertain = vi.fn();
@@ -114,6 +141,11 @@ describe("detectImportKind", () => {
 		expect(await detectImportKind(file(zip, "Basic_LinkedInDataExport.zip"))).toBe("linkedin");
 		expect(await detectImportKind(file(zip, "resume.docx"))).toBe("docx");
 	});
+
+	it("accepts Word ZIP bytes with a .docx extension and a legacy MIME label", async () => {
+		const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04]);
+		await expect(detectImportKind(file(zip, "resume.docx", "application/msword"))).resolves.toBe("docx");
+	});
 });
 
 describe("parseResumeJson (legacy styles)", () => {
@@ -151,10 +183,32 @@ it("rejects legacy Word before it reaches the OOXML parser", async () => {
 	await expect(detectImportKind(file)).rejects.toThrow("save it as .docx");
 });
 
-it("keeps PDF native even with a provider, and refuses Word without selecting a model", async () => {
+it("keeps PDF native even with a provider and refuses damaged Word files", async () => {
 	pdf.extract.mockResolvedValue(nativeFixture);
 	await expect(readResumeFile(new File(["%PDF-"], "cv.pdf"), "pdf", { aiAvailable: true })).resolves.toBeDefined();
-	await expect(readResumeFile(new File(["PK"], "cv.docx"), "docx", { aiAvailable: true })).rejects.toThrow(
-		"not available",
-	);
+	await expect(readResumeFile(new File(["PK"], "cv.docx"), "docx", { aiAvailable: true })).rejects.toMatchObject({
+		code: "invalid",
+	});
+});
+
+it("uses Word filename hints with a ZIP signature and rejects misleading native files", async () => {
+	const signature = new Uint8Array([0x50, 0x4b, 3, 4]);
+	for (const type of ["", "application/octet-stream", "application/zip"]) {
+		await expect(detectNativeImportKind(new File([signature], "CV.DOCX", { type }))).resolves.toBe("docx");
+	}
+	await expect(detectNativeImportKind(new File([signature], "CV.zip"))).resolves.toBeNull();
+	await expect(detectNativeImportKind(new File(["%PDF"], "CV.docx"))).rejects.toMatchObject({ code: "invalid" });
+	await expect(detectNativeImportKind(new File([signature], "CV.docm"))).rejects.toMatchObject({
+		code: "active-content",
+	});
+	await expect(detectNativeImportKind(new File([signature], "CV.doc"))).rejects.toThrow("save it as .docx");
+});
+
+it("reports the page limit even when a PDF cannot enter Import Review", async () => {
+	const pages = Array.from({ length: 30 }, (_, index) => ({ ...nativeFixture.pages[0], pageNumber: index + 1 }));
+	pdf.extract.mockResolvedValue({ ...nativeFixture, pageCount: 31, pages, truncated: true });
+	await expect(readResumeFile(new File(["%PDF-"], "long.pdf"), "pdf", { aiAvailable: false })).rejects.toMatchObject({
+		pageLimitNotice: "Only the first 30 pages were read.",
+		pageCount: 31,
+	});
 });

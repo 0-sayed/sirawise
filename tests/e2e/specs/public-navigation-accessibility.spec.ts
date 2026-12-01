@@ -81,14 +81,13 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 	for (const entry of ["menu", "settings"] as const) {
 		test(`explicit sign-out reaches sign-in without an expired-session warning ${locale} ${entry}`, async ({
 			authPage: page,
-			account,
 		}) => {
 			await page.goto(`/dashboard/settings/account?locale=${locale}`);
 			await settleScreen(page);
 			if (entry === "menu") {
 				await page
-					.getByRole("complementary")
-					.getByRole("button", { name: new RegExp(account.name) })
+					.getByRole("banner")
+					.getByRole("button", { name: locale === "ar-SA" ? "الحساب" : "Account", exact: true })
 					.click();
 				await page.getByRole("menuitem", { name: locale === "ar-SA" ? "تسجيل الخروج" : "Sign out" }).click();
 			} else

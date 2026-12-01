@@ -56,7 +56,7 @@ export function daysLeftInTrash(trashedAt: Date, now = Date.now()) {
 }
 
 /** A resume's public address, or null while its link is off. */
-export const publicResumeUrl = (document: DocumentSummary, username: string | undefined) =>
+export const publicResumeUrl = (document: DocumentSummary, username: string | null | undefined) =>
 	document.type === "resume" && document.isPublic && document.slug && username
 		? `${window.location.origin}/${username}/${document.slug}`
 		: null;

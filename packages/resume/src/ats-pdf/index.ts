@@ -175,8 +175,13 @@ export {
 	isReversedPdfRtlWordPair,
 } from "./extract";
 export { assemblePdfLines } from "./line-layout";
-export { HARVEST_DEFAULTS, PDF_IMPORT_OPERATOR_BUDGET_MS, harvestPdfDocument } from "./harvest";
-export { summarizePdfCoverage, pdfTextCoverage } from "./coverage";
+export {
+	HARVEST_DEFAULTS,
+	PDF_IMPORT_OPERATOR_BUDGET_MS,
+	PDF_IMPORT_OPERATOR_PAGE_BUDGET_MS,
+	harvestPdfDocument,
+} from "./harvest";
+export { summarizePdfCoverage, pdfTextCoverage, assessPdfImport } from "./coverage";
 export { surfaceFormsOf } from "./jd/aliases";
 export { matchJobDescription } from "./jd/match";
 export { PDF_OPS } from "./pdf-ops";

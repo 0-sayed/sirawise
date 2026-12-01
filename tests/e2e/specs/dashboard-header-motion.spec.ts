@@ -215,7 +215,7 @@ for (const locale of ["ar-SA", "en-US"]) {
 				(globalThis as RecordingWindow).shellAction = "intentional scroll";
 			});
 			// Include scroll restoration from the longest primary sidebar surface.
-			await page.locator('aside [data-slot="sidebar-account"]').click();
+			await page.locator('header [data-slot="header-account"]').click();
 			await page.getByRole("menuitem", { name: locale === "ar-SA" ? "الإعدادات" : "Settings", exact: true }).click();
 			await settleScreen(page);
 			await page.evaluate(() => window.scrollTo(0, 300));

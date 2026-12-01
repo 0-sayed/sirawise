@@ -76,7 +76,8 @@ and HTML prototypes are not required. Follow `Planning/roadmap/tasks.md` for the
   config. Their one current home is the design-system fixture section.
 - Use the approved Saudi riyal vector and an accessible currency label. Latin digits
   in interface copy.
-- Word (DOCX) appears as not available until A05 passes. Interface copy names a
+- The owner approved the A05 Word (DOCX) profile on 2026-12-01. Production requires
+  `FLAG_ENABLE_DOCX_EXPORT=true` in the server environment. Interface copy names a
   neutral Saudi payment gateway until use of the Moyasar name is approved.
 - Preserve user facts, ownership, saved revisions, Arabic/English isolation and
   explicit approval of AI changes. Never fake saving, payment, export or deletion.

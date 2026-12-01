@@ -2,12 +2,66 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { expect, it } from "vite-plus/test";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
-import { assemblePdfParagraphs, pdfImportText } from "@reactive-resume/import/pdf-lines";
+import { assemblePdfParagraphs, pdfImportText, readPdfImport } from "@reactive-resume/import/pdf-lines";
 import { parsePdfResume, parseResumeText } from "@reactive-resume/import/plain-text";
 import { buildExtractedDocument, harvestPdfDocument, summarizePdfCoverage } from "@reactive-resume/resume/ats-pdf";
 import expected from "./import-layout/expected.json" with { type: "json" };
 import manifest from "./import-layout/manifest.json" with { type: "json" };
 import sources from "./import-layout/source-resumes.json" with { type: "json" };
+
+it.each([
+	["arabic-review", "accept", 1],
+	["arabic-description-review", "flag", 1],
+	["scan-with-footer", "reject", 1],
+	["arabic-with-scan", "warn", 2],
+	["blank-native", "reject", 1],
+] as const)("qualifies %s with %s for %d pages", async (id, tier, pageCount) => {
+	const fixture = manifest.qualityFixtures.find((entry) => entry.id === id);
+	if (!fixture) throw new Error(`Missing manifest entry for ${id}`);
+	const bytes = await readFile(new URL(`./import-layout/${fixture.file}`, import.meta.url));
+	expect(createHash("sha256").update(bytes).digest("hex")).toBe(fixture.sha256);
+	const task = getDocument({ data: Uint8Array.from(bytes), fontExtraProperties: true });
+	try {
+		const raw = await harvestPdfDocument(await task.promise, {
+			file: { name: id, sizeBytes: bytes.length, magicBytesOk: true },
+		});
+		const text = pdfImportText(raw);
+		expect(raw.pageCount).toBe(pageCount);
+		expect(text.quality.tier).toBe(tier);
+		if (id === "blank-native") {
+			expect(text.quality.reasons).toContainEqual({ code: "no-readable-text", page: 0 });
+			expect(text.quality.reasons).not.toContainEqual(expect.objectContaining({ code: "scan" }));
+			expect(readPdfImport(text).data).toBeNull();
+			return;
+		}
+		if (id === "arabic-description-review") {
+			expect(readPdfImport(text).issues).toContainEqual(
+				expect.objectContaining({ field: "description", entryIndex: 1, sourcePage: 1 }),
+			);
+			return;
+		}
+		if (id !== "arabic-review") {
+			expect(text.quality.reasons).toContainEqual({ code: "scan", page: pageCount });
+			expect(readPdfImport(text).data).toBeNull();
+			return;
+		}
+		expect(text.quality.pages[0]?.score).toBeGreaterThanOrEqual(90);
+		const gold = expected["arabic-review"];
+		expect(text.lines).toEqual(expect.arrayContaining(gold.summary));
+		const { data, issues, quality } = readPdfImport(text);
+		expect(quality.tier).toBe("flag");
+		expect(data?.basics).toMatchObject(gold.basics);
+		expect(data?.sections.experience.items).toMatchObject(gold.jobs);
+		expect(issues).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({ field: "position", entryIndex: 1 }),
+				expect.objectContaining({ field: "dates", source: "سبتمبر", entryIndex: 1 }),
+			]),
+		);
+	} finally {
+		await task.destroy();
+	}
+});
 
 type Gold = {
 	name: string;
@@ -97,7 +151,7 @@ it.each(manifest.entries)("$id matches the exact ordered fields and paragraphs i
 		const raw = await harvestPdfDocument(await task.promise, {
 			file: { name: fixture.file, sizeBytes: bytes.length, magicBytesOk: true },
 		});
-		const parsed = pdfImportText(raw, { allowPartial: true });
+		const parsed = pdfImportText(raw);
 		if (fixture.id === "app-english") {
 			const source = sources["app-english"];
 			const importedText = parseResumeText(parsed.lines.join("\n"));

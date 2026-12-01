@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { createElement } from "react";
+import { cn } from "@reactive-resume/utils/style";
 
 const TAGS: Record<string, string> = {
 	p: "p",
@@ -31,18 +32,18 @@ const DROPPED = new Set(["script", "style", "template", "noscript", "iframe", "o
 
 const SAFE_HREF = /^(https?:|mailto:|tel:)/i;
 
-function toReact(node: Node, key: number): ReactNode {
+function toReact(node: Node, key: number, links: boolean): ReactNode {
 	if (node.nodeType === Node.TEXT_NODE) return node.textContent;
 	if (node.nodeType !== Node.ELEMENT_NODE) return null;
 
 	const element = node as Element;
 	const tag = element.tagName.toLowerCase();
 	if (DROPPED.has(tag)) return null;
-	const children = Array.from(element.childNodes).map(toReact);
+	const children = Array.from(element.childNodes).map((child, index) => toReact(child, index, links));
 
 	if (tag === "a") {
 		const href = element.getAttribute("href")?.trim() ?? "";
-		if (!SAFE_HREF.test(href)) return createElement("span", { key }, ...children);
+		if (!links || !SAFE_HREF.test(href)) return createElement("span", { key }, ...children);
 		return createElement("a", { key, href, target: "_blank", rel: "noopener noreferrer nofollow" }, ...children);
 	}
 
@@ -54,14 +55,17 @@ function toReact(node: Node, key: number): ReactNode {
 	return createElement(allowed, { key }, ...children);
 }
 
-type RichTextProps = { html: string; className?: string };
+type RichTextProps = { html: string; className?: string; links?: boolean };
 
 /**
- * A resume's rich text on the public page. The owner's HTML is never injected: it's parsed, and only formatting tags
- * and plain links become elements, so whatever else it holds stays inert text.
+ * Parse resume HTML and render only allowed formatting tags and links.
  */
-export function RichText({ html, className }: RichTextProps) {
+export function RichText({ html, className, links = true }: RichTextProps) {
 	if (!html.trim()) return null;
 	const body = new DOMParser().parseFromString(html, "text/html").body;
-	return <div className={className}>{Array.from(body.childNodes).map(toReact)}</div>;
+	return (
+		<div className={cn("[&_a]:underline [&_ol]:list-decimal [&_ol]:ps-5 [&_ul]:list-disc [&_ul]:ps-5", className)}>
+			{Array.from(body.childNodes).map((node, index) => toReact(node, index, links))}
+		</div>
+	);
 }

@@ -1,5 +1,10 @@
 import type { HarvestProgress, RawExtraction } from "@reactive-resume/resume/ats-pdf";
-import { HARVEST_DEFAULTS, harvestPdfDocument } from "@reactive-resume/resume/ats-pdf";
+import {
+	HARVEST_DEFAULTS,
+	PDF_IMPORT_OPERATOR_BUDGET_MS,
+	PDF_IMPORT_OPERATOR_PAGE_BUDGET_MS,
+	harvestPdfDocument,
+} from "@reactive-resume/resume/ats-pdf";
 
 /**
  * The only file in the app that talks to PDF.js for the ATS checker.
@@ -72,12 +77,13 @@ export async function extractPdf(file: File, options: ExtractOptions = {}): Prom
 	// Loaded lazily, and from the legacy build: the same entry point and worker configuration the
 	// builder's preview uses, because GlobalWorkerOptions is module-global and shared with it.
 	const { GlobalWorkerOptions, getDocument } = await preloadPdfExtraction();
-	GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.min.mjs", import.meta.url).toString();
 
 	const data = new Uint8Array(await file.arrayBuffer());
+	options.signal?.throwIfAborted();
 
 	// fontExtraProperties keeps the real font objects reachable through commonObjs, which is the
 	// only honest source for Type 3 / invalid / non-embedded font facts.
+	GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/legacy/build/pdf.worker.mjs", import.meta.url).toString();
 	const loadingTask = getDocument({ data, fontExtraProperties: true });
 
 	const signal = options.signal
@@ -96,6 +102,10 @@ export async function extractPdf(file: File, options: ExtractOptions = {}): Prom
 			maxPages: HARVEST_DEFAULTS.maxPages,
 			...(options.operatorBudgetMs === undefined ? {} : { operatorBudgetMs: options.operatorBudgetMs }),
 			...(options.onProgress ? { onProgress: options.onProgress } : {}),
+			...(options.operatorBudgetMs === PDF_IMPORT_OPERATOR_BUDGET_MS
+				? { operatorBudgetPerPageMs: PDF_IMPORT_OPERATOR_PAGE_BUDGET_MS }
+				: {}),
+			onOperatorTimeout: cancel,
 			signal,
 		});
 	} catch (error) {

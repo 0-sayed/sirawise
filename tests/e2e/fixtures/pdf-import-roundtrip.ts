@@ -36,7 +36,7 @@ export const work = {
 function engineeringResume(language: "en" | "ar"): ResumeData {
 	const rtl = language === "ar";
 	const data = structuredClone(defaultResumeData);
-	data.basics.name = "Example Engineer";
+	data.basics.name = "Nora Example";
 	data.basics.headline = rtl ? "مهندس برمجيات" : "Software Engineer";
 	data.basics.location = "Cairo, Egypt";
 	data.basics.email = "engineer@example.test";

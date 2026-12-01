@@ -6,6 +6,204 @@ import { expect, test } from "../fixtures/test";
 
 for (const locale of ["en-US", "ar-SA"] as const)
 	for (const width of [1440, 390])
+		test(`collapsed PDF description keeps its paragraphs ${locale} ${width}`, async ({
+			authPage: page,
+			baseURL,
+		}, testInfo) => {
+			if (!baseURL) throw new Error("Missing browser base URL");
+			const ar = locale === "ar-SA";
+			await page.setViewportSize({ width, height: 900 });
+			await page.context().addCookies([{ name: "locale", value: locale, url: baseURL }]);
+			await openPdfReview(page, locale, "en-US", "tooling/document-qualification/import-layout/app-english.pdf");
+			await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
+			await page
+				.getByRole("navigation", { name: ar ? "أقسام المراجعة" : "Review sections" })
+				.getByRole("button", { name: ar ? "الخبرة" : "Experience", exact: true })
+				.click();
+			const entry = page.getByRole("article", { name: "Software Engineer", exact: true });
+			const description = entry.locator('[data-import-field="description"] dd');
+			await expect(description.getByRole("paragraph")).toHaveText([
+				"Developed release tools for independent audits and documented how each team reviewed production changes before publishing a new release to customers.",
+				"Maintained the release notes.",
+			]);
+			if (width === 1440) await expect(page.locator("canvas")).toBeVisible();
+			await page.evaluate(() => document.fonts.ready.then(() => undefined));
+			await description.evaluate((element) => element.scrollIntoView({ block: "center" }));
+			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+			await page.screenshot({ path: testInfo.outputPath(`collapsed-description-${locale}-${width}.png`) });
+		});
+
+test("collapsed mixed PDF description keeps edited bullets", async ({ authPage: page }) => {
+	await openPdfReview(page, "en-US", "ar-SA", "tooling/document-qualification/native/mixed.pdf");
+	await page
+		.getByRole("navigation", { name: "Review sections" })
+		.getByRole("button", { name: "Experience", exact: true })
+		.click();
+	const entry = page.getByRole("article", { name: "Software Engineer", exact: true });
+	const description = entry.locator('[data-import-field="description"] dd');
+	await expect(entry.locator('[data-import-field="company"] dd')).toHaveText("شركة النور");
+	await expect(description.getByRole("paragraph")).toHaveText("Built secure services");
+	const edit = entry.getByRole("button", { name: "Edit", exact: true });
+	await edit.click();
+	const editor = entry.getByRole("textbox", { name: "Description", exact: true });
+	await editor.focus();
+	await entry.getByRole("button", { name: "Bulleted list" }).click();
+	await expect(editor).toBeFocused();
+	await editor
+		.getByRole("listitem")
+		.getByRole("paragraph")
+		.evaluate((paragraph) => {
+			const text = paragraph.firstChild;
+			if (!text) throw new Error("Missing list text");
+			window.getSelection()?.collapse(text, text.textContent?.length ?? 0);
+		});
+	await page.keyboard.press("Enter");
+	await page.keyboard.insertText("حسنت الأداء بنسبة 22%.");
+	await edit.click();
+	await expect(description.getByRole("listitem")).toHaveText(["Built secure services", "حسنت الأداء بنسبة 22%."]);
+	await expect(description.getByRole("list")).toHaveCSS("list-style-type", "disc");
+});
+
+for (const locale of ["en-US", "ar-SA"] as const)
+	for (const width of [1440, 390])
+		test(`flagged Arabic PDF shows source and focused correction controls ${locale} ${width}`, async ({
+			authPage: page,
+			baseURL,
+		}, testInfo) => {
+			if (!baseURL) throw new Error("Missing browser base URL");
+			const ar = locale === "ar-SA";
+			await page.setViewportSize({ width, height: 900 });
+			await page.context().addCookies([{ name: "locale", value: locale, url: baseURL }]);
+			await openPdfReview(page, locale, "ar-SA", "tooling/document-qualification/native/arabic-description-review.pdf");
+			await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
+			await page.evaluate(() => document.fonts.ready.then(() => undefined));
+			const screenshot = async (state: string) => {
+				expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+				await page.screenshot({ path: testInfo.outputPath(`arabic-pdf-${locale}-${width}-${state}.png`) });
+			};
+			const warning = page.locator('[data-slot="alert"]').filter({
+				hasText: ar ? "قارن الحقول المميزة بملف PDF الأصلي." : "Compare the highlighted fields with the original PDF.",
+			});
+			await expect(warning).toBeVisible();
+			await warning.evaluate((element) => element.scrollIntoView({ block: "center" }));
+			await screenshot("warning");
+			const position = warning.getByRole("listitem").filter({ hasText: ar ? "المسمى الوظيفي" : "Position" });
+			const dates = warning.getByRole("listitem").filter({ hasText: ar ? "التواريخ" : "Dates" });
+			await dates.getByRole("button", { name: ar ? "عرض ملف PDF الأصلي" : "View original PDF" }).click();
+			const preview = page.getByRole("region", { name: ar ? "معاينة PDF" : "PDF preview", exact: true });
+			await expect(preview).toBeFocused();
+			const canvas = page.locator("canvas");
+			await expect(canvas).toBeInViewport();
+			await screenshot("source");
+			await dates.getByRole("button", { name: ar ? "تعديل الحقل" : "Edit field" }).press("Enter");
+			await expect(page.locator('[data-entry-field="dates"] :focus')).toHaveCount(1);
+			await screenshot("dates");
+			const editActions = page.getByRole("group", { name: ar ? "تعديل الحقل" : "Edit field" });
+			await editActions.getByRole("button", { name: ar ? "إلغاء" : "Cancel", exact: true }).click();
+			await position.getByRole("button", { name: ar ? "تعديل الحقل" : "Edit field" }).press("Enter");
+			const field = page.locator('[data-entry-field="position"]');
+			await expect(field).toBeFocused();
+			await field.fill("محللة نظم");
+			await screenshot("position");
+			await editActions.getByRole("button", { name: ar ? "حفظ تعديلات الحقول" : "Save field changes" }).click();
+			await expect(position).toHaveCount(0);
+			await page.reload();
+			await expect(position).toHaveCount(0);
+			await expect(warning).toBeVisible();
+			const description = warning.getByRole("listitem").filter({ hasText: ar ? "الوصف" : "Description" });
+			const collapsedDescription = page.locator('[data-import-field="description"] dd').getByRole("paragraph");
+			await expect(collapsedDescription).toContainText("حللت نتائج الفريق");
+			await collapsedDescription.evaluate((element) => element.scrollIntoView({ block: "center" }));
+			await screenshot("collapsed-description");
+			await description.getByRole("button", { name: ar ? "تعديل الحقل" : "Edit field" }).press("Enter");
+			await expect(page.locator('[data-entry-field="description"] [contenteditable="true"]')).toBeFocused();
+			await screenshot("description");
+		});
+
+for (const locale of ["en-US", "ar-SA"] as const)
+	for (const width of [1440, 390])
+		test(`Arabic PDF explains a missing position and focuses the matching job ${locale} ${width}`, async ({
+			authPage: page,
+			baseURL,
+		}, testInfo) => {
+			if (!baseURL) throw new Error("Missing browser base URL");
+			const ar = locale === "ar-SA";
+			await page.setViewportSize({ width, height: 900 });
+			await page.context().addCookies([{ name: "locale", value: locale, url: baseURL }]);
+			await openPdfReview(page, locale, "ar-SA", "tooling/document-qualification/native/arabic-review.pdf");
+			await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
+			const warning = page.getByRole("listitem").filter({
+				hasText: ar ? "المسمى الوظيفي: معلومة ناقصة" : "Position: Missing information",
+			});
+			await expect(warning).toBeVisible();
+			await page.evaluate(() => document.fonts.ready.then(() => undefined));
+			await warning.evaluate((element) => element.scrollIntoView({ block: "center" }));
+			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+			await page.screenshot({ path: testInfo.outputPath(`arabic-pdf-${locale}-${width}-missing-position.png`) });
+			await warning.getByRole("button", { name: ar ? "تعديل الحقل" : "Edit field" }).press("Enter");
+			const entry = page.getByRole("article", { name: "مؤسسة المثال للخدمات", exact: true });
+			const position = entry.locator('[data-entry-field="position"]');
+			await expect(position).toBeFocused();
+			await expect(position).toHaveValue("");
+			await page.screenshot({
+				path: testInfo.outputPath(`arabic-pdf-${locale}-${width}-missing-position-focused.png`),
+			});
+		});
+
+for (const locale of ["en-US", "ar-SA"] as const)
+	for (const width of [1440, 390])
+		test(`PDF recovery distinguishes a scan from partial text ${locale} ${width}`, async ({
+			authPage: page,
+			baseURL,
+		}, testInfo) => {
+			if (!baseURL) throw new Error("Missing browser base URL");
+			const ar = locale === "ar-SA";
+			await page.setViewportSize({ width, height: 900 });
+			await page.context().addCookies([{ name: "locale", value: locale, url: baseURL }]);
+			await page.goto("/dashboard");
+			await page
+				.locator("main")
+				.getByRole("button", { name: ar ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV", exact: true })
+				.click();
+			const dialog = page.locator('[data-slot="dialog-content"]');
+			const input = dialog.locator('input[type="file"]');
+			for (const { name, message, state } of [
+				{ name: "scan-with-footer", message: ar ? "ملف PDF هذا ممسوح ضوئيًا" : "This PDF is a scan", state: "scan" },
+				{
+					name: "arabic-with-scan",
+					message: ar ? "تعذّرت قراءة بعض النصوص بدقة" : "Some text could not be read reliably",
+					state: "warn",
+				},
+				{
+					name: "blank-native",
+					message: ar ? "لا يحتوي ملف PDF هذا على نص قابل للقراءة" : "This PDF has no readable text",
+					state: "blank",
+				},
+			]) {
+				await input.setInputFiles(`tooling/document-qualification/native/${name}.pdf`);
+				const notice = dialog.locator('[data-slot="alert"]').filter({ hasText: message });
+				await expect(notice).toBeVisible();
+				await expect(
+					notice.getByRole("button", { name: ar ? "اختر ملفًا" : "Choose a file", exact: true }),
+				).toBeEnabled();
+				await expect(
+					notice.getByRole("button", { name: ar ? "الكتابة من الصفر" : "Write from scratch", exact: true }),
+				).toBeEnabled();
+				await expect(page).toHaveURL(/\/dashboard$/u);
+				await page.evaluate(() => document.fonts.ready.then(() => undefined));
+				await notice.scrollIntoViewIfNeeded();
+				expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+				await page.screenshot({ path: testInfo.outputPath(`arabic-pdf-${locale}-${width}-${state}.png`) });
+				if (state === "warn") {
+					await notice.getByRole("button", { name: ar ? "عرض النص المستخرج" : "View extracted text" }).click();
+					await expect(notice.locator("pre")).toContainText("ريم مثال السالم");
+					await page.screenshot({ path: testInfo.outputPath(`arabic-pdf-${locale}-${width}-inspection.png`) });
+				}
+			}
+		});
+
+for (const locale of ["en-US", "ar-SA"] as const)
+	for (const width of [1440, 390])
 		test(`base CV limit keeps the review and offers real recovery ${locale} ${width}`, async ({
 			authPage: page,
 			baseURL,
@@ -105,9 +303,9 @@ for (const locale of ["en-US", "ar-SA"] as const)
 test("manual creates an empty CV in the chosen document language directly in Write", async ({ authPage: page }) => {
 	await page.goto("/dashboard");
 	const master = await (await page.request.get("/api/openapi/career/master")).json();
-	await page.getByRole("button", { name: "New CV", exact: true }).click();
+	await page.getByRole("button", { name: "Create a new CV", exact: true }).click();
 	await page.getByRole("radio", { name: "Arabic", exact: true }).click();
-	await page.getByRole("button", { name: /^Write from scratch/ }).click();
+	await page.getByRole("button", { name: "Create CV", exact: true }).click();
 	await expect(page).toHaveURL(/\/builder\/[^/?]+/);
 	expect(new URL(page.url()).searchParams.get("mode")).toBe("write");
 	await expect(page.locator('[data-slot="dialog-content"]')).not.toBeVisible();
@@ -196,7 +394,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await page.context().addCookies([{ name: "locale", value: locale, url: baseURL }]);
 			const before = await (await page.request.get("/api/openapi/career/master")).json();
 			expect(before.facts).toEqual([]);
-			await openPdfReview(page, locale);
+			await openPdfReview(page, locale, locale);
 			await expect(
 				page.getByRole("button", { name: ar ? "إنشاء السيرة فقط" : "Create CV only", exact: true }),
 			).toBeVisible();

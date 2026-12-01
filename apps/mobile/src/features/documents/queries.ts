@@ -65,9 +65,9 @@ export function useDocumentOperations() {
 	const run = async (task: () => Promise<unknown>) => {
 		if (active.current) return false;
 		active.current = true;
-		let finish = () => {};
+		const pending = { finish: () => {} };
 		idle.current = new Promise<void>((resolve) => {
-			finish = resolve;
+			pending.finish = resolve;
 		});
 		partial.current = false;
 		setBusy(true);
@@ -91,7 +91,7 @@ export function useDocumentOperations() {
 			} finally {
 				active.current = false;
 				setBusy(false);
-				finish();
+				pending.finish();
 			}
 		}
 	};
@@ -126,15 +126,15 @@ export function useDocumentOperations() {
 		return done;
 	};
 	const trash = async (documents: readonly DocumentSummary[]) => {
-		let done: DocumentSummary[] = [];
-		let attempted = false;
+		const result = { done: [] as DocumentSummary[], attempted: false };
 		const success = await run(async () => {
-			attempted = true;
-			done = await batch(documents, (document) => client.documents.trash(documentRef(document)), {
+			result.attempted = true;
+			result.done = await batch(documents, (document) => client.documents.trash(documentRef(document)), {
 				applies: (document) => !document.isLocked,
 				notify: false,
 			});
 		});
+		const { done, attempted } = result;
 		if (attempted)
 			showToast({
 				message:

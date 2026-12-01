@@ -8,7 +8,7 @@ import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { demoCredentials, demoAccountName } from "../../../tooling/local/demo-fixture";
 import { loginViaUi } from "../fixtures/auth";
-import { expect, test } from "../fixtures/demo-test";
+import { expect, masterSnapshot, test } from "../fixtures/demo-test";
 import { detectAuthenticatedPage } from "../fixtures/design-detector";
 import { settleScreen } from "../fixtures/screen";
 
@@ -51,7 +51,7 @@ test("dense master keeps facts and CVs intact across all four layouts", async ({
 	expect(seed()).toContain("Demo skipped:");
 	await loginViaUi(page, { ...demoCredentials, name: demoAccountName });
 	const api = client(page);
-	const before = await api.career.master.read({});
+	const before = masterSnapshot(await api.career.master.read({}));
 	expect(before.facts).toHaveLength(125);
 	expect(before.facts.filter((fact) => fact.structured)).toHaveLength(125);
 	expect(before.facts.filter((fact) => !fact.structured)).toHaveLength(0);
@@ -184,7 +184,7 @@ test("dense master keeps facts and CVs intact across all four layouts", async ({
 			if (bounds && bottomNav) expect(bounds.y + bounds.height).toBeLessThanOrEqual(bottomNav.y);
 		}
 	await touchSession.detach();
-	expect(await api.career.master.read({})).toEqual(before);
+	expect(masterSnapshot(await api.career.master.read({}))).toEqual(before);
 	expect(await Promise.all(ids.map((id) => api.resume.getById({ id })))).toEqual(cvs);
 	await writeFile(info.outputPath("career-layout-metrics.json"), JSON.stringify(metrics, null, 2));
 	await detectAuthenticatedPage(page, baseURL, info, {

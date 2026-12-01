@@ -161,7 +161,7 @@ export const aiRouter = {
 					section: masterSectionSchema,
 					text: z.string().min(1).max(128000),
 					partial: z.boolean(),
-					contactValues: z.array(z.string().max(1000)).max(20),
+					contactValues: z.array(z.string().max(1000)).max(100),
 				}),
 			)
 			.output(z.strictObject({ source: sourceRevisionSchema, expiresAt: z.iso.datetime() }))
@@ -315,7 +315,7 @@ export const aiRouter = {
 			tags: ["AI"],
 			operationId: "parseResumePdf",
 			summary: "Parse a PDF file into resume data",
-			description: "Unavailable: original CV attachments cannot be sent to a model. Use native PDF import and review.",
+			description: "Unavailable. Import the PDF in the browser and review the extracted information.",
 			successDescription: "The PDF was successfully parsed into structured resume data.",
 		})
 		.input(z.object({ aiProviderId: z.string().optional(), file: fileInputSchema }))
@@ -335,7 +335,7 @@ export const aiRouter = {
 			tags: ["AI"],
 			operationId: "parseResumeDocx",
 			summary: "Parse a DOCX file into resume data",
-			description: "Word import is not available. Use native PDF import or manual entry.",
+			description: "Unavailable. Import the .docx file in the browser and review the extracted text.",
 			successDescription: "The DOCX was successfully parsed into structured resume data.",
 		})
 		.input(

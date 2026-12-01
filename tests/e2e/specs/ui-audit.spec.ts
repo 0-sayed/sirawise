@@ -117,7 +117,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 						const rtl = root.dir === "rtl";
 						const edge = (r: DOMRect, s: CSSStyleDeclaration) =>
 							rtl ? r.right - Number.parseFloat(s.paddingRight) : r.left + Number.parseFloat(s.paddingLeft);
-						const avatar = aside?.querySelector('[data-slot="avatar"]');
+						const avatar = document.querySelector('header [data-slot="header-account"] [data-slot="avatar"]');
 						const fallback = avatar?.querySelector('[data-slot="avatar-fallback"]');
 						let inset = null;
 						if (avatar && fallback) {

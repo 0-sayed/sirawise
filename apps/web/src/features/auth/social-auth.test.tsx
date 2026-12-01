@@ -19,7 +19,7 @@ it("shows Google and passkey on sign-in", () => {
 			<SocialAuth />
 		</I18nProvider>,
 	);
-	expect(screen.getByRole("button", { name: "Google" })).toBeVisible();
+	expect(screen.getByRole("button", { name: "Continue with Google" })).toBeVisible();
 	expect(screen.getByRole("button", { name: "Passkey" })).toBeVisible();
 });
 it("shows Google but omits sign-in-only passkeys from account creation", () => {
@@ -28,7 +28,7 @@ it("shows Google but omits sign-in-only passkeys from account creation", () => {
 			<SocialAuth intent="sign-up" />
 		</I18nProvider>,
 	);
-	expect(screen.getByRole("button", { name: "Google" })).toBeVisible();
+	expect(screen.getByRole("button", { name: "Continue with Google" })).toBeVisible();
 	expect(screen.queryByRole("button", { name: "Passkey" })).toBeNull();
-	expect(screen.getByText("or continue with")).toBeVisible();
+	expect(screen.getByText("or sign up with email")).toBeVisible();
 });

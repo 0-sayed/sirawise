@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+	<head>
+		<meta charset="UTF-8" />
+		<style>
+			@page {
+				size: A4;
+				margin: 20mm;
+			}
+			body {
+				font:
+					12pt "Noto Sans Arabic",
+					"Noto Sans",
+					sans-serif;
+			}
+			p {
+				margin: 6pt 0;
+			}
+			table {
+				width: 100%;
+				border-spacing: 0;
+			}
+			td {
+				padding-inline-end: 16pt;
+			}
+			[data-scan],
+			[data-damaged] {
+				display: none;
+			}
+			.description-review [data-damaged] {
+				display: block;
+			}
+			.scan-only main,
+			.blank main {
+				display: none;
+			}
+			.scan-only [data-scan],
+			.mixed-scan [data-scan] {
+				display: block;
+				break-before: page;
+			}
+			.scan-only [data-scan] {
+				break-before: auto;
+			}
+			[data-scan] img {
+				width: 100%;
+				height: 240mm;
+				display: block;
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<p>ريم مثال السالم</p>
+			<p dir="ltr">reem.cv@example.com</p>
+			<p dir="ltr">+966 00 000 0000</p>
+			<h2>الملخص المهني</h2>
+			<p>أدرت العلاقات مع العملاء في المديرية.</p>
+			<p>راجعت أنظمة رسمية وعمل 41 موظف ضمن الفريق.</p>
+			<h2>الخبرة العملية</h2>
+			<table dir="rtl" aria-label="الخبرة العملية">
+				<tbody>
+					<tr>
+						<td>شركة المثال للتقنية</td>
+						<td>مديرة علاقات العملاء</td>
+						<td>سبتمبر 2013 - أكتوبر 2015</td>
+					</tr>
+					<tr>
+						<td>مؤسسة المثال للخدمات</td>
+						<td>سبتمبر</td>
+						<td dir="ltr">2016 - 2018</td>
+					</tr>
+				</tbody>
+			</table>
+			<p data-damaged>حللت نتائج الفريق �.</p>
+		</main>
+		<section data-scan>
+			<img alt="" />
+			<p dir="ltr">Page 1</p>
+		</section>
+	</body>
+</html>

@@ -147,18 +147,20 @@ it("opens the existing new-document flow and groups Trash with the main destinat
 it("keeps the account active on the Help deep link outside dashboard routing", () => {
 	state.path = "/help";
 	show();
-	expect(screen.getByRole("button", { name: /Sidebar Owner/ })).toHaveAttribute("aria-current", "page");
+	expect(screen.getByRole("button", { name: "Account" })).toHaveAttribute("aria-current", "page");
 	expect(screen.getByRole("complementary")).toBeDefined();
 });
 
 it("keeps the account active for nested settings and exposes account actions and inline theme choices", async () => {
 	state.path = "/dashboard/settings/privacy";
 	show();
-	const trigger = screen.getByRole("button", { name: /Sidebar Owner/ });
+	const trigger = screen.getByRole("button", { name: "Account" });
 	expect(trigger.getAttribute("aria-current")).toBe("page");
-	expect(trigger.textContent).toContain(user.email);
+	expect(within(screen.getByRole("banner")).getByRole("button", { name: "Account" })).toBe(trigger);
+	expect(within(screen.getByRole("complementary")).queryByRole("button", { name: "Account" })).toBeNull();
 	fireEvent.click(trigger);
 	const menu = await screen.findByRole("menu");
+	expect(within(menu).getByText(user.email)).toBeVisible();
 	expect(
 		within(menu)
 			.getAllByRole("menuitem")
@@ -182,19 +184,20 @@ it("retains creation and account access in the rail, with an accessible Trash to
 	expect(trash.querySelector('[data-slot="sidebar-count-badge"]')).toHaveAttribute("data-variant", "neutral");
 	expect(screen.getByRole("button", { name: /Account/ })).toBeDefined();
 });
-it("keeps bottom navigation on phones with Trash and the same account menu", async () => {
+it("keeps Trash in the bottom navigation and Account in the phone header", async () => {
 	state.breakpoint = "mobile";
 	show();
 	expect(screen.queryByRole("complementary")).toBeNull();
 	const nav = screen.getByRole("navigation");
 	expect(within(nav).getByRole("link", { name: "Trash" })).toBeDefined();
-	fireEvent.click(within(nav).getByRole("button", { name: /Account/ }));
+	expect(within(nav).queryByRole("button", { name: "Account" })).toBeNull();
+	fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Account" }));
 	expect(await screen.findByRole("menuitem", { name: "Settings" })).toBeDefined();
 });
 
 it("applies an inline account theme choice through the shared provider", async () => {
 	show();
-	fireEvent.click(screen.getByRole("button", { name: /Sidebar Owner/ }));
+	fireEvent.click(screen.getByRole("button", { name: "Account" }));
 	const menu = await screen.findByRole("menu");
 	fireEvent.click(within(menu).getByRole("radio", { name: "Dark" }));
 	expect(state.theme).toHaveBeenCalledExactlyOnceWith("dark");
@@ -202,7 +205,7 @@ it("applies an inline account theme choice through the shared provider", async (
 it("switches only the interface locale through the account submenu", async () => {
 	state.locale.mockResolvedValue(undefined);
 	show();
-	fireEvent.click(screen.getByRole("button", { name: /Sidebar Owner/ }));
+	fireEvent.click(screen.getByRole("button", { name: "Account" }));
 	fireEvent.click(await screen.findByRole("menuitem", { name: "Language" }));
 	fireEvent.click(await screen.findByRole("menuitemradio", { name: "Arabic" }));
 	expect(state.locale).toHaveBeenCalledExactlyOnceWith("ar-SA");
@@ -218,7 +221,7 @@ it("updates mounted sidebar labels after switching from Arabic to English", asyn
 		</I18nProvider>,
 	);
 	expect(screen.getByRole("link", { name: "سلة المهملات" })).toBeDefined();
-	fireEvent.click(screen.getByRole("button", { name: /Sidebar Owner/ }));
+	fireEvent.click(screen.getByRole("button", { name: "الحساب" }));
 	expect(await screen.findByRole("menuitem", { name: "الإعدادات" })).toBeDefined();
 	const english = await getUiLocaleMessages("en-US");
 	await act(() => i18n.loadAndActivate(english));
@@ -291,7 +294,7 @@ it.each([true, false])("matches mobile columns to available destinations (%s)", 
 	state.applicationsEnabled = enabled;
 	show();
 	expect(screen.getByRole("navigation").closest("[style]")?.getAttribute("style")).toContain(
-		`--app-mobile-nav-columns: ${enabled ? 5 : 4}`,
+		`--app-mobile-nav-columns: ${enabled ? 4 : 3}`,
 	);
 	expect(screen.queryByRole("link", { name: "Applications" }) !== null).toBe(enabled);
 });
@@ -321,4 +324,11 @@ it("keeps the rendered documents canvas while the editor destination is pending"
 	show();
 	expect(document.querySelector('[data-slot="dashboard-page"]')).toHaveAttribute("data-width", "wide");
 	expect(document.querySelector("header[data-width]")).toHaveAttribute("data-width", "wide");
+});
+
+it("puts the only account trigger in the Welcome header", () => {
+	state.path = "/dashboard/welcome";
+	show();
+	const account = within(screen.getByRole("banner")).getByRole("button", { name: "Account" });
+	expect(screen.getAllByRole("button", { name: "Account" })).toEqual([account]);
 });

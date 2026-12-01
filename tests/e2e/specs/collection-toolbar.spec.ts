@@ -15,8 +15,13 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await page.keyboard.press("Escape");
 		await page.goto(`/dashboard?locale=${locale}`);
 		const newCv = { name: locale === "ar-SA" ? "سيرة ذاتية جديدة" : "New CV", exact: true };
-		// The collection owns one action; the owner-approved sidebar keeps its independent shortcut.
-		await expect(page.getByRole("main").getByRole("button", newCv)).toHaveCount(1);
+		// Documents puts the pair above the library and keeps its sidebar shortcut.
+		await expect(page.getByRole("main").getByRole("button", newCv)).toHaveCount(0);
+		await expect(page.getByRole("main").locator('[data-slot="cv-entry-actions"]').getByRole("button")).toHaveText(
+			locale === "ar-SA"
+				? ["أنشئ سيرة ذاتية جديدة", "حسّن سيرتي الذاتية الحالية"]
+				: ["Create a new CV", "Improve my existing CV"],
+		);
 		await expect(page.getByRole("complementary").getByRole("button", newCv)).toHaveCount(1);
 		await expect(page.locator("main h1").locator("xpath=ancestor::header").getByRole("button")).toHaveCount(0);
 		await expect(page.locator('[data-slot="page-toolbar"]')).toHaveCount(0);

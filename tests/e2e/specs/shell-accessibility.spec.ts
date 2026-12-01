@@ -53,9 +53,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				const navigation = page.locator('nav:has(a[href="/dashboard/career/information"])');
 				// Both layouts expose Settings through the shared account menu.
 				await expect(navigation.locator("a")).toHaveCount(4);
-				const settings = page.locator(
-					`${metrics.width < 640 ? '[data-slot="app-bottom-nav"]' : "aside"} [data-slot="sidebar-account"]`,
-				);
+				const settings = page.locator('header [data-slot="header-account"]');
 				await expect(settings).toHaveCount(1);
 				await expect(settings).toBeVisible();
 				if (windowWidth === 780) {

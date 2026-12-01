@@ -2,7 +2,7 @@ import type { RouterClient } from "@orpc/server";
 import type { AuthSession } from "@reactive-resume/auth/types";
 import { createRouterClient } from "@orpc/server";
 import router from "@reactive-resume/api/routers";
-import { auth } from "@reactive-resume/auth/config";
+import { auth, withAuthEndpointContext } from "@reactive-resume/auth/config";
 import { demoAccountName, demoCredentials } from "./demo-fixture";
 
 export type DemoUser = AuthSession["user"];
@@ -18,17 +18,19 @@ export async function ensureDemoAccount(): Promise<{ user: DemoUser; state: "cre
 	const state = found ? "existing" : "created";
 	const user =
 		found?.user ??
-		(await context.internalAdapter.createUser<DemoUser>(
-			{
-				name: demoAccountName,
-				email: demoCredentials.email,
-				username: demoCredentials.username,
-				displayUsername: demoCredentials.username,
-				emailVerified: true,
-				locale: "ar-SA",
-				timezone: "Asia/Riyadh",
-			},
-			{ method: "email-password" },
+		(await withAuthEndpointContext((context) =>
+			context.internalAdapter.createUser<DemoUser>(
+				{
+					name: demoAccountName,
+					email: demoCredentials.email,
+					username: demoCredentials.username,
+					displayUsername: demoCredentials.username,
+					emailVerified: true,
+					locale: "ar-SA",
+					timezone: "Asia/Riyadh",
+				},
+				{ method: "email-password" },
+			),
 		));
 	if (
 		user.email !== demoCredentials.email ||

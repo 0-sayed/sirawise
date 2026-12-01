@@ -161,10 +161,10 @@ export function CvFeatureMap({
 	useEffect(() => {
 		const stage = stageRef.current;
 		if (!stage) return;
-		let frame = 0;
-		let disposed = false;
+		const measurement = { frame: 0 };
+		const controller = new AbortController();
 		function measure() {
-			if (!stage || disposed) return;
+			if (!stage || controller.signal.aborted) return;
 			const box = stage.getBoundingClientRect();
 			const paper = stage.querySelector(".guide-paper")?.getBoundingClientRect();
 			if (!paper?.height || !box.width) return;
@@ -224,8 +224,8 @@ export function CvFeatureMap({
 			});
 		}
 		function schedule() {
-			cancelAnimationFrame(frame);
-			frame = requestAnimationFrame(measure);
+			cancelAnimationFrame(measurement.frame);
+			measurement.frame = requestAnimationFrame(measure);
 		}
 		const observer = new ResizeObserver(schedule);
 		observer.observe(stage);
@@ -233,9 +233,9 @@ export function CvFeatureMap({
 		schedule();
 		void document.fonts?.ready.then(schedule);
 		return () => {
-			disposed = true;
+			controller.abort();
 			observer.disconnect();
-			cancelAnimationFrame(frame);
+			cancelAnimationFrame(measurement.frame);
 		};
 	}, [rtl, nodes, anchors]);
 

@@ -1,3 +1,4 @@
+import type { ReviewDraft } from "./review-draft";
 // @vitest-environment happy-dom
 import type { Messages } from "@lingui/core";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -6,10 +7,30 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { ORPCError } from "@orpc/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DocxImportError } from "@reactive-resume/import/docx-zip";
+import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { Dialog } from "@reactive-resume/ui/components/dialog";
 import { StartCvDialog } from "./start";
 import { useDialogStore } from "@/dialogs/store";
-const mocks = vi.hoisted(() => ({ create: vi.fn(), list: vi.fn(), linkApplication: vi.fn(), navigate: vi.fn() }));
+import { getUiLocaleMessages } from "@/libs/locale";
+const mocks = vi.hoisted(() => ({
+	create: vi.fn(),
+	list: vi.fn(),
+	linkApplication: vi.fn(),
+	navigate: vi.fn(),
+	readResumeFile: vi.fn(),
+	detectImportKind: vi.fn(),
+	saveReviewDraft: vi.fn<(draft: ReviewDraft) => Promise<void>>(),
+}));
+vi.mock("./read-file", async (importOriginal) => ({
+	...(await importOriginal<typeof import("./read-file")>()),
+	detectNativeImportKind: mocks.detectImportKind,
+	readResumeFile: mocks.readResumeFile,
+}));
+vi.mock("./review-draft", async (importOriginal) => ({
+	...(await importOriginal<typeof import("./review-draft")>()),
+	saveReviewDraft: mocks.saveReviewDraft,
+}));
 vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => mocks.navigate,
 	useRouteContext: () => ({ session: { user: { id: "owner" } } }),
@@ -26,6 +47,262 @@ beforeEach(() => {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	useDialogStore.getState().openDialog("document.new", undefined);
 });
+
+it.each([
+	["legacy.doc", "File type not supported", "save it as .docx"],
+	["macros.docm", "Files with macros are not supported", "without macros"],
+	["broken.docx", "We couldn't read this file", "The Word file could not be read."],
+	["image-only.docx", "No selectable text found", "with selectable text"],
+] as const)("shows a specific title and recovery actions for %s", async (name, title, explanation) => {
+	const upload = renderImport();
+	const { detectNativeImportKind } = await vi.importActual<typeof import("./read-file")>("./read-file");
+	mocks.detectImportKind.mockImplementationOnce(
+		name === "image-only.docx" ? async () => "docx" : detectNativeImportKind,
+	);
+	mocks.readResumeFile.mockRejectedValueOnce(new DocxImportError("image-only"));
+	upload(name);
+	const alert = await screen.findByRole("alert");
+	expect(alert.querySelector('[data-slot="alert-title"]')).toHaveTextContent(title);
+	expect(alert).toHaveTextContent(explanation);
+	expect(within(alert).getByRole("button", { name: "Choose a file" })).toBeEnabled();
+	expect(within(alert).getByRole("button", { name: "Write from scratch" })).toBeEnabled();
+	expect(screen.queryByRole("button", { name: "Continue to review" })).not.toBeInTheDocument();
+});
+
+it("isolates the Word tokens in Arabic legacy-file recovery", async () => {
+	i18n.loadAndActivate(await getUiLocaleMessages("ar-SA"));
+	const upload = renderImport();
+	const { detectNativeImportKind } = await vi.importActual<typeof import("./read-file")>("./read-file");
+	mocks.detectImportKind.mockImplementationOnce(detectNativeImportKind);
+	upload("legacy.doc");
+	const alert = await screen.findByRole("alert");
+	expect(alert.querySelector('[data-slot="alert-title"]')).toHaveTextContent("نوع الملف غير مدعوم");
+	expect(alert.textContent).toContain("افتح الملف في \u2066Word\u2069 واحفظه باسم\u00a0\u2066.docx\u2069\u00a0أولاً.");
+});
+
+it("reviews Word text in the chosen CV language without adding a page count", async () => {
+	const text = "نورة مثال\nالملخص\nطورت الأدوات";
+	renderImport();
+	mocks.detectImportKind.mockResolvedValue("docx");
+	mocks.readResumeFile.mockImplementation(async (_file, _kind, options) => {
+		options.onDocxSource({
+			sourceText: "نُورة مثال\nالملخص\nطوّرت الأدوات",
+			parseText: text,
+			locale: "ar-SA",
+			partial: true,
+		});
+		return structuredClone(defaultResumeData);
+	});
+	const file = new File(["PK"], "fictional.docx");
+	const input = screen.getByRole("dialog").querySelector('input[type="file"]');
+	if (!input) throw new Error("Missing CV upload input");
+	fireEvent.change(input, { target: { files: [file] } });
+	await screen.findByText("fictional.docx");
+	const change = await screen.findByRole("button", { name: "Change" });
+	fireEvent.click(change);
+	expect(screen.getByRole("radio", { name: "Arabic" })).toHaveFocus();
+	fireEvent.click(screen.getByRole("radio", { name: "English" }));
+	fireEvent.click(screen.getByRole("button", { name: /review/i }));
+	await waitFor(() =>
+		expect(mocks.saveReviewDraft).toHaveBeenCalledWith(
+			expect.objectContaining({
+				file,
+				docxSourceText: expect.stringContaining("طوّرت"),
+				partial: true,
+				pages: [{ page: 1, text }],
+				initial: expect.objectContaining({
+					metadata: expect.objectContaining({ page: expect.objectContaining({ locale: "en-US" }) }),
+				}),
+			}),
+		),
+	);
+	expect(screen.queryByText(/^1 page$/u)).not.toBeInTheDocument();
+});
+
+function renderImport() {
+	render(
+		<I18nProvider i18n={i18n}>
+			<QueryClientProvider client={new QueryClient()}>
+				<Dialog open>
+					<StartCvDialog data={{ intent: "improve" }} />
+				</Dialog>
+			</QueryClientProvider>
+		</I18nProvider>,
+	);
+	mocks.detectImportKind.mockResolvedValue("pdf");
+	return (name: string) => {
+		const file = new File([new Uint8Array(2048)], name, { type: "application/pdf" });
+		const input = screen.getByRole("dialog").querySelector('input[type="file"]');
+		if (!input) throw new Error("Missing CV upload input");
+		fireEvent.change(input, { target: { files: [file] } });
+		return file;
+	};
+}
+
+const arabicCvText = "مهندس برمجيات بخبرة في تطوير التطبيقات";
+
+function deferredRead() {
+	let resolve = () => {};
+	const promise = new Promise<void>((complete) => {
+		resolve = complete;
+	});
+	return { promise, resolve };
+}
+
+function mockExtraction(text: string, ready = Promise.resolve()) {
+	mocks.readResumeFile.mockImplementationOnce(async (_file, _kind, options) => {
+		await ready;
+		options.onCoverage({ partial: false, pages: [{ page: 1, text }], flaggedPages: [], pageCount: 3 });
+		return structuredClone(defaultResumeData);
+	});
+}
+
+it("suggests Arabic from the extracted text and saves the user's later English selection", async () => {
+	const upload = renderImport();
+	mockExtraction(arabicCvText);
+	const file = upload("arabic.pdf");
+
+	const continueButton = await screen.findByRole("button", { name: "Continue to review" });
+	const summary = screen.getByRole("status");
+	expect(summary).toHaveTextContent("CV language: Arabic · detected automatically");
+	const fileName = screen.getByText("arabic.pdf", { exact: true });
+	expect(fileName).toHaveAttribute("dir", "auto");
+	expect(fileName).toHaveAttribute("title", "arabic.pdf");
+	expect(fileName).toHaveClass("truncate");
+	expect(screen.getByText("2 KB", { exact: true })).toHaveAttribute("dir", "ltr");
+	expect(screen.getByText(/3 pages/u)).toBeVisible();
+	expect(fileName.compareDocumentPosition(summary)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+	expect(summary.compareDocumentPosition(continueButton)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+	expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+	expect(mocks.navigate).not.toHaveBeenCalled();
+	expect(mocks.saveReviewDraft).not.toHaveBeenCalled();
+
+	fireEvent.click(screen.getByRole("button", { name: "Change" }));
+	expect(screen.getByRole("radio", { name: "Arabic" })).toBeChecked();
+	fireEvent.click(screen.getByRole("radio", { name: "English" }));
+	expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+	fireEvent.click(continueButton);
+	await waitFor(() => expect(mocks.navigate).toHaveBeenCalled());
+	expect(mocks.saveReviewDraft).toHaveBeenCalledWith(
+		expect.objectContaining({
+			file,
+			pages: [{ page: 1, text: arabicCvText }],
+			initial: expect.objectContaining({
+				metadata: expect.objectContaining({ page: expect.objectContaining({ locale: "en-US" }) }),
+			}),
+		}),
+	);
+});
+
+it("shows only the upload step before extraction completes", async () => {
+	const upload = renderImport();
+	expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+	expect(screen.queryByRole("button", { name: "Continue to review" })).not.toBeInTheDocument();
+
+	const read = deferredRead();
+	mockExtraction(arabicCvText, read.promise);
+	upload("arabic.pdf");
+	await screen.findByText("Reading the file");
+	expect(screen.getByText("arabic.pdf", { exact: true })).toBeVisible();
+	expect(screen.getByRole("button", { name: "Replace file" })).toBeDisabled();
+	expect(screen.queryByText(/3 pages/u)).not.toBeInTheDocument();
+	expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+
+	read.resolve();
+	await screen.findByRole("button", { name: "Continue to review" });
+});
+
+it("offers the interface language after inconclusive detection on a replacement PDF", async () => {
+	const upload = renderImport();
+	mockExtraction(arabicCvText);
+	upload("arabic.pdf");
+	const change = await screen.findByRole("button", { name: "Change" });
+	fireEvent.click(change);
+	expect(screen.getByRole("radio", { name: "Arabic" })).toBeChecked();
+	const replace = screen.getByRole("button", { name: "Replace file" });
+	const picker = vi.spyOn(screen.getByLabelText("Choose a file to import"), "click");
+	fireEvent.click(replace);
+	expect(picker).toHaveBeenCalledOnce();
+
+	mockExtraction("");
+	const replacement = new File(["%PDF-"], "mixed.pdf", { type: "application/pdf" });
+	fireEvent.drop(screen.getByText("arabic.pdf", { exact: true }), { dataTransfer: { files: [replacement] } });
+	const continueButton = await screen.findByRole("button", { name: "Continue to review" });
+	const fileName = screen.getByText("mixed.pdf", { exact: true });
+	const language = screen.getByRole("radiogroup");
+	expect(fileName.compareDocumentPosition(language)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+	expect(language.compareDocumentPosition(continueButton)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+	expect(screen.queryByText("arabic.pdf", { exact: true })).not.toBeInTheDocument();
+	expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+	expect(screen.queryByRole("button", { name: "Change" })).not.toBeInTheDocument();
+	expect(continueButton).toBeEnabled();
+	fireEvent.click(continueButton);
+	await waitFor(() =>
+		expect(mocks.saveReviewDraft).toHaveBeenCalledWith(
+			expect.objectContaining({
+				file: replacement,
+				initial: expect.objectContaining({
+					metadata: expect.objectContaining({ page: expect.objectContaining({ locale: "en-US" }) }),
+				}),
+			}),
+		),
+	);
+});
+
+it("announces detection in the interface language and keeps that language when opening review", async () => {
+	const catalogs = import.meta.glob<{ messages: Messages }>("../../../../locales/*.po");
+	const load = catalogs["../../../../locales/ar-SA.po"];
+	if (!load) throw new Error("Arabic catalog was not found");
+	const { messages } = await load();
+	i18n.loadAndActivate({ locale: "ar-SA", messages });
+
+	const upload = renderImport();
+	mockExtraction("Software engineer and product designer");
+	upload("english.pdf");
+
+	const continueButton = await screen.findByRole("button", { name: "متابعة إلى المراجعة" });
+	expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+	expect(screen.getByRole("status")).toHaveTextContent("لغة السيرة الذاتية: الإنجليزية · تم تحديدها تلقائيًا");
+	expect(screen.getByRole("button", { name: "استبدال الملف" })).toBeEnabled();
+	fireEvent.click(continueButton);
+	await waitFor(() =>
+		expect(mocks.navigate).toHaveBeenCalledWith(expect.objectContaining({ search: { locale: "ar-SA" } })),
+	);
+});
+
+it.each([
+	["create", "Create a new CV", "Create CV", "Upload an existing CV"],
+	["improve", "Improve my existing CV", "Upload an existing CV", "Create CV"],
+] as const)(
+	"opens only the %s action and saves nothing on opening or cancellation",
+	(intent, title, action, absent) => {
+		render(
+			<I18nProvider i18n={i18n}>
+				<QueryClientProvider client={new QueryClient()}>
+					<Dialog open>
+						<StartCvDialog data={{ intent }} />
+					</Dialog>
+				</QueryClientProvider>
+			</I18nProvider>,
+		);
+		expect(screen.getByRole("heading", { name: title })).toBeVisible();
+		if (intent === "create") expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+		else expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+		expect(screen.getByRole("button", { name: action })).toBeEnabled();
+		expect(screen.queryByRole("button", { name: absent })).toBeNull();
+		if (intent === "improve") {
+			const picker = screen.getByLabelText("Choose a file to import");
+			const choose = vi.spyOn(picker, "click");
+			expect(choose).not.toHaveBeenCalled();
+			fireEvent.click(screen.getByRole("button", { name: action }));
+			expect(choose).toHaveBeenCalledOnce();
+		}
+		fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+		expect(mocks.create).not.toHaveBeenCalled();
+		expect(mocks.navigate).not.toHaveBeenCalled();
+		expect(useDialogStore.getState().open).toBe(false);
+	},
+);
 it("names the 1 base CV limit and opens the existing CV instead of retrying creation", async () => {
 	mocks.create.mockRejectedValue(
 		new ORPCError("PRECONDITION_FAILED", {
@@ -53,7 +330,7 @@ it("names the 1 base CV limit and opens the existing CV instead of retrying crea
 	expect(mocks.navigate).toHaveBeenCalledWith({
 		to: "/builder/$resumeId",
 		params: { resumeId: "existing" },
-		search: { mode: "write" },
+		search: { mode: "write", locale: "en-US" },
 	});
 });
 it.each(["ar-SA", "en-US"])("manual creates an empty %s CV and opens Write without review", async (locale) => {
@@ -73,7 +350,7 @@ it.each(["ar-SA", "en-US"])("manual creates an empty %s CV and opens Write witho
 		expect(mocks.navigate).toHaveBeenCalledWith({
 			to: "/builder/$resumeId",
 			params: { resumeId: "new-cv" },
-			search: { mode: "write" },
+			search: { mode: "write", locale: "en-US" },
 		}),
 	);
 	expect(mocks.create).toHaveBeenCalledWith(
@@ -96,7 +373,7 @@ it("groups language before matching option cards and keeps upload limits and fil
 	expect(choices).toHaveLength(2);
 	expect(choices[0]).toHaveClass("border-dashed");
 	const upload = screen.getByRole("button", { name: /^Upload an existing CV/ });
-	expect(upload).toHaveTextContent("Drop a PDF here or choose a file");
+	expect(upload).toHaveTextContent("Drop a PDF or Word file here or choose a file");
 	expect(upload.querySelectorAll('[data-slot="badge"]')).toHaveLength(3);
 	const requirements = screen.getByRole("list", { name: "File requirements" });
 	expect(upload).toContainElement(requirements);
@@ -104,7 +381,7 @@ it("groups language before matching option cards and keeps upload limits and fil
 		within(requirements)
 			.getAllByRole("listitem")
 			.map((item) => item.textContent),
-	).toEqual(["PDF only", "Up to 25 MB", "Up to 30 pages"]);
+	).toEqual(["PDF or Word (.docx)", "Up to 25 MB", "PDFs up to 30 pages"]);
 	expect(within(requirements).getByText("25 MB")).toHaveAttribute("dir", "ltr");
 	expect(within(requirements).getByText("25 MB").tagName).toBe("BDI");
 	expect(upload).not.toHaveTextContent("Scanned");
@@ -115,6 +392,13 @@ it("groups language before matching option cards and keeps upload limits and fil
 	expect(upload).not.toHaveAttribute("data-dragging");
 	expect(upload).toHaveTextContent("Up to 25 MB");
 	const picker = screen.getByLabelText("Choose a file to import");
+	expect(picker.getAttribute("accept")?.split(",")).toEqual(
+		expect.arrayContaining([
+			".pdf",
+			".docx",
+			"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+		]),
+	);
 	const choose = vi.spyOn(picker, "click");
 	fireEvent.click(upload);
 	expect(choose).toHaveBeenCalledOnce();
@@ -148,7 +432,7 @@ it("keeps the Arabic size value and unit together while retaining the page-count
 		within(requirements)
 			.getAllByRole("listitem")
 			.map((item) => item.textContent),
-	).toEqual(["PDF فقط", "حتى 25 MB", "حتى 30 صفحة"]);
+	).toEqual(["\u2066PDF\u2069 أو \u2066Word (.docx)\u2069", "حتى 25 MB", "ملفات PDF حتى 30 صفحة"]);
 });
 
 it("offers creation retry after a manual start fails, rather than opening the file picker", async () => {
@@ -186,6 +470,8 @@ it("blocks dialog dismissal while manual creation is pending and opens the creat
 		</I18nProvider>,
 	);
 	fireEvent.click(screen.getByRole("button", { name: /^Write from scratch/ }));
+	fireEvent.click(screen.getByRole("button", { name: /^Write from scratch/ }));
+	expect(mocks.create).toHaveBeenCalledOnce();
 	const cancelDismissal = vi.fn();
 	useDialogStore.getState().onOpenChange(false, { cancel: cancelDismissal });
 	await waitFor(() => expect(cancelDismissal).toHaveBeenCalledOnce());
@@ -196,7 +482,7 @@ it("blocks dialog dismissal while manual creation is pending and opens the creat
 		expect(mocks.navigate).toHaveBeenCalledWith({
 			to: "/builder/$resumeId",
 			params: { resumeId: "new-cv" },
-			search: { mode: "write" },
+			search: { mode: "write", locale: "en-US" },
 		}),
 	);
 	expect(useDialogStore.getState().open).toBe(false);

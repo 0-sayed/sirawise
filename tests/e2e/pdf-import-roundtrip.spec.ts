@@ -58,6 +58,7 @@ for (const scenario of scenarios)
 				expect(pages).toHaveLength(scenario.pages);
 				const source = pages.map(({ text }) => text).join("\n");
 				expect(initial.metadata.page.locale).toBe(documentLocale);
+				expect(initial.basics.name).toBe(scenario.data.basics.name);
 				const expectedEducation = education(scenario.data).map((entry) =>
 					entry.school === "Ain Shams University"
 						? {
@@ -204,6 +205,7 @@ for (const scenario of scenarios)
 				expect(stored.ok()).toBe(true);
 				const saved: ResumeData = (await stored.json()).data;
 				expect(saved.metadata.page.locale).toBe(documentLocale);
+				expect(saved.basics.name).toBe(scenario.data.basics.name);
 				expect(education(saved)).toEqual(expectedEducation);
 				expect(employers(saved)).toEqual(employers(scenario.data));
 				if (documentLocale === "ar-SA") {

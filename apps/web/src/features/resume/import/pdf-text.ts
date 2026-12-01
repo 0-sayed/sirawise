@@ -9,5 +9,5 @@ export async function extractPdfText(file: File, signal?: AbortSignal) {
 		operatorBudgetMs: PDF_IMPORT_OPERATOR_BUDGET_MS,
 		...(signal ? { signal } : {}),
 	});
-	return pdfImportText(raw, { allowPartial: true });
+	return { ...pdfImportText(raw), pageCount: raw.pageCount };
 }

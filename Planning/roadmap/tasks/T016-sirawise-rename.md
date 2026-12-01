@@ -73,7 +73,7 @@ A05 still gates DOCX availability. Metadata changes do not authorize an export f
 - Reuse shared constants where present. Keep replacement logic in the existing owning layer.
 - Keep interface language separate from saved CV language and preserve all user-authored facts and revisions.
 - Limit PDF/DOCX metadata changes to product-owned branding. Preserve user titles and content.
-- Keep Word unavailable until A05 passes. Test supported metadata paths without advertising gated capabilities.
+- Keep Word export unavailable until A05 passes. Test supported metadata paths without advertising gated capabilities.
 - Use owner-approved domain and email sender name. T012 owns deployment and operational configuration.
 - Do not infer a domain, Arabic name, artwork or sender approval from the English product-name decision.
 - Preserve existing shared typography, layout, direction support and semantic variants.

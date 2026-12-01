@@ -1,6 +1,7 @@
 import type { Page, Request, Route } from "@playwright/test";
 
 type BatchItem = { url: string; method?: string; headers?: Record<string, string>; body?: unknown };
+type MockRpcResponse = (requestBody: unknown) => { status: number; body: unknown };
 
 function batchItems(request: Request): BatchItem[] {
 	if (!new URL(request.url()).pathname.endsWith("/__batch__")) return [];
@@ -16,23 +17,29 @@ export function rpcRequestPaths(request: Request): string[] {
 
 /** Fail one logical read while the other reads in its real oRPC batch still reach the server. */
 export function failRpcRead(page: Page, path: string) {
-	return interceptRpcReads(page, { [path]: { status: 503, body: {} } });
+	return interceptRpcReads(page, { [path]: () => ({ status: 503, body: {} }) });
 }
 
 export function mockRpcReads(page: Page, values: Record<string, unknown>) {
 	return interceptRpcReads(
 		page,
-		Object.fromEntries(Object.entries(values).map(([path, value]) => [path, { status: 200, body: { json: value } }])),
+		Object.fromEntries(
+			Object.entries(values).map(([path, value]) => [path, () => ({ status: 200, body: { json: value } })]),
+		),
 	);
 }
 
-async function interceptRpcReads(page: Page, responsesByPath: Record<string, { status: number; body: unknown }>) {
+export function mockRpcReadFromInput(page: Page, path: string, value: (requestBody: unknown) => unknown) {
+	return interceptRpcReads(page, { [path]: (body) => ({ status: 200, body: { json: value(body) } }) });
+}
+
+async function interceptRpcReads(page: Page, responsesByPath: Record<string, MockRpcResponse>) {
 	const mocked = (url: string) => responsesByPath[new URL(url).pathname.replace(/^\/api\/rpc\//, "")];
 	const handler = async (route: Route) => {
 		const request = route.request();
 		const items = batchItems(request);
 		if (!items.length) {
-			const response = mocked(request.url());
+			const response = mocked(request.url())?.(request.postDataJSON());
 			if (response)
 				await route.fulfill({
 					status: response.status,
@@ -45,7 +52,7 @@ async function interceptRpcReads(page: Page, responsesByPath: Record<string, { s
 		if (!items.some((item) => mocked(item.url))) return route.fallback();
 		const responses = await Promise.all(
 			items.map(async (item, index) => {
-				const responseMock = mocked(item.url);
+				const responseMock = mocked(item.url)?.(item.body);
 				if (responseMock) return { index, ...responseMock };
 				const headers = { ...request.headers(), ...item.headers };
 				delete headers["x-orpc-batch"];

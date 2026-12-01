@@ -1,4 +1,4 @@
-import type { ModelPayload } from "./payload";
+import type { ModelPayload, PromptPrivacy } from "./payload";
 import type { ApprovedRoute } from "./route-policy";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { channel } from "node:diagnostics_channel";
@@ -8,7 +8,9 @@ import { ORPCError } from "@orpc/server";
 import { APICallError, NoObjectGeneratedError, NoOutputGeneratedError, generateText, Output, zodSchema } from "ai";
 import { z } from "zod";
 import { togetherVerifierCallBound, togetherVerifierPrice } from "./attempt-budget";
+import { personalDataBlocked, protectPromptRequest } from "./payload";
 import { completionTokenLimit, extendedReviewTiming, getAiRuntime } from "./route-policy";
+import { hasUnresolvedTranslationPlaceholder } from "./translation-placeholders";
 import { fixedProviderPolicy } from "./verifier-policy";
 
 export const AI_CONNECT_ATTEMPT_TIMEOUT_MS = 2500;
@@ -42,7 +44,8 @@ export type ApprovedStepInput = {
 	signal: AbortSignal;
 	systemPrompt?: string;
 	verificationBoundMicros?: number;
-	withDispatch?: (send: () => Promise<void>) => Promise<void>;
+	withDispatch?: (send: (privacy?: PromptPrivacy) => Promise<void>) => Promise<void>;
+	allowTranslationPlaceholders?: boolean;
 };
 
 const defaultSystemPrompt =
@@ -111,6 +114,7 @@ export const dispatchFailureCodes = [
 	"AI_SOURCE_CHANGED",
 	"AI_CONSENT_REQUIRED",
 	"AI_REQUEST_COST_LIMIT",
+	personalDataBlocked,
 	"AI_EXECUTION_FAILED",
 ] as const;
 export type DispatchFailureCode = (typeof dispatchFailureCodes)[number];
@@ -589,15 +593,38 @@ async function executeApprovedStepObserved(
 	const fetch: typeof globalThis.fetch = async (url, init) => {
 		let pending: Promise<Response> | undefined;
 		// Run the transport outside the database context while the dispatch fence holds its locks.
-		const send = AsyncLocalStorage.bind(() => {
+		const send = AsyncLocalStorage.bind((privacy?: PromptPrivacy) => {
 			callSignal.throwIfAborted();
+			const wire = protectPromptRequest(init?.body, privacy);
+			if (boundPrice) {
+				const priced = pricedVerifierWireSchema.safeParse(wire);
+				if (
+					!priced.success ||
+					Math.ceil(
+						(verifierPromptBytes(
+							priced.data.messages[0].content,
+							priced.data.messages[1].content,
+							priced.data.response_format.json_schema.schema,
+						) +
+							4096) *
+							boundPrice.prompt +
+							priced.data.max_tokens * boundPrice.completion,
+					) > Math.min(callBoundMicros, 100_000)
+				) {
+					dispatchBlocked = true;
+					throw new Error("AI_REQUEST_COST_LIMIT");
+				}
+			}
+			// Vertex uses JSON mode; the system prompt and local Zod validation carry the full schema.
+			if (gemini) wire.response_format = { type: "json_object" };
+			const body = JSON.stringify(wire);
 			// Queueing and eligibility checks use the operation deadline, not the provider timeout.
 			timer = setTimeout(
 				() => callTimeout.abort(new DOMException("The operation timed out", "TimeoutError")),
 				route.callTimeoutMs,
 			);
 			return new Promise<void>((resolve) => {
-				const request = () => transport(url, { ...init, redirect: "error" });
+				const request = () => transport(url, { ...init, body, redirect: "error" });
 				const waitForNetwork = input.withDispatch && !customFetch;
 				const finish = () => resolve();
 				dispatched = true;
@@ -613,8 +640,9 @@ async function executeApprovedStepObserved(
 		} catch (error) {
 			evidence.requestSent = dispatched;
 			evidence.error = error;
-			if (input.withDispatch) {
-				evidence.dispatchFailureCode = dispatchFailureCode(error);
+			const reason = dispatchFailureCode(error);
+			if (input.withDispatch || reason === personalDataBlocked) {
+				evidence.dispatchFailureCode = reason;
 				if (dispatched) dispatchAbort.abort(error);
 			}
 			throw error;
@@ -768,40 +796,16 @@ async function executeApprovedStepObserved(
 		apiKey: route.apiKey,
 		fetch,
 		supportsStructuredOutputs: true,
-		transformRequestBody: (body) => {
-			if (boundPrice) {
-				const wire = pricedVerifierWireSchema.safeParse(body);
-				if (
-					!wire.success ||
-					Math.ceil(
-						(verifierPromptBytes(
-							wire.data.messages[0].content,
-							wire.data.messages[1].content,
-							wire.data.response_format.json_schema.schema,
-						) +
-							4096) *
-							boundPrice.prompt +
-							wire.data.max_tokens * boundPrice.completion,
-					) > Math.min(callBoundMicros, 100_000)
-				) {
-					dispatchBlocked = true;
-					throw new Error("AI_REQUEST_COST_LIMIT");
-				}
-			}
-			return {
-				...body,
-				// Vertex schema compilation has a narrower/complexity-limited dialect.
-				// JSON mode avoids that compilation; the full Zod schema still validates below.
-				...(gemini ? { response_format: { type: "json_object" } } : {}),
-				reasoning: { effort: route.reasoningEffort ?? "none", exclude: true },
-				provider: {
-					only: [route.providerEndpoint ?? route.downstreamProvider],
-					...(route.precision ? { quantizations: [route.precision] } : {}),
-					...fixedProviderPolicy,
-					...(maxPrice ? { max_price: maxPrice } : {}),
-				},
-			};
-		},
+		transformRequestBody: (body) => ({
+			...body,
+			reasoning: { effort: route.reasoningEffort ?? "none", exclude: true },
+			provider: {
+				only: [route.providerEndpoint ?? route.downstreamProvider],
+				...(route.precision ? { quantizations: [route.precision] } : {}),
+				...fixedProviderPolicy,
+				...(maxPrice ? { max_price: maxPrice } : {}),
+			},
+		}),
 	});
 	try {
 		const result = await generateText({
@@ -836,7 +840,10 @@ async function executeApprovedStepObserved(
 		if (result.finishReason === "content-filter") return { ...measured, outcome: "refusal" };
 		if (result.finishReason !== "stop") return { ...measured, outcome: "invalid" };
 		try {
-			return { ...measured, outcome: "valid", output: input.outputSchema.parse(result.output) };
+			const output = input.outputSchema.parse(result.output);
+			if (!input.allowTranslationPlaceholders && hasUnresolvedTranslationPlaceholder(JSON.stringify(output)))
+				return { ...measured, outcome: "invalid" };
+			return { ...measured, outcome: "valid", output };
 		} catch {
 			return { ...measured, outcome: "invalid" };
 		}

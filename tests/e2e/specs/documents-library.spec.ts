@@ -235,7 +235,7 @@ test("initial error, compact loading and empty letters retain distinct recovery 
 	await capture(page, info, "initial-error");
 	await restoreRead();
 	await page.getByRole("button", { name: "Try again", exact: true }).click();
-	await expect(page.getByRole("button", { name: "New CV", exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Create a new CV", exact: true })).toBeVisible();
 	await expect(page.getByRole("button", { name: "Import PDF", exact: true })).toHaveCount(0);
 	await capture(page, info, "empty-account");
 	await page.goto("/dashboard?locale=en-US&type=letter");

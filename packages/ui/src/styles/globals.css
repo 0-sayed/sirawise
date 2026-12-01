@@ -134,7 +134,8 @@
 	--dashboard-form-width: 640px;
 	--dashboard-settings-width: 720px;
 	--header-search-width: calc(var(--space-32) * 20);
-	--header-side-width: calc(var(--space-32) * 4);
+	--header-language-width: calc(var(--spacing) * 13);
+	--header-side-width: calc(var(--space-44) * 2 + var(--header-language-width) + var(--space-6) * 2);
 	/* Retain Reactive Resume's bounded dashboard board/skeleton scrolling contract. */
 	--dashboard-workspace-inset: 230px;
 	--sheet-share: 440px;
@@ -489,9 +490,21 @@
 			1fr
 		);
 	gap: calc(var(--spacing) * 3);
+	@media (64rem <= width < 90rem) {
+		& [data-slot="dashboard-header-controls"] [data-size="language"] {
+			inline-size: var(--header-language-width);
+			padding-inline: 0;
+		}
+		& [data-slot="dashboard-header-controls"] [data-size="language"] > [data-slot="icon"] {
+			display: none;
+		}
+	}
 	@media (40rem <= width < 64rem) {
-		--header-side-width: calc(var(--space-48) * 2 + var(--space-12));
+		--header-side-width: calc(var(--space-48) * 3 + var(--space-8) * 2);
 		gap: var(--space-8);
+	}
+	@media (40rem <= width < 48rem) {
+		--header-side-width: calc(var(--space-48) * 2 + var(--space-12));
 	}
 	@media (width < 40rem) {
 		display: flex;

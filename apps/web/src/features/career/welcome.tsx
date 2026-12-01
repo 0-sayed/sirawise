@@ -8,20 +8,23 @@ import { SectionCard } from "@reactive-resume/ui/components/section-card";
 import { AuthErrorSummary } from "../auth/components/auth-error-summary";
 import { useCareerCopy } from "./copy.generated";
 import { PageHeader } from "@/components/layout/page-header";
+import { CvEntryActions } from "@/features/documents/cv-entry-actions";
+import { useUiLocale } from "@/features/locale/provider";
 import { client } from "@/libs/orpc/client";
 
 export function WelcomePage() {
 	const copy = useCareerCopy();
+	const { locale } = useUiLocale();
 	const { session } = useRouteContext({ from: "/dashboard" });
 	const navigate = useNavigate();
 	const [pending, setPending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	async function complete(to: "/dashboard" | "/dashboard/career/information") {
+	async function complete() {
 		setPending(true);
 		setError(null);
 		try {
 			await client.career.personalWorkspace.completeWelcome({});
-			await navigate({ to, replace: true });
+			await navigate({ to: "/dashboard", replace: true });
 		} catch {
 			setError(t`Could not save your choice. Please try again.`);
 		} finally {
@@ -34,14 +37,7 @@ export function WelcomePage() {
 				title={<span id="welcome-title">{copy("auth.welcome.title", { name: session.user.name })}</span>}
 				description={copy("auth.welcome.subtitle")}
 			/>
-			<Button
-				size="lg"
-				loading={pending}
-				className="w-full sm:w-fit"
-				onClick={() => void complete("/dashboard/career/information")}
-			>
-				{copy("auth.welcome.start")}
-			</Button>
+			<CvEntryActions locale={locale} signedIn />
 			<AuthErrorSummary message={error} />
 			<ol className="grid divide-y divide-line border-y border-line">
 				{(["import", "review", "export"] as const).map((step, index) => {
@@ -70,7 +66,7 @@ export function WelcomePage() {
 					<AlertDescription>{copy("auth.welcome.privacy.description")}</AlertDescription>
 				</div>
 			</Alert>
-			<Button variant="link" size="link-touch" disabled={pending} onClick={() => void complete("/dashboard")}>
+			<Button variant="link" size="link-touch" disabled={pending} onClick={() => void complete()}>
 				{copy("auth.welcome.explore")}
 			</Button>
 		</SectionCard>

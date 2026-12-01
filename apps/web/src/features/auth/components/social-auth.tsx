@@ -7,15 +7,19 @@ import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { cn } from "@reactive-resume/utils/style";
-import { getAuthRedirectOptions, getOAuthPasskeyOptions, isOAuthRedirect } from "../redirect";
+import { useAuthCopy } from "../copy.generated";
+import { getAuthRedirectOptions, getGoogleSignInOptions, getOAuthPasskeyOptions, isOAuthRedirect } from "../redirect";
 import { authClient } from "@/libs/auth/client";
 import { ENTER_CLASS } from "@/libs/motion";
 import { orpc } from "@/libs/orpc/client";
 import { sessionQueryKey } from "@/libs/root-context";
 
-export function SocialAuth({ intent = "sign-in" }: { intent?: "sign-in" | "sign-up" }) {
+type SocialAuthProps = { intent?: "sign-in" | "sign-up"; showEmailDivider?: boolean };
+
+export function SocialAuth({ intent = "sign-in", showEmailDivider = true }: SocialAuthProps) {
 	const { data: discovered = {}, isLoading } = useQuery(orpc.auth.providers.list.queryOptions());
 	const { callbackURL } = useSearch({ from: "/auth" });
+	const copy = useAuthCopy();
 	const providers: SocialAuthButtonsProps["providers"] = {
 		...(discovered.google ? { google: discovered.google } : {}),
 		...(intent === "sign-in" && discovered.passkey ? { passkey: discovered.passkey } : {}),
@@ -23,19 +27,26 @@ export function SocialAuth({ intent = "sign-in" }: { intent?: "sign-in" | "sign-
 	// Available providers have no known shape before discovery. Do not invent workspace-loading content in auth.
 	if (isLoading || Object.keys(providers).length === 0) return null;
 
+	const buttons = <SocialAuthButtons providers={providers} callbackURL={callbackURL} />;
 	return (
 		<>
-			<div className="flex items-center gap-x-2">
-				<hr className="flex-1" />
-				<span className="type-metadata font-medium">
-					<Trans context="Choose to authenticate with a social provider (Google, GitHub, etc.) instead of email and password">
-						or continue with
-					</Trans>
-				</span>
-				<hr className="flex-1" />
-			</div>
-
-			<SocialAuthButtons providers={providers} callbackURL={callbackURL} />
+			{intent === "sign-up" && buttons}
+			{showEmailDivider && (
+				<div className="flex items-center gap-x-2">
+					<hr className="flex-1" />
+					<span className="type-metadata font-medium">
+						{intent === "sign-up" ? (
+							copy("auth.signUp.emailDivider")
+						) : (
+							<Trans context="Choose to authenticate with a social provider (Google, GitHub, etc.) instead of email and password">
+								or continue with
+							</Trans>
+						)}
+					</span>
+					<hr className="flex-1" />
+				</div>
+			)}
+			{intent === "sign-in" && buttons}
 		</>
 	);
 }
@@ -47,6 +58,7 @@ type SocialAuthButtonsProps = {
 function SocialAuthButtons({ providers, callbackURL }: SocialAuthButtonsProps & { callbackURL?: string }) {
 	const router = useRouter();
 	const queryClient = useQueryClient();
+	const copy = useAuthCopy();
 
 	const runSignIn = async (
 		fn: () => Promise<{ data?: unknown; error: { message?: string | undefined } | null }>,
@@ -70,8 +82,8 @@ function SocialAuthButtons({ providers, callbackURL }: SocialAuthButtonsProps & 
 		toast.close(toastId);
 		if (isOAuthRedirect(data)) return;
 		await queryClient.invalidateQueries({ queryKey: sessionQueryKey });
-		await router.invalidate();
 		if (isPasskey) void router.navigate(getAuthRedirectOptions(callbackURL));
+		else await router.invalidate();
 	};
 
 	return (
@@ -81,10 +93,10 @@ function SocialAuthButtons({ providers, callbackURL }: SocialAuthButtonsProps & 
 					size="lg"
 					variant="secondary"
 					onClick={() =>
-						runSignIn(() => authClient.signIn.social({ provider: "google", callbackURL: callbackURL ?? "/dashboard" }))
+						runSignIn(() => authClient.signIn.social({ provider: "google", ...getGoogleSignInOptions(callbackURL) }))
 					}
 				>
-					Google
+					{copy("common.auth.continueWithGoogle")}
 				</Button>
 			)}
 			{providers.passkey && (

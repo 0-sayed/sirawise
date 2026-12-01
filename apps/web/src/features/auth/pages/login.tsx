@@ -1,3 +1,4 @@
+import type { UiLocale } from "@reactive-resume/utils/locale";
 import type { QueryClient } from "@tanstack/react-query";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
@@ -22,8 +23,10 @@ import {
 	getOAuthPasskeyOptions,
 	getOAuthSignInOptions,
 	isOAuthRedirect,
+	safeCallbackURL,
 } from "../redirect";
 import { PasswordInput } from "@/components/input/password-input";
+import { useUiLocale } from "@/features/locale/provider";
 import { authClient } from "@/libs/auth/client";
 import { orpc } from "@/libs/orpc/client";
 import { sessionQueryKey } from "@/libs/root-context";
@@ -44,12 +47,12 @@ type SubmitLoginOptions = {
 	onError: (code: string | undefined) => void;
 	value: z.infer<typeof formSchema>;
 	callbackURL: string | undefined;
+	locale: UiLocale;
 	navigate: ReturnType<typeof useNavigate>;
 	queryClient: QueryClient;
-	router: ReturnType<typeof useRouter>;
 };
 
-async function submitLogin({ value, callbackURL, navigate, queryClient, router, onError }: SubmitLoginOptions) {
+async function submitLogin({ value, callbackURL, locale, navigate, queryClient, onError }: SubmitLoginOptions) {
 	const toastId = toast.add({ type: "loading", description: t`Signing in...` });
 
 	try {
@@ -71,7 +74,11 @@ async function submitLogin({ value, callbackURL, navigate, queryClient, router, 
 		if (result.error) {
 			toast.close(toastId);
 			if (result.error.code === "EMAIL_NOT_VERIFIED" && isEmail) {
-				await navigate({ to: "/auth/verify-email", search: { email: value.identifier, callbackURL }, replace: true });
+				await navigate({
+					to: "/auth/verify-email",
+					search: { email: value.identifier, callbackURL, locale },
+					replace: true,
+				});
 				return;
 			}
 			onError(result.error.code);
@@ -92,6 +99,9 @@ async function submitLogin({ value, callbackURL, navigate, queryClient, router, 
 
 		toast.close(toastId);
 		if (isOAuthRedirect(result.data)) return;
+		if (result.data?.user && result.data.user.uiLocale !== locale) {
+			await authClient.updateUser({ uiLocale: locale }).catch(() => undefined);
+		}
 		if (creation) {
 			const continuation = await authClient.oauth2.continue(creation);
 			if (continuation.error) {
@@ -102,7 +112,7 @@ async function submitLogin({ value, callbackURL, navigate, queryClient, router, 
 		}
 		queryClient.clear();
 		await queryClient.invalidateQueries({ queryKey: sessionQueryKey });
-		await router.invalidate();
+		// The destination loads the session. Reloading sign-in first would also redirect to the callback.
 		void navigate(getAuthRedirectOptions(callbackURL));
 	} catch {
 		toast.close(toastId);
@@ -112,7 +122,10 @@ async function submitLogin({ value, callbackURL, navigate, queryClient, router, 
 
 export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }: Props) {
 	const router = useRouter();
-	const { callbackURL, reauthenticate, reason } = useSearch({ from: "/auth" });
+	const search = useSearch({ from: "/auth" });
+	const { locale } = useUiLocale();
+	const { reauthenticate, reason } = search;
+	const callbackURL = safeCallbackURL(search.callbackURL, locale);
 	const copy = useAuthCopy();
 	const [failure, setFailure] = useState<{ code: string | undefined } | null>(null);
 	const code = failure?.code;
@@ -140,9 +153,9 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 			await submitLogin({
 				value,
 				callbackURL,
+				locale,
 				navigate,
 				queryClient,
-				router,
 				onError: (code) => setFailure({ code }),
 			});
 		},
@@ -180,10 +193,9 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 			if (error || isOAuthRedirect(data)) return;
 
 			await queryClient.invalidateQueries({ queryKey: sessionQueryKey });
-			await router.invalidate();
 			void navigate(getAuthRedirectOptions(callbackURL));
 		});
-	}, [providers, router, navigate, callbackURL, queryClient]);
+	}, [providers, navigate, callbackURL, queryClient]);
 
 	return (
 		<>
@@ -319,7 +331,7 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 					{copy("auth.signIn.createAccountHint")}
 					<Link
 						to="/auth/register"
-						search={{ callbackURL, reauthenticate }}
+						search={{ callbackURL, reauthenticate, locale }}
 						className={buttonVariants({ variant: "link", size: "link-touch" })}
 					>
 						{copy("auth.signUp.title")}

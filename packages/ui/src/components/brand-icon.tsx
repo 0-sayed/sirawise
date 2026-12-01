@@ -35,17 +35,17 @@ export function BrandIcon({
 		if (!element) return;
 		const target = element.closest("a, button") ?? element;
 		const media = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
-		let repeat: ReturnType<typeof setTimeout> | undefined;
+		const timers: { repeat?: ReturnType<typeof setTimeout> } = {};
 		const play = () => {
 			if (locked.current || media?.matches || (animateOnce && entered.current)) return;
 			entered.current = true;
-			clearTimeout(repeat);
+			clearTimeout(timers.repeat);
 			locked.current = true;
 			setPlaying(true);
 		};
 		const stop = () => {
 			if (media?.matches) {
-				clearTimeout(repeat);
+				clearTimeout(timers.repeat);
 				locked.current = false;
 				setPlaying(false);
 			} else if (loop && !animateOnce) {
@@ -59,7 +59,7 @@ export function BrandIcon({
 			if (loop && !animateOnce && !media?.matches) {
 				const token = getComputedStyle(element).getPropertyValue("--motion-brand-rest").trim();
 				const rest = Number.parseFloat(token) * (token.endsWith("ms") ? 1 : 1000);
-				repeat = setTimeout(play, rest);
+				timers.repeat = setTimeout(play, rest);
 			}
 		};
 		element.addEventListener("animationend", ended);
@@ -70,7 +70,7 @@ export function BrandIcon({
 		}
 		const frame = animateOnce || approveOnMount || loop ? requestAnimationFrame(play) : undefined;
 		return () => {
-			clearTimeout(repeat);
+			clearTimeout(timers.repeat);
 			if (frame !== undefined) cancelAnimationFrame(frame);
 			element.removeEventListener("animationend", ended);
 			target.removeEventListener("pointerenter", play);

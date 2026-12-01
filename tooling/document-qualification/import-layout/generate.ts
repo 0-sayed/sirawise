@@ -2,14 +2,72 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { mock } from "node:test";
+import { fileURLToPath } from "node:url";
+import { chromium } from "@playwright/test";
 import { buildDocx } from "@reactive-resume/docx";
 import { createResumePdfFile } from "@reactive-resume/pdf/server";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import expectations from "./expected.json" with { type: "json" };
+import manifest from "./manifest.json" with { type: "json" };
 import sources from "./source-resumes.json" with { type: "json" };
 
 const output = (filename: string) => new URL(filename, import.meta.url);
 const title = (locale: string, ar: string, en: string) => (locale === "ar-SA" ? ar : en);
+const hash = async (file: string) =>
+	createHash("sha256")
+		.update(await readFile(output(file)))
+		.digest("hex");
+const writeManifest = (updated: typeof manifest) =>
+	writeFile(output("manifest.json"), `${JSON.stringify(updated, null, "\t")}\n`);
+
+async function recordBrowserFixtures() {
+	const browser = await chromium.launch({ headless: true });
+	try {
+		const page = await browser.newPage();
+		await page.goto(output("../native/arabic-review.html").href);
+		await page.evaluate(async () => {
+			await document.fonts.ready;
+			const canvas = document.createElement("canvas");
+			canvas.width = 400;
+			canvas.height = 560;
+			const context = canvas.getContext("2d");
+			const image = document.querySelector<HTMLImageElement>("[data-scan] img");
+			if (!context || !image) throw new Error("Missing synthetic scan canvas or image");
+			context.fillStyle = "#fafafa";
+			context.fillRect(0, 0, 400, 560);
+			context.fillStyle = "#252525";
+			for (let y = 35; y < 520; y += 24) context.fillRect(30, y, 250 + (y % 69), 3);
+			image.src = canvas.toDataURL();
+			await image.decode();
+		});
+		const modes = new Map([
+			["arabic-review", ""],
+			["arabic-description-review", "description-review"],
+			["scan-with-footer", "scan-only"],
+			["arabic-with-scan", "mixed-scan"],
+			["blank-native", "blank"],
+		]);
+		for (const entry of manifest.qualityFixtures) {
+			const mode = modes.get(entry.id);
+			if (mode === undefined) throw new Error(`Missing Chromium export mode for ${entry.id}`);
+			await page.evaluate((className) => {
+				document.body.className = className;
+			}, mode);
+			await page.pdf({
+				path: fileURLToPath(output(entry.file)),
+				printBackground: true,
+				preferCSSPageSize: true,
+				tagged: true,
+			});
+			entry.producer = `Chromium ${browser.version()}`;
+			entry.platform = `${process.platform} ${process.arch}`;
+			entry.sha256 = await hash(entry.file);
+		}
+		await writeManifest(manifest);
+	} finally {
+		await browser.close();
+	}
+}
 
 function resume(source: (typeof sources)[keyof typeof sources], sidebar: readonly string[] = []) {
 	const data = structuredClone(defaultResumeData);
@@ -81,41 +139,44 @@ function ambiguousPdf() {
 }
 
 const [mode, officePdf] = process.argv.slice(2);
-if (mode === "--record-office" && officePdf) {
+if (mode === "--record-browser") {
+	await recordBrowserFixtures();
+} else if (mode === "--record-office" && officePdf) {
 	await writeFile(output("office-mixed.pdf"), await readFile(officePdf));
 	const office = execFileSync("libreoffice", ["--version"], { encoding: "utf8" }).trim();
 	const entries = await Promise.all(
-		Object.entries(expectations).map(async ([id, expected]) => {
-			const chromium = id.startsWith("chromium-");
-			const file = chromium ? `../native/${id.slice("chromium-".length)}.pdf` : `${id}.pdf`;
-			const producer = chromium
-				? "Chromium 150.0.7871.128"
-				: id === "office-mixed"
-					? office
-					: id === "ambiguous"
-						? "Authored PDF 1.4"
-						: "Forme 0.31.0";
-			const source = chromium
-				? file.replace(/\.pdf$/u, ".html")
-				: id === "office-mixed"
-					? "office-mixed.docx"
-					: id === "ambiguous"
-						? "generate.ts"
-						: "source-resumes.json";
-			const fonts = chromium
-				? "Noto Sans Arabic / Noto Sans (20201225-1build1)"
-				: id === "ambiguous"
-					? "Helvetica"
+		Object.entries(expectations)
+			.filter(([, expected]) => "fields" in expected)
+			.map(async ([id, expected]) => {
+				if (!("fields" in expected)) throw new Error(`Missing layout expectations for ${id}`);
+				const chromium = id.startsWith("chromium-");
+				const file = chromium ? `../native/${id.slice("chromium-".length)}.pdf` : `${id}.pdf`;
+				const producer = chromium
+					? "Chromium 150.0.7871.128"
 					: id === "office-mixed"
-						? "Noto Sans Arabic (20201225-1build1) / DejaVu Sans 2.37"
-						: "Noto Sans Arabic 2.009 / Noto Sans (20201225-1build1)";
-			const sha256 = createHash("sha256")
-				.update(await readFile(output(file)))
-				.digest("hex");
-			return { id, file, source, producer, fonts, sha256, ...expected };
-		}),
+						? office
+						: id === "ambiguous"
+							? "Authored PDF 1.4"
+							: "Forme 0.31.0";
+				const source = chromium
+					? file.replace(/\.pdf$/u, ".html")
+					: id === "office-mixed"
+						? "office-mixed.docx"
+						: id === "ambiguous"
+							? "generate.ts"
+							: "source-resumes.json";
+				const fonts = chromium
+					? "Noto Sans Arabic / Noto Sans (20201225-1build1)"
+					: id === "ambiguous"
+						? "Helvetica"
+						: id === "office-mixed"
+							? "Noto Sans Arabic (20201225-1build1) / DejaVu Sans 2.37"
+							: "Noto Sans Arabic 2.009 / Noto Sans (20201225-1build1)";
+				const sha256 = await hash(file);
+				return { id, file, source, producer, fonts, sha256, ...expected };
+			}),
 	);
-	await writeFile(output("manifest.json"), `${JSON.stringify({ version: 1, entries }, null, "\t")}\n`);
+	await writeManifest({ ...manifest, entries });
 } else if (!mode) {
 	const localFonts = new Map([
 		["/s/notosans/v42/o-0mIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjcz6L1SoM-jCpoiyD9A99d41P6zHtY.ttf", "Regular"],
@@ -143,5 +204,5 @@ if (mode === "--record-office" && officePdf) {
 	await writeFile(output("office-mixed.docx"), new Uint8Array(await docx.arrayBuffer()));
 	await writeFile(output("ambiguous.pdf"), ambiguousPdf());
 } else {
-	throw new Error("Expected --record-office followed by the exported PDF path.");
+	throw new Error("Expected --record-browser or --record-office followed by the exported PDF path.");
 }

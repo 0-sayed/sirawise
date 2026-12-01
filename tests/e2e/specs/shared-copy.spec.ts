@@ -10,10 +10,7 @@ for (const width of [320, 1440]) {
 		).toBeVisible();
 		await expect(navigation.getByRole("link", { name: "طلبات التقديم", exact: true })).toBeVisible();
 		if (width === 1440) {
-			await page
-				.getByRole("complementary")
-				.getByRole("button", { name: /E2E Test User/ })
-				.click();
+			await page.getByRole("button", { name: "الحساب", exact: true }).click();
 			await expect(page.getByRole("menuitem", { name: "تسجيل الخروج", exact: true })).toBeVisible();
 		}
 	});

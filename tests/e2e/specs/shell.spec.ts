@@ -59,7 +59,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await expect(trash.locator('[data-slot="badge"]')).toHaveCount(0);
 			await aside.locator('nav a[href="/dashboard"]').click();
 			await shot(`1440-${collapsed ? "collapsed" : "expanded"}`);
-			const account = aside.locator('[data-slot="sidebar-account"]');
+			const account = page.locator('header [data-slot="header-account"]');
 			await account.focus();
 			await page.keyboard.press("Enter");
 			await expect(page.getByRole("menuitem")).toHaveText(
@@ -98,7 +98,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await expect(tabs.locator('a[href="/dashboard/trash"]')).toHaveAttribute("aria-current", "page");
 		await tabs.locator('a[href="/dashboard"]').click();
 		await shot("390-navigation");
-		await tabs.locator('[data-slot="sidebar-account"]').click();
+		await page.locator('header [data-slot="header-account"]').click();
 		await shot("390-account-menu");
 		await page
 			.getByRole("radiogroup", { name: en ? "Theme" : "المظهر", exact: true })
@@ -109,7 +109,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await page.keyboard.press("Escape");
 		await page.keyboard.press("Escape");
 		await expect(page.getByRole("menuitem")).toHaveCount(0);
-		await tabs.locator('[data-slot="sidebar-account"]').click();
+		await page.locator('header [data-slot="header-account"]').click();
 		await page.getByRole("menuitem", { name: en ? "Language" : "اللغة", exact: true }).click();
 		await page.getByRole("menuitemradio", { name: en ? "Arabic" : "الإنجليزية", exact: true }).click();
 		await expect(page.locator("html")).toHaveAttribute("lang", en ? "ar-SA" : "en-US");

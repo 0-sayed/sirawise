@@ -20,12 +20,12 @@ fixes and regression fixtures, rather than another source-only suitability opini
   dates, long names, diacritics and multipage output. Unsupported scans/corrupt files need clear manual recovery.
 - Own A01/A04/A05 document qualification, including the D22 A04 ATS extraction extension. Publish
   supported-input/template/font/format limits and artifacts for T004/T007.
-- Compare actual generated PDF appearance and critical extraction. Retain DOCX code and validate affected shared packages; actual Word viewer qualification is future A05 reconsideration, not a PDF-launch prerequisite.
+- Compare actual generated PDF appearance and critical extraction. Retain DOCX code and validate affected shared packages; Word export qualification uses the A05 viewer matrix, not a PDF-launch prerequisite.
 
 ## Explicit exclusions
 
 - No full editor UI, AI-provider selection, RAG, paid OCR, new rendering service or framework replacement.
-- No universal/named-ATS certification. Launch is PDF only; Word unavailable. Future A05 targets Microsoft 365 Word Windows/Mac plus Google Docs with single-column/default-font templates.
+- No universal/named-ATS certification. D04 allows PDF and Word import. Word export under A05 targets Microsoft 365 Word Windows/Mac plus Google Docs with single-column/default-font templates.
 
 ## Requirement IDs
 
@@ -116,7 +116,7 @@ deferred.
 
 ## Open approvals/blockers affecting the task
 
-- D04 launches PDF only; Word stays unavailable. If reconsidered, A05 covers Microsoft 365 Word Windows/Mac plus Google Docs, single-column templates/default fonts. D03/D19 input/OCR scope and font/template licenses still need evidence.
+- D04 allows readable PDF and Word import. For export, A05 covers Microsoft 365 Word Windows/Mac plus Google Docs, single-column templates/default fonts. D03/D19 input/OCR scope and font/template licenses still need evidence.
 - D22 specifies ATS checks, not completed qualification. D23 requires authenticated owner-scoped POST /pdf-checks only at launch; a later browser-only free checker needs a separate decision.
 - A11 real-CV processing and A13 availability decisions remain independent; synthetic evidence cannot approve every
   retained format/template.

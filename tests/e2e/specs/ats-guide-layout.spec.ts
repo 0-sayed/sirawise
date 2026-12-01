@@ -112,7 +112,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 						const aside = document.querySelector("aside")?.getBoundingClientRect();
 						const toolbar = document.querySelector(".shell-toolbar")?.getBoundingClientRect();
 						const filter = document.querySelector('[data-slot="filter-chips"]');
-						const avatar = document.querySelector('[data-slot="sidebar-account"]')?.getBoundingClientRect();
+						const avatar = document.querySelector('header [data-slot="header-account"]')?.getBoundingClientRect();
 						return {
 							viewport: innerWidth,
 							scrollWidth: document.documentElement.scrollWidth,

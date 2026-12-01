@@ -37,8 +37,13 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				await expect(aside.locator('[data-slot="shell-search"]')).toHaveCount(0);
 				const search = header.locator('[data-slot="shell-search"]');
 				await expect(search).toHaveCount(1);
-				expect((await search.boundingBox())?.height).toBe(44);
-				expect((await search.boundingBox())?.width).toBe(640);
+				const searchBox = await search.boundingBox();
+				if (!searchBox) throw new Error("Header search absent");
+				expect(searchBox.height).toBe(44);
+				if (width === 1280 && !collapsed) {
+					expect(searchBox.width).toBeGreaterThanOrEqual(600);
+					expect(searchBox.width).toBeLessThanOrEqual(640);
+				} else expect(searchBox.width).toBe(640);
 				for (const path of [
 					"/dashboard",
 					"/dashboard/career/information",
@@ -46,7 +51,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					"/dashboard/settings",
 				]) {
 					if (path === "/dashboard/settings") {
-						await aside.locator('[data-slot="sidebar-account"]').click();
+						await page.locator('header [data-slot="header-account"]').click();
 						await page
 							.getByRole("menuitem", { name: locale === "ar-SA" ? "الإعدادات" : "Settings", exact: true })
 							.click();
@@ -153,7 +158,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				selector.startsWith("input") ? "text" : "pointer",
 			);
 		}
-		await page.locator('aside button:has([data-slot="avatar"])').click();
+		await page.locator('header [data-slot="header-account"]').click();
 		for (const item of await page.getByRole("menuitem").all()) await expect(item).toHaveCSS("cursor", "pointer");
 		await page.keyboard.press("Escape");
 		// Probe native/ARIA semantics in both themes, including classes inherited from real segmented labels.

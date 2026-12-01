@@ -1197,6 +1197,7 @@ export async function runBenchmark(inputOptions: RunOptions): Promise<BenchmarkA
 						payload,
 						outputSchema: handler.output,
 						systemPrompt: required(handler.systemPrompt),
+						allowTranslationPlaceholders: c.kind === "task" && c.category === "translation",
 						signal: new AbortController().signal,
 					},
 					{

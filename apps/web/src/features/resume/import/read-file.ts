@@ -1,6 +1,8 @@
+import type { readPdfImport } from "@reactive-resume/import/pdf-lines";
 import type { ImportReviewIssue } from "@reactive-resume/import/plain-text";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { t } from "@lingui/core/macro";
+import { type DocxImportCode, DocxImportError } from "@reactive-resume/import/docx-zip";
 import { parseJSONResume } from "@reactive-resume/import/json-resume";
 import { parseReactiveResumeJSON } from "@reactive-resume/import/reactive-resume-json";
 import { parseReactiveResumeV4JSON } from "@reactive-resume/import/reactive-resume-v4-json";
@@ -19,8 +21,53 @@ export type ImportKind =
 
 type ResumeJsonKind = "reactive-resume-json" | "reactive-resume-v4-json" | "json-resume-json";
 
+export type ImportNotice = { message: string; title?: string | undefined };
+
 /** An import failure worded for the person importing. */
-export class ImportError extends Error {}
+export class ImportError extends Error {
+	constructor(
+		message: string,
+		readonly title?: string,
+	) {
+		super(message);
+	}
+}
+
+type PdfImport = ReturnType<typeof readPdfImport>;
+
+export class PdfReadError extends ImportError {
+	readonly pageLimitNotice: string | undefined;
+
+	constructor(
+		readonly quality: PdfImport["quality"],
+		readonly pages: PdfImport["pages"],
+		pageLimit?: number,
+		readonly pageCount?: number,
+	) {
+		super(
+			quality.tier === "warn"
+				? t({
+						context: "onboarding.import.unreliable",
+						message:
+							"Some text could not be read reliably. Export a new PDF from the original document, or enter your information manually.",
+					})
+				: quality.reasons.some(({ code }) => code === "scan")
+					? t({
+							context: "onboarding.import.scan",
+							message: "This PDF is a scan. Choose a PDF with selectable text or enter your information manually.",
+						})
+					: t({
+							context: "onboarding.import.unreadable",
+							message: "This PDF has no readable text. Choose another PDF or enter your information manually.",
+						}),
+		);
+		if (pageLimit !== undefined)
+			this.pageLimitNotice = t({
+				context: "onboarding.import.pageLimit",
+				message: `Only the first ${pageLimit} pages were read.`,
+			});
+	}
+}
 
 // Exports from before Semantic CSS carry legacy style rules, which nothing renders any more: they come in converted.
 const withLegacyStylesConverted = (data: ResumeData): ResumeData =>
@@ -55,21 +102,43 @@ export function detectJsonImportKind(parsed: unknown): ImportKind | null {
 }
 
 /** Sniffs the format from magic bytes and JSON shape: several resume formats share the .json extension. */
+const wordMime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+export const nativeImportAccept = `.pdf,.docx,application/pdf,${wordMime}`;
+
+export async function detectNativeImportKind(file: File): Promise<"pdf" | "docx" | null> {
+	const name = file.name.toLowerCase();
+	const mime = file.type;
+	const word = name.endsWith(".docx") || mime === wordMime;
+	if (name.endsWith(".docm") || mime === "application/vnd.ms-word.document.macroenabled.12") {
+		throw new DocxImportError("active-content");
+	}
+	if (name.endsWith(".doc") || (!word && mime === "application/msword")) throw wordImportError("legacy");
+	const header = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+	const compound = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((byte, index) => header[index] === byte);
+	if (compound) {
+		if (word) throw new DocxImportError("protected");
+		throw wordImportError("legacy");
+	}
+	if (word) {
+		const zip = [0x50, 0x4b, 0x03, 0x04].every((byte, index) => header[index] === byte);
+		if (!zip) throw new DocxImportError("invalid");
+		return "docx";
+	}
+	if (
+		[0x25, 0x50, 0x44, 0x46].every((byte, index) => header[index] === byte) ||
+		mime === "application/pdf" ||
+		name.endsWith(".pdf")
+	)
+		return "pdf";
+	return null;
+}
+
 export async function detectImportKind(file: File): Promise<ImportKind | null> {
+	const native = await detectNativeImportKind(file);
+	if (native) return native;
 	const name = file.name.toLowerCase();
 	const mime = file.type;
 
-	const header = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-	const isPdf = header[0] === 0x25 && header[1] === 0x50 && header[2] === 0x44 && header[3] === 0x46; // "%PDF"
-	const isZip = header[0] === 0x50 && header[1] === 0x4b && header[2] === 0x03 && header[3] === 0x04; // "PK\x03\x04"
-
-	if (isPdf || mime === "application/pdf" || name.endsWith(".pdf")) return "pdf";
-	if (mime === "application/msword" || name.endsWith(".doc")) {
-		throw new ImportError(t`Legacy Word files aren't supported. Open the file in Word and save it as .docx first.`);
-	}
-
-	// Word documents are also ZIPs, so a bare "PK" header is ambiguous. LinkedIn's export is
-	// only ever named with a .zip extension, so check that first and let it win the tie.
 	if (name.endsWith(".zip") || mime === "application/zip") {
 		const { unzipSync } = await import("fflate");
 		let accountArchive = false;
@@ -87,14 +156,6 @@ export async function detectImportKind(file: File): Promise<ImportKind | null> {
 			);
 		}
 		return "linkedin";
-	}
-
-	if (
-		isZip ||
-		mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-		name.endsWith(".docx")
-	) {
-		return "docx";
 	}
 
 	// JSON by type, extension or its first character: downloads and drag-outs can arrive without either.
@@ -118,14 +179,58 @@ export function parseResumeJson(text: string, kind: ResumeJsonKind): ResumeData 
 	return parseJSONResume(data);
 }
 
+export type DocxSource = {
+	sourceText: string;
+	parseText: string;
+	locale: "ar-SA" | "en-US" | null;
+	partial: boolean;
+};
+
+export function wordImportError(code: DocxImportCode | "legacy"): ImportError {
+	switch (code) {
+		case "legacy":
+			return new ImportError(
+				t`Legacy Word files aren't supported. Open the file in Word and save it as .docx first.`,
+				t({ context: "onboarding.import.unsupportedTypeTitle", message: "File type not supported" }),
+			);
+		case "image-only":
+			return new ImportError(
+				t`Choose a Word or PDF file with selectable text, or write from scratch.`,
+				t({ context: "onboarding.import.noSelectableTextTitle", message: "No selectable text found" }),
+			);
+		case "active-content":
+		case "protected":
+			return new ImportError(
+				t`Choose an unprotected .docx file without macros.`,
+				code === "active-content"
+					? t({ context: "onboarding.import.macrosTitle", message: "Files with macros are not supported" })
+					: t({ context: "onboarding.import.protectedTitle", message: "This file is protected" }),
+			);
+		case "limits":
+			return new ImportError(
+				t`This Word file exceeds the import limits. Choose another file or write from scratch.`,
+				t({ context: "onboarding.import.fileLimitsTitle", message: "File exceeds import limits" }),
+			);
+		default:
+			return new ImportError(
+				t`The Word file could not be read. Choose another file or write from scratch.`,
+				t({ context: "onboarding.import.unreadableFileTitle", message: "We couldn't read this file" }),
+			);
+	}
+}
+
 /** Native import never transmits the original attachment to a model. */
 export async function readResumeFile(
 	file: File,
 	kind: Exclude<ImportKind, "cover-letter-json">,
 	options: {
 		aiAvailable: boolean;
+		fallbackLocale?: "ar-SA" | "en-US";
+		onDocxSource?: (source: DocxSource) => void;
 		signal?: AbortSignal;
-		onCoverage?: (value: { partial: boolean; pages?: { page: number; text: string }[] }) => void;
+		onCoverage?: (
+			value: Pick<PdfImport, "partial" | "pages" | "quality" | "flaggedPages"> & { pageCount: number },
+		) => void;
 		onRead?: (note: string) => void;
 		onUncertain?: (issue: ImportReviewIssue) => void;
 	},
@@ -143,25 +248,43 @@ export async function readResumeFile(
 		return parseLinkedInExport(bytes);
 	}
 
-	if (kind === "docx")
-		throw new ImportError(t`Word import is not available. Import a readable PDF or enter your information manually.`);
-
-	const [{ extractPdfText }, { parsePdfResume }] = await Promise.all([
-		import("./pdf-text"),
-		import("@reactive-resume/import/plain-text"),
-	]);
-	const { lines, locale, partial, pages, paragraphUnits } = await extractPdfText(file, options.signal);
-	options.onCoverage?.({ partial, pages });
-	if (lines.length === 0) {
-		throw new ImportError(
-			t`This PDF is a scanned image. There's no text to read. Start blank and enter your information manually.`,
-		);
+	if (kind === "docx") {
+		if ((await detectNativeImportKind(file)) !== "docx") throw new DocxImportError("invalid");
+		const [{ extractDocxParts }, { extractDocxText }, { parseDocxResume }, { detectCvLanguage }] = await Promise.all([
+			import("./docx-extract-client"),
+			import("@reactive-resume/import/docx-text"),
+			import("@reactive-resume/import/plain-text"),
+			import("./detect-language"),
+		]);
+		const parts = await extractDocxParts(file, options.signal);
+		options.signal?.throwIfAborted();
+		const source = extractDocxText(parts);
+		const locale = detectCvLanguage(source.parseText);
+		const data = parseDocxResume(source, {
+			locale: locale ?? options.fallbackLocale ?? "en-US",
+			...(options.onUncertain ? { onUncertain: options.onUncertain } : {}),
+		});
+		options.onDocxSource?.({
+			sourceText: source.sourceText,
+			parseText: source.parseText,
+			partial: source.partial,
+			locale,
+		});
+		return data;
 	}
+
+	const [{ extractPdfText }, { readPdfImport }] = await Promise.all([
+		import("./pdf-text"),
+		import("@reactive-resume/import/pdf-lines"),
+	]);
+	const extracted = await extractPdfText(file, options.signal);
+	const { pageCount } = extracted;
+	const { data, issues, partial, pages, quality, flaggedPages, pageLimit } = readPdfImport(extracted);
+	if (!data) throw new PdfReadError(quality, pages, pageLimit, pageCount);
+	options.onCoverage?.({ partial, pages, quality, flaggedPages, pageCount });
+	for (const issue of issues) options.onUncertain?.(issue);
 	options.onRead?.(t`text layer found`);
-	return parsePdfResume(paragraphUnits, {
-		...(locale ? { locale } : {}),
-		...(options.onUncertain ? { onUncertain: options.onUncertain } : {}),
-	});
+	return data;
 }
 
 /** What an import found: sections with content, their entries, and dates flagged for a look. */

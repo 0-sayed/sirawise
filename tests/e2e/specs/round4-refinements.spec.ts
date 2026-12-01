@@ -28,10 +28,12 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await settleScreen(page);
 		await expect
 			.poll(() =>
-				page.locator('aside [data-slot="avatar-image"]').evaluate((img: HTMLImageElement) => img.naturalWidth),
+				page
+					.locator('header [data-slot="header-account"] [data-slot="avatar-image"]')
+					.evaluate((img: HTMLImageElement) => img.naturalWidth),
 			)
 			.toBe(339);
-		await expect(page.locator('aside [data-slot="avatar-fallback"]')).toBeHidden();
+		await expect(page.locator('header [data-slot="header-account"] [data-slot="avatar-fallback"]')).toBeHidden();
 		await page.getByRole("button", { name: locale === "ar-SA" ? "إزالة" : "Remove", exact: true }).click();
 		for (const avatar of await page.locator('[data-slot="avatar"]').filter({ visible: true }).all()) {
 			await expect(avatar).toHaveText("س ع");
@@ -39,7 +41,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		}
 		await page.reload();
 		await page.locator('[data-slot="sidebar-toggle"]').click();
-		await expect(page.locator('aside [data-slot="avatar-fallback"]')).toHaveText("س ع");
+		await expect(page.locator('header [data-slot="header-account"] [data-slot="avatar-fallback"]')).toHaveText("س ع");
 	});
 
 	test(`${locale} sidebar rows stay stationary and header controls form one group`, async ({
@@ -80,7 +82,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await settleScreen(page);
 			const measure = () =>
 				page.locator("aside").evaluate((aside) =>
-					[...aside.querySelectorAll('nav a,[data-slot="sidebar-account"]')].map((el) => ({
+					[...aside.querySelectorAll("nav a")].map((el) => ({
 						key: el.getAttribute("href") ?? "account",
 						y: el.getBoundingClientRect().y,
 						height: el.getBoundingClientRect().height,
@@ -94,25 +96,34 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				const box = await toggle.boundingBox();
 				if (!sidebar || !box) throw new Error("Sidebar missing");
 				expect(Math.abs(box.y + box.height / 2 - sidebar.y - 32)).toBeLessThanOrEqual(1);
-				await expect(page.locator('aside [data-slot="avatar-fallback"]')).toHaveText("س ع");
+				await expect(page.locator('header [data-slot="header-account"] [data-slot="avatar-fallback"]')).toHaveText(
+					"س ع",
+				);
 				const search = await header.locator('[data-slot="shell-search"]').boundingBox();
 				expect(search?.width).toBe(640);
 				const controls = header.locator('[data-slot="dashboard-header-controls"] button');
 				const treatments = await controls.evaluateAll((buttons) =>
 					buttons.map((button) => {
 						const s = getComputedStyle(button);
+						const bounds = button.getBoundingClientRect();
 						return {
-							height: button.getBoundingClientRect().height,
+							height: bounds.height,
+							y: bounds.y,
 							background: s.backgroundColor,
 							border: s.borderColor,
 							radius: s.borderRadius,
 						};
 					}),
 				);
-				expect(treatments).toHaveLength(2);
+				expect(treatments).toHaveLength(3);
 				expect(treatments[0]).toEqual(treatments[1]);
+				expect(treatments[2]).toMatchObject({
+					height: treatments[0].height,
+					y: treatments[0].y,
+					radius: treatments[0].radius,
+				});
 				if (state === 0) {
-					const theme = header.locator('button[data-size="header-icon"]');
+					const theme = header.locator('button[data-size="header-icon"]:not([data-slot="header-account"])');
 					await theme.click();
 					await page.mouse.move(0, 0);
 					await settleScreen(page);
@@ -134,7 +145,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 						const aside = document.querySelector("aside");
 						if (aside)
 							frames.push(
-								[...aside.querySelectorAll('nav a,[data-slot="sidebar-account"]')].map((el) => ({
+								[...aside.querySelectorAll("nav a")].map((el) => ({
 									key: el.getAttribute("href") ?? "account",
 									y: el.getBoundingClientRect().y,
 									height: el.getBoundingClientRect().height,
@@ -162,7 +173,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				for (const frame of frames) expect(frame).toEqual(expanded);
 				if (state === 0) expect(await measure()).toEqual(expanded);
 			}
-			await page.locator('aside button:has([data-slot="avatar"])').click();
+			await page.locator('header [data-slot="header-account"]').click();
 			await expect(page.getByRole("menu")).toContainText("سارة العتيبي");
 			await expect(page.getByRole("menu")).toContainText(/@/);
 			await expect(page.getByRole("menuitem")).toHaveCount(5);
@@ -195,7 +206,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await page.goto("/dashboard");
 		await settleScreen(page);
 		await page
-			.locator("main")
+			.locator("aside")
 			.getByRole("button", { name: locale === "ar-SA" ? "سيرة ذاتية جديدة" : "New CV", exact: true })
 			.click();
 		const dialog = page.getByRole("dialog");

@@ -22,7 +22,16 @@ export function ThemeToggleButton({
 	return (
 		<Tooltip>
 			<TooltipTrigger
-				render={<Button size="icon" variant="control" onClick={onToggleTheme} aria-label={ariaLabel} {...props} />}
+				render={
+					<Button
+						data-slot="theme-toggle"
+						size="icon"
+						variant="control"
+						onClick={onToggleTheme}
+						aria-label={ariaLabel}
+						{...props}
+					/>
+				}
 			>
 				<Icon name={resolvedTheme === "dark" ? "moon" : "sun"} />
 				{showLabel && ariaLabel}

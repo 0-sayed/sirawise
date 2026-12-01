@@ -123,8 +123,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await expect(page).toHaveURL(/auth\/register/);
 		expect(new URL(page.url()).searchParams.get("callbackURL")).toBe("/dashboard");
 		expect(new URL(page.url()).searchParams.get("locale")).toBe(locale);
-		for (const field of ["name", "username", "email", "password"] as const)
-			await page.locator(`#register-${field}`).fill(account[field]);
+		for (const field of ["email", "password"] as const) await page.locator(`#register-${field}`).fill(account[field]);
 		await page.getByRole("checkbox").check();
 		await page.locator('button[type="submit"]').click();
 		await expect(page).toHaveURL(/auth\/verify-email/);

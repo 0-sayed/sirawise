@@ -5,14 +5,10 @@ import { localizeResumeEntries } from "@reactive-resume/schema/resume/entry-opti
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { contrastOnWhite } from "@reactive-resume/utils/color";
 import { isRTL } from "@reactive-resume/utils/locale";
-import { cn } from "@reactive-resume/utils/style";
+import { RichText } from "../rich-text";
 import { reflowOrder } from "./reflow";
-import { RichText } from "./rich-text";
 
 type Entry = Record<string, unknown> & { id: string };
-
-// Lists keep their markers and paragraphs their spacing, which the app's reset removes.
-const RICH = "grid gap-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_ul]:list-disc [&_ul]:ps-5 [&_a]:underline";
 
 // What each kind of entry leads with, what follows it, and the date or place set beside it.
 const SHAPES: Record<string, { title: string[]; subtitle: string[]; meta: string[] }> = {
@@ -84,12 +80,12 @@ function EntryView({ type, entry }: { type: string; entry: Entry }) {
 					{phone}
 				</a>
 			)}
-			{html && <RichText html={html} className={cn(RICH, "mt-1")} />}
+			{html && <RichText html={html} className="mt-1 grid gap-1" />}
 			{roles.map((role) => (
 				<div key={role.id} className="mt-1.5 grid gap-0.5">
 					<h4 className="font-medium">{text(role, "position")}</h4>
 					{text(role, "period") && <p className="text-[14px] text-[#555]">{text(role, "period")}</p>}
-					{text(role, "description") && <RichText html={text(role, "description")} className={RICH} />}
+					{text(role, "description") && <RichText html={text(role, "description")} className="grid gap-1" />}
 				</div>
 			))}
 		</article>

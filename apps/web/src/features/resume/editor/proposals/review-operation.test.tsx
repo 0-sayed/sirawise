@@ -315,6 +315,25 @@ it.each([
 	cache.clear();
 });
 
+it.each([
+	["en-US", "Remove personal details from the selected text and start a new review."],
+	["ar-SA", "أزل البيانات الشخصية من النص المحدد وابدأ مراجعة جديدة."],
+])("explains the personal data block in %s", (locale, message) => {
+	i18n.loadAndActivate({ locale, messages: locale === "ar-SA" ? arabicMessages : {} });
+	const cache = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+	cache.setQueryData(["operation", "op"], { state: "failed", resultId: null, failureCode: "AI_PERSONAL_DATA_BLOCKED" });
+	render(
+		<I18nProvider i18n={i18n}>
+			<QueryClientProvider client={cache}>
+				<ReviewOperationPanel operationId="op">
+					<p>Delivered</p>
+				</ReviewOperationPanel>
+			</QueryClientProvider>
+		</I18nProvider>,
+	);
+	expect(screen.getByText(message, { exact: false })).toBeDefined();
+});
+
 it.each(["failed", "cancelled"])("provides a complete recoverable notice when a review is %s", async (terminal) => {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	const cache = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });

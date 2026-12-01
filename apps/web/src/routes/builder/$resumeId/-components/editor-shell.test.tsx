@@ -59,14 +59,21 @@ vi.mock("./editor-bar", () => ({ EditorBar: () => <header>Editor bar</header> })
 vi.mock("./share-sheet", () => ({ ShareSheet: () => null, SharePanel: () => null }));
 vi.mock("./use-editor-hotkeys", () => ({ useEditorHotkeys: vi.fn() }));
 vi.mock("./mode-panels", () => ({
-	ModePanel: ({ mode }: { mode: string }) => (
-		<p data-testid={`mode-${mode}`} data-thumbnails-visible={use(TemplateThumbnailVisibility)}>
-			{mocks.state.saveStatus === "conflict"
-				? "Resolve conflict"
-				: mocks.state.recoveryDraft
-					? "Recover draft"
-					: "Compact summary"}
-		</p>
+	ModePanel: ({ mode, onFinish }: { mode: string; onFinish?: () => void }) => (
+		<>
+			<p data-testid={`mode-${mode}`} data-thumbnails-visible={use(TemplateThumbnailVisibility)}>
+				{mocks.state.saveStatus === "conflict"
+					? "Resolve conflict"
+					: mocks.state.recoveryDraft
+						? "Recover draft"
+						: "Compact summary"}
+			</p>
+			{mode === "write" && mocks.state.saveStatus !== "conflict" && (
+				<button type="button" onClick={onFinish}>
+					Finish
+				</button>
+			)}
+		</>
 	),
 }));
 vi.mock("@/features/resume/editor/check/check-panel", () => ({ CheckPanel: () => <p>Full findings</p> }));
@@ -147,4 +154,18 @@ it("retains the same Review panel while switching Write, Design and Review", asy
 	expect(panel).toBeVisible();
 	expect(mocks.mounts).toBe(1);
 	expect(mocks.unmounts).toBe(0);
+});
+
+it.each(["desktop", "mobile"])("opens Review from Write on %s without remounting the preview", async (layout) => {
+	mocks.layout = layout;
+	mocks.mode = "write";
+	render(app());
+	await userEvent.click(screen.getByRole("button", { name: "Finish" }));
+	expect(screen.getByText("Full findings")).toBeVisible();
+	expect(mocks.mounts).toBe(1);
+	expect(mocks.unmounts).toBe(0);
+	if (layout === "mobile") {
+		expect(screen.getByRole("button", { name: "Review" })).toHaveAttribute("aria-current", "page");
+		expect(mocks.paused).toHaveBeenCalledWith(true);
+	}
 });

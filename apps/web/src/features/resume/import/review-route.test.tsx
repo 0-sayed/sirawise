@@ -58,7 +58,7 @@ vi.mock("./review", () => ({
 		onOpenExisting: (id: string) => void;
 	}) => (
 		<>
-			<p>{initial.basics.name}</p>
+			<p lang={initial.metadata.page.locale}>{initial.basics.name}</p>
 			<button onClick={() => onSaved("created-cv")}>Finish review</button>
 			<button onClick={onBack}>Cancel review</button>
 			<button onClick={() => void onCheckpoint(createReviewState(initial, mocks.flowId))}>Checkpoint</button>
@@ -110,13 +110,32 @@ it("uses the shell's existing canvas instead of nesting a second dashboard body"
 	render(page());
 	expect(screen.queryByRole("main")).not.toBeInTheDocument();
 });
+it.each([
+	["en-US", "ar-SA"],
+	["ar-SA", "en-US"],
+] as const)("opens a newly imported CV with the %s interface and %s document", async (locale, documentLocale) => {
+	i18n.loadAndActivate({ locale, messages: {} });
+	if (mocks.draft) mocks.draft.initial.metadata.page.locale = documentLocale;
+	render(page());
+	expect(screen.getByText(mocks.draft?.initial.basics.name ?? "")).toHaveAttribute("lang", documentLocale);
+	fireEvent.click(screen.getByRole("button", { name: "Finish review" }));
+	await waitFor(() => {
+		expect(mocks.navigate).toHaveBeenCalledWith({
+			to: "/builder/$resumeId",
+			params: { resumeId: "created-cv" },
+			search: { mode: "write", locale },
+			replace: true,
+		});
+	});
+});
+
 it("opens the existing CV without removing the import draft or marking a new CV", () => {
 	render(page());
 	fireEvent.click(screen.getByRole("button", { name: "Open existing" }));
 	expect(mocks.navigate).toHaveBeenCalledWith({
 		to: "/builder/$resumeId",
 		params: { resumeId: "existing-cv" },
-		search: { mode: "write" },
+		search: { mode: "write", locale: "en-US" },
 	});
 	expect(mocks.remove).not.toHaveBeenCalled();
 	expect(mocks.markNew).not.toHaveBeenCalled();
@@ -160,7 +179,7 @@ it("a cleanup retry after successful confirmation still opens the created CV", a
 		expect(mocks.navigate).toHaveBeenCalledWith({
 			to: "/builder/$resumeId",
 			params: { resumeId: "created-cv" },
-			search: { mode: "write" },
+			search: { mode: "write", locale: "en-US" },
 			replace: true,
 		}),
 	);
@@ -227,7 +246,7 @@ it.each(["en-US", "ar-SA"] as const)(
 			expect(mocks.navigate).toHaveBeenCalledWith({
 				to: "/builder/$resumeId",
 				params: { resumeId: "created-cv" },
-				search: { mode: "write" },
+				search: { mode: "write", locale },
 				replace: true,
 			}),
 		);

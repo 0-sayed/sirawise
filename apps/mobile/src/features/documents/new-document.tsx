@@ -183,14 +183,14 @@ export function NewDocument() {
 					const sections = [...Object.values(resume.data.sections), ...resume.data.customSections].filter(
 						(section) => section.items.length,
 					);
-					let flagged = 0;
+					const dates = { flagged: 0 };
 					forEachDatedEntry(resume.data, (entry) => {
-						if (entry.dates?.raw) flagged++;
+						if (entry.dates?.raw) dates.flagged++;
 					});
 					const entries = sections.reduce((total, section) => total + section.items.length, 0);
 					if (current(signal))
 						setSummary(
-							t`${plural(sections.length, { one: "# section", other: "# sections" })} and ${plural(entries, { one: "# entry", other: "# entries" })} found. ${plural(flagged, { one: "# date needs a quick look.", other: "# dates need a quick look." })}`,
+							t`${plural(sections.length, { one: "# section", other: "# sections" })} and ${plural(entries, { one: "# entry", other: "# entries" })} found. ${plural(dates.flagged, { one: "# date needs a quick look.", other: "# dates need a quick look." })}`,
 						);
 				} catch {
 					/* Import already succeeded; a summary failure must not offer a duplicate import. */

@@ -1,5 +1,25 @@
 import { expect, it } from "vite-plus/test";
-import { buildModelPayload, redactModelText } from "./payload";
+import { buildModelPayload, personalDataBlocked, protectPromptRequest, redactModelText } from "./payload";
+
+it("accepts a standard schema URL in an inline JSON schema and blocks extra URLs", () => {
+	const request = (schema: object) =>
+		JSON.stringify({
+			messages: [
+				{ role: "system", content: `Return an object conforming to this schema: ${JSON.stringify(schema)}` },
+				{ role: "user", content: JSON.stringify({ selections: [] }) },
+			],
+		});
+	const schema = { $schema: "https://json-schema.org/draft/2020-12/schema", type: "object" };
+
+	expect(() => protectPromptRequest(request(schema))).not.toThrow();
+	expect(() =>
+		protectPromptRequest(request({ ...schema, description: "https://personal.example.test/profile" })),
+	).toThrow(personalDataBlocked);
+});
+
+it("preserves a technology name attached to an Arabic conjunction", () => {
+	expect(redactModelText("Node.js وASP.NET.", []).text).toBe("Node.js وASP.NET.");
+});
 
 it("keeps earlier redactions intact when a shorter contact resembles a redaction marker", () => {
 	expect(redactModelText("Taylor Example worked with Ed.", ["Taylor Example", "Ed"])).toEqual({
@@ -268,3 +288,46 @@ it.each(["0111234567", "(011)1234567", "(212)5550123", "212.555.0123"])(
 		).toBe("Reach [redacted]; built Node.js services.");
 	},
 );
+
+it.each([
+	"noura@example.test",
+	"نورة@مثال.اختبار",
+	"+966 55 432 1098",
+	"٠٥٥ ٤٣٢ ١٠٩٨",
+	"۰۵۵ ۴۳۲ ۱۰۹۸",
+	"noura-portfolio.test",
+	"noura-portfolio.example",
+	"noura-portfolio.academy",
+	"موقع-نورة.اختبار",
+	"@noura_fiction",
+	"@نورة_خيال",
+	"National ID: 1234567890",
+	"رقم الإقامة: ٢٣٤٥٦٧٨٩٠١",
+	"Passport No: ZR804126",
+	"ZR804126",
+	"رقم جواز السفر: ZX٨٠٤١٢٦",
+	"DOB: 05/06/1991",
+	"Date of birth: May 6, 1991",
+	"تاريخ الميلاد: ١٩٩١/٠٦/٠٥",
+	"مواليد ١٩٩١",
+	"Address: 18 Fiction Road, Test City",
+	"العنوان: مبنى الخيال ١٨",
+	"P.O. Box 4187",
+	"ص.ب ٤١٨٧",
+	"حي الخيال",
+	"شارع المثال",
+	"Nationality: Fictionland",
+	"الجنسية: خيالية",
+])("minimizes personal information alongside career facts: %s", (personalText) => {
+	const career = "Fiction Works | Example University | 2019–2023\nشركة الخيال | جامعة المثال | ٢٠١٩–٢٠٢٣";
+	const result = redactModelText(`${personalText}\n${career}`, [], { preserveLineBreaks: true });
+	expect(result.text.split("\n")[0]).toContain("[redacted]");
+	expect(result.text.split("\n").slice(1).join("\n")).toBe(career);
+	expect(result.redactedValues).toHaveLength(1);
+});
+
+it("keeps company names and ordinary dates on the same line as a birth date", () => {
+	const result = redactModelText("Company name: Cedar Fabrication | DOB: May 6, 1991; employed 2018–2023", []);
+	expect(result.text).toBe("Company name: Cedar Fabrication | DOB: [redacted]; employed 2018–2023");
+	expect(result.redactedValues).toEqual(["May 6, 1991"]);
+});

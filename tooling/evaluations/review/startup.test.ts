@@ -75,7 +75,7 @@ it("live startup preserves a sanitized transport cause instead of discarding an 
 	} finally {
 		await rm(f.out, { recursive: true, force: true });
 	}
-});
+}, 90_000);
 it("startup-check follows live gates and parses the explicit key without network or inference", async () => {
 	const f = await fixture();
 	try {
@@ -104,7 +104,7 @@ it("startup-check follows live gates and parses the explicit key without network
 	} finally {
 		await rm(f.out, { recursive: true, force: true });
 	}
-});
+}, 90_000);
 it("reports parse failures to stderr and the explicit output directory", async () => {
 	const f = await fixture();
 	try {

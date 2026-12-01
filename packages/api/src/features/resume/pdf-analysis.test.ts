@@ -4,7 +4,8 @@ vi.mock("@reactive-resume/auth/config", () => ({
 	verifyOAuthToken: vi.fn(),
 }));
 const { extractPdf } = await import("./pdf-analysis");
-const { analyzePdfResume, buildExtractedDocument } = await import("@reactive-resume/resume/ats-pdf");
+const { analyzePdfResume, buildExtractedDocument, PDF_IMPORT_OPERATOR_BUDGET_MS } =
+	await import("@reactive-resume/resume/ats-pdf");
 
 // A complete, tiny one-page PDF; no network fonts, renderer, database or mocked PDF reader.
 function pdfFile() {
@@ -33,4 +34,17 @@ it("extracts native PDF bytes with the real reader and rejects non-PDF bytes", a
 	expect(report.document).toMatchObject({ pageCount: 1, truncated: false, wordCount: 4 });
 	expect(buildExtractedDocument(raw).fullText).toContain("Ada Lovelace analytical engines");
 	await expect(extractPdf(new File(["not a PDF"], "resume.pdf"))).rejects.toMatchObject({ code: "BAD_REQUEST" });
+});
+
+it("supports cancellation before reading the upload bytes", async () => {
+	const file = pdfFile();
+	const read = vi.spyOn(file, "arrayBuffer");
+	await expect(extractPdf(file, AbortSignal.abort())).rejects.toMatchObject({ code: "BAD_REQUEST" });
+	expect(read).not.toHaveBeenCalled();
+});
+
+it("returns the positioned glyphs from the isolated Node import reader", async () => {
+	const raw = await extractPdf(pdfFile(), undefined, PDF_IMPORT_OPERATOR_BUDGET_MS);
+	expect(raw.pages[0]?.glyphs?.map((glyph) => glyph.text).join("")).toBe("Ada Lovelace analytical engines");
+	expect(raw.fonts[0]?.spaceWidth).toBeGreaterThan(0);
 });

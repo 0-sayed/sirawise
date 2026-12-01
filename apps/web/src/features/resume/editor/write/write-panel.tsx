@@ -13,6 +13,7 @@ import { AddSectionMenu, StartSuggestions } from "./add-section";
 import { BasicsCard } from "./basics-card";
 import { getOutlineRows, summarizeContent } from "./model";
 import { Outline } from "./outline";
+import { WriteStepper } from "./write-stepper";
 import { useDialogStore } from "@/dialogs/store";
 import { useAssistantCopy } from "@/features/assistant/copy.generated";
 import {
@@ -28,7 +29,7 @@ import { orpc } from "@/libs/orpc/client";
  * Write: the Basics card, then the outline of sections in print order with their entries, then Add
  * section. Every field saves as you type; a locked resume shows the same panel read-only.
  */
-export function WritePanel() {
+export function WritePanel({ onFinish }: { onFinish: () => void }) {
 	const copy = useAssistantCopy();
 	const resumeId = useCurrentBuilderResumeSelector((resume) => resume.id);
 	const locked = useIsResumeLocked();
@@ -43,6 +44,7 @@ export function WritePanel() {
 
 	return (
 		<div className="grid gap-4 p-4">
+			<WriteStepper locked={locked} onFinish={onFinish} />
 			{locked && <LockedNote />}
 			<ImportedNote />
 			<CareerReuseNotice key={resumeId} available={isEmpty && !locked} />

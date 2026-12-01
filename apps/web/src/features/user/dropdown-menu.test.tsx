@@ -28,8 +28,13 @@ vi.mock("@reactive-resume/ui/components/dropdown-menu", () => {
 	const Passthrough = ({ children }: { children?: ReactNode }) => <>{children}</>;
 	return {
 		DropdownMenu: Passthrough,
-		DropdownMenuContent: Passthrough,
+		DropdownMenuContent: ({ children, side, align }: { children?: ReactNode; side: string; align: string }) => (
+			<div role="menu" data-side={side} data-align={align}>
+				{children}
+			</div>
+		),
 		DropdownMenuGroup: Passthrough,
+		DropdownMenuControl: Passthrough,
 		DropdownMenuLabel: Passthrough,
 		DropdownMenuRadioGroup: Passthrough,
 		DropdownMenuRadioItem: Passthrough,
@@ -59,7 +64,7 @@ vi.mock("@reactive-resume/ui/components/dropdown-menu", () => {
 
 i18n.loadAndActivate({ locale: "en", messages: {} });
 
-const { UserDropdownMenu } = await import("./dropdown-menu");
+const { HeaderAccountMenu, UserDropdownMenu } = await import("./dropdown-menu");
 
 describe("UserDropdownMenu", () => {
 	it("keeps the resolved account menu visible while the live auth session initializes", () => {
@@ -69,12 +74,14 @@ describe("UserDropdownMenu", () => {
 				<I18nProvider i18n={i18n}>
 					<QueryClientProvider client={new QueryClient()}>
 						<LocaleProvider locale="en-US" session={null}>
-							<UserDropdownMenu>{() => <button type="button" />}</UserDropdownMenu>
+							<HeaderAccountMenu />
 						</LocaleProvider>
 					</QueryClientProvider>
 				</I18nProvider>,
 			);
 			expect(screen.getByRole("button", { name: "Sign out" })).toBeVisible();
+			expect(screen.getByRole("menu")).toHaveAttribute("data-side", "bottom");
+			expect(screen.getByRole("menu")).toHaveAttribute("data-align", "end");
 			expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/dashboard/settings");
 			expect(screen.getByText("سارة العتيبي")).toBeVisible();
 			expect(screen.getByText("sara@example.test")).toBeVisible();

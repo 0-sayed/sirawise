@@ -3,7 +3,7 @@ import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { useSelector } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
+import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import z from "zod";
 import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
@@ -39,7 +39,6 @@ function TwoFactorVerificationPage({ backupCode = false }: TwoFactorVerification
 		trustDevice: z.boolean(),
 	});
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
-	const router = useRouter();
 	const queryClient = useQueryClient();
 	const { callbackURL, reauthenticate } = useSearch({ from: "/auth" });
 	const navigate = useNavigate();
@@ -84,7 +83,6 @@ function TwoFactorVerificationPage({ backupCode = false }: TwoFactorVerification
 				}
 				queryClient.clear();
 				await queryClient.invalidateQueries({ queryKey: sessionQueryKey });
-				await router.invalidate();
 				void navigate(getAuthRedirectOptions(callbackURL));
 			} catch {
 				toast.close(toastId);

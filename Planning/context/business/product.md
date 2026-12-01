@@ -1,5 +1,7 @@
 # Master CV — Product
 
+Users can import readable PDF and Word (.docx) CVs and review the information before saving. Word export requires A05.
+
 **Version:** 0.8 · **Updated:** 2026-11-03 · **Status:** Product baseline preserved; design references updated to the v1 Figma redesign  
 **Owns:** Product direction, audience, scope boundaries and commercial contract.  
 **Start here:** [Documentation index](../README.md) · **Decisions:** [Status and approvals](../decisions.md)
@@ -69,7 +71,7 @@ Validate email registration, verification, password recovery and enrolled-MFA co
 | Review before enabling         | Public CV links, external integrations, optional AI tools, remote import, API/MCP access, external tracking and user-supplied provider credentials                      |
 | Add later under separate scope | Employer workspaces, organization memberships, vacancies, reviewer permissions and submitted application snapshots                                                      |
 
-The existing personal application tracker is a tool for **one person's job search**, not the future employer ATS. Keep useful cover-letter and tracker implementations rather than rebuilding them merely because an earlier roadmap placed them later. Their first-release availability remains a product/quality decision. D04 makes launch PDF only; retain DOCX code but keep Word unavailable. Reconsideration uses A05: Microsoft 365 Word on Windows/Mac plus Google Docs, single-column templates and default fonts. [B-S18](../technical/architecture.md#b-s18), [B-S20](../technical/architecture.md#b-s20)
+The existing personal application tracker is a tool for **one person's job search**, not the future employer ATS. Keep useful cover-letter and tracker implementations rather than rebuilding them merely because an earlier roadmap placed them later. Their first-release availability remains a product/quality decision. D04 supports readable PDF and Word (.docx) import. A05 gates Word export on single-column template tests with default fonts in Microsoft 365 Word on Windows and Mac, and Google Docs. [B-S18](../technical/architecture.md#b-s18), [B-S20](../technical/architecture.md#b-s20)
 
 **Full source reuse does not mean unconditional exposure of all features.** Every exposed feature must meet privacy, factuality, authorization and support requirements. Test each enabled Arabic template; keep unvalidated templates or integrations unavailable rather than advertising untested compatibility. No large component-extraction project is a prerequisite; normal module boundaries should keep our business rules maintainable as we extend the app.
 

@@ -55,3 +55,35 @@ it("rejects incomplete PDF text before saving any resume", async () => {
 	).rejects.toMatchObject({ code: "BAD_REQUEST" });
 	expect(create).not.toHaveBeenCalled();
 });
+
+it.each([
+	["arabic-review", "PDF_REVIEW_REQUIRED", "flag"],
+	["arabic-with-scan", "BAD_REQUEST", "warn"],
+	["scan-with-footer", "BAD_REQUEST", "reject"],
+] as const)("leaves %s unwritten when the shared PDF result is %s", async (name, code, tier) => {
+	create.mockClear();
+	const bytes = await readFile(
+		new URL(`../../../../../tooling/document-qualification/native/${name}.pdf`, import.meta.url),
+	);
+	await expect(
+		call(
+			importResumeFile,
+			{ file: new File([new Uint8Array(bytes)], `${name}.pdf`), format: "PDF" },
+			{ context: { locale: "en-US", reqHeaders: new Headers() } },
+		),
+	).rejects.toMatchObject({ code, data: { tier } });
+	expect(create).not.toHaveBeenCalled();
+});
+
+it("returns the saved ID for a clean PDF", async () => {
+	create.mockClear();
+	const bytes = await readFile(new URL("../../../../../tooling/document-qualification/native/en.pdf", import.meta.url));
+	const id = await call(
+		importResumeFile,
+		{ file: new File([new Uint8Array(bytes)], "resume.pdf"), format: "PDF" },
+		{ context: { locale: "ar-SA", reqHeaders: new Headers() } },
+	);
+	expect(create).toHaveBeenCalledExactlyOnceWith(
+		expect.objectContaining({ id, name: "Ada Lovelace", userId: "owner" }),
+	);
+});

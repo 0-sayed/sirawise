@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi, beforeEach } from "vite-plus/test";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
+import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { DownloadTab, getExportFormats, FileNameField, FormatRadioGroup } from "./download-tab";
 const mocks = vi.hoisted(() => ({
 	generate: vi.fn(),
@@ -11,12 +12,23 @@ const mocks = vi.hoisted(() => ({
 	saveStatus: "saved",
 	pdfState: "complete",
 	blockers: true,
+	word: vi.fn(),
+	wordAvailable: false,
+	ownerId: "alice",
+	template: "onyx" as "onyx" | "gengar",
 }));
 vi.mock("@/features/resume/builder/draft", () => ({
-	useCurrentResume: () => ({ id: "resume" }),
+	useCurrentResume: () => ({
+		id: "resume",
+		data: { ...defaultResumeData, metadata: { ...defaultResumeData.metadata, template: mocks.template } },
+	}),
 	useResumeStore: Object.assign((select: (state: { saveStatus: string }) => unknown) => select(mocks), {
 		getState: () => mocks,
 	}),
+}));
+vi.mock("@tanstack/react-router", async (importOriginal) => ({
+	...(await importOriginal<typeof import("@tanstack/react-router")>()),
+	useRouteContext: () => ({ flags: { resumeDocxAvailable: mocks.wordAvailable } }),
 }));
 vi.mock("@/features/resume/editor/check/use-readiness", () => ({
 	useReadiness: () => ({
@@ -32,14 +44,17 @@ vi.mock("@reactive-resume/utils/file", () => ({ downloadWithAnchor: mocks.downlo
 vi.mock("@/features/resume/export/use-resume-export", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/features/resume/export/use-resume-export")>()),
 	createExportFile: mocks.generate,
+	downloadWordExport: mocks.word,
 	getDefaultFileName: () => "resume",
 	sanitizeFileName: (v: string) => v,
 }));
 beforeEach(() => {
-	vi.clearAllMocks();
+	vi.resetAllMocks();
 	mocks.saveStatus = "saved";
 	mocks.pdfState = "complete";
 	mocks.blockers = true;
+	mocks.wordAvailable = false;
+	mocks.template = "onyx";
 	i18n.load("en", {});
 	i18n.activate("en");
 });
@@ -73,8 +88,7 @@ it("keeps PDF available with findings, reports failure honestly, and retries the
 			<DownloadTab onReview={() => {}} />
 		</I18nProvider>,
 	);
-	expect(screen.queryByRole("radio")).toBeNull();
-	expect(screen.getByText(/Word export is not available/)).toBeVisible();
+	expect(screen.getByRole("radio", { name: /Not available yet/ })).toHaveAttribute("aria-disabled", "true");
 	fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
 	const failure = await screen.findByText(/file could not be generated/);
 	expect(failure.closest('[role="alert"]')).toHaveTextContent("Download failed.");
@@ -85,6 +99,70 @@ it("keeps PDF available with findings, reports failure honestly, and retries the
 	await waitFor(() => expect(mocks.download).toHaveBeenCalledWith(blob, "resume.pdf"));
 	expect(screen.queryByRole("link", { name: "Donate" })).toBeNull();
 	expect(screen.queryByRole("link", { name: /Discord/ })).toBeNull();
+});
+
+it("downloads Word with one extension and Word-specific success copy", async () => {
+	mocks.wordAvailable = true;
+	let finish!: (result: boolean) => void;
+	mocks.word.mockReturnValue(
+		new Promise<boolean>((resolve) => {
+			finish = resolve;
+		}),
+	);
+	render(
+		<I18nProvider i18n={i18n}>
+			<DownloadTab onReview={() => {}} />
+		</I18nProvider>,
+	);
+	expect(screen.getByRole("radio", { name: /^PDF/ })).toBeChecked();
+	fireEvent.click(screen.getByRole("radio", { name: /Word \(DOCX\) file/ }));
+	expect(screen.queryByText("There is an issue that may block reading")).toBeNull();
+	fireEvent.change(screen.getByRole("textbox", { name: "File name" }), { target: { value: "sample.docx.DOCX" } });
+	const button = screen.getByRole("button", { name: "Download Word" });
+	fireEvent.click(button);
+	expect(button.querySelector(".action-result")).toHaveTextContent("Preparing Word file…");
+	expect(button).toBeDisabled();
+	fireEvent.click(button);
+	expect(mocks.word).toHaveBeenCalledTimes(1);
+	finish(true);
+	await screen.findByText(/Your Word file is ready/);
+	expect(mocks.word).toHaveBeenCalledWith(
+		expect.objectContaining({ id: "resume" }),
+		"sample.docx",
+		expect.any(Function),
+	);
+});
+
+it("explains why Word is unavailable for unsupported templates", () => {
+	mocks.wordAvailable = true;
+	mocks.template = "gengar";
+	render(
+		<I18nProvider i18n={i18n}>
+			<DownloadTab onReview={() => {}} />
+		</I18nProvider>,
+	);
+	expect(screen.getByRole("radio", { name: /Word/ })).toHaveAttribute("aria-disabled", "true");
+	expect(screen.getByText(/Word is available for Onyx CVs/)).toBeVisible();
+});
+
+it("offers retry and a working PDF download after Word generation fails", async () => {
+	mocks.wordAvailable = true;
+	mocks.word.mockRejectedValue(new Error("Synthetic Word failure"));
+	const pdf = new Blob(["%PDF"]);
+	mocks.generate.mockResolvedValue(pdf);
+	render(
+		<I18nProvider i18n={i18n}>
+			<DownloadTab onReview={() => {}} />
+		</I18nProvider>,
+	);
+	fireEvent.click(screen.getByRole("radio", { name: /Word \(DOCX\) file/ }));
+	fireEvent.click(screen.getByRole("button", { name: "Download Word" }));
+	fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
+	await waitFor(() => expect(mocks.word).toHaveBeenCalledTimes(2));
+	fireEvent.click(await screen.findByRole("button", { name: "Download PDF instead" }));
+	await waitFor(() => expect(mocks.download).toHaveBeenCalledExactlyOnceWith(pdf, "resume.pdf"));
+	expect(screen.getByRole("radio", { name: /^PDF/ })).toBeChecked();
+	expect(mocks.toast).not.toHaveBeenCalled();
 });
 
 it("shows the current PDF blocker advisory and allows downloading", () => {

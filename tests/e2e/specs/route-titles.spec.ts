@@ -110,8 +110,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		for (const width of [1440, 768, 390]) {
 			await page.setViewportSize({ width, height: 1024 });
 			await page.goto(`/dashboard/settings/account?locale=${locale}`);
-			const navigation = page.locator(width === 390 ? '[data-slot="app-bottom-nav"]' : "aside");
-			const account = navigation.locator('[data-slot="sidebar-account"]');
+			const account = page.locator('header [data-slot="header-account"]');
 			await expect(account).toHaveAttribute("aria-current", "page");
 			await account.click();
 			await page.getByRole("menuitem", { name: locale === "ar-SA" ? "الإعدادات" : "Settings", exact: true }).click();

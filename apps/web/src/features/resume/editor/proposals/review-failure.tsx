@@ -22,6 +22,13 @@ export function TranslationPartFailure({ part, code }: { part: number; code?: st
 }
 
 export function ReviewFailureReason({ code }: { code: string | null | undefined }) {
+	if (code === "AI_PERSONAL_DATA_BLOCKED")
+		return (
+			<Trans context="review.failure.personalData">
+				The review stopped to protect your personal data. Remove personal details from the selected text and start a new
+				review.
+			</Trans>
+		);
 	if (code === "AI_QUEUE_EXPIRED")
 		return (
 			<Trans context="review.failure.queueExpired">

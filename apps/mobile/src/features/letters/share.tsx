@@ -303,10 +303,10 @@ function LetterHistory({ letter, offline, version: openVersion }: LetterHistoryP
 	const restore = async () => {
 		setRestoring(false);
 		if (!selected || letter.isLocked) return;
-		let current = false;
+		const restored = { current: false };
 		if (
 			await operations.run(async () => {
-				current = await restoreLetterVersion(
+				restored.current = await restoreLetterVersion(
 					letter.id,
 					selected.id,
 					() => new Error(t`Couldn't save your changes. Try again before continuing.`),
@@ -314,7 +314,7 @@ function LetterHistory({ letter, offline, version: openVersion }: LetterHistoryP
 			})
 		) {
 			// Finished after the user left or switched letters: the server has it; this editor is gone.
-			if (!current) return;
+			if (!restored.current) return;
 			setSelected(null);
 			void list.refetch();
 			showToast({ message: t`Version restored. Your previous state is saved as “Before restore”.` });

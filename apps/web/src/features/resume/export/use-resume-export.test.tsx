@@ -2,6 +2,7 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { i18n } from "@lingui/core";
+import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { sampleResumeData } from "@reactive-resume/schema/resume/sample";
 import { useResumeStore } from "../builder/draft";
 import { useEditorStore } from "../editor/store";
@@ -12,6 +13,8 @@ const mocks = vi.hoisted(() => ({
 	download: vi.fn(),
 	toast: vi.fn(),
 	lostCharacters: null as string[] | null,
+	word: vi.fn(),
+	flags: vi.fn(),
 }));
 vi.mock("./pdf-artifact", () => ({
 	getPdfArtifact: async () => ({ blob: await mocks.render(), lostCharacters: mocks.lostCharacters }),
@@ -20,7 +23,8 @@ vi.mock("./pdf-document", () => ({ createResumePdfBlob: mocks.render }));
 vi.mock("@reactive-resume/utils/file", () => ({ downloadWithAnchor: mocks.download }));
 vi.mock("@reactive-resume/ui/components/toast", () => ({ toast: { add: mocks.toast, close: vi.fn() } }));
 vi.mock("@/features/resume/public/public-pdf", () => ({ resolvePublicResumePdfBlob: mocks.render }));
-vi.mock("@/libs/orpc/client", () => ({ client: {} }));
+vi.mock("@/libs/orpc/client", () => ({ client: { flags: { get: mocks.flags } } }));
+vi.mock("@reactive-resume/docx", () => ({ buildDocx: mocks.word }));
 vi.mock("@/libs/resume/section-title-locale", () => ({ createSectionTitleResolverForLocale: async () => () => "" }));
 
 beforeEach(() => {
@@ -36,6 +40,73 @@ afterEach(() => {
 	document.documentElement.style.removeProperty("--motion-success-hold");
 });
 const resume = { name: "Synthetic sample", slug: "sample", data: sampleResumeData };
+
+function openWordCv() {
+	const owned = {
+		...resume,
+		id: "owned",
+		data: structuredClone(defaultResumeData),
+		tags: [],
+		isLocked: false,
+		createdAt: new Date(0),
+		updatedAt: new Date(1),
+	};
+	useResumeStore.getState().initialize(owned, "alice");
+	useEditorStore.getState().setIdentity({
+		ownerId: "alice",
+		resumeId: owned.id,
+		baseRevision: owned.updatedAt.toISOString(),
+		editGeneration: useResumeStore.getState().editGeneration,
+	});
+	mocks.flags.mockResolvedValue({ resumeDocxAvailable: true });
+	return owned;
+}
+
+it("fetches Word availability again and downloads a single A05 file", async () => {
+	const owned = openWordCv();
+	const blob = new Blob(["synthetic Word"]);
+	mocks.word.mockResolvedValue(blob);
+	const { result } = renderHook(() => useResumeExport(owned));
+	await act(async () => {
+		await Promise.all([result.current.onDownloadDOCX(), result.current.onDownloadDOCX()]);
+	});
+	expect(mocks.flags).toHaveBeenCalledOnce();
+	expect(mocks.word).toHaveBeenCalledWith(owned.data, expect.any(Function), { profile: "a05" });
+	expect(mocks.download).toHaveBeenCalledExactlyOnceWith(blob, "Synthetic-sample.docx");
+});
+
+it.each(["flag", "template", "conflict"])("blocks Word for %s before packing", async (reason) => {
+	const owned = openWordCv();
+	if (reason === "flag") mocks.flags.mockResolvedValue({});
+	if (reason === "template") {
+		const changed = structuredClone(owned);
+		changed.data.metadata.template = "gengar";
+		useResumeStore.getState().initialize(changed, "alice");
+	}
+	if (reason === "conflict") useResumeStore.getState().setSaveStatus("conflict");
+	const { result } = renderHook(() => useResumeExport(owned));
+	await act(async () => void (await result.current.onDownloadDOCX()));
+	expect(mocks.word).not.toHaveBeenCalled();
+	expect(mocks.download).not.toHaveBeenCalled();
+	expect(result.current.downloadState).toBe("failed");
+});
+
+it.each(["revision", "owner", "edit"])("discards a packed file after a %s change", async (change) => {
+	const owned = openWordCv();
+	const { result } = renderHook(() => useResumeExport(owned));
+	const packed = new Blob(["stale synthetic Word"]);
+	mocks.word.mockImplementation(async () => {
+		const state = useResumeStore.getState();
+		if (change === "revision") useResumeStore.setState({ acknowledgedUpdatedAt: new Date(2) });
+		if (change === "owner") useResumeStore.setState({ ownerId: "bob" });
+		if (change === "edit") useResumeStore.setState({ editGeneration: state.editGeneration + 1 });
+		return packed;
+	});
+	await act(async () => void (await result.current.onDownloadDOCX()));
+	expect(mocks.word).toHaveBeenCalledOnce();
+	expect(mocks.download).not.toHaveBeenCalled();
+	expect(result.current.downloadState).toBe("failed");
+});
 
 it.each([
 	{ characters: null, warning: false },
@@ -142,6 +213,7 @@ it("never reports ready after rendering or download handoff fails", async () => 
 
 it.each([
 	[" سيرة.PDF.pdf ", "Fallback", "سيرة"],
+	["CV.pdf.DOCX", "Fallback", "CV"],
 	["\u202eCV\u2069\u0000/", "Fallback", "CV"],
 	[" .pdf.pdf ", "Fallback", "Fallback"],
 	["Sara سارة\u200d-CV.pdf", "Fallback", "Sara سارة\u200d-CV"],

@@ -1,5 +1,7 @@
 # Master CV — AI Workflows and Economics
 
+Word import reads the attachment on the device and sends no file to AI. Users can select a passage for text assistance under the same consent and redaction rules as PDF.
+
 **Version:** 0.7 · **Updated:** 2026-11-03 · **Status:** Working build reference; supplier qualification and release gates remain explicit  
 **Owns:** Extraction, bounded AI operations, gateway structure, model evaluation candidates and AI-cost assumptions.  
 **Start here:** [Documentation index](../README.md) · **Decisions:** [Status and approvals](../decisions.md)
@@ -122,7 +124,7 @@ Treat translation and tailoring as controlled transformations of approved facts.
 
 **WORKING D22, not implemented or processing-approved:** extend existing writing/job review, not a second ATS agent. Deterministic rules, PDF.js actual-file checks and job-term matching are the foundation. AI may explain wording, ask missing-information questions and map the selected job's passages to confirmed fact IDs as supported/partial/no evidence/unclear. It does not measure PDF fidelity or rank candidates for employers.
 
-D09/D16 require only needed selected-variant sections, confirmed facts, findings and exact job passages. Contact fields must never be sent; exclude photos/unrelated history. The contact-field follow-up is closed as a requirement, not an implemented control: test model-bound payloads and evidence locators for leaks under A11. Minimized employment history is not necessarily anonymous.
+D09/D16 limit model input to selected CV sections, confirmed facts, findings, and exact job passages. A shared check masks known contacts and recognizable personal details before each writer, verifier, or retry call. If personal data remains, the check blocks the call. Minimized employment history can still identify a person. A11 still governs real CV processing.
 
 A02/A03 govern factual fidelity, job evidence and repeated-run evaluation; A11/D16 govern exact processor/endpoint, notices and lawful processing; A13 governs retained-route availability, with A08/A12 ownership/operations as applicable. Configured providers or successful credentials do not establish approval. No approved route means semantic review is not enabled; an outage means unavailable/retry, without silent provider fallback. Deterministic results remain usable.
 

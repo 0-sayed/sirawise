@@ -209,6 +209,50 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("CV persistence", (
 		await migration?.end();
 		await admin?.end();
 	});
+	it.each(["update", "patch", "restore"] as const)(
+		"lets an account-locked review read the CV during %s",
+		async (operation) => {
+			const { id, versionId } = await fixture();
+			const input = { id, userId: "alice" };
+			const mutations = {
+				update: () => service.update({ ...input, data: data("Updated") }),
+				patch: () =>
+					service.patch({ ...input, operations: [{ op: "replace", path: "/basics/name", value: "Patched" }] }),
+				restore: () => service.versions.restore({ userId: input.userId, resumeId: id, versionId }),
+			};
+			const reader = await migration.connect();
+			let mutation: Promise<unknown> | undefined;
+			try {
+				await reader.query("BEGIN");
+				await reader.query(`SELECT id FROM "user" WHERE id = 'alice' FOR NO KEY UPDATE`);
+				const {
+					rows: [session],
+				} = await reader.query<{ pid: number }>("SELECT pg_backend_pid() AS pid");
+				mutation = owned<Promise<unknown>>(mutations[operation]);
+				await expect
+					.poll(async () => {
+						const {
+							rows: [status],
+						} = await migration.query<{ waiting: boolean }>(
+							`SELECT EXISTS (SELECT 1 FROM pg_stat_activity
+					WHERE datname = current_database() AND $1 = ANY(pg_blocking_pids(pid))) AS waiting`,
+							[session!.pid],
+						);
+						return status?.waiting;
+					})
+					.toBe(true);
+				await expect(
+					reader.query("SELECT id FROM resume WHERE id = $1 FOR UPDATE NOWAIT", [id]),
+				).resolves.toMatchObject({
+					rowCount: 1,
+				});
+			} finally {
+				await reader.query("ROLLBACK");
+				reader.release();
+				await mutation;
+			}
+		},
+	);
 	it("has one winner for simultaneous saves from a shared baseline", async () => {
 		const { id } = await fixture();
 		const current = await owned(() => service.getById({ id, userId: "alice" }));

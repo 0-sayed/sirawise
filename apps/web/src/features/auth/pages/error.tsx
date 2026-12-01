@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Link, useRouteContext } from "@tanstack/react-router";
+import { Link, useRouteContext, useSearch } from "@tanstack/react-router";
 import { Alert, AlertDescription, AlertTitle } from "@reactive-resume/ui/components/alert";
 import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
 import { Icon } from "@reactive-resume/ui/components/icon";
@@ -26,6 +26,7 @@ function getErrorMessage(code: string | undefined): string {
 			return t`We couldn't read your profile from the provider.`;
 		case "email_not_found":
 			return t`The provider didn't share an email address, which is required to sign in.`;
+		case "google_email_not_verified":
 		case "email_not_verified":
 			return t`Your email address isn't verified with the provider.`;
 		case "email_does_not_match":
@@ -54,6 +55,7 @@ type AuthErrorPageProps = {
 
 export function AuthErrorPage({ code, description }: AuthErrorPageProps) {
 	const context = useRouteContext({ strict: false });
+	const { callbackURL, locale } = useSearch({ from: "/auth" });
 	// Sign-in flows start signed out, so anyone who is already authenticated got here from the
 	// "link a provider" flow in settings and should land back there rather than on a login form.
 	const returnsToSettings = Boolean(context.session);
@@ -90,7 +92,7 @@ export function AuthErrorPage({ code, description }: AuthErrorPageProps) {
 					</Trans>
 				</BackNavigation>
 			) : (
-				<BackNavigation render={<Link to="/auth/login" />}>
+				<BackNavigation render={<Link to="/auth/login" search={{ callbackURL, locale }} />}>
 					<Trans comment="Action returning the visitor to the sign-in page after a failed sign-in">
 						Back to sign in
 					</Trans>

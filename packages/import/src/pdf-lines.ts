@@ -1,15 +1,18 @@
-import type { PdfParagraph } from "./pdf-paragraphs";
+import type { ImportReviewIssue } from "./plain-text";
 import type { ExtractedDocument, PdfLogicalLine, RawExtraction } from "@reactive-resume/resume/ats-pdf";
 import {
 	orderTextSpans,
 	isRtlText,
 	buildExtractedDocument,
 	pdfTextCoverage,
+	assessPdfImport,
 	isPdfSpanScriptBoundary,
 	isReversedPdfRtlWordPair,
 } from "@reactive-resume/resume/ats-pdf";
+import { decodeHtmlEntities } from "@reactive-resume/utils/string";
+import { normalizeImportedText } from "./normalize";
 import { assemblePdfParagraphs } from "./pdf-paragraphs";
-import { isPdfEntryDate, isRecognizedLocation, knownHeading } from "./plain-text";
+import { isPdfEntryDate, isRecognizedLocation, knownHeading, parsePdfResume } from "./plain-text";
 
 /**
  * Turns a PDF into the plain lines `parseResumeText` reads.
@@ -131,19 +134,9 @@ export function documentToLines(doc: ExtractedDocument): string[] {
 export { assemblePdfParagraphs } from "./pdf-paragraphs";
 
 /** Shared API/browser import boundary. Interface locale must never enter this decision. */
-export function pdfImportText(
-	raw: RawExtraction,
-	options: { allowPartial?: boolean } = {},
-): {
-	lines: string[];
-	pages: { page: number; text: string }[];
-	paragraphUnits: PdfParagraph[];
-	partial: boolean;
-	locale?: string;
-} {
+export function pdfImportText(raw: RawExtraction) {
 	const doc = buildExtractedDocument(raw);
 	const { partial } = pdfTextCoverage(raw, doc);
-	if (!options.allowPartial && partial) throw new Error("The PDF text could not be read completely.");
 	const language = raw.metadata.language?.replaceAll("_", "-");
 	let locale: string | undefined;
 	if (language) {
@@ -156,10 +149,29 @@ export function pdfImportText(
 		}
 	}
 	let section: ReturnType<typeof knownHeading> = null;
+	const locationCell = (text: string) => text.split(/[,،·]/u).every((part) => isRecognizedLocation(part.trim()));
+	const locatedEmployers = new Map<string, string>();
 	const logical: PdfLogicalLine[] = doc.lines.flatMap(({ logical, spans }) => {
 		if (!logical) return [];
 		if (logical.role === "heading") section = knownHeading(logical.text);
-		if (section !== "experience" || spans.length !== 2) return [logical];
+		if (section !== "experience" || logical.role === "list-item" || /[.!?…؛؟]$/u.test(logical.text)) return [logical];
+		const cells = logical.text.split(/\s{2,}/u);
+		const [first, second] = cells;
+		if (
+			cells.length === 2 &&
+			first &&
+			second &&
+			locationCell(first) &&
+			!locationCell(second) &&
+			!isPdfEntryDate(second)
+		) {
+			locatedEmployers.set(logical.id, `${second} ${first}`);
+			return [{ ...logical, text: `${second}  ${first}` }];
+		}
+		if (cells.length === 2 && first && second && locationCell(second) && !locationCell(first)) {
+			locatedEmployers.set(logical.id, `${first} ${second}`);
+		}
+		if (spans.length !== 2) return [logical];
 		const [left, right] = spans;
 		if (!left || !right || !left.fontRef || left.fontRef === right.fontRef) return [logical];
 		if (logical.producer === "Forme" && doc.direction === "rtl") {
@@ -187,13 +199,89 @@ export function pdfImportText(
 	});
 	const pageLines = doc.pages.map((page) => ({
 		page: page.pageNumber,
-		lines: pageToLines(page, doc.direction).filter((line) => line.length > 0),
+		lines: page.lines.some((line) => line.logical)
+			? page.lines.map(({ logical, text }) => (logical && locatedEmployers.get(logical.id)) || text).filter(Boolean)
+			: pageToLines(page, doc.direction).filter(Boolean),
 	}));
 	return {
 		lines: pageLines.flatMap((page) => page.lines),
 		pages: pageLines.map((page) => ({ page: page.page, text: page.lines.join("\n") })),
 		paragraphUnits: assemblePdfParagraphs(logical),
+		sourceLines: new Map(logical.map(({ id, text }) => [id, text])),
 		partial,
+		pageLimit: raw.truncated ? raw.pages.length : undefined,
+		firstPageHeight: doc.pages[0]?.height,
+		quality: assessPdfImport(raw, doc),
 		...(locale ? { locale } : {}),
+	};
+}
+
+export function readPdfImport(text: ReturnType<typeof pdfImportText>) {
+	const { quality, paragraphUnits, locale } = text;
+	if (quality.tier === "warn" || quality.tier === "reject")
+		return { ...text, data: null, issues: [], flaggedPages: [] };
+	const issues: ImportReviewIssue[] = [];
+	const data = parsePdfResume(paragraphUnits, {
+		...(locale ? { locale } : {}),
+		...(text.firstPageHeight ? { firstPageHeight: text.firstPageHeight } : {}),
+		onUncertain: (issue) => {
+			const sourcePages = issue.source ? text.pages.filter(({ text }) => text.includes(issue.source)) : [];
+			const sourcePage = sourcePages.length === 1 ? sourcePages[0]?.page : undefined;
+			issues.push({ ...issue, ...(sourcePage !== undefined ? { sourcePage } : {}) });
+		},
+	});
+	const candidates = [
+		...(["name", "headline", "location", "phone"] as const).map((field) => ({
+			field,
+			value: data.basics[field],
+			section: "basics" as const,
+		})),
+		...data.sections.experience.items.flatMap((entry, entryIndex) =>
+			(["company", "position", "location", "description"] as const).map((field) => ({
+				field,
+				value: entry[field],
+				section: "experience" as const,
+				entryIndex,
+			})),
+		),
+	];
+	const evidence = (value: string) => normalizeImportedText(value).replace(/\s+/gu, " ").trim();
+	const flaggedPages = new Set<number>();
+	for (const reason of quality.reasons) {
+		const line = reason.lineId ? text.sourceLines.get(reason.lineId) : undefined;
+		const source = line ? evidence(line.replace(/^\s*[-–—•*◦‣·]\s+/u, "")) : "";
+		// Require a single exact field or description paragraph before attributing a defect.
+		const fields = source
+			? candidates.filter(({ value, field }) =>
+					field === "description"
+						? [...value.matchAll(/<(p|li)>(.*?)<\/\1>/gu)].some(
+								([, , part]) => evidence(decodeHtmlEntities(part ?? "")) === source,
+							)
+						: evidence(value) === source,
+				)
+			: [];
+		const match = fields.length === 1 ? fields[0] : undefined;
+		if (!match) {
+			flaggedPages.add(reason.page);
+			continue;
+		}
+		const { field, section } = match;
+		const entry = "entryIndex" in match ? { entryIndex: match.entryIndex } : {};
+		if (
+			!issues.some(
+				(issue) =>
+					issue.field === field &&
+					issue.section === section &&
+					issue.entryIndex === ("entryIndex" in match ? match.entryIndex : undefined),
+			)
+		)
+			issues.push({ field, section, source, sourcePage: reason.page, ...entry });
+	}
+	return {
+		...text,
+		quality: issues.length && quality.tier === "accept" ? { ...quality, tier: "flag" as const } : quality,
+		data,
+		issues,
+		flaggedPages: [...flaggedPages],
 	};
 }

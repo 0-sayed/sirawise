@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 
+import type { UiLocale } from "@reactive-resume/utils/locale";
 import type { ComponentProps } from "react";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
@@ -8,9 +9,11 @@ import { I18nProvider } from "@lingui/react";
 
 const mocks = vi.hoisted(() => ({
 	callbackURL: "/api/auth/oauth?client_id=client&resource=https%3A%2F%2Fresume.example%2Fmcp&exp=123&sig=456",
+	locale: "en-US" as UiLocale,
 	navigate: vi.fn(),
 	invalidate: vi.fn(),
 	email: vi.fn(),
+	updateUser: vi.fn(),
 	username: vi.fn(),
 	social: vi.fn(),
 	passkey: vi.fn(),
@@ -23,7 +26,7 @@ const mocks = vi.hoisted(() => ({
 	queryClient: { clear: vi.fn(), invalidateQueries: vi.fn(async () => {}) },
 }));
 
-vi.mock("@/features/locale/provider", () => ({ useUiLocale: () => ({ locale: "en-US" }) }));
+vi.mock("@/features/locale/provider", () => ({ useUiLocale: () => ({ locale: mocks.locale }) }));
 
 vi.mock("@tanstack/react-query", () => ({
 	useQuery: ({ queryKey }: { queryKey?: string[] }) => ({
@@ -48,6 +51,7 @@ vi.mock("@/libs/orpc/client", () => ({ orpc: { auth: { providers: { list: { quer
 vi.mock("@/libs/auth/client", () => ({
 	authClient: {
 		signUp: { email: mocks.signup },
+		updateUser: mocks.updateUser,
 		requestPasswordReset: mocks.requestPasswordReset,
 		oauth2: { continue: mocks.continueOAuth },
 		twoFactor: { verifyTotp: mocks.verifyTotp, verifyBackupCode: mocks.verifyBackupCode },
@@ -66,8 +70,10 @@ import { getUiLocaleMessages } from "@/libs/locale";
 beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.callbackURL = "/api/auth/oauth?client_id=client&resource=https%3A%2F%2Fresume.example%2Fmcp&exp=123&sig=456";
+	mocks.locale = "en-US";
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	mocks.invalidate.mockResolvedValue(undefined);
+	mocks.updateUser.mockResolvedValue({ error: null });
 	for (const signIn of [
 		mocks.email,
 		mocks.username,
@@ -125,6 +131,56 @@ it.each(["TOO_MANY_REQUESTS", "PASSWORD_COMPROMISED", "INVALID_EMAIL_OR_PASSWORD
 			expect(within(summary).getByRole("link")).toHaveAttribute("href", "#login-password");
 	},
 );
+
+it("keeps the interface locale when sign-in requires email verification", async () => {
+	mocks.email.mockResolvedValueOnce({ error: { code: "EMAIL_NOT_VERIFIED" } });
+	const { container } = renderLogin();
+	submitLogin(container, "user@example.test");
+	await waitFor(() =>
+		expect(mocks.navigate).toHaveBeenCalledWith({
+			to: "/auth/verify-email",
+			search: { email: "user@example.test", callbackURL: mocks.callbackURL, locale: "en-US" },
+			replace: true,
+		}),
+	);
+	expect(mocks.updateUser).not.toHaveBeenCalled();
+});
+
+it.each([
+	["ar-SA", "en-US"],
+	["en-US", "ar-SA"],
+] as const)("saves the active %s interface over %s before opening the dashboard", async (locale, savedLocale) => {
+	mocks.locale = locale;
+	mocks.callbackURL = "/dashboard";
+	mocks.email.mockResolvedValueOnce({ data: { user: { uiLocale: savedLocale } }, error: null });
+	let finish: (() => void) | undefined;
+	mocks.updateUser.mockImplementationOnce(
+		() =>
+			new Promise((resolve) => {
+				finish = () => resolve({ error: null });
+			}),
+	);
+	const { container } = renderLogin();
+	submitLogin(container, "user@example.test");
+	await waitFor(() => expect(mocks.updateUser).toHaveBeenCalledExactlyOnceWith({ uiLocale: locale }));
+	expect(mocks.navigate).not.toHaveBeenCalled();
+	finish?.();
+	await waitFor(() =>
+		expect(mocks.navigate).toHaveBeenCalledWith({ href: "/dashboard", reloadDocument: false, replace: true }),
+	);
+});
+
+it("opens the dashboard when sign-in succeeds and the locale update fails", async () => {
+	mocks.locale = "ar-SA";
+	mocks.callbackURL = "/dashboard";
+	mocks.email.mockResolvedValueOnce({ data: { user: { uiLocale: "en-US" } }, error: null });
+	mocks.updateUser.mockResolvedValueOnce({ error: { code: "FAILED_TO_UPDATE_USER" } });
+	const { container } = renderLogin();
+	submitLogin(container, "user@example.test");
+
+	await waitFor(() => expect(mocks.navigate).toHaveBeenCalled());
+	expect(mocks.queryClient.invalidateQueries).toHaveBeenCalled();
+});
 
 it.each(["TOO_MANY_REQUESTS", "INVALID_EMAIL"])(
 	"marks the reset email invalid only for an invalid-email response (%s)",
@@ -207,7 +263,7 @@ describe("OAuth callback after sign-in", () => {
 
 	it("shows Google sign-in when the server lists it", () => {
 		renderLogin();
-		expect(screen.getByRole("button", { name: "Google" })).toBeTruthy();
+		expect(screen.getByRole("button", { name: "Continue with Google" })).toBeTruthy();
 	});
 
 	it.each(["GitHub", "LinkedIn", "SSO"])("keeps unapproved %s sign-in hidden", (label) => {
@@ -237,6 +293,7 @@ describe("OAuth callback after sign-in", () => {
 			);
 			expect(mocks.navigate).not.toHaveBeenCalled();
 			expect(mocks.continueOAuth).not.toHaveBeenCalled();
+			expect(mocks.updateUser).not.toHaveBeenCalled();
 			expect(mocks.queryClient.clear).not.toHaveBeenCalled();
 		},
 	);
@@ -319,8 +376,6 @@ describe("OAuth account creation", () => {
 			</I18nProvider>,
 		);
 		for (const [name, value] of Object.entries({
-			name: "New User",
-			username: "newuser",
 			email: "new@example.com",
 			password: "1234567",
 		})) {
@@ -353,8 +408,6 @@ describe("OAuth account creation", () => {
 			</I18nProvider>,
 		);
 		for (const [name, value] of Object.entries({
-			name: " A ",
-			username: "newuser",
 			email: "new@example.com",
 			password: "password123",
 		})) {
@@ -373,13 +426,13 @@ describe("OAuth account creation", () => {
 		await waitFor(() =>
 			expect(mocks.navigate).toHaveBeenCalledWith({
 				to: "/auth/verify-email",
-				search: { email: "new@example.com", callbackURL: mocks.callbackURL },
+				search: { email: "new@example.com", callbackURL: mocks.callbackURL, locale: "en-US" },
 				replace: true,
 			}),
 		);
 		expect(mocks.continueOAuth).not.toHaveBeenCalled();
 		expect(mocks.signup.mock.calls[0]?.[0]).not.toHaveProperty("oauth_query");
-		expect(mocks.signup).toHaveBeenCalledWith(expect.objectContaining({ name: "A" }));
+		expect(mocks.signup).toHaveBeenCalledWith(expect.objectContaining({ name: "CV user" }));
 	});
 });
 

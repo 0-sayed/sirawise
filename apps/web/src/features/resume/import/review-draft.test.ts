@@ -44,7 +44,7 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-it("saves and restores issue targets and confirmed resolutions", async () => {
+it.each(["pdf", "docx"])("saves and restores %s issue targets and confirmed resolutions", async (kind) => {
 	vi.stubGlobal("indexedDB", {
 		open: () => {
 			const request: FakeRequest = {};
@@ -56,13 +56,21 @@ it("saves and restores issue targets and confirmed resolutions", async () => {
 			return request;
 		},
 	});
-	const issue = { field: "location" as const, source: "Cairo", section: "experience" as const, entryIndex: 0 };
+	const issue = {
+		field: "location" as const,
+		source: "Cairo",
+		section: "experience" as const,
+		entryIndex: 0,
+		...(kind === "docx" ? { sourceLines: { start: 1, end: 2 } } : {}),
+	};
 	const state = { ...createReviewState(defaultResumeData, identity.flowId), resolvedIssues: { 0: true } };
+	const docxSourceText = kind === "docx" ? "نُورة مثال\nCairo" : undefined;
 	await saveReviewDraft({
 		version: 1,
 		...identity,
 		expiresAt: Date.now() + 60_000,
-		file: new File(["resume"], "resume.pdf"),
+		file: new File(["resume"], `resume.${kind}`),
+		...(docxSourceText ? { docxSourceText } : {}),
 		initial: defaultResumeData,
 		pages: [{ page: 1, text: "Resume" }],
 		issues: [issue],
@@ -71,6 +79,8 @@ it("saves and restores issue targets and confirmed resolutions", async () => {
 	});
 
 	const restored = await readReviewDraft(identity);
+	expect(restored?.docxSourceText).toBe(docxSourceText);
+	expect(await readReviewDraft({ ...identity, ownerId: "other-owner" })).toBeNull();
 
 	expect(restored?.issues).toEqual([issue]);
 	expect(restored?.state.resolvedIssues).toEqual({ 0: true });

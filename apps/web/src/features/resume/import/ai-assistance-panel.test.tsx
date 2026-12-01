@@ -10,7 +10,7 @@ import { importDraftGeneration } from "./ai-assistance";
 import { ImportAssistance, ExtractionCandidates } from "./ai-assistance-panel";
 import { createReviewState } from "./review-draft";
 
-const mocks = vi.hoisted(() => ({ importSource: vi.fn(), result: null as unknown }));
+const mocks = vi.hoisted(() => ({ importSource: vi.fn(), prepare: vi.fn(), result: null as unknown }));
 vi.mock("@/libs/orpc/client", () => ({
 	client: { ai: { review: { importSource: mocks.importSource } } },
 	orpc: { ai: { review: { get: { queryOptions: () => ({}) } } } },
@@ -18,7 +18,12 @@ vi.mock("@/libs/orpc/client", () => ({
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: mocks.result }) }));
 vi.mock("./assistance-guide", () => ({ ImportAssistanceGuide: () => <p>Selection guide</p> }));
 vi.mock("../editor/proposals/review-operation", () => ({
-	ReviewNotice: ({ children }: { children: ReactNode }) => <p>{children}</p>,
+	ReviewNotice: ({ children, title }: { children: ReactNode; title?: ReactNode }) => (
+		<p>
+			{title && <strong>{title}</strong>}
+			{children}
+		</p>
+	),
 	ReviewOperationPanel: () => null,
 	ReviewLaunch: ({
 		id,
@@ -32,19 +37,22 @@ vi.mock("../editor/proposals/review-operation", () => ({
 		disabled: boolean;
 		prepare: () => Promise<unknown>;
 		onStarted: (id: string) => void;
-	}) => (
-		<button
-			id={id}
-			type="button"
-			disabled={disabled}
-			onClick={async () => {
-				await prepare();
-				onStarted("operation");
-			}}
-		>
-			{children}
-		</button>
-	),
+	}) => {
+		mocks.prepare.mockImplementation(prepare);
+		return (
+			<button
+				id={id}
+				type="button"
+				disabled={disabled}
+				onClick={async () => {
+					await prepare();
+					onStarted("operation");
+				}}
+			>
+				{children}
+			</button>
+		);
+	},
 }));
 
 beforeEach(() => {
@@ -57,9 +65,9 @@ const pages = [
 	{ page: 1, text: "Sara Example\nEXPERIENCE\nEngineer\nSKILLS\nTypeScript" },
 	{ page: 2, text: "SKILLS\nTypeScript\nEDUCATION\nCollege" },
 ];
-function fixture() {
+function fixture(source = pages, sourceKind: "pdf" | "docx" = "pdf") {
 	const state = createReviewState(
-		parseResumeText(pages.map((page) => page.text).join("\n\n")),
+		parseResumeText(source.map((page) => page.text).join("\n\n")),
 		"550e8400-e29b-41d4-a716-446655440000",
 	);
 	const onChange = vi.fn();
@@ -69,7 +77,8 @@ function fixture() {
 			<ImportAssistance
 				state={state}
 				flowId="flow"
-				pages={pages}
+				pages={source}
+				sourceKind={sourceKind}
 				partial={false}
 				onChange={onChange}
 				onSourcePage={onSourcePage}
@@ -86,6 +95,31 @@ function highlight(text: string, last = false) {
 	field.setSelectionRange(start, start + text.length);
 	fireEvent.select(field);
 }
+
+it("stages only Word's selected passage with contacts from its full normalized source", async () => {
+	const text =
+		"Full Name: Nora Example\nEmail: nora@example.test\nPhone: +966 00 000 0000\nرَقْم الهوية: ٠٠٠٠٠٠٠٠٠٠\nEXPERIENCE\nBuilt fictional tools\nSKILLS\nTypeScript";
+	const { onSourcePage } = fixture([{ page: 1, text }], "docx");
+	highlight("Built fictional tools");
+	expect(screen.getByRole("status")).not.toHaveTextContent("PDF page");
+	expect(onSourcePage).not.toHaveBeenCalled();
+	await mocks.prepare();
+	expect(mocks.importSource).toHaveBeenCalledWith(
+		expect.objectContaining({
+			text: "Built fictional tools",
+			contactValues: expect.arrayContaining(["Nora Example", "nora@example.test", "+966 00 000 0000", "0000000000"]),
+		}),
+	);
+});
+
+it("keeps Word text assistance disabled when a contact value exceeds the staging limit", async () => {
+	fixture([{ page: 1, text: `Full Name: ${"F".repeat(1001)}\nEXPERIENCE\nBuilt fictional tools` }], "docx");
+	highlight("Built fictional tools");
+	expect(screen.getByText("Continue reviewing manually")).toBeVisible();
+	expect(screen.getByRole("button", { name: "Review selected text" })).toBeDisabled();
+	await expect(mocks.prepare()).rejects.toThrow("AI_INPUT_LIMIT");
+	expect(mocks.importSource).not.toHaveBeenCalled();
+});
 
 it("filters native text when changing section and requires an explicit highlight", () => {
 	fixture();

@@ -4,7 +4,7 @@ import { Route } from "@/routes/auth/verify-email";
 
 type VerificationInput = {
 	context: { flags: { disableEmailAuth: boolean }; session: { user: { id: string } } | null };
-	search: { done?: boolean; error?: string; callbackURL?: string };
+	search: { done?: boolean; error?: string; callbackURL?: string; locale?: "ar-SA" | "en-US" };
 };
 const beforeLoad = Route.options.beforeLoad as (input: VerificationInput) => unknown;
 
@@ -41,6 +41,34 @@ describe("verification callback destination", () => {
 		).toThrow(
 			expect.objectContaining({
 				options: expect.objectContaining({ to: "/auth/login", search: { callbackURL: "/dashboard/career" } }),
+			}),
+		);
+	});
+	it.each(["create", "improve"])("keeps the %s choice and locale after cross-device verification", (intent) => {
+		const callbackURL = `/dashboard?cvIntent=${intent}&locale=ar-SA`;
+		expect(() =>
+			beforeLoad({
+				context: { flags: { disableEmailAuth: false }, session: null },
+				search: { done: true, callbackURL },
+			}),
+		).toThrow(
+			expect.objectContaining({
+				options: expect.objectContaining({ to: "/auth/login", search: { callbackURL, locale: "ar-SA" } }),
+			}),
+		);
+	});
+	it("uses the explicit verification locale before the locale in the CV choice", () => {
+		expect(() =>
+			beforeLoad({
+				context: { flags: { disableEmailAuth: false }, session: null },
+				search: { done: true, locale: "en-US", callbackURL: "/dashboard?cvIntent=improve&locale=ar-SA" },
+			}),
+		).toThrow(
+			expect.objectContaining({
+				options: expect.objectContaining({
+					to: "/auth/login",
+					search: { locale: "en-US", callbackURL: "/dashboard?cvIntent=improve&locale=en-US" },
+				}),
 			}),
 		);
 	});

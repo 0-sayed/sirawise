@@ -1,17 +1,17 @@
+import type { Inline, WordProfile } from "./direction";
 import type { LayoutPage, ResumeData, SectionType } from "@reactive-resume/schema/resume/data";
 import type { Template } from "@reactive-resume/schema/templates";
+import type { IRunOptions } from "docx";
 import {
 	BorderStyle,
 	convertMillimetersToTwip,
 	Document,
-	ExternalHyperlink,
 	HeadingLevel,
 	Paragraph,
 	ShadingType,
 	Table,
 	TableCell,
 	TableRow,
-	TextRun,
 	WidthType,
 } from "docx";
 import { isCoverLetterOnlyDocument } from "@reactive-resume/resume/export-sections";
@@ -19,7 +19,15 @@ import { templateLayouts } from "@reactive-resume/schema/templates";
 import { parseColorString } from "@reactive-resume/utils/color";
 import { toSafeLink } from "@reactive-resume/utils/link";
 import { isRTL } from "@reactive-resume/utils/locale";
-import { renderBuiltInSection, renderCustomSection, renderSummary, setRenderConfig } from "./section-renderers";
+import { createWordProfile, renderParagraph, wordFont } from "./direction";
+import {
+	customEntryStyle,
+	entryStartStyle,
+	renderBuiltInSection,
+	renderCustomSection,
+	renderSummary,
+	setRenderConfig,
+} from "./section-renderers";
 
 // --- Color helpers ---
 
@@ -103,10 +111,11 @@ function renderSection(
 	data: ResumeData,
 	colorHex: string,
 	resolveTitle?: SectionTitleResolver,
+	profile?: WordProfile,
 ): Paragraph[] {
 	const titled = <T extends { title: string }>(section: T): T => ({
 		...section,
-		title: resolveTitle?.(sectionId)?.trim() || section.title,
+		title: (profile && section.title.trim() ? section.title : resolveTitle?.(sectionId)?.trim()) || section.title,
 	});
 
 	if (sectionId === "summary") {
@@ -132,22 +141,25 @@ function renderSection(
 
 // --- Header ---
 
-function buildHeader(data: ResumeData, colorHex: string, textColorHex: string): Paragraph[] {
+function buildHeader(data: ResumeData, colorHex: string, textColorHex: string, profile?: WordProfile): Paragraph[] {
+	const paragraph = (options: Parameters<typeof renderParagraph>[0]) => renderParagraph(options, profile);
+	const run = (options: IRunOptions) => options;
+	const link = (options: Extract<Inline, { link: string }>) => options;
 	const paragraphs: Paragraph[] = [];
 	const { basics } = data;
-	const headingFont = data.metadata.typography.heading.fontFamily || "Calibri";
-	const bodyFont = data.metadata.typography.body.fontFamily || "Calibri";
+	const headingFont = profile ? wordFont.ascii : data.metadata.typography.heading.fontFamily || "Calibri";
+	const bodyFont = profile ? wordFont.ascii : data.metadata.typography.body.fontFamily || "Calibri";
 	// h2 = calc(var(--page-heading-font-size) * 1.25pt)
 	const nameSize = ptToHalfPt(data.metadata.typography.heading.fontSize * 1.25);
 	const bodySize = ptToHalfPt(data.metadata.typography.body.fontSize);
 
 	if (basics.name) {
 		paragraphs.push(
-			new Paragraph({
+			paragraph({
 				heading: HeadingLevel.TITLE,
 				spacing: { after: 60 },
 				children: [
-					new TextRun({
+					run({
 						text: basics.name,
 						bold: true,
 						size: nameSize,
@@ -161,10 +173,11 @@ function buildHeader(data: ResumeData, colorHex: string, textColorHex: string): 
 
 	if (basics.headline) {
 		paragraphs.push(
-			new Paragraph({
+			paragraph({
+				...(profile ? { style: "Subtitle" } : {}),
 				spacing: { after: 60 },
 				children: [
-					new TextRun({
+					run({
 						text: basics.headline,
 						italics: true,
 						size: bodySize,
@@ -176,10 +189,18 @@ function buildHeader(data: ResumeData, colorHex: string, textColorHex: string): 
 		);
 	}
 
-	const contactParts: (TextRun | ExternalHyperlink)[] = [];
+	const contactParts: Inline[] = [];
+	let contactDirection: "ltr" | undefined;
 	const addSeparator = () => {
+		if (profile && contactParts.length > 0) {
+			paragraphs.push(
+				renderParagraph({ spacing: { after: 60 }, children: contactParts.splice(0) }, profile, contactDirection),
+			);
+			contactDirection = undefined;
+			return;
+		}
 		if (contactParts.length > 0) {
-			contactParts.push(new TextRun({ text: "  |  ", color: "999999", size: bodySize, font: bodyFont }));
+			contactParts.push(run({ text: "  |  ", color: "999999", size: bodySize, font: bodyFont }));
 		}
 	};
 
@@ -187,12 +208,11 @@ function buildHeader(data: ResumeData, colorHex: string, textColorHex: string): 
 		const mailtoLink = toSafeLink(`mailto:${basics.email}`);
 		if (mailtoLink) {
 			addSeparator();
+			contactDirection = "ltr";
 			contactParts.push(
-				new ExternalHyperlink({
+				link({
 					link: mailtoLink,
-					children: [
-						new TextRun({ text: basics.email, color: colorHex, underline: {}, size: bodySize, font: bodyFont }),
-					],
+					children: [run({ text: basics.email, color: colorHex, underline: {}, size: bodySize, font: bodyFont })],
 				}),
 			);
 		}
@@ -200,23 +220,25 @@ function buildHeader(data: ResumeData, colorHex: string, textColorHex: string): 
 
 	if (basics.phone) {
 		addSeparator();
-		contactParts.push(new TextRun({ text: basics.phone, size: bodySize, font: bodyFont, color: textColorHex }));
+		contactDirection = "ltr";
+		contactParts.push(run({ text: basics.phone, size: bodySize, font: bodyFont, color: textColorHex }));
 	}
 
 	if (basics.location) {
 		addSeparator();
-		contactParts.push(new TextRun({ text: basics.location, size: bodySize, font: bodyFont, color: textColorHex }));
+		contactParts.push(run({ text: basics.location, size: bodySize, font: bodyFont, color: textColorHex }));
 	}
 
 	if (basics.website.url) {
 		const websiteLink = toSafeLink(basics.website.url);
 		if (websiteLink) {
 			addSeparator();
+			if (!basics.website.label) contactDirection = "ltr";
 			contactParts.push(
-				new ExternalHyperlink({
+				link({
 					link: websiteLink,
 					children: [
-						new TextRun({
+						run({
 							text: basics.website.label || websiteLink,
 							color: colorHex,
 							underline: {},
@@ -236,10 +258,10 @@ function buildHeader(data: ResumeData, colorHex: string, textColorHex: string): 
 			const customLink = toSafeLink(field.link);
 			if (customLink) {
 				contactParts.push(
-					new ExternalHyperlink({
+					link({
 						link: customLink,
 						children: [
-							new TextRun({
+							run({
 								text: field.text,
 								color: colorHex,
 								underline: {},
@@ -250,20 +272,15 @@ function buildHeader(data: ResumeData, colorHex: string, textColorHex: string): 
 					}),
 				);
 			} else {
-				contactParts.push(new TextRun({ text: field.text, size: bodySize, font: bodyFont, color: textColorHex }));
+				contactParts.push(run({ text: field.text, size: bodySize, font: bodyFont, color: textColorHex }));
 			}
 		} else {
-			contactParts.push(new TextRun({ text: field.text, size: bodySize, font: bodyFont, color: textColorHex }));
+			contactParts.push(run({ text: field.text, size: bodySize, font: bodyFont, color: textColorHex }));
 		}
 	}
 
 	if (contactParts.length > 0) {
-		paragraphs.push(
-			new Paragraph({
-				spacing: { after: 200 },
-				children: contactParts,
-			}),
-		);
+		paragraphs.push(renderParagraph({ spacing: { after: 200 }, children: contactParts }, profile, contactDirection));
 	}
 
 	return paragraphs;
@@ -335,12 +352,13 @@ function buildTwoColumnTable(
  * - Page margins and fixed DOCX page format from `metadata.page`; free-form exports as A4
  * - Primary, text, and background colors from `metadata.design.colors`
  */
-export function buildDocument(data: ResumeData, resolveTitle?: SectionTitleResolver): Document {
+export function buildDocument(data: ResumeData, resolveTitle?: SectionTitleResolver, useWordProfile = false): Document {
+	const profile = useWordProfile ? createWordProfile(isRTL(data.metadata.page.locale) ? "rtl" : "ltr") : undefined;
 	const colorHex = getColorHex(data.metadata.design.colors.primary, "DC2626");
 	const textColorHex = getColorHex(data.metadata.design.colors.text, "000000");
 	const bgColorHex = getColorHex(data.metadata.design.colors.background, "FFFFFF");
 
-	const bodyFont = data.metadata.typography.body.fontFamily || "Calibri";
+	const bodyFont = profile ? wordFont.ascii : data.metadata.typography.body.fontFamily || "Calibri";
 	const bodySize = ptToHalfPt(data.metadata.typography.body.fontSize);
 	const lineSpacing = Math.round(data.metadata.typography.body.lineHeight * 240);
 
@@ -362,7 +380,7 @@ export function buildDocument(data: ResumeData, resolveTitle?: SectionTitleResol
 	const sidebarHeadingColorHex = background === "solid" ? bgColorHex : colorHex;
 
 	// Configure heading typography for section renderers
-	const headingFont = data.metadata.typography.heading.fontFamily || "Calibri";
+	const headingFont = profile ? wordFont.ascii : data.metadata.typography.heading.fontFamily || "Calibri";
 	const headingSize = ptToHalfPt(data.metadata.typography.heading.fontSize);
 
 	const documentChildren: (Paragraph | Table)[] = [];
@@ -375,23 +393,24 @@ export function buildDocument(data: ResumeData, resolveTitle?: SectionTitleResol
 		bodySizeHalfPt: bodySize,
 		textColorHex,
 		primaryColorHex: colorHex,
+		...(profile ? { wordProfile: profile } : {}),
 	};
 	const showHeader = !isCoverLetterOnlyDocument(data);
 
 	// Header placement depends on template
-	if (layout.headerPlacement === "full-width" && showHeader) {
+	if ((profile || layout.headerPlacement === "full-width") && showHeader) {
 		setRenderConfig(mainConfig);
-		documentChildren.push(...buildHeader(data, colorHex, textColorHex));
+		documentChildren.push(...buildHeader(data, colorHex, textColorHex, profile));
 	}
 
 	// Process each page in the layout
 	for (const layoutPage of data.metadata.layout.pages) {
-		const plan = planPageColumns(layoutPage, data.metadata.template);
+		const plan = planPageColumns(layoutPage, profile ? "onyx" : data.metadata.template);
 
 		if (plan.kind === "single") {
 			setRenderConfig(mainConfig);
 			for (const sectionId of plan.sections) {
-				documentChildren.push(...renderSection(sectionId, data, colorHex, resolveTitle));
+				documentChildren.push(...renderSection(sectionId, data, colorHex, resolveTitle, profile));
 			}
 		} else {
 			// Render main sections with normal colors
@@ -402,7 +421,7 @@ export function buildDocument(data: ResumeData, resolveTitle?: SectionTitleResol
 				mainParagraphs.push(...buildHeader(data, colorHex, textColorHex));
 			}
 			for (const sectionId of layoutPage.main) {
-				mainParagraphs.push(...renderSection(sectionId, data, colorHex, resolveTitle));
+				mainParagraphs.push(...renderSection(sectionId, data, colorHex, resolveTitle, profile));
 			}
 
 			// Render sidebar sections with potentially inverted colors
@@ -433,17 +452,28 @@ export function buildDocument(data: ResumeData, resolveTitle?: SectionTitleResol
 	}
 
 	return new Document({
+		...(profile ? { numbering: profile.numbering } : {}),
 		styles: {
+			...(profile
+				? {
+						paragraphStyles: [
+							{ id: "Subtitle", name: "Subtitle", basedOn: "Normal" },
+							{ id: entryStartStyle, name: "Resume Entry", basedOn: "Normal" },
+							{ id: customEntryStyle, name: "Resume Custom Entry", basedOn: "Normal" },
+						],
+					}
+				: {}),
 			default: {
 				document: {
 					run: {
-						font: bodyFont,
+						font: profile ? wordFont : bodyFont,
 						size: bodySize,
+						...(profile ? { sizeComplexScript: bodySize } : {}),
 						color: textColorHex,
 					},
 					paragraph: {
 						spacing: { line: lineSpacing },
-						...(isRTL(page.locale) ? { bidirectional: true } : {}),
+						...(!profile && isRTL(page.locale) ? { bidirectional: true } : {}),
 					},
 				},
 			},

@@ -23,9 +23,13 @@ import { generateId } from "@reactive-resume/utils/string";
 import { readJobRevision } from "../career/job-targets";
 import {
 	buildModelPayload,
+	fingerprintImportContacts,
+	importContactFingerprintsSchema,
 	MAX_TERRA_WRITER_PAYLOAD_BYTES,
+	personalDataBlocked,
 	prepareImportSelection,
 	resumeContactValues,
+	type PromptPrivacy,
 } from "./payload";
 
 export function reviewEvidenceSelection({
@@ -81,6 +85,7 @@ export type ReviewSourceSnapshot = {
 	partial: boolean;
 };
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
+const importSelectionPrefix = "redacted-selection-v1\n";
 export const reviewPassageId = (source: SourceRevision, target: ProposalTarget, html: string, blockIndex: number) =>
 	digest(
 		JSON.stringify([
@@ -116,14 +121,20 @@ export async function createImportReviewSource(
 	const selected = prepareImportSelection(input);
 	const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 	const id = generateId();
-	const revision = digest(JSON.stringify([input.flowId, selected.section, selected.text, input.partial]));
+	const selection =
+		importSelectionPrefix +
+		JSON.stringify({
+			text: selected.text,
+			fingerprints: fingerprintImportContacts(id, input.contactValues),
+		});
+	const revision = digest(JSON.stringify([input.flowId, selected.section, selection, input.partial]));
 	await withOwnerDatabase(ownerId, (tx) =>
 		tx.insert(aiImportReviewSource).values({
 			id,
 			userId: ownerId,
 			flowId: input.flowId,
 			section: selected.section,
-			selection: selected.text,
+			selection,
 			digest: revision,
 			partial: input.partial,
 			expiresAt,
@@ -141,6 +152,7 @@ export async function loadReviewSource(
 		typeof aiReviewDecision.$inferSelect,
 		"resumeId" | "beforeRevision" | "afterRevision"
 	>[] = [],
+	privacy?: PromptPrivacy,
 ): Promise<ReviewSourceSnapshot> {
 	const empty: ReviewSourceSnapshot = { source, selections: [], evidence: [], expiresAt: null, partial: false };
 	if (source.kind === "job") {
@@ -164,11 +176,24 @@ export async function loadReviewSource(
 			digest(JSON.stringify([row.flowId, row.section, row.selection, row.partial])) !== row.digest
 		)
 			fail("AI_SOURCE_CHANGED");
+		let selected = row.selection;
+		if (selected.startsWith(importSelectionPrefix)) {
+			const stored = JSON.parse(selected.slice(importSelectionPrefix.length)) as {
+				text: string;
+				fingerprints: unknown;
+			};
+			selected = stored.text;
+			if (privacy && !privacy.imports.some(({ sourceId }) => sourceId === row.id)) {
+				const fingerprints = importContactFingerprintsSchema.safeParse(stored.fingerprints);
+				if (!fingerprints.success) throw new Error(personalDataBlocked);
+				privacy.imports.push({ sourceId: row.id, fingerprints: fingerprints.data });
+			}
+		} else if (privacy) throw new Error(personalDataBlocked);
 		return {
 			...empty,
 			partial: row.partial,
 			expiresAt: row.expiresAt,
-			selections: [{ id: row.id, kind: "unconfirmed_source", section: row.section, text: row.selection }],
+			selections: [{ id: row.id, kind: "unconfirmed_source", section: row.section, text: selected }],
 			evidence: [
 				{
 					id: row.id,
@@ -176,7 +201,7 @@ export async function loadReviewSource(
 					factId: null,
 					factRevision: null,
 					target: null,
-					quote: row.selection,
+					quote: selected,
 					confirmation: "source_unconfirmed",
 				},
 			],
@@ -206,7 +231,7 @@ export async function loadReviewSource(
 			.where(and(eq(aiOperation.userId, ownerId), eq(aiOperation.id, row.operationId)));
 		if (!operation || ancestors.includes(source.id) || ancestors.length >= 10) return fail("AI_SOURCE_CHANGED");
 		for (const parent of operation.sources)
-			await loadReviewSource(tx, ownerId, parent, [...ancestors, source.id], resumeChanges);
+			await loadReviewSource(tx, ownerId, parent, [...ancestors, source.id], resumeChanges, privacy);
 		const answers = await tx
 			.select({ id: aiReviewDecision.id, createdAt: aiReviewDecision.createdAt, subjects: aiReviewDecision.subjectIds })
 			.from(aiReviewDecision)
@@ -248,6 +273,7 @@ export async function loadReviewSource(
 		if (change.resumeId === source.id && change.beforeRevision === revision && change.afterRevision)
 			revision = change.afterRevision;
 	if (row.updatedAt.toISOString() !== revision) fail("AI_SOURCE_CHANGED");
+	if (privacy) privacy.contacts.push(...resumeContactValues(parseResumeDataForWrite(row.data)));
 	return empty;
 }
 

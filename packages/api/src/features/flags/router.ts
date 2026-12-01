@@ -9,6 +9,7 @@ import {
 import { publicProcedure } from "../../context";
 import { getAiAvailability } from "../ai/route-policy";
 import { isCareerSchedulingEnabled } from "../career/runner";
+import { getResumeDocxAvailability } from "../documents/docx-availability";
 import { getPersonalToolsAvailability } from "../personal-tools/availability";
 
 export type FeatureFlags = {
@@ -18,6 +19,7 @@ export type FeatureFlags = {
 	allowGuestLogin: boolean;
 	smtpEnabled: boolean;
 	careerSchedulingEnabled?: boolean;
+	resumeDocxAvailable?: boolean;
 	aiAvailability?: AiAvailability;
 	personalToolsAvailability?: PersonalToolsAvailability;
 };
@@ -47,6 +49,7 @@ export const flagsRouter = {
 				disableEmailAuth: z.boolean().describe("Whether email-based authentication is disabled on this instance."),
 				allowGuestLogin: z.boolean().describe("Whether visitors can continue as a guest on this instance."),
 				smtpEnabled: z.boolean().describe("Whether outbound email (SMTP) is configured on this instance."),
+				resumeDocxAvailable: z.boolean().describe("Whether Word export is available for eligible CVs."),
 				careerSchedulingEnabled: z
 					.boolean()
 					.describe("Whether scheduled career work is configured on this deployment."),
@@ -60,6 +63,7 @@ export const flagsRouter = {
 			disableEmailAuth: env.FLAG_DISABLE_EMAIL_AUTH,
 			allowGuestLogin: env.FLAG_ENABLE_GUEST_LOGIN && !env.FLAG_DISABLE_SIGNUPS,
 			smtpEnabled: isSmtpEnabled(),
+			resumeDocxAvailable: getResumeDocxAvailability(),
 			careerSchedulingEnabled: isFeatureAvailable("careerAutomation") && isCareerSchedulingEnabled(),
 		})),
 };

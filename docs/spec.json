@@ -8399,7 +8399,7 @@
 			"post": {
 				"operationId": "parseResumePdf",
 				"summary": "Parse a PDF file into resume data",
-				"description": "Unavailable: original CV attachments cannot be sent to a model. Use native PDF import and review.",
+				"description": "Unavailable. Import the PDF in the browser and review the extracted information.",
 				"tags": [
 					"AI"
 				],
@@ -12848,7 +12848,7 @@
 			"post": {
 				"operationId": "parseResumeDocx",
 				"summary": "Parse a DOCX file into resume data",
-				"description": "Word import is not available. Use native PDF import or manual entry.",
+				"description": "Unavailable. Import the .docx file in the browser and review the extracted text.",
 				"tags": [
 					"AI"
 				],
@@ -130367,7 +130367,7 @@
 			"post": {
 				"operationId": "importResumeFile",
 				"summary": "Import a PDF, resume JSON or LinkedIn archive",
-				"description": "Multipart form with file and format fields. PDF imports read the text layer without AI. Original attachments cannot be processed by AI. Word import is unavailable.",
+				"description": "Multipart form with file and format fields. Supports readable PDF, resume JSON and LinkedIn archives. For Word (.docx), use the browser import and review flow.",
 				"tags": [
 					"Resumes"
 				],
@@ -148148,7 +148148,7 @@
 			"post": {
 				"operationId": "createPdfParse",
 				"summary": "Parse a PDF file into resume data",
-				"description": "Unavailable: original CV attachments cannot be sent to a model. Use native PDF import and review.",
+				"description": "Unavailable. Import the PDF in the browser and review the extracted information.",
 				"tags": [
 					"AI"
 				],
@@ -152597,7 +152597,7 @@
 			"post": {
 				"operationId": "createDocxParse",
 				"summary": "Parse a DOCX file into resume data",
-				"description": "Word import is not available. Use native PDF import or manual entry.",
+				"description": "Unavailable. Import the .docx file in the browser and review the extracted text.",
 				"tags": [
 					"AI"
 				],

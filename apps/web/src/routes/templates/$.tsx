@@ -27,17 +27,17 @@ function TemplatePdfRoute() {
 
 	useEffect(() => {
 		let objectUrl: string | undefined;
-		let cancelled = false;
+		const controller = new AbortController();
 		void createResumePdfBlob(
 			createSampleResumeData(undefined, locale, templateSchema.options.indexOf(template) % 2 === 0 ? "female" : "male"),
 			template,
 		).then((blob) => {
-			if (cancelled) return;
+			if (controller.signal.aborted) return;
 			objectUrl = URL.createObjectURL(blob);
 			setUrl(objectUrl);
 		});
 		return () => {
-			cancelled = true;
+			controller.abort();
 			if (objectUrl) URL.revokeObjectURL(objectUrl);
 		};
 	}, [template, locale]);

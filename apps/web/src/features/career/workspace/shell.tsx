@@ -40,6 +40,7 @@ import { formatDuration, interviewTypeLabel, isInterview } from "@/features/appl
 import { describeNextStep, getNextStep } from "@/features/applications/next-step";
 import { getStageLabel, PIPELINE } from "@/features/applications/stages";
 import { CommandPaletteTrigger } from "@/features/command-palette/trigger";
+import { HeaderAccountMenu } from "@/features/user/dropdown-menu";
 import { D1, EASE } from "@/libs/motion";
 import { orpc } from "@/libs/orpc/client";
 
@@ -409,15 +410,20 @@ function WorkspaceHeader({ application, onAskCoach }: WorkspaceHeaderProps) {
 	const sent = application.status !== "saved";
 	return (
 		<PageHeader
+			layout={mobile ? "record" : "default"}
+			actionsFullWidthOnMobile
 			title={
 				<>
 					{application.role} · {application.company}
 				</>
 			}
 			back={
-				<BackNavigation render={<Link to="/dashboard/applications" />}>
-					<Trans>Applications</Trans>
-				</BackNavigation>
+				<div className="flex items-center justify-between gap-2">
+					<BackNavigation render={<Link to="/dashboard/applications" />}>
+						<Trans>Applications</Trans>
+					</BackNavigation>
+					{mobile && <HeaderAccountMenu />}
+				</div>
 			}
 			description={
 				<span className="flex flex-wrap items-center gap-x-2 gap-y-1 type-metadata text-ink-2">

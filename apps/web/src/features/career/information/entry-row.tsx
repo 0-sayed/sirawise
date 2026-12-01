@@ -89,9 +89,9 @@ export function CareerEntryRow({
 			setOverflows(false);
 			return;
 		}
-		let alive = true;
+		const controller = new AbortController();
 		const measure = () => {
-			if (!alive) return;
+			if (controller.signal.aborted) return;
 			const previous = element.classList.contains("line-clamp-2");
 			element.classList.add("line-clamp-2");
 			const clamped = element.getBoundingClientRect().height;
@@ -106,7 +106,7 @@ export function CareerEntryRow({
 		void document.fonts?.ready.then(measure);
 		document.fonts?.addEventListener("loadingdone", measure);
 		return () => {
-			alive = false;
+			controller.abort();
 			observer.disconnect();
 			document.fonts?.removeEventListener("loadingdone", measure);
 		};

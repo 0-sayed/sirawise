@@ -35,6 +35,7 @@ import { lockDocumentOwner } from "../documents/ownership";
 import { createResumeInTransaction, notifyResumeUpdated } from "../resume/service";
 import { assertOperationConcurrency } from "./concurrency";
 import { CONTENT_RETRY_STEP, currentContentAttempts } from "./content-retry";
+import { resumeContactValues, type PromptPrivacy } from "./payload";
 import { validateReviewContinuation } from "./review-continuation";
 import { loadReviewSource, lockReviewProfile, removeExpiredReviewSources } from "./review-sources";
 import { getOperationHandler, canonicalJson, operationFingerprint, resolveApprovedRoute } from "./route-policy";
@@ -444,13 +445,14 @@ export async function assertSourceRevisions(
 	tx: OwnerTransaction,
 	userId: string,
 	request: OperationRequest,
+	privacy?: PromptPrivacy,
 ): Promise<void> {
 	// Nested answer sources can reach a resume before a later career source.
 	// Acquire the profile first regardless of request/source ordering.
 	await lockReviewProfile(tx, userId);
 	for (const source of [...request.sources].sort((a, b) => `${a.kind}:${a.id}`.localeCompare(`${b.kind}:${b.id}`))) {
 		if (source.kind === "import" || source.kind === "answer" || source.kind === "job") {
-			await loadReviewSource(tx, userId, source);
+			await loadReviewSource(tx, userId, source, [], [], privacy);
 			continue;
 		}
 		let revision: string | undefined;
@@ -460,7 +462,10 @@ export async function assertSourceRevisions(
 				.from(resume)
 				.where(and(eq(resume.userId, userId), eq(resume.id, source.id)))
 				.for("share");
-			if (row && !row.trashedAt) revision = row.updatedAt.toISOString();
+			if (row && !row.trashedAt) {
+				revision = row.updatedAt.toISOString();
+				if (privacy) privacy.contacts.push(...resumeContactValues(row.data));
+			}
 		} else if (source.kind === "cover-letter") {
 			const [row] = await tx
 				.select()

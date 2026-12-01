@@ -3,7 +3,7 @@ import type { RawExtraction } from "@reactive-resume/resume/ats-pdf";
 import assert from "node:assert/strict";
 import { expect, it } from "vite-plus/test";
 import summaryItems from "./fixtures/pdf-summary-items.json";
-import { documentToLines, pdfImportText } from "./pdf-lines";
+import { documentToLines, pdfImportText, readPdfImport } from "./pdf-lines";
 import { parsePdfResume } from "./plain-text";
 
 function document(rtl: boolean, columns = false): ExtractedDocument {
@@ -819,9 +819,50 @@ it("keeps indistinguishable number and acronym order available only as partial i
 			},
 		],
 	};
-	expect(() => pdfImportText(raw)).toThrow("The PDF text could not be read completely.");
-	expect(pdfImportText(raw, { allowPartial: true })).toMatchObject({
+	expect(pdfImportText(raw)).toMatchObject({
+		quality: { tier: "warn" },
 		lines: ["راجعت 12 KPI قبل النشر."],
 		partial: true,
 	});
+});
+
+it("binds a localized description defect to its exact experience entry and source page", () => {
+	const source = summaryItems.english as unknown as RawExtraction;
+	const page = source.pages[0];
+	const sample = page?.items[0];
+	assert(page && sample);
+	const { markedContentId: _markedContentId, ...unmarked } = sample;
+	const lines = [
+		"Ada Example",
+		"Experience",
+		"Example Labs | Software Engineer | 2020 – 2022",
+		"Resolved outages for our team �.",
+	];
+	const imported = readPdfImport(
+		pdfImportText({
+			...source,
+			pages: [
+				{
+					...page,
+					structure: [],
+					items: lines.map((str, index) => ({
+						...unmarked,
+						str,
+						dir: "ltr",
+						hasEol: true,
+						transform: [10, 0, 0, 10, 40, 640 - index * 22],
+					})),
+				},
+			],
+		}),
+	);
+	expect(imported.issues).toContainEqual(
+		expect.objectContaining({
+			field: "description",
+			section: "experience",
+			entryIndex: 0,
+			sourcePage: 1,
+		}),
+	);
+	expect(imported.flaggedPages).toEqual([]);
 });

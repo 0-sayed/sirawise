@@ -146,12 +146,13 @@ function EditorBody({
 	const recovery = useResumeStore((state) => !!state.recoveryDraft || state.saveStatus === "conflict");
 	const exportOpen = useEditorStore((state) => state.shareTab !== null);
 	const expanded = mode === "check" && !recovery && !exportOpen;
-	const requestedView = useEditorStore((state) => state.mobileView) ?? mode;
-	const view = recovery ? "write" : requestedView;
 	const phone = layout === "mobile";
+	const requestedView = useEditorStore((state) => (phone ? state.mobileView : null)) ?? mode;
+	const view = recovery ? "write" : requestedView;
 	const exportPreview = useEditorStore((state) => state.exportHistorySession?.previewing ?? false);
 	const pageVisible = exportPreview || !phone || view === "page" || view === "design";
 	const drawerOpen = useEditorStore((state) => state.drawerOpen);
+	const finish = () => (phone ? selectEditorView("check", onModeChange) : onModeChange("check"));
 	const setPreviewPaused = usePreviewPausedStore((state) => state.setPaused);
 	useEffect(() => {
 		if (!exportPreview) return;
@@ -188,12 +189,12 @@ function EditorBody({
 					drawerOpen={drawerOpen || recovery}
 					panel={
 						recovery ? (
-							<ModePanel mode={mode} />
+							<ModePanel mode={mode} onFinish={finish} />
 						) : (
 							<>
 								<div hidden={exportOpen && layout === "desktop"} className="h-full">
 									<TabsContent value="write" keepMounted className="h-full overflow-y-auto">
-										<ModePanel mode="write" />
+										<ModePanel mode="write" onFinish={finish} />
 									</TabsContent>
 									<TabsContent value="design" keepMounted className="h-full overflow-y-auto">
 										<TemplateThumbnailVisibility
@@ -201,7 +202,7 @@ function EditorBody({
 												mode === "design" && !phone && !exportOpen && (layout === "desktop" || pinned || drawerOpen)
 											}
 										>
-											<ModePanel mode="design" />
+											<ModePanel mode="design" onFinish={finish} />
 										</TemplateThumbnailVisibility>
 									</TabsContent>
 									<TabsContent value="check" keepMounted className="h-full">
@@ -248,6 +249,13 @@ function EditorBody({
 	);
 }
 
+function selectEditorView(view: MobileView, onModeChange: (mode: EditorMode) => void) {
+	const editor = useEditorStore.getState();
+	editor.setMobileView(view);
+	if (view === "check") editor.setReviewExpanded(true);
+	if (view !== "page") onModeChange(view);
+}
+
 const MOBILE_TABS: { view: MobileView; icon: IconName }[] = [
 	{ view: "write", icon: "pencil-simple" },
 	{ view: "page", icon: "file-text" },
@@ -274,12 +282,7 @@ function MobileViews({
 					type="button"
 					aria-current={tab === view ? "page" : undefined}
 					disabled={disabled}
-					onClick={() => {
-						const editor = useEditorStore.getState();
-						editor.setMobileView(tab);
-						if (tab === "check") editor.setReviewExpanded(true);
-						if (tab !== "page") onModeChange(tab);
-					}}
+					onClick={() => selectEditorView(tab, onModeChange)}
 					className="flex-1 aria-[current]:bg-accent-soft aria-[current]:text-accent-text"
 				>
 					{tab === view && <MobileTabIndicator />}

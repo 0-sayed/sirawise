@@ -14,7 +14,7 @@ CV workspace.
 
 - Own native readable-PDF text extraction and contact separation before optional AI normalization.
   Disable inherited original PDF/attachment-to-model paths at server and UI boundaries; optional AI gets minimized text only.
-- Native DOCX input may be deferred if costly; PDF/manual entry remains the launch import path.
+- D04 includes readable PDF and Word (.docx) import at launch. Users can also enter a CV manually.
 
 - Own B-C02 import/manual confirmation, B-C03 repeatable editing/live preview, B-C05 revisions/restoration/conflicts
   and B-C08 export integration.
@@ -42,8 +42,7 @@ CV workspace.
 ## Explicit exclusions
 
 - No universal ATS score, hiring probability, keyword stuffing, paid parser per action or new ATS/AI foundation.
-- No OCR promise, parallel editor, auto-applied fixes or public PDF-check exposure inferred from retained code. DOCX
-  stays not available before A05.
+- No OCR, parallel editor, automatic fixes or public PDF-check access. Word export requires A05.
 
 ## Requirement IDs
 
@@ -123,7 +122,7 @@ Implement this inventory with existing shared components, the appropriate shared
 
 ## Acceptance evidence
 
-- Verify native PDF/manual import with AI disabled; if DOCX is withheld, state it before file selection.
+- Verify PDF and Word import and manual CV entry with AI disabled.
 - Inspect model-bound payloads and direct API attempts: no original attachments or contacts; approved minimized text only.
 - Verify local CV edits never mutate master/other variants; master updates require explicit acceptance.
 
@@ -135,17 +134,19 @@ Implement this inventory with existing shared components, the appropriate shared
   and language/owner isolation.
 - A06 is the owning persistence gate. A01/A04/A05 gate document capabilities; A02/A03/A11/A13 gate optional
   semantics/exposure and A07/A08 interaction/access.
-- ALWAYS check Arabic RTL and English LTR at desktop 1440 and mobile 390, with the correct loaded fonts and direction.
-  For non-UI work, exercise the affected consumer journey; document any unavailable browser/visual evidence as
-  blocked.
-- Record tested commit, commands/results, fixtures, browser artifacts and unresolved gates. Test real state and
-  services;
-  distinguish synthetic doubles, sandbox checks, document viewers and production evidence. This brief passes no A
-  gate.
+- Check Arabic RTL and English LTR at desktop 1440 and mobile 390 with the correct loaded fonts and direction. Exercise the affected journey for non-UI work. Record unavailable browser or visual evidence as blocked.
+- Test real state and services. Record the commit, commands, results, fixtures, browser artifacts and open gates. Distinguish test doubles, sandbox tests, document viewers and production evidence. This brief passes no approval gate.
+
+### Word import evidence
+
+- S05 starts the CV. Under D04, S06 accepts `.docx` files. Under D36, S07 shows selectable Word text because the browser does not paginate Word files. The mobile label “Word text” lets both tabs fit on screen.
+- See the [Figma map](../../context/design/figma-map.json) for S06 upload, its unsupported-file states and S07 review. The headless browser used fictional responses and the local Word worker.
+- Inspected Arabic and English captures at 1440 and 390 pixels for upload, language choice, review and all four file errors. S06 shows specific recovery titles and isolates Latin file formats in Arabic. Both pickers accept `.docx`. The [Arabic review capture](../../../docs/images/guides/t004/review-ar-desktop.png) shows the source.
+- Document qualification failed AR02, AR03, MX02 and MX03 on `feat/word-import` (`132d0e05d`), `fixes-batch-4` (`7890e973b`) and `main` (`8ac056ac2`). The PDF hashes and reader verdicts matched across all three runs. The branch and `fixes-batch-4` also produced identical reader reports. The database-backed browser run needs a synthetic `E2E_DATABASE_ADMIN_URL`. Word export still requires A05.
 
 ## Open approvals/blockers affecting the task
 
-- D03 still requires supported-input/template evidence. D04 is PDF-only launch; Word unavailable. D18 requires server-side AI/CV-count enforcement with PDF never paywalled; use server-owned quotas, not renderer/button blocking.
+- D03 still requires supported-input/template evidence. D04 allows readable PDF and Word import under A01. Word export requires A05. D18 requires server-side AI/CV-count enforcement with PDF never paywalled; use server-owned quotas, not renderer/button blocking.
 - D22 is a working approach, not qualification. D23 is authenticated owner-scoped /pdf-checks only at launch; no public exposure. Test authorization and response/artifact ownership under A08/A11/A13.
 - T007 arrives later: selected-job evidence stays honestly not checked until supplied, with no fake successful
   placeholder.

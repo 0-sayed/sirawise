@@ -1,7 +1,10 @@
+import type { Inline, WordProfile } from "./direction";
 import type { HtmlStyleConfig } from "./html-to-docx";
 import type { CustomSection, CustomSectionType, ResumeData, SectionType } from "@reactive-resume/schema/resume/data";
-import { BorderStyle, ExternalHyperlink, HeadingLevel, Paragraph, TabStopPosition, TabStopType, TextRun } from "docx";
+import type { IRunOptions, Paragraph } from "docx";
+import { BorderStyle, HeadingLevel, TabStopPosition, TabStopType } from "docx";
 import { toSafeLink } from "@reactive-resume/utils/link";
+import { firstStrongDirection, renderParagraph } from "./direction";
 import { htmlToParagraphs } from "./html-to-docx";
 
 type Sections = ResumeData["sections"];
@@ -13,6 +16,7 @@ let bodyFont: string | undefined;
 let bodySize: number | undefined;
 let textColor: string | undefined;
 let primaryColor: string | undefined;
+let wordProfile: WordProfile | undefined;
 
 /**
  * Configures the typography and colors used by all section renderers.
@@ -25,6 +29,7 @@ export function setRenderConfig(config: {
 	bodySizeHalfPt: number;
 	textColorHex: string;
 	primaryColorHex: string;
+	wordProfile?: WordProfile;
 }): void {
 	headingFont = config.headingFont;
 	headingSize = config.headingSizeHalfPt;
@@ -32,7 +37,12 @@ export function setRenderConfig(config: {
 	bodySize = config.bodySizeHalfPt;
 	textColor = config.textColorHex;
 	primaryColor = config.primaryColorHex;
+	wordProfile = config.wordProfile;
 }
+
+const paragraph = (options: Parameters<typeof renderParagraph>[0]) => renderParagraph(options, wordProfile);
+const run = (options: IRunOptions) => options;
+const link = (options: Extract<Inline, { link: string }>) => options;
 
 function getHtmlStyle(): HtmlStyleConfig {
 	return {
@@ -40,6 +50,7 @@ function getHtmlStyle(): HtmlStyleConfig {
 		...(bodySize ? { size: bodySize } : {}),
 		...(textColor ? { color: textColor } : {}),
 		...(primaryColor ? { linkColor: primaryColor } : {}),
+		...(wordProfile ? { wordProfile } : {}),
 	};
 }
 
@@ -56,18 +67,21 @@ function getBaseRun() {
  * Creates a section heading paragraph with primary color and bottom border.
  * Uses the heading typography set via `setRenderConfig`.
  */
+export const entryStartStyle = "ResumeEntry";
+export const customEntryStyle = "ResumeCustomEntry";
+
 function sectionHeading(title: string, colorHex: string): Paragraph {
 	// Section headings use <h6> in templates: calc(var(--page-heading-font-size) * 0.75pt)
 	const h6Size = headingSize ? Math.round(headingSize * 0.75) : 16;
 
-	return new Paragraph({
-		heading: HeadingLevel.HEADING_6,
+	return paragraph({
+		heading: wordProfile ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_6,
 		spacing: { before: 240, after: 120 },
 		border: {
 			bottom: { style: BorderStyle.SINGLE, size: 1, color: colorHex.replace("#", "") },
 		},
 		children: [
-			new TextRun({
+			run({
 				text: title,
 				bold: true,
 				color: colorHex.replace("#", ""),
@@ -86,32 +100,45 @@ function sectionHeadingParagraph<T extends { showHeading?: boolean | undefined }
 	return section.showHeading !== false && title ? [sectionHeading(title, colorHex)] : [];
 }
 
-function titleAndSubtitle(primary: string, secondary: string, rightText?: string, bold = true): Paragraph {
+function dateParagraph(date: string, keepNext = false): Paragraph {
+	return renderParagraph(
+		{
+			keepNext,
+			children: [{ text: date, italics: true, ...getBaseRun() }],
+		},
+		wordProfile,
+		firstStrongDirection(date) ?? "ltr",
+	);
+}
+
+function titleAndSubtitle(primary: string, secondary: string, date?: string, bold = true): Paragraph[] {
 	const baseRun = getBaseRun();
-	const children: (TextRun | ExternalHyperlink)[] = [new TextRun({ text: primary, bold, ...baseRun })];
+	const children: Inline[] = [run({ text: primary, bold, ...baseRun })];
 
 	if (secondary) {
-		children.push(new TextRun({ text: ` — ${secondary}`, ...baseRun }));
+		children.push(run({ text: ` — ${secondary}`, ...baseRun }));
 	}
 
-	if (rightText) {
-		children.push(new TextRun({ text: `\t${rightText}`, italics: true, ...baseRun }));
+	if (date && !wordProfile) {
+		children.push(run({ text: `\t${date}`, italics: true, ...baseRun }));
 	}
 
-	return new Paragraph({
-		tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }],
+	const title = paragraph({
+		...(!wordProfile ? { tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }] } : {}),
+		...(wordProfile ? { heading: HeadingLevel.HEADING_3, keepNext: Boolean(date) } : {}),
 		spacing: { before: 120 },
 		children,
 	});
+	return wordProfile && date ? [title, dateParagraph(date)] : [title];
 }
 
 function locationAndPeriod(location: string, period: string): Paragraph | null {
 	const parts = [location, period].filter(Boolean);
 	if (parts.length === 0) return null;
 
-	return new Paragraph({
+	return paragraph({
 		children: [
-			new TextRun({
+			run({
 				text: parts.join(" | "),
 				italics: true,
 				color: textColor ?? "666666",
@@ -127,12 +154,12 @@ function websiteParagraph(url: string, label: string): Paragraph | null {
 	const safeUrl = toSafeLink(url);
 	if (!safeUrl) return null;
 
-	return new Paragraph({
+	return paragraph({
 		children: [
-			new ExternalHyperlink({
+			link({
 				link: safeUrl,
 				children: [
-					new TextRun({
+					run({
 						text: label || safeUrl,
 						color: primaryColor ?? "0563C1",
 						underline: {},
@@ -167,30 +194,38 @@ function renderExperience(section: Sections["experience"], colorHex: string): Pa
 	for (const item of items) {
 		const roles = item.roles.filter((role) => role.position.trim());
 		if (roles.length > 0) {
-			paragraphs.push(titleAndSubtitle(item.company, "", item.period));
+			paragraphs.push(...titleAndSubtitle(item.company, "", item.period));
 
 			const loc = locationAndPeriod(item.location, "");
 			if (loc) paragraphs.push(loc);
 
 			for (const role of roles) {
 				paragraphs.push(
-					new Paragraph({
+					paragraph({
 						spacing: { before: 80 },
+						...(wordProfile && (role.period || role.description) ? { keepNext: true } : {}),
 						children: [
-							new TextRun({ text: role.position, bold: true, italics: true, ...baseRun }),
-							...(role.period ? [new TextRun({ text: ` — ${role.period}`, italics: true, ...baseRun })] : []),
+							run({ text: role.position, bold: true, italics: true, ...baseRun }),
+							...(!wordProfile && role.period ? [run({ text: ` — ${role.period}`, italics: true, ...baseRun })] : []),
 						],
 					}),
 				);
+				if (wordProfile && role.period) paragraphs.push(dateParagraph(role.period, Boolean(role.description)));
 				if (role.description) {
 					paragraphs.push(...htmlToParagraphs(role.description, getHtmlStyle()));
 				}
 			}
 		} else {
-			paragraphs.push(titleAndSubtitle(item.company, item.position, item.period));
-
-			const loc = locationAndPeriod(item.location, "");
-			if (loc) paragraphs.push(loc);
+			if (wordProfile && item.position && item.company) {
+				const employer = item.location ? `${item.company} (${item.location})` : item.company;
+				paragraphs.push(...titleAndSubtitle(item.position, employer, item.period));
+			} else {
+				paragraphs.push(
+					...titleAndSubtitle(item.company || item.position, item.company ? item.position : "", item.period),
+				);
+				const loc = locationAndPeriod(item.location, "");
+				if (loc) paragraphs.push(loc);
+			}
 		}
 		if (item.description) paragraphs.push(...htmlToParagraphs(item.description, getHtmlStyle()));
 
@@ -210,12 +245,12 @@ function renderEducation(section: Sections["education"], colorHex: string): Para
 
 	for (const item of items) {
 		const degreeArea = [item.degree, item.area].filter(Boolean).join(", ");
-		paragraphs.push(titleAndSubtitle(item.school, degreeArea, item.period));
+		paragraphs.push(...titleAndSubtitle(item.school, degreeArea, item.period));
 
 		if (item.grade) {
 			paragraphs.push(
-				new Paragraph({
-					children: [new TextRun({ text: `Grade: ${item.grade}`, italics: true, ...baseRun })],
+				paragraph({
+					children: [run({ text: `Grade: ${item.grade}`, italics: true, ...baseRun })],
 				}),
 			);
 		}
@@ -241,7 +276,7 @@ function renderProjects(section: Sections["projects"], colorHex: string): Paragr
 	const paragraphs: Paragraph[] = sectionHeadingParagraph(section, section.title, colorHex);
 
 	for (const item of items) {
-		paragraphs.push(titleAndSubtitle(item.name, "", item.period));
+		paragraphs.push(...titleAndSubtitle(item.name, "", item.period));
 
 		if (item.description) {
 			paragraphs.push(...htmlToParagraphs(item.description, getHtmlStyle()));
@@ -262,21 +297,32 @@ function renderSkills(section: Sections["skills"], colorHex: string): Paragraph[
 	const baseRun = getBaseRun();
 
 	for (const item of items) {
-		const children: TextRun[] = [new TextRun({ text: item.name, bold: true, ...baseRun })];
+		const children: IRunOptions[] = [run({ text: item.name, bold: true, ...baseRun })];
 
 		if (item.proficiency) {
-			children.push(new TextRun({ text: ` — ${item.proficiency}`, ...baseRun }));
+			children.push(run({ text: ` — ${item.proficiency}`, ...baseRun }));
 		}
 
 		if (section.keywordLayout !== "list" && item.keywords.length > 0) {
-			children.push(new TextRun({ text: `: ${item.keywords.join(", ")}`, ...baseRun }));
+			children.push(run({ text: `: ${item.keywords.join(", ")}`, ...baseRun }));
 		}
 
-		paragraphs.push(new Paragraph({ spacing: { before: 60 }, children }));
+		const keywordsInList = section.keywordLayout === "list" && item.keywords.length > 0;
+		paragraphs.push(
+			paragraph({
+				...(wordProfile ? { heading: HeadingLevel.HEADING_3, keepNext: keywordsInList } : {}),
+				spacing: { before: 60 },
+				children,
+			}),
+		);
 		if (section.keywordLayout === "list") {
-			for (const keyword of item.keywords) {
+			for (const [index, keyword] of item.keywords.entries()) {
 				paragraphs.push(
-					new Paragraph({ bullet: { level: 0 }, children: [new TextRun({ text: keyword, ...baseRun })] }),
+					paragraph({
+						...(wordProfile ? { keepNext: index < item.keywords.length - 1 } : {}),
+						bullet: { level: 0 },
+						children: [run({ text: keyword, ...baseRun })],
+					}),
 				);
 			}
 		}
@@ -293,13 +339,19 @@ function renderLanguages(section: Sections["languages"], colorHex: string): Para
 	const baseRun = getBaseRun();
 
 	for (const item of items) {
-		const children: TextRun[] = [new TextRun({ text: item.language, bold: true, ...baseRun })];
+		const children: IRunOptions[] = [run({ text: item.language, bold: true, ...baseRun })];
 
 		if (item.fluency) {
-			children.push(new TextRun({ text: ` — ${item.fluency}`, ...baseRun }));
+			children.push(run({ text: ` — ${item.fluency}`, ...baseRun }));
 		}
 
-		paragraphs.push(new Paragraph({ spacing: { before: 60 }, children }));
+		paragraphs.push(
+			paragraph({
+				...(wordProfile ? { style: entryStartStyle } : {}),
+				spacing: { before: 60 },
+				children,
+			}),
+		);
 	}
 
 	return paragraphs;
@@ -313,13 +365,19 @@ function renderInterests(section: Sections["interests"], colorHex: string): Para
 	const baseRun = getBaseRun();
 
 	for (const item of items) {
-		const children: TextRun[] = [new TextRun({ text: item.name, bold: true, ...baseRun })];
+		const children: IRunOptions[] = [run({ text: item.name, bold: true, ...baseRun })];
 
 		if (item.keywords.length > 0) {
-			children.push(new TextRun({ text: `: ${item.keywords.join(", ")}`, ...baseRun }));
+			children.push(run({ text: `: ${item.keywords.join(", ")}`, ...baseRun }));
 		}
 
-		paragraphs.push(new Paragraph({ spacing: { before: 60 }, children }));
+		paragraphs.push(
+			paragraph({
+				...(wordProfile ? { style: entryStartStyle } : {}),
+				spacing: { before: 60 },
+				children,
+			}),
+		);
 	}
 
 	return paragraphs;
@@ -332,7 +390,7 @@ function renderAwards(section: Sections["awards"], colorHex: string): Paragraph[
 	const paragraphs: Paragraph[] = sectionHeadingParagraph(section, section.title, colorHex);
 
 	for (const item of items) {
-		paragraphs.push(titleAndSubtitle(item.title, item.awarder, item.date, false));
+		paragraphs.push(...titleAndSubtitle(item.title, item.awarder, item.date, false));
 
 		if (item.description) {
 			paragraphs.push(...htmlToParagraphs(item.description, getHtmlStyle()));
@@ -352,7 +410,7 @@ function renderCertifications(section: Sections["certifications"], colorHex: str
 	const paragraphs: Paragraph[] = sectionHeadingParagraph(section, section.title, colorHex);
 
 	for (const item of items) {
-		paragraphs.push(titleAndSubtitle(item.title, item.issuer, item.date));
+		paragraphs.push(...titleAndSubtitle(item.title, item.issuer, item.date));
 
 		if (item.description) {
 			paragraphs.push(...htmlToParagraphs(item.description, getHtmlStyle()));
@@ -372,7 +430,7 @@ function renderPublications(section: Sections["publications"], colorHex: string)
 	const paragraphs: Paragraph[] = sectionHeadingParagraph(section, section.title, colorHex);
 
 	for (const item of items) {
-		paragraphs.push(titleAndSubtitle(item.title, item.publisher, item.date));
+		paragraphs.push(...titleAndSubtitle(item.title, item.publisher, item.date));
 
 		if (item.description) {
 			paragraphs.push(...htmlToParagraphs(item.description, getHtmlStyle()));
@@ -392,7 +450,7 @@ function renderVolunteer(section: Sections["volunteer"], colorHex: string): Para
 	const paragraphs: Paragraph[] = sectionHeadingParagraph(section, section.title, colorHex);
 
 	for (const item of items) {
-		paragraphs.push(titleAndSubtitle(item.organization, "", item.period));
+		paragraphs.push(...titleAndSubtitle(item.organization, "", item.period));
 
 		const loc = locationAndPeriod(item.location, "");
 		if (loc) paragraphs.push(loc);
@@ -416,18 +474,24 @@ function renderReferences(section: Sections["references"], colorHex: string): Pa
 	const baseRun = getBaseRun();
 
 	for (const item of items) {
-		const children: TextRun[] = [new TextRun({ text: item.name, bold: true, ...baseRun })];
+		const children: IRunOptions[] = [run({ text: item.name, bold: true, ...baseRun })];
 
 		if (item.position) {
-			children.push(new TextRun({ text: ` — ${item.position}`, ...baseRun }));
+			children.push(run({ text: ` — ${item.position}`, ...baseRun }));
 		}
 
-		paragraphs.push(new Paragraph({ spacing: { before: 120 }, children }));
+		paragraphs.push(
+			paragraph({
+				...(wordProfile ? { style: entryStartStyle } : {}),
+				spacing: { before: 120 },
+				children,
+			}),
+		);
 
 		if (item.phone) {
 			paragraphs.push(
-				new Paragraph({
-					children: [new TextRun({ text: item.phone, ...baseRun })],
+				paragraph({
+					children: [run({ text: item.phone, ...baseRun })],
 				}),
 			);
 		}
@@ -451,13 +515,19 @@ function renderProfiles(section: Sections["profiles"], colorHex: string): Paragr
 	const baseRun = getBaseRun();
 
 	for (const item of items) {
-		const children: (TextRun | ExternalHyperlink)[] = [new TextRun({ text: item.network, bold: true, ...baseRun })];
+		const children: Inline[] = [run({ text: item.network, bold: true, ...baseRun })];
 
 		if (item.username) {
-			children.push(new TextRun({ text: ` — ${item.username}`, ...baseRun }));
+			children.push(run({ text: ` — ${item.username}`, ...baseRun }));
 		}
 
-		paragraphs.push(new Paragraph({ spacing: { before: 60 }, children }));
+		paragraphs.push(
+			paragraph({
+				...(wordProfile ? { style: entryStartStyle } : {}),
+				spacing: { before: 60 },
+				children,
+			}),
+		);
 
 		const ws = websiteParagraph(item.website.url, item.website.label);
 		if (ws) paragraphs.push(ws);
@@ -506,10 +576,11 @@ export function renderCustomSection(section: CustomSection, colorHex: string): P
 
 	// Summary-type custom sections render HTML content
 	if (sectionType === "summary") {
-		const paragraphs: Paragraph[] = sectionHeadingParagraph(section, section.title, colorHex);
+		const paragraphs = sectionHeadingParagraph(section, section.title, colorHex);
+		const style = { ...getHtmlStyle(), ...(paragraphs.length ? { firstParagraphStyle: customEntryStyle } : {}) };
 		for (const item of visibleItems) {
 			if ("content" in item && item.content) {
-				paragraphs.push(...htmlToParagraphs(item.content, getHtmlStyle()));
+				paragraphs.push(...htmlToParagraphs(item.content, style));
 			}
 		}
 		return paragraphs;

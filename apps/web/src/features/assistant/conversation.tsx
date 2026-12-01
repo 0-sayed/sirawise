@@ -132,9 +132,10 @@ export function Conversation(props: ConversationProps) {
 					withPollingDeadline(signal, 120_000, (requestSignal) =>
 						client.agent.messages.operationStatus({ threadId }, { signal: requestSignal }),
 					);
-				let outcome = await readStatus(controller.signal);
-				const recoveryWindow = outcome.operation.state === "queued" ? 600_000 : 120_000;
+				const initialOutcome = await readStatus(controller.signal);
+				const recoveryWindow = initialOutcome.operation.state === "queued" ? 600_000 : 120_000;
 				await withPollingDeadline(controller.signal, recoveryWindow - (Date.now() - beganAt), async (signal) => {
+					let outcome = initialOutcome;
 					do {
 						signal.throwIfAborted();
 						setOperation(outcome.operation);

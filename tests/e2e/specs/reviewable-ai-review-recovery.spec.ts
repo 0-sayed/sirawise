@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import { copyMessage } from "../fixtures/copy";
 import { captureReviewDirection, openWriting, seedReview } from "../fixtures/reviewable-ai";
+import { mockRpcReadFromInput } from "../fixtures/rpc-failure";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
 import {
@@ -83,14 +84,10 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await seedReview(page, info, locale);
 			await openWriting(page, width);
 			// The API integration test exercises the real queue clock and settlement.
-			await page.route(/\/api\/rpc\/ai\/operations\/get(?:\?|$)/u, async (route) => {
-				const response = await route.fetch();
-				const { json } = await response.json();
-				expect(json.id).toBeTruthy();
-				await route.fulfill({
-					response,
-					json: { json: { id: json.id, state: "failed", resultId: null, failureCode: "AI_QUEUE_EXPIRED" } },
-				});
+			await mockRpcReadFromInput(page, "ai/operations/get", (body) => {
+				const { id } = (body as { json: { id: string } }).json;
+				expect(id).toBeTruthy();
+				return { id, state: "failed", resultId: null, failureCode: "AI_QUEUE_EXPIRED" };
 			});
 			await page.getByRole("button", { name: ar ? "مراجعة الصياغة" : "Review wording", exact: true }).click();
 			await page

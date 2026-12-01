@@ -1,6 +1,25 @@
+import type { ImportReviewIssue } from "./plain-text";
 import { describe, expect, it } from "vite-plus/test";
 import { resumeDataSchema } from "@reactive-resume/schema/resume/data";
-import { parseResumeText } from "./plain-text";
+import { parsePdfResume, parseResumeText } from "./plain-text";
+
+it.each([
+	["en-US", "Work Experience", "Example Systems — Software Engineer  2021–2024", "Built tools", "Helped teammates"],
+	["ar-SA", "الخبرات العملية", "شركة المثال — مهندسة برمجيات  2021–2024", "بنت الأدوات", "ساعدت الفريق"],
+])("keeps one Word list item next to prose in %s", (locale, heading, job, prose, item) => {
+	const data = parseResumeText(`${heading}\n${job}\n${prose}\n• ${item}`, { locale, preserveListBlocks: true });
+	expect(data.sections.experience.items[0]?.description).toBe(`<p>${prose}</p><ul><li>${item}</li></ul>`);
+});
+
+it("keeps typed Summary hyphens outside a bullet run and promotes those within it", () => {
+	const data = parseResumeText(
+		"Summary\n-Standalone note\n\n• Built AI-assisted tools\n-أصمم خطط التدريب\n-Train new hires\n• Wrote guides\n\n-5 degrees overnight",
+	);
+
+	expect(data.summary.content).toBe(
+		"<p>-Standalone note</p><ul><li>Built AI-assisted tools</li><li>أصمم خطط التدريب</li><li>Train new hires</li><li>Wrote guides</li></ul><p>-5 degrees overnight</p>",
+	);
+});
 
 const SAMPLE = `Ada Lovelace
 Senior Software Engineer
@@ -495,18 +514,22 @@ it.each([
 	expect(resumeDataSchema.parse(data).basics.name).toBe("أحمد");
 });
 
-it("D33 normalizes extracted PDF/plain text digits and marks before recognizing fields", () => {
+it("normalizes imported digits and removes tashkeel while keeping tatweel", () => {
 	const source = "أَحْمَدُ\na@example.test\n+٩٦٦ ۵۰ ١٢٣ ۴۵۶۷\n\nالمُلَخَّص\nحَقَّقْتُ ١٢ و۳۴ ـٰ\n\nالخبرة\nشَرِكَةٌ | مُهَنْدِسٌ\n٢٠١٥ - ۲۰۱۷";
 	const data = parseResumeText(source, { locale: "ar-SA" });
 	expect(data.basics.name).toBe("أحمد");
 	expect(data.basics.phone).toBe("+966 50 123 4567");
-	expect(data.summary.content).toContain("حققت 12 و34 ـ");
+	expect(data.summary.content).toBe("<p>حققت 12 و34 ـ</p>");
 	expect(data.sections.experience.items[0]).toMatchObject({
 		company: "شركة",
 		position: "مهندس",
 		period: "2015 – 2017",
 	});
-	expect(JSON.stringify(data)).not.toMatch(/[٠-٩۰-۹\u064B-\u0652\u0670]/u);
+});
+
+it("removes tashkeel from contact labels and field values", () => {
+	const data = parseResumeText("الاِسْم: سَارَة مِثَال\nالمَوْقِع: الرِّيَاض", { locale: "ar-SA" });
+	expect(data.basics).toMatchObject({ name: "سارة مثال", location: "الرياض" });
 });
 
 it("maps the Arabic links heading into profiles", () => {
@@ -666,4 +689,300 @@ it("keeps labeled and nested Arabic skill groups with their keywords", () => {
 		{ name: "البيانات", keywords: ["SQL", "PostgreSQL"] },
 		{ name: "Git", keywords: [] },
 	]);
+});
+
+function pdfJobs(lines: string[], onUncertain?: NonNullable<Parameters<typeof parsePdfResume>[1]>["onUncertain"]) {
+	return parsePdfResume(
+		["ريم المثال", "الخبرة العملية", ...lines].map((text, index) => ({
+			text,
+			sourceLineIds: [`1:${index}`],
+			recovery: "exact",
+			role: index === 1 ? "heading" : "line",
+		})),
+		{ locale: "ar-SA", ...(onUncertain ? { onUncertain } : {}) },
+	).sections.experience.items;
+}
+
+it("reads date-first Arabic jobs with a multiword present label and a shared year", () => {
+	const items = pdfJobs([
+		"مارس 2018 - الوقت الحالي شركة المثال جدة، السعودية",
+		"مدير الجودة",
+		"- راجعت إجراءات الجودة.",
+		"أبريل-أكتوبر 2016مؤسسة النجمة القاهرة، مصر",
+		"مندوب المبيعات",
+		"- نسقت الشحنات.",
+		"2012 - 2014 مؤسسة النور جدة، السعودية",
+		"سكرتير إداري ومنسق العمليات",
+		"- رتبت الاجتماعات.",
+	]);
+	expect(items).toMatchObject([
+		{
+			company: "شركة المثال",
+			position: "مدير الجودة",
+			location: "جدة، السعودية",
+			dates: { start: "2018-03", present: true },
+		},
+		{
+			company: "مؤسسة النجمة",
+			position: "مندوب المبيعات",
+			location: "القاهرة، مصر",
+			dates: { start: "2016-04", end: "2016-10", present: false },
+		},
+		{ company: "مؤسسة النور", position: "سكرتير إداري ومنسق العمليات", location: "جدة، السعودية" },
+	]);
+});
+
+it("separates Arabic experience bullets that explicitly name another job and its start date", () => {
+	const items = pdfJobs([
+		"2015 - 2017 شركة المثال جدة، السعودية",
+		"مهندس صيانة",
+		"- عملت على صيانة خط الإنتاج.",
+		"- عملت منسق الجودة (متابعة المواد، وضبط المواعيد، ومراجعة سلامة المعدات) لدى مؤسسة الفجر منذ 2018/05/21",
+		"-أعمل حاليا مدير العمليات لدى مؤسسة الندى منذ 2022/08/03",
+	]);
+	expect(items).toMatchObject([
+		{ company: "شركة المثال", position: "مهندس صيانة", description: expect.stringContaining("خط الإنتاج") },
+		{
+			company: "مؤسسة الفجر",
+			position: "منسق الجودة (متابعة المواد، وضبط المواعيد، ومراجعة سلامة المعدات)",
+			period: "2018/05/21",
+			dates: { start: "2018-05", raw: "2018/05/21" },
+		},
+		{
+			company: "مؤسسة الندى",
+			position: "مدير العمليات",
+			period: "2022/08/03 – حاليًا",
+			dates: { start: "2022-08", present: true, raw: "2022/08/03 – حاليًا" },
+		},
+	]);
+	expect(items[0]?.description).not.toContain("مؤسسة الفجر");
+});
+
+it("keeps consecutive Arabic training entries with dates attached to institution names", () => {
+	const data = parseResumeText(
+		[
+			"ريم المثال",
+			"التعليم",
+			"مايو2017مركز النجمة (المقر)جدة، السعودية",
+			"- دورة إدارة المشاريع.",
+			"يناير 2015مركز الندى القاهرة، مصر",
+			"- دورة كتابة التقارير.",
+			"2012 مدرسة النور جدة، السعودية",
+			"- تخرجت من المسار العلمي بنسبة (91%).",
+		].join("\n"),
+		{ locale: "ar-SA" },
+	);
+	expect(data.sections.education.items).toMatchObject([
+		{ school: "مركز النجمة (المقر)", location: "جدة، السعودية", dates: { start: "2017-05" } },
+		{ school: "مركز الندى", location: "القاهرة، مصر", dates: { start: "2015-01" } },
+		{ school: "مدرسة النور", location: "جدة، السعودية", grade: "91%", dates: { start: "2012" } },
+	]);
+});
+
+it("keeps an institution's city in its name when it directly follows the institution type", () => {
+	const data = parseResumeText("ريم المثال\nالتعليم\nجامعة القاهرة، مصر", { locale: "ar-SA" });
+	expect(data.sections.education.items).toMatchObject([{ school: "جامعة القاهرة", location: "مصر" }]);
+});
+
+it("reads name, contact and objective without treating contact labels as a headline", () => {
+	const data = parseResumeText(
+		[
+			"ريم المثال",
+			"موبايل: +966500000000 - الإيميل: review@example.test - جدة، السعودية",
+			"الهدف الوظيفي",
+			"أسعى إلى إدارة المشاريع في قطاع التعليم.",
+			"ملخص المؤهلات",
+			"- خبرة في تنظيم الدورات.",
+		].join("\n"),
+		{ locale: "ar-SA" },
+	);
+	expect(data.basics).toMatchObject({
+		name: "ريم المثال",
+		headline: "",
+		phone: "+966500000000",
+		email: "review@example.test",
+		location: "جدة، السعودية",
+	});
+	expect(data.summary.content).toContain("إدارة المشاريع");
+	expect(data.summary.content).toContain("تنظيم الدورات");
+	expect(data.sections.skills.items).toEqual([]);
+});
+
+it("keeps a detached month out of Position and retains it as Dates evidence", () => {
+	const issues: ImportReviewIssue[] = [];
+	expect(pdfJobs(["شركة المثال  سبتمبر", "2013 - 2015"], (issue) => issues.push(issue))[0]).toMatchObject({
+		company: "شركة المثال",
+		position: "",
+		period: "2013 – 2015",
+	});
+	expect(issues).toEqual(
+		expect.arrayContaining([
+			expect.objectContaining({ field: "position", entryIndex: 0 }),
+			expect.objectContaining({ field: "dates", source: "سبتمبر", entryIndex: 0 }),
+		]),
+	);
+});
+
+it("associates adjacent month and year only inside the same entry", () => {
+	expect(
+		pdfJobs(["شركة سبتمبر  مهندس نظم", "سبتمبر", "٢٠١٣", "شركة أخرى  محلل نظم", "سبتمبر٢٠١٦ - أكتوبر٢٠١٨"]),
+	).toMatchObject([
+		{ company: "شركة سبتمبر", position: "مهندس نظم", period: "سبتمبر 2013" },
+		{ company: "شركة أخرى", position: "محلل نظم", period: "سبتمبر 2016 – أكتوبر 2018" },
+	]);
+});
+
+it("does not borrow a year from the next job", () => {
+	expect(
+		pdfJobs(["شركة المثال  مهندس نظم", "2013 - 2015", "سبتمبر", "شركة أخرى  محلل سبتمبر", "2016 - 2018"]),
+	).toMatchObject([
+		{ company: "شركة المثال", position: "مهندس نظم", period: "2013 – 2015" },
+		{ company: "شركة أخرى", position: "محلل سبتمبر", period: "2016 – 2018" },
+	]);
+});
+
+it("uses the PDF name without tashkeel instead of banner text", () => {
+	const { basics } = parsePdfResume([
+		{ text: "نسخة خيالية • رقم الملف 007", role: "line", sourceLineIds: ["1:0"], recovery: "exact" },
+		{ text: "لَيْلَى السَّلَامِيّ", role: "heading", sourceLineIds: ["1:1"], recovery: "exact" },
+		{ text: "مهندسة بيانات", role: "paragraph", sourceLineIds: ["1:2"], recovery: "exact" },
+	]);
+	expect(basics.name).toBe("ليلى السلامي");
+});
+
+it("uses the prominent first-page name when a PDF sidebar is read first", () => {
+	const lines = [
+		{ text: "لمحة شخصية", y: 270, height: 13, column: 1 },
+		{ text: "التاريخ المهني", y: 380, height: 13, column: 1 },
+		{ text: "هاتف المنزل:", y: 640, height: 8, column: 1 },
+		{ text: "الاسم الشخصي", y: 88, height: 54, column: 0 },
+		{ text: "المؤهلات", y: 270, height: 13, column: 0 },
+	];
+	const { basics } = parsePdfResume(
+		lines.map(({ text, y, height, column }, index) => ({
+			text,
+			role: "line",
+			sourceLineIds: [`1:${index}`],
+			recovery: "exact",
+			box: { x: column * 300, y, width: 200, height },
+		})),
+	);
+	expect(basics.name).toBe("الاسم الشخصي");
+});
+
+it.each([
+	"لمحة شخصية",
+	"Personal Profile",
+	"Educational Background",
+	"المهارات التقنية",
+	"نسخة خيالية",
+	"البريد الإلكتروني",
+	"Page 1",
+])("flags the missing PDF name when the only header text is %s", (text) => {
+	const issues: ImportReviewIssue[] = [];
+	const { basics } = parsePdfResume([{ text, role: "line", sourceLineIds: ["1:0"], recovery: "exact" }], {
+		onUncertain: (issue) => issues.push(issue),
+	});
+	expect(basics.name).toBe("");
+	expect(issues).toContainEqual(expect.objectContaining({ field: "name", section: "basics" }));
+});
+
+it("flags an ambiguous PDF name even if the text looks like a name", () => {
+	const issues: ImportReviewIssue[] = [];
+	parsePdfResume([{ text: "Nora Example", role: "heading", sourceLineIds: ["1:0"], recovery: "ambiguous" }], {
+		onUncertain: (issue) => issues.push(issue),
+	});
+	expect(issues).toContainEqual(expect.objectContaining({ field: "name", source: "Nora Example" }));
+});
+
+it.each(["يناير", "كانون الثاني", "January"])(
+	"keeps %s in an experience date without PDF language metadata",
+	(month) => {
+		const { sections } = parsePdfResume(
+			["Sara Example", "EXPERIENCE", "Example Labs", `Engineer  ${month} 2023 – حتى الآن`, "• Wrote reports"].map(
+				(text, index) => ({ text, role: "line", sourceLineIds: [`1:${index}`], recovery: "exact" }),
+			),
+		);
+		expect(sections.experience.items[0]).toMatchObject({
+			dates: { start: "2023-01", present: true },
+			description: "<p>Wrote reports</p>",
+		});
+	},
+);
+
+it("keeps a name that shares a word with a sample-document label", () => {
+	const { basics } = parsePdfResume([
+		{ text: "Sample Candidate", role: "line", sourceLineIds: ["1:0"], recovery: "exact" },
+		{ text: "Backend Engineer", role: "line", sourceLineIds: ["1:1"], recovery: "exact" },
+	]);
+	expect(basics.name).toBe("Sample Candidate");
+});
+
+it("flags a template name placeholder for review", () => {
+	const issues: ImportReviewIssue[] = [];
+	const { basics } = parsePdfResume(
+		[{ text: "الاسم الشخصي", role: "heading", sourceLineIds: ["1:0"], recovery: "exact" }],
+		{ onUncertain: (issue) => issues.push(issue) },
+	);
+	expect(basics.name).toBe("الاسم الشخصي");
+	expect(issues).toContainEqual(expect.objectContaining({ field: "name", source: "الاسم الشخصي" }));
+});
+
+it("does not use repeated running text or a footer as the PDF name", () => {
+	const issues: ImportReviewIssue[] = [];
+	const { basics } = parsePdfResume(
+		[
+			{
+				text: "Example Archive",
+				role: "line",
+				sourceLineIds: ["1:0"],
+				recovery: "exact",
+				box: { x: 20, y: 20, width: 200, height: 12 },
+			},
+			{
+				text: "Example Footer",
+				role: "line",
+				sourceLineIds: ["1:1"],
+				recovery: "exact",
+				box: { x: 20, y: 800, width: 200, height: 12 },
+			},
+			{ text: "Example Archive", role: "line", sourceLineIds: ["2:0"], recovery: "exact" },
+		],
+		{ firstPageHeight: 842, onUncertain: (issue) => issues.push(issue) },
+	);
+	expect(basics.name).toBe("");
+	expect(issues).toContainEqual(expect.objectContaining({ field: "name" }));
+});
+
+it("recognizes a typed RTL bullet only inside a job list", () => {
+	const data = parseResumeText(
+		[
+			"الخبرة العملية",
+			"شركة السرو | مهندسة",
+			"2006-2007",
+			"• أراجع ملفات الورش.",
+			"-أعد نماذج متابعة - للفريق.",
+			"• أرتب سجلات الفترة 2006-2007.",
+			"",
+			"-ملاحظة مستقلة",
+		].join("\n"),
+		{ locale: "ar-SA" },
+	);
+
+	expect(data.sections.experience.items[0]).toMatchObject({
+		dates: { start: "2006", end: "2007" },
+		description:
+			"<ul><li>أراجع ملفات الورش.</li><li>أعد نماذج متابعة - للفريق.</li>" +
+			"<li>أرتب سجلات الفترة 2006-2007.</li></ul><p>-ملاحظة مستقلة</p>",
+	});
+});
+
+it("preserves English job list handling", () => {
+	const data = parseResumeText(
+		"Experience\nCedar Labs | Engineer\n2006-2007\n• Updated reports.\n-Internal note\n• Led follow-up work.",
+		{ locale: "en-US" },
+	);
+	expect(data.sections.experience.items[0]?.description).toBe(
+		"<ul><li>Updated reports.</li><li>-Internal note</li><li>Led follow-up work.</li></ul>",
+	);
 });

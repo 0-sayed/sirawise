@@ -29,7 +29,7 @@ for (const locale of ["en-US", "ar-SA"])
 					name: locale === "ar-SA" ? "إنشاء حساب" : "Create an account",
 					exact: true,
 				}),
-			).toHaveAttribute("href", "/auth/register?callbackURL=%2Fdashboard%2Freview-guide%3Ftab%3Dats");
+			).toHaveAttribute("href", `/auth/register?callbackURL=%2Fdashboard%2Freview-guide%3Ftab%3Dats&locale=${locale}`);
 			await page.screenshot({ path: testInfo.outputPath("private-checker.png"), fullPage: true });
 		});
 

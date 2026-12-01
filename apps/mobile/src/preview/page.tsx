@@ -73,17 +73,17 @@ export function ResumePage({ id, draft, focused, previewData }: ResumePageProps)
 		try {
 			const fitted = await fitResume(data, () => mounted.current && latestData.current === data);
 			if (!mounted.current || latestData.current !== data) return;
-			let applied = false;
+			const result = { applied: false };
 			draft.update(
 				(value) => {
 					// A newer edit can reach the store before React commits its next render.
 					if (JSON.stringify(value) !== JSON.stringify(data)) return;
 					value.metadata = fitted.data.metadata;
-					applied = true;
+					result.applied = true;
 				},
 				{ newStep: true },
 			);
-			if (applied) {
+			if (result.applied) {
 				setFitApplied(true);
 				setFitFailed(!fitted.fits);
 			}

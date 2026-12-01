@@ -77,7 +77,8 @@ it("prerenders the product story, demos and honest pricing without JavaScript", 
 	vi.stubGlobal("__APP_VERSION__", "test");
 	const { html } = await renderPage("home", "en-US");
 	expect(html).toMatch(/<h1[^>]*>Your CV, as <span[^>]*>clear/);
-	expect(html).toContain("Import your PDF, approve every suggestion");
+	expect(html).toContain("Import your PDF or Word CV, approve every suggestion");
+	expect(html).toContain("Import a PDF or Word CV, or write it yourself.");
 	expect(html).toContain('id="how-it-works"');
 	expect(html).toContain('href="/dashboard/review-guide?locale=en-US"');
 	expect(html).not.toContain('href="/ats-checker');
@@ -108,7 +109,7 @@ it("prerenders the product story, demos and honest pricing without JavaScript", 
 		expect(html).toContain(text);
 	// Closed answers stay in the HTML, findable before hydration.
 	expect(html).toContain("Word downloads are not available.");
-	expect(html).toContain("Word files are not supported.");
+	expect(html).toContain("Import a readable PDF or Word (.docx) CV and review the information before saving.");
 	// Pricing shows what is free today and the paid plan only as coming soon: no price, currency or payment name.
 	expect(html).toContain('id="pricing"');
 	expect(html).toContain("Coming soon");

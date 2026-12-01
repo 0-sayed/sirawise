@@ -55,16 +55,15 @@ export function LocaleProvider({ children, locale: initialLocale, session }: Loc
 		document.documentElement.dir = locale === "ar-SA" ? "rtl" : "ltr";
 	}, [locale]);
 	useLayoutEffect(() => {
-		let current = true;
+		const controller = new AbortController();
 		queue.current = createLocaleSwitchQueue(async (value) => {
-			const isCurrentAccount = () => current;
-			if (!isCurrentAccount()) throw new Error("Session changed");
+			if (controller.signal.aborted) throw new Error("Session changed");
 			const [catalog] = await Promise.all([getUiLocaleMessages(value), loadUiFonts(value)]);
-			if (!isCurrentAccount()) throw new Error("Session changed");
+			if (controller.signal.aborted) throw new Error("Session changed");
 			if (accountId) {
 				const { error } = await authClient.updateUser({ uiLocale: value });
 				if (error) throw new Error("Locale preference could not be saved");
-				if (!isCurrentAccount()) throw new Error("Session changed");
+				if (controller.signal.aborted) throw new Error("Session changed");
 				queryClient.setQueryData<AuthSession | null>(sessionQueryKey, (cached) =>
 					cached?.user.id === accountId ? { ...cached, user: { ...cached.user, uiLocale: value } } : cached,
 				);
@@ -86,7 +85,7 @@ export function LocaleProvider({ children, locale: initialLocale, session }: Loc
 			});
 		});
 		return () => {
-			current = false;
+			controller.abort();
 			queue.current = null;
 			restoreFocus.current = null;
 		};

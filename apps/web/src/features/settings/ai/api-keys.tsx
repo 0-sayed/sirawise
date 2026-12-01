@@ -66,20 +66,20 @@ export function ApiKeysSection() {
 		}
 		await refresh();
 
-		let undone = false;
+		const undo = new AbortController();
 		const name = key.name || key.start || t`the key`;
 		toast.add({
 			description: t`Revoked “${name}”. Apps using it stop working now.`,
 			actionProps: {
 				children: t`Undo`,
 				onClick: async () => {
-					undone = true;
+					undo.abort();
 					await authClient.apiKey.update({ keyId: key.id, enabled: true });
 					await refresh();
 				},
 			},
 			onClose: () => {
-				if (!undone) void authClient.apiKey.delete({ keyId: key.id });
+				if (!undo.signal.aborted) void authClient.apiKey.delete({ keyId: key.id });
 			},
 		});
 	};

@@ -1,6 +1,8 @@
 import type { CustomSectionType, SectionType } from "@reactive-resume/schema/resume/data";
 import type { IconName } from "@reactive-resume/ui/components/icon";
 import { Trans } from "@lingui/react/macro";
+import { useEffect, useRef } from "react";
+import { Button } from "@reactive-resume/ui/components/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -58,6 +60,29 @@ function addSection(type: "summary" | SectionType) {
 	editor.setSectionOpen(type, true);
 	if (entryId) openEntry(type, entryId, { focus: true });
 	else requestAnimationFrame(() => document.querySelector<HTMLElement>(`#sidebar-${type} [role="textbox"]`)?.focus());
+}
+
+export function AddSectionAction({ type }: { type: "summary" | SectionType }) {
+	const action = useRef<HTMLButtonElement>(null);
+	const section = getSectionTitle(type);
+
+	useEffect(() => {
+		action.current?.focus();
+	}, [type]);
+
+	return (
+		<Button
+			ref={action}
+			variant="secondary"
+			size="row"
+			className="justify-self-start"
+			data-slot="add-write-step"
+			onClick={() => addSection(type)}
+		>
+			<Icon name="plus" />
+			<Trans context="editor.write.steps.add">Add {section}</Trans>
+		</Button>
+	);
 }
 
 function addCustom(type: CustomSectionType) {

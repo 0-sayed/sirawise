@@ -101,8 +101,7 @@ test("Word is unavailable and mobile history saves and restores a version", asyn
 	const initial = (await (await page.request.get(`/api/openapi/resumes/${id}`)).json()).data.basics.name;
 	await page.getByRole("button", { name: "Download PDF", exact: true }).click();
 	const sheet = page.getByRole("dialog", { name: "Export and history" });
-	await expect(sheet.getByRole("radio", { name: /Word/ })).toHaveCount(0);
-	await expect(sheet.getByText("Word export is not available.", { exact: true })).toBeVisible();
+	await expect(sheet.getByRole("radio", { name: /Word file \(DOCX\) · Not available yet/ })).toBeDisabled();
 	await expect(sheet.getByRole("button", { name: /Word/ })).toHaveCount(0);
 	await sheet.getByRole("tab", { name: "History", exact: true }).click();
 	await sheet.getByRole("textbox", { name: "Name this version", exact: true }).fill("Mobile original");

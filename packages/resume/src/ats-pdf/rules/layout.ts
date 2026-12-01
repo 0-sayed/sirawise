@@ -1,5 +1,5 @@
 import type { PageGeometry, PdfCheck, PdfCheckContext, TextLine } from "../types";
-import { columnSegments, hasIndependentColumns } from "../extract";
+import { columnSegments, hasIndependentColumns, pageColumnSegments } from "../extract";
 import { check, fail, failIf, hasNoText, pass, roundRatio, skip, snippet } from "./helpers";
 import { THRESHOLDS } from "./thresholds";
 
@@ -156,11 +156,12 @@ function hasProseGrid(page: PageGeometry): boolean {
 }
 
 function hasSectionGrid(context: PdfCheckContext): boolean {
-	const gridRows = context.doc.lines.filter(
-		(line) =>
-			columnSegments(line).filter((segment) => /[•▪◦‣●]/u.test(segment.text) && /\p{L}/u.test(segment.text)).length >=
-			2,
-	).length;
+	const gridRows = context.doc.pages
+		.flatMap(pageColumnSegments)
+		.filter(
+			(segments) =>
+				segments.filter((segment) => /[•▪◦‣●]/u.test(segment.text) && /\p{L}/u.test(segment.text)).length >= 2,
+		).length;
 	return gridRows >= 2 || context.doc.pages.some(hasProseGrid);
 }
 

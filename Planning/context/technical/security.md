@@ -47,7 +47,7 @@ Treat CVs and job descriptions as untrusted data. Their text must not change sys
 
 Limit parser resources, document decompression and page counts; reject active content and suspicious file mismatches. Isolate conversion processes with minimal permissions and constrained network access. Escape rendered text and sanitize allowed rich-text markup.
 
-Keep secrets server-side. Use TLS in transit and encrypted database/object storage with restricted key access and protected backups. The database stores structured profile data and metadata; private objects store original and exported files. AI requests contain only the information required by the operation; contact fields must never be sent, and the original attachment is not sent to the model.
+Keep secrets server-side. Use TLS in transit and encrypted database/object storage with restricted key access and protected backups. The database stores structured profile data and metadata. Private objects hold server files, such as stored exports. AI requests contain only the information required by the operation; contact fields must never be sent, and the original attachment is not sent to the model.
 
 Default logs should contain identifiers, statuses, timing and redacted error codes, not CV text, prompts, access tokens or signed download URLs. Controlled diagnostic sampling requires an explicit purpose, access scope and retention policy. Support staff actions on private records must be authorized and auditable.
 
@@ -102,7 +102,7 @@ Minimize the current contact-bearing writing-review payload before any approved 
 | Data                                              | Store                                                        | Proposed lifecycle                                                                            |
 | ------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
 | Confirmed career facts, CV variants, job analyses | Private PostgreSQL records, owned by the candidate           | Retain for the defined account/product purpose; support correction, export and deletion       |
-| Uploaded PDF/DOCX                                 | Private object storage                                       | Retain for import, review and a bounded recovery window; avoid indefinite storage by default  |
+| Uploaded PDF/DOCX                                 | Local IndexedDB in the browser profile                      | Keep files and source text for review. Drafts expire after 24 hours. A later read of the expired draft or a new draft save deletes it. |
 | Generated PDF/DOCX                                | Private object storage or regenerate from the saved revision | Use a limited cache; expire old files under the policy while preserving the chosen CV content |
 | ATS extracted text, geometry, spans and comparison evidence | Private bounded browser/worker memory by default; any persisted evidence/cache is owner-scoped | Clean temporary text on completion/failure/cancellation. Approve finite expiry/recovery periods before real-CV use; expire derived caches and apply source/account deletion, backup policy and unavailable-source handling. No indefinite extracted-text retention. |
 | Conversion/OCR temporary files                    | Isolated processing storage                                  | Clean up after completion/failure under a short, bounded policy                               |
@@ -113,6 +113,8 @@ Minimize the current contact-bearing writing-review payload before any approved 
 | SMS anti-abuse identifiers/counters | HMAC-derived number key, trusted-IP/browser keys and bounded counters in shared protected storage | Proposed retention no longer than the active budget: up to 24h for daily counters, with cleanup within 1h thereafter. These remain personal/pseudonymous data. Approval required; no permanent number blacklist by default. |
 | SMS audit/delivery metadata | Restricted event ID, user reference where applicable, provider message/request ID, coarse result, timing and minimum billing facts | Proposed 30-day support/security window, then delete or irreversibly aggregate; owner/legal approval required. Separate any legally required supplier/accounting records and approved incident hold. No code, full number or SMS body. |
 | Supplier/carrier processing | Destination number, approved authentication template/code and minimal transport/status information | Supplier/carrier retention, support access, subprocessors and deletion must be recorded contractually before A15; no local table TTL purports to delete a carrier's records. |
+
+The browser stores PDF and Word import drafts on the device. The app uses the account ID to look up a draft within that browser profile. At-rest protection depends on the browser profile and device encryption.
 
 Deleting an original file must mark its evidence links as unavailable rather than pretending the source can still be opened. Preserve only the factual record and provenance metadata justified by the approved policy.
 
