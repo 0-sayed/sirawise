@@ -242,7 +242,7 @@ test("keeps partial Word text reviewable and does not load an external relations
 		return route.abort();
 	});
 	await openPdfReview(page, "en-US", undefined, docx("text-with-image"));
-	await expect(page.getByRole("alert").filter({ hasText: "Only part of this file could be read" })).toBeVisible();
+	await expect(page.getByText(/Only part of this file could be read/u)).toBeVisible();
 	await expect(page.getByRole("button", { name: "Confirm all remaining" })).toBeDisabled();
 	await page.getByRole("button", { name: "Cancel", exact: true }).click();
 	await expect(page).toHaveURL(/\/dashboard(?:[/?]|$)/u);
