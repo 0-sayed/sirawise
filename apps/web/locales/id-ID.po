@@ -3677,10 +3677,6 @@ msgctxt "auth.password.newHint"
 msgid "Choose a password you have not used here before. We will sign you out on other devices after saving."
 msgstr ""
 
-#: src/features/resume/import/start.tsx
-msgid "Choose a readable PDF. Word import is not available."
-msgstr ""
-
 #: src/routes/builder/letter/-components/design-panel.tsx
 msgid "Choose a resume in Write to match its design. Until then, the letter has its own."
 msgstr "Pilih resume di Write agar sesuai dengan desainnya. Sampai saat itu, surat itu punya miliknya sendiri."
@@ -6259,11 +6255,6 @@ msgstr ""
 msgid "Drop a CSV file here or choose a file"
 msgstr ""
 
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.upload.dropAction"
-msgid "Drop a PDF here or choose a file"
-msgstr ""
-
 #: src/features/documents/new-document-dialog.tsx
 msgid "Drop a PDF, Word or JSON file, or browse."
 msgstr ""
@@ -8212,16 +8203,6 @@ msgstr "Impor kemajuan"
 #: src/features/documents/new-document-dialog.tsx
 msgid "Import steps"
 msgstr "Impor langkah-langkah"
-
-#: src/features/public-copy.ts
-msgctxt "landing.steps.add.body"
-msgid "Import your PDF or write it yourself."
-msgstr ""
-
-#: src/features/public-copy.ts
-msgctxt "landing.hero.subtitle"
-msgid "Import your PDF, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS)."
-msgstr ""
 
 #: src/features/documents/new-document-dialog.tsx
 #: src/features/resume/share/format.ts
@@ -11579,11 +11560,6 @@ msgstr ""
 #: src/features/career/copy.generated.ts
 msgctxt "auth.welcome.export.description"
 msgid "PDF now, with a tailored copy for each job whenever you need it."
-msgstr ""
-
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.upload.fileType"
-msgid "PDF only"
 msgstr ""
 
 #: src/features/resume/import/ai-assistance-panel.tsx
@@ -15197,11 +15173,6 @@ msgstr "Mulai di halaman baru"
 msgid "Start review"
 msgstr ""
 
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.method.startHint"
-msgid "Start with a blank CV, or review a PDF before creating your CV."
-msgstr ""
-
 #: src/features/ats-checker/messages.ts
 msgid "Start with the action instead of “I”"
 msgstr ""
@@ -18268,14 +18239,6 @@ msgstr ""
 msgid "Word export is not available."
 msgstr ""
 
-#: src/features/documents/documents-page.tsx
-msgid "Word import is not available."
-msgstr ""
-
-#: src/features/resume/import/read-file.ts
-msgid "Word import is not available. Import a readable PDF or enter your information manually."
-msgstr ""
-
 #: src/features/ats-guide/ai-features.ts
 msgctxt "reviewGuide.ai.wording.name"
 msgid "Wording"
@@ -18410,11 +18373,6 @@ msgstr ""
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "jobs.evidence.confirmFact"
 msgid "Yes, add a fact"
-msgstr ""
-
-#: src/features/public-copy.ts
-msgctxt "landing.faq.import.answer"
-msgid "Yes, from a readable PDF. You review the imported facts before you save them. Word files are not supported."
 msgstr ""
 
 #: src/features/career/coach-thread.tsx

@@ -2,7 +2,7 @@ import type { readPdfImport } from "@reactive-resume/import/pdf-lines";
 import type { ImportReviewIssue } from "@reactive-resume/import/plain-text";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { t } from "@lingui/core/macro";
-import { DocxImportError } from "@reactive-resume/import/docx-zip";
+import { type DocxImportCode, DocxImportError } from "@reactive-resume/import/docx-zip";
 import { parseJSONResume } from "@reactive-resume/import/json-resume";
 import { parseReactiveResumeJSON } from "@reactive-resume/import/reactive-resume-json";
 import { parseReactiveResumeV4JSON } from "@reactive-resume/import/reactive-resume-v4-json";
@@ -21,8 +21,17 @@ export type ImportKind =
 
 type ResumeJsonKind = "reactive-resume-json" | "reactive-resume-v4-json" | "json-resume-json";
 
+export type ImportNotice = { message: string; title?: string | undefined };
+
 /** An import failure worded for the person importing. */
-export class ImportError extends Error {}
+export class ImportError extends Error {
+	constructor(
+		message: string,
+		readonly title?: string,
+	) {
+		super(message);
+	}
+}
 
 type PdfImport = ReturnType<typeof readPdfImport>;
 
@@ -94,22 +103,21 @@ export function detectJsonImportKind(parsed: unknown): ImportKind | null {
 
 /** Sniffs the format from magic bytes and JSON shape: several resume formats share the .json extension. */
 const wordMime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+export const nativeImportAccept = `.pdf,.docx,application/pdf,${wordMime}`;
 
 export async function detectNativeImportKind(file: File): Promise<"pdf" | "docx" | null> {
 	const name = file.name.toLowerCase();
 	const mime = file.type;
 	const word = name.endsWith(".docx") || mime === wordMime;
-	const legacyWord = () =>
-		new ImportError(t`Legacy Word files aren't supported. Open the file in Word and save it as .docx first.`);
 	if (name.endsWith(".docm") || mime === "application/vnd.ms-word.document.macroenabled.12") {
 		throw new DocxImportError("active-content");
 	}
-	if (name.endsWith(".doc") || mime === "application/msword") throw legacyWord();
+	if (name.endsWith(".doc") || mime === "application/msword") throw wordImportError("legacy");
 	const header = new Uint8Array(await file.slice(0, 8).arrayBuffer());
 	const compound = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((byte, index) => header[index] === byte);
 	if (compound) {
 		if (word) throw new DocxImportError("protected");
-		throw legacyWord();
+		throw wordImportError("legacy");
 	}
 	if (word) {
 		const zip = [0x50, 0x4b, 0x03, 0x04].every((byte, index) => header[index] === byte);
@@ -178,17 +186,36 @@ export type DocxSource = {
 	partial: boolean;
 };
 
-export function docxReadMessage(error: DocxImportError): string {
-	switch (error.code) {
+export function wordImportError(code: DocxImportCode | "legacy"): ImportError {
+	switch (code) {
+		case "legacy":
+			return new ImportError(
+				t`Legacy Word files aren't supported. Open the file in Word and save it as .docx first.`,
+				t({ context: "onboarding.import.unsupportedTypeTitle", message: "File type not supported" }),
+			);
 		case "image-only":
-			return t`Choose a Word or PDF file with selectable text, or write from scratch.`;
+			return new ImportError(
+				t`Choose a Word or PDF file with selectable text, or write from scratch.`,
+				t({ context: "onboarding.import.noSelectableTextTitle", message: "No selectable text found" }),
+			);
 		case "active-content":
 		case "protected":
-			return t`Choose an unprotected .docx file without macros.`;
+			return new ImportError(
+				t`Choose an unprotected .docx file without macros.`,
+				code === "active-content"
+					? t({ context: "onboarding.import.macrosTitle", message: "Files with macros are not supported" })
+					: t({ context: "onboarding.import.protectedTitle", message: "This file is protected" }),
+			);
 		case "limits":
-			return t`This Word file exceeds the import limits. Choose another file or write from scratch.`;
+			return new ImportError(
+				t`This Word file exceeds the import limits. Choose another file or write from scratch.`,
+				t({ context: "onboarding.import.fileLimitsTitle", message: "File exceeds import limits" }),
+			);
 		default:
-			return t`The Word file could not be read. Choose another file or write from scratch.`;
+			return new ImportError(
+				t`The Word file could not be read. Choose another file or write from scratch.`,
+				t({ context: "onboarding.import.unreadableFileTitle", message: "We couldn't read this file" }),
+			);
 	}
 }
 

@@ -7,10 +7,12 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { ORPCError } from "@orpc/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { DocxImportError } from "@reactive-resume/import/docx-zip";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { Dialog } from "@reactive-resume/ui/components/dialog";
 import { StartCvDialog } from "./start";
 import { useDialogStore } from "@/dialogs/store";
+import { getUiLocaleMessages } from "@/libs/locale";
 const mocks = vi.hoisted(() => ({
 	create: vi.fn(),
 	list: vi.fn(),
@@ -44,6 +46,38 @@ beforeEach(() => {
 	vi.resetAllMocks();
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	useDialogStore.getState().openDialog("document.new", undefined);
+});
+
+it.each([
+	["legacy.doc", "File type not supported", "save it as .docx"],
+	["macros.docm", "Files with macros are not supported", "without macros"],
+	["broken.docx", "We couldn't read this file", "The Word file could not be read."],
+	["image-only.docx", "No selectable text found", "with selectable text"],
+] as const)("shows a specific title and recovery actions for %s", async (name, title, explanation) => {
+	const upload = renderImport();
+	const { detectNativeImportKind } = await vi.importActual<typeof import("./read-file")>("./read-file");
+	mocks.detectImportKind.mockImplementationOnce(
+		name === "image-only.docx" ? async () => "docx" : detectNativeImportKind,
+	);
+	mocks.readResumeFile.mockRejectedValueOnce(new DocxImportError("image-only"));
+	upload(name);
+	const alert = await screen.findByRole("alert");
+	expect(alert.querySelector('[data-slot="alert-title"]')).toHaveTextContent(title);
+	expect(alert).toHaveTextContent(explanation);
+	expect(within(alert).getByRole("button", { name: "Choose a file" })).toBeEnabled();
+	expect(within(alert).getByRole("button", { name: "Write from scratch" })).toBeEnabled();
+	expect(screen.queryByRole("button", { name: "Continue to review" })).not.toBeInTheDocument();
+});
+
+it("isolates the Word tokens in Arabic legacy-file recovery", async () => {
+	i18n.loadAndActivate(await getUiLocaleMessages("ar-SA"));
+	const upload = renderImport();
+	const { detectNativeImportKind } = await vi.importActual<typeof import("./read-file")>("./read-file");
+	mocks.detectImportKind.mockImplementationOnce(detectNativeImportKind);
+	upload("legacy.doc");
+	const alert = await screen.findByRole("alert");
+	expect(alert.querySelector('[data-slot="alert-title"]')).toHaveTextContent("نوع الملف غير مدعوم");
+	expect(alert.textContent).toContain("افتح الملف في \u2066Word\u2069 واحفظه باسم \u2066.docx\u2069 أولاً.");
 });
 
 it("reviews Word text in the chosen CV language without adding a page count", async () => {
@@ -358,6 +392,13 @@ it("groups language before matching option cards and keeps upload limits and fil
 	expect(upload).not.toHaveAttribute("data-dragging");
 	expect(upload).toHaveTextContent("Up to 25 MB");
 	const picker = screen.getByLabelText("Choose a file to import");
+	expect(picker.getAttribute("accept")?.split(",")).toEqual(
+		expect.arrayContaining([
+			".pdf",
+			".docx",
+			"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+		]),
+	);
 	const choose = vi.spyOn(picker, "click");
 	fireEvent.click(upload);
 	expect(choose).toHaveBeenCalledOnce();
@@ -391,7 +432,7 @@ it("keeps the Arabic size value and unit together while retaining the page-count
 		within(requirements)
 			.getAllByRole("listitem")
 			.map((item) => item.textContent),
-	).toEqual(["PDF أو Word (.docx)", "حتى 25 MB", "ملفات PDF حتى 30 صفحة"]);
+	).toEqual(["\u2066PDF\u2069 أو \u2066Word (.docx)\u2069", "حتى 25 MB", "ملفات PDF حتى 30 صفحة"]);
 });
 
 it("offers creation retry after a manual start fails, rather than opening the file picker", async () => {

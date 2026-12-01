@@ -8,6 +8,7 @@ import { expect, test } from "../fixtures/test";
 const fixtures = "packages/import/src/fixtures/docx";
 const evidence = process.env.E2E_PUBLIC_EVIDENCE_DIR;
 const docx = (name: string) => join(fixtures, `${name}.docx`);
+const isolateLtr = (text: string) => `\u2066${text}\u2069`;
 
 async function openUpload(page: Page, locale: "ar-SA" | "en-US") {
 	await page.goto(`/dashboard?locale=${locale}`);
@@ -52,28 +53,56 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			});
 			const dialog = await openUpload(page, locale);
 			const picker = dialog.locator('input[type="file"]');
+			await expect(picker).toHaveAttribute("accept", /(?:^|,)\.docx(?:,|$)/u);
+			await expect(dialog.getByRole("listitem").first()).toHaveText(
+				ar ? `${isolateLtr("PDF")} أو ${isolateLtr("Word (.docx)")}` : "PDF or Word (.docx)",
+			);
+			await shot(page, `${locale}-${width}-dropzone`);
 			const next = dialog.getByRole("button", { name: ar ? "متابعة إلى المراجعة" : "Continue to review", exact: true });
 			const cases = [
-				["legacy.doc", "save it as .docx", "احفظه"],
-				["macros.docm", "without macros", "وحدات ماكرو"],
-				["broken.docx", "could not be read", "تعذرت قراءة ملف Word"],
-			];
-			for (const [name, en, arabic] of cases) {
-				await picker.setInputFiles({
-					name: name ?? "",
-					mimeType: "application/octet-stream",
-					buffer: Buffer.from("broken"),
-				});
-				await expect(dialog.getByRole("alert")).toContainText(ar ? (arabic ?? "") : (en ?? ""));
-				await expect(
-					dialog.getByRole("button", { name: ar ? "الكتابة من الصفر" : "Write from scratch" }),
-				).toBeVisible();
+				[
+					"legacy.doc",
+					"File type not supported",
+					"نوع الملف غير مدعوم",
+					"save it as .docx",
+					`واحفظه باسم ${isolateLtr(".docx")} أولاً.`,
+				],
+				[
+					"macros.docm",
+					"Files with macros are not supported",
+					"الملفات التي تحتوي على وحدات ماكرو غير مدعومة",
+					"without macros",
+					`ملف ${isolateLtr(".docx")} غير محمي`,
+				],
+				[
+					"broken.docx",
+					"We couldn't read this file",
+					"تعذر قراءة الملف",
+					"could not be read",
+					`تعذرت قراءة ملف ${isolateLtr("Word")}.`,
+				],
+				[
+					"image-only.docx",
+					"No selectable text found",
+					"لا يوجد نص قابل للتحديد",
+					"with selectable text",
+					"بنص قابل للتحديد",
+				],
+			] as const;
+			for (const [name, title, arabicTitle, explanation, arabicExplanation] of cases) {
+				if (name === "image-only.docx") {
+					await picker.setInputFiles(docx("image-only"));
+				} else {
+					await picker.setInputFiles({ name, mimeType: "application/octet-stream", buffer: Buffer.from("broken") });
+				}
+				const alert = dialog.getByRole("alert");
+				await expect(alert.locator('[data-slot="alert-title"]')).toHaveText(ar ? arabicTitle : title);
+				await expect(alert).toContainText(ar ? arabicExplanation : explanation);
+				await expect(alert.getByRole("button", { name: ar ? "اختر ملفًا" : "Choose a file" })).toBeVisible();
+				await expect(alert.getByRole("button", { name: ar ? "الكتابة من الصفر" : "Write from scratch" })).toBeVisible();
 				await expect(next).toHaveCount(0);
-				await shot(page, `${locale}-${width}-${name}`);
+				await shot(page, `${locale}-${width}-${name === "image-only.docx" ? "image-only" : name}`);
 			}
-			await picker.setInputFiles(docx("image-only"));
-			await expect(dialog.getByRole("alert")).toContainText(ar ? "بنص قابل للتحديد" : "with selectable text");
-			await shot(page, `${locale}-${width}-image-only`);
 
 			const sample = ar ? "arabic" : "english";
 			await picker.setInputFiles(docx(sample));
@@ -87,8 +116,8 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await next.click();
 			await expect(page).toHaveURL(/\/dashboard\/import\//u);
 			await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
-			const source = ar ? "مستند Word الأصلي" : "Original Word document";
-			const sourceTab = page.getByRole("tab", { name: ar ? "نص Word" : "Word text", exact: true });
+			const source = ar ? `مستند ${isolateLtr("Word")} الأصلي` : "Original Word document";
+			const sourceTab = page.getByRole("tab", { name: ar ? `نص ${isolateLtr("Word")}` : "Word text", exact: true });
 			if (width < 1024) {
 				await sourceTab.click();
 				const tabs = page.getByRole("tablist").filter({ has: sourceTab });

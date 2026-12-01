@@ -129,7 +129,7 @@ const publicMessages = {
 	}),
 	"landing.steps.add.title": msg({ message: "Add your facts", context: "landing.steps.add.title" }),
 	"landing.steps.add.body": msg({
-		message: "Import your PDF or write it yourself.",
+		message: "Import a PDF or Word CV, or write it yourself.",
 		context: "landing.steps.add.body",
 	}),
 	"landing.steps.review.title": msg({ message: "Review the changes", context: "landing.steps.review.title" }),

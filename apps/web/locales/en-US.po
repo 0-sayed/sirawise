@@ -35,6 +35,21 @@ msgstr "Create “<0>{create}</0>”"
 msgid "Existing tags"
 msgstr "Existing tags"
 
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.fileLimitsTitle"
+msgid "File exceeds import limits"
+msgstr "File exceeds import limits"
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.unsupportedTypeTitle"
+msgid "File type not supported"
+msgstr "File type not supported"
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.macrosTitle"
+msgid "Files with macros are not supported"
+msgstr "Files with macros are not supported"
+
 #: src/features/documents/document-actions.tsx
 msgid "Locked documents keep their current tags."
 msgstr "Locked documents keep their current tags."
@@ -47,6 +62,11 @@ msgstr "More actions"
 #: src/features/documents/tag-picker.tsx
 msgid "No matching tags."
 msgstr "No matching tags."
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.noSelectableTextTitle"
+msgid "No selectable text found"
+msgstr "No selectable text found"
 
 #: src/features/documents/tag-picker.tsx
 msgid "No tags yet. Type a name to create your first tag."
@@ -72,9 +92,19 @@ msgstr "Tag must be 40 characters or fewer."
 msgid "Tags marked with a dash apply to some selected documents."
 msgstr "Tags marked with a dash apply to some selected documents."
 
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.protectedTitle"
+msgid "This file is protected"
+msgstr "This file is protected"
+
 #: src/features/documents/tag-picker.tsx
 msgid "Up to 20 tags per document."
 msgstr "Up to 20 tags per document."
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.unreadableFileTitle"
+msgid "We couldn't read this file"
+msgstr "We couldn't read this file"
 
 #: src/features/documents/document-actions.tsx
 msgid "{count, plural, one {Tags for # document} other {Tags for # documents}}"
@@ -8574,8 +8604,8 @@ msgstr "Import your PDF or Word CV, approve every suggestion, tailor it to a job
 
 #: src/features/public-copy.ts
 msgctxt "landing.steps.add.body"
-msgid "Import your PDF or write it yourself."
-msgstr "Import your PDF or write it yourself."
+msgid "Import a PDF or Word CV, or write it yourself."
+msgstr "Import a PDF or Word CV, or write it yourself."
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "review.withheldReason.importance"

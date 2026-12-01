@@ -3139,7 +3139,7 @@
 		{
 			"key": "onboarding.upload.formatsHint",
 			"messages": {
-				"ar-SA": "اختر ملف PDF أو Word (.docx) بنص قابل للتحديد. راجع المعلومات قبل الحفظ.",
+				"ar-SA": "اختر ملف ⁦PDF⁩ أو ⁦Word (.docx)⁩ بنص قابل للتحديد. راجع المعلومات قبل الحفظ.",
 				"en-US": "Choose a PDF or Word (.docx) file with selectable text. Review the information before saving."
 			},
 			"context": {
@@ -19846,7 +19846,7 @@
 		{
 			"key": "landing.hero.subtitle",
 			"messages": {
-				"ar-SA": "استورد سيرتك بصيغة PDF أو Word، ووافق على كل اقتراح، وخصصها لوظيفة، ونزّل ملف PDF مهيّأ لأنظمة فرز السير الذاتية (ATS).",
+				"ar-SA": "استورد سيرتك بصيغة ⁦PDF⁩ أو ⁦Word⁩، ووافق على كل اقتراح، وخصصها لوظيفة، ونزّل ملف ⁦PDF⁩ مهيّأ لأنظمة فرز السير الذاتية ⁦(ATS)⁩.",
 				"en-US": "Import your PDF or Word CV, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS)."
 			},
 			"context": {
@@ -61826,7 +61826,7 @@
 		{
 			"key": "workspace.documents.drop.a.file.here.or.browse.pdf.word.reactive.resume.or.json.resume.we.fill.in.every.section.and.flag_RbFZ6p",
 			"messages": {
-				"ar-SA": "أفلت ملف PDF أو Word أو JSON، أو تصفّح.",
+				"ar-SA": "أفلت ملف ⁦PDF⁩ أو ⁦Word⁩ أو ⁦JSON⁩، أو تصفّح.",
 				"en-US": "Drop a PDF, Word or JSON file, or browse."
 			},
 			"context": {
@@ -65077,7 +65077,7 @@
 		{
 			"key": "workspace.documents.pdf.word.or.json.we.ll.build.a.resume.from.it_pPJKZC",
 			"messages": {
-				"ar-SA": "PDF أو Word أو JSON. سنقوم ببناء السيرة الذاتية منه.",
+				"ar-SA": "⁦PDF⁩ أو ⁦Word⁩ أو ⁦JSON⁩. سنقوم ببناء السيرة الذاتية منه.",
 				"en-US": "PDF, Word or JSON. We'll build a resume from it."
 			},
 			"context": {
@@ -67900,7 +67900,7 @@
 		{
 			"key": "workspace.documents.this.file.type.can.t.be.imported.use.a.pdf.word.reactive.resume.or.json.resume.file.or.a.linkedin.ex_YtIiPy",
 			"messages": {
-				"ar-SA": "لا يمكن استيراد نوع الملف هذا. استخدم ملف PDF، أو Word، أو سيراوايز أو JSON Resume، أو تصدير LinkedIn (.zip).",
+				"ar-SA": "لا يمكن استيراد نوع الملف هذا. استخدم ملف ⁦PDF⁩، أو ⁦Word⁩، أو سيراوايز أو ⁦JSON Resume⁩، أو تصدير ⁦LinkedIn⁩ (⁦.zip⁩).",
 				"en-US": "This file type can't be imported. Use a PDF, Word, Sirawise or JSON Resume file, or a LinkedIn export (.zip)."
 			},
 			"context": {
@@ -69657,7 +69657,7 @@
 		{
 			"key": "documents.new.importHint",
 			"messages": {
-				"ar-SA": "أفلت ملف PDF أو Word أو JSON، أو تصفّح.",
+				"ar-SA": "أفلت ملف ⁦PDF⁩ أو ⁦Word⁩ أو ⁦JSON⁩، أو تصفّح.",
 				"en-US": "Drop a PDF, Word or JSON file, or browse."
 			},
 			"context": {
@@ -70836,7 +70836,7 @@
 			"key": "workspace.cv.1FDhoD",
 			"messages": {
 				"en-US": "Choose a readable PDF or Word (.docx) file.",
-				"ar-SA": "اختر ملف PDF أو Word (.docx) قابلًا للقراءة."
+				"ar-SA": "اختر ملف ⁦PDF⁩ أو ⁦Word (.docx)⁩ قابلًا للقراءة."
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -74133,7 +74133,7 @@
 			"key": "onboarding.method.startHint",
 			"messages": {
 				"en-US": "Start with a blank CV, or review a PDF or Word file before creating your CV.",
-				"ar-SA": "ابدأ بسيرة فارغة، أو راجع ملف PDF أو Word قبل إنشاء سيرتك."
+				"ar-SA": "ابدأ بسيرة فارغة، أو راجع ملف ⁦PDF⁩ أو ⁦Word⁩ قبل إنشاء سيرتك."
 			},
 			"context": {
 				"surfaces": ["screens:S05", "screens:S06", "screens:S07", "screens:S08"],
@@ -108373,7 +108373,7 @@
 			"key": "onboarding.upload.dropAction",
 			"messages": {
 				"en-US": "Drop a PDF or Word file here or choose a file",
-				"ar-SA": "أفلت ملف PDF أو Word هنا أو اختر ملفًا"
+				"ar-SA": "أفلت ملف ⁦PDF⁩ أو ⁦Word⁩ هنا أو اختر ملفًا"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -112312,10 +112312,220 @@
 			}
 		},
 		{
+			"key": "onboarding.import.unsupportedTypeTitle",
+			"messages": {
+				"en-US": "File type not supported",
+				"ar-SA": "نوع الملف غير مدعوم"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["apps/web/src/features/resume/import/read-file.ts"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "File type not supported",
+				"msgctxt": "onboarding.import.unsupportedTypeTitle",
+				"runtimeId": "ZuZgHW",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/import/read-file.ts"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner"
+				}
+			}
+		},
+		{
+			"key": "onboarding.import.macrosTitle",
+			"messages": {
+				"en-US": "Files with macros are not supported",
+				"ar-SA": "الملفات التي تحتوي على وحدات ماكرو غير مدعومة"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["apps/web/src/features/resume/import/read-file.ts"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Files with macros are not supported",
+				"msgctxt": "onboarding.import.macrosTitle",
+				"runtimeId": "9Co66u",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/import/read-file.ts"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner"
+				}
+			}
+		},
+		{
+			"key": "onboarding.import.unreadableFileTitle",
+			"messages": {
+				"en-US": "We couldn't read this file",
+				"ar-SA": "تعذر قراءة الملف"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["apps/web/src/features/resume/import/read-file.ts"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "We couldn't read this file",
+				"msgctxt": "onboarding.import.unreadableFileTitle",
+				"runtimeId": "VURG1W",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/import/read-file.ts"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner"
+				}
+			}
+		},
+		{
+			"key": "onboarding.import.noSelectableTextTitle",
+			"messages": {
+				"en-US": "No selectable text found",
+				"ar-SA": "لا يوجد نص قابل للتحديد"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["apps/web/src/features/resume/import/read-file.ts"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "No selectable text found",
+				"msgctxt": "onboarding.import.noSelectableTextTitle",
+				"runtimeId": "gm004u",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/import/read-file.ts"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner"
+				}
+			}
+		},
+		{
+			"key": "onboarding.import.protectedTitle",
+			"messages": {
+				"en-US": "This file is protected",
+				"ar-SA": "الملف محمي"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["apps/web/src/features/resume/import/read-file.ts"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "This file is protected",
+				"msgctxt": "onboarding.import.protectedTitle",
+				"runtimeId": "GoYP-Q",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/import/read-file.ts"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner"
+				}
+			}
+		},
+		{
+			"key": "onboarding.import.fileLimitsTitle",
+			"messages": {
+				"en-US": "File exceeds import limits",
+				"ar-SA": "يتجاوز الملف حدود الاستيراد"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["apps/web/src/features/resume/import/read-file.ts"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "File exceeds import limits",
+				"msgctxt": "onboarding.import.fileLimitsTitle",
+				"runtimeId": "XWDVyF",
+				"mappingStatus": "extracted current source",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/import/read-file.ts"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner"
+				}
+			}
+		},
+		{
 			"key": "onboarding.upload.fileType",
 			"messages": {
 				"en-US": "PDF or Word (.docx)",
-				"ar-SA": "PDF أو Word (.docx)"
+				"ar-SA": "⁦PDF⁩ أو ⁦Word (.docx)⁩"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -112838,8 +113048,8 @@
 		{
 			"key": "landing.steps.add.body",
 			"messages": {
-				"ar-SA": "استورد ملف PDF أو اكتبها بنفسك.",
-				"en-US": "Import your PDF or write it yourself."
+				"ar-SA": "استورد سيرتك بصيغة ⁦PDF⁩ أو ⁦Word⁩، أو اكتبها بنفسك.",
+				"en-US": "Import a PDF or Word CV, or write it yourself."
 			},
 			"context": {
 				"surfaces": ["screens:S01"],
@@ -112852,9 +113062,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Import your PDF or write it yourself.",
+				"msgid": "Import a PDF or Word CV, or write it yourself.",
 				"msgctxt": "landing.steps.add.body",
-				"runtimeId": "WAd8Ue",
+				"runtimeId": "Hwz--T",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/public-copy.ts",
 				"mappingStatus": "verified extraction"
@@ -115914,7 +116124,7 @@
 		{
 			"key": "landing.faq.import.answer",
 			"messages": {
-				"ar-SA": "استورد سيرة ذاتية قابلة للقراءة بصيغة PDF أو Word (.docx)، وراجع المعلومات قبل الحفظ.",
+				"ar-SA": "استورد سيرة ذاتية قابلة للقراءة بصيغة ⁦PDF⁩ أو ⁦Word (.docx)⁩، وراجع المعلومات قبل الحفظ.",
 				"en-US": "Import a readable PDF or Word (.docx) CV and review the information before saving."
 			},
 			"context": {
@@ -154607,6 +154817,12 @@
 			"applications.entry.waitForReader",
 			"applications.import.mappingHint",
 			"help.contact.replyAddress",
+			"onboarding.import.unsupportedTypeTitle",
+			"onboarding.import.macrosTitle",
+			"onboarding.import.unreadableFileTitle",
+			"onboarding.import.noSelectableTextTitle",
+			"onboarding.import.protectedTitle",
+			"onboarding.import.fileLimitsTitle",
 			"onboarding.upload.fileType",
 			"onboarding.upload.requirements",
 			"review.check.copynaosOF",

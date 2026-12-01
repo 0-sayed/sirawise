@@ -249,7 +249,9 @@ async function parsePdf(_input: ParsePdfInput): Promise<ResumeData> {
 }
 // oxlint-disable-next-line require-await -- Keep the asynchronous service contract while attachment processing is gated.
 async function parseDocx(_input: ParseDocxInput): Promise<ResumeData> {
-	throw new ORPCError("FORBIDDEN", { message: "Word import is not available." });
+	throw new ORPCError("FORBIDDEN", {
+		message: "Attachment processing by AI is unavailable. Import a .docx file in your browser.",
+	});
 }
 
 export const aiService = {

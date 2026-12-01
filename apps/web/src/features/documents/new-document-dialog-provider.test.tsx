@@ -169,6 +169,18 @@ it.each(["preselected", "copy"])("routes a %s Word file through review", async (
 });
 
 it.each([
+	["legacy.doc", "File type not supported", "save it as .docx"],
+	["macros.docm", "Files with macros are not supported", "without macros"],
+	["broken.docx", "We couldn't read this file", "The Word file could not be read."],
+] as const)("explains why %s cannot open from the new document dialog", async (name, title, explanation) => {
+	mount(new File(["broken"], name), undefined, true);
+	expect(await screen.findByRole("heading", { name: title })).toBeVisible();
+	expect(screen.getByRole("alert")).toHaveTextContent(explanation);
+	expect(screen.getByRole("button", { name: "Choose another file" })).toBeEnabled();
+	expect(screen.getByRole("button", { name: "Start blank" })).toBeEnabled();
+});
+
+it.each([
 	["en-US", "This PDF is a scan", "Choose a file", "Write from scratch"],
 	["ar-SA", "ملف PDF هذا ممسوح ضوئيًا", "اختر ملفًا", "الكتابة من الصفر"],
 ] as const)("shows translated scan recovery actions in %s", async (locale, message, chooseFile, write) => {

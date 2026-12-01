@@ -7,6 +7,7 @@ import { Trans } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
+import { DocxImportError } from "@reactive-resume/import/docx-zip";
 import { ActionChoice } from "@reactive-resume/ui/components/action-choice";
 import { Alert, AlertDescription } from "@reactive-resume/ui/components/alert";
 import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
@@ -30,7 +31,15 @@ import { ApplicationPicker, applicationCompany } from "@/features/applications/c
 import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { usePersonalToolAvailable } from "@/features/personal-tools/availability";
 import { ImportFileRow } from "@/features/resume/import/file-row";
-import { detectImportKind, ImportError, readResumeFile, summarizeImport } from "@/features/resume/import/read-file";
+import {
+	detectImportKind,
+	ImportError,
+	type ImportNotice,
+	nativeImportAccept,
+	readResumeFile,
+	summarizeImport,
+	wordImportError,
+} from "@/features/resume/import/read-file";
 import { AiProviderLoadState } from "@/features/settings/integrations/ai-provider-load-state";
 import { useHasUsableAiProvider } from "@/features/settings/integrations/hooks/use-has-usable-ai-provider";
 import { AllowanceLimitNotice, getAllowanceReason } from "@/features/usage/allowance-limit";
@@ -55,12 +64,12 @@ type Step =
 	| { name: "choose" }
 	| { name: "importing"; file: File; stage: number; notes: string[] }
 	| { name: "imported"; file: File; resumeId: string; sections: number; entries: number; flagged: number }
-	| { name: "failed"; file: File; message: string; error: unknown }
+	| { name: "failed"; file: File; notice: ImportNotice; error: unknown }
 	| { name: "copy" };
 
 type OpenResumeOptions = { importedFrom?: string };
 
-const ACCEPT = ".pdf,.docx,.json,.zip,application/pdf,application/json,application/zip";
+const ACCEPT = `${nativeImportAccept},.json,.zip,application/json,application/zip`;
 
 function requireImportKind(kind: ImportKind | null): ImportKind {
 	if (!kind) {
@@ -134,17 +143,21 @@ function useResumeImport(
 			setStep({ name: "imported", file, resumeId, ...summary });
 		} catch (error) {
 			if (!current()) return;
-			const message =
-				error instanceof ImportError
-					? error.message
-					: getOrpcErrorMessage(error, {
-							byCode: {
-								BAD_REQUEST: t`The file couldn't be read as a resume.`,
-								BAD_GATEWAY: t`Couldn't reach the AI provider. Try again in a moment.`,
-							},
-							fallback: t`Something went wrong while importing. Try again, or start blank.`,
-						});
-			setStep({ name: "failed", file, message, error });
+			const notice =
+				error instanceof DocxImportError
+					? wordImportError(error.code)
+					: error instanceof ImportError
+						? error
+						: {
+								message: getOrpcErrorMessage(error, {
+									byCode: {
+										BAD_REQUEST: t`The file couldn't be read as a resume.`,
+										BAD_GATEWAY: t`Couldn't reach the AI provider. Try again in a moment.`,
+									},
+									fallback: t`Something went wrong while importing. Try again, or start blank.`,
+								}),
+							};
+			setStep({ name: "failed", file, notice, error });
 		}
 	};
 
@@ -353,7 +366,7 @@ function ImportStep({ step, creating, onCancel, onStartBlank, onChooseFile, onCl
 			<DialogHeader>
 				<DialogTitle className="type-title-s">
 					{step.name === "failed" ? (
-						<Trans>Couldn't import</Trans>
+						(step.notice.title ?? <Trans>Couldn't import</Trans>)
 					) : step.name === "imported" ? (
 						<Trans>Imported</Trans>
 					) : (
@@ -391,7 +404,7 @@ function ImportStep({ step, creating, onCancel, onStartBlank, onChooseFile, onCl
 						className={cn(ENTER_CLASS, "flex gap-2.5 rounded-lg bg-danger-soft p-3 type-body text-danger-text")}
 					>
 						<Icon name="warning-circle" size={20} />
-						<span>{step.message}</span>
+						<span>{step.notice.message}</span>
 					</div>
 					<div className={cn(ENTER_CLASS, "flex flex-wrap justify-end gap-2")}>
 						<Button variant="secondary" onClick={onStartBlank} disabled={creating}>

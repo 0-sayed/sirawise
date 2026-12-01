@@ -24,7 +24,15 @@ import { RadioGroup, RadioGroupItem } from "@reactive-resume/ui/components/radio
 import { Spinner } from "@reactive-resume/ui/components/spinner";
 import { detectCvLanguage } from "./detect-language";
 import { ImportFileRow } from "./file-row";
-import { detectNativeImportKind, docxReadMessage, ImportError, PdfReadError, readResumeFile } from "./read-file";
+import {
+	detectNativeImportKind,
+	ImportError,
+	type ImportNotice,
+	nativeImportAccept,
+	PdfReadError,
+	readResumeFile,
+	wordImportError,
+} from "./read-file";
 import { createReviewState, saveReviewDraft, type ReviewDraft } from "./review-draft";
 import { useDialogStore } from "@/dialogs/store";
 import { MAX_UPLOAD_BYTES } from "@/features/ats-checker/extract-client";
@@ -58,7 +66,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 	const [dragging, setDragging] = useState(false);
 	const maxMb = String(MAX_UPLOAD_BYTES / 1_000_000);
 	const maxPages = String(HARVEST_DEFAULTS.maxPages);
-	const [error, setError] = useState<string | null>(null);
+	const [error, setError] = useState<ImportNotice | null>(null);
 	const [pdfError, setPdfError] = useState<PdfReadError | null>(null);
 	const [inspectText, setInspectText] = useState(false);
 	const [baseCvLimit, setBaseCvLimit] = useState<unknown>(null);
@@ -121,7 +129,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 					setBaseCvLimit(error);
 					return;
 				}
-				setError(getOrpcErrorMessage(error, { fallback: t`Couldn't create the document.` }));
+				setError({ message: getOrpcErrorMessage(error, { fallback: t`Couldn't create the document.` }) });
 			}
 		} finally {
 			if (attempt.current === controller) attempt.current = null;
@@ -147,7 +155,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 			const kind = await detectNativeImportKind(file);
 			if (!kind) {
 				setFailedAction("read");
-				setError(t`Choose a readable PDF or Word (.docx) file.`);
+				setError({ message: t`Choose a readable PDF or Word (.docx) file.` });
 				return;
 			}
 			let partial = false;
@@ -201,10 +209,10 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 				}
 				setError(
 					error instanceof DocxImportError
-						? docxReadMessage(error)
+						? wordImportError(error.code)
 						: error instanceof ImportError
-							? error.message
-							: getOrpcErrorMessage(error, { fallback: t`The file could not be read.` }),
+							? error
+							: { message: getOrpcErrorMessage(error, { fallback: t`The file could not be read.` }) },
 				);
 			}
 		} finally {
@@ -254,14 +262,14 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 		} catch (error) {
 			if (!controller.signal.aborted) {
 				setFailedAction("review");
-				setError(
-					getOrpcErrorMessage(error, {
+				setError({
+					message: getOrpcErrorMessage(error, {
 						fallback: t({
 							context: "onboarding.import.openReviewError",
 							message: "Could not open the review. Try again.",
 						}),
 					}),
-				);
+				});
 			}
 		} finally {
 			if (attempt.current === controller) attempt.current = null;
@@ -361,12 +369,12 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 						{pdfError ? (
 							<Trans context="onboarding.import.recovery">Choose another PDF or enter your information manually</Trans>
 						) : (
-							<Trans>Something went wrong</Trans>
+							(error.title ?? <Trans>Something went wrong</Trans>)
 						)}
 					</AlertTitle>
 					<AlertDescription>
 						{pdfError?.pageLimitNotice && <p>{pdfError.pageLimitNotice}</p>}
-						<p>{error}</p>
+						<p>{error.message}</p>
 					</AlertDescription>
 					<AlertActions>
 						{failedAction !== "review" && (
@@ -545,7 +553,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 					ref={input}
 					className="hidden"
 					type="file"
-					accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+					accept={nativeImportAccept}
 					disabled={!!busy}
 					aria-label={t`Choose a file to import`}
 					onChange={(event) => {
