@@ -780,6 +780,7 @@ msgid "{number}× line height"
 msgstr "ارتفاع السطر: {number}×"
 
 #: src/features/resume/editor/chrome.tsx
+#: src/features/resume/import/file-row.tsx
 #: src/routes/builder/$resumeId/-components/document-details.tsx
 msgid "{pageCount, plural, one {# page} other {# pages}}"
 msgstr "{pageCount, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}"
@@ -3533,6 +3534,7 @@ msgctxt "review.tailoring.section.certifications"
 msgid "Certifications"
 msgstr "الشهادات"
 
+#: src/features/resume/import/start.tsx
 #: src/routes/builder/letter/-components/write-panel.tsx
 msgid "Change"
 msgstr "تغيير"
@@ -12869,6 +12871,16 @@ msgstr "متابعة إلى المراجعة"
 msgctxt "onboarding.import.openReviewError"
 msgid "Could not open the review. Try again."
 msgstr "تعذّر فتح المراجعة. حاول مرة أخرى."
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.import.replaceFile"
+msgid "Replace file"
+msgstr "استبدال الملف"
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.import.detectedLanguageSummary"
+msgid "CV language: {language} · detected automatically"
+msgstr "لغة السيرة الذاتية: {language} · تم تحديدها تلقائيًا"
 
 #: src/features/resume/import/start.tsx
 msgctxt "onboarding.import.languageDetected"

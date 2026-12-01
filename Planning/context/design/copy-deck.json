@@ -415,6 +415,56 @@
 			}
 		},
 		{
+			"key": "onboarding.import.replaceFile",
+			"context": {
+				"surfaces": ["screens:S06"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": ["Opens the file picker from the selected PDF row."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02 native PDF import"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "استبدال الملف",
+				"en-US": "Replace file"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Replace file",
+				"msgctxt": "onboarding.import.replaceFile",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/start.tsx",
+				"runtimeId": "jdpM0E"
+			}
+		},
+		{
+			"key": "onboarding.import.detectedLanguageSummary",
+			"context": {
+				"surfaces": ["screens:S05"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": ["Read-only language summary after PDF language detection."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "لغة السيرة الذاتية: {language} · تم تحديدها تلقائيًا",
+				"en-US": "CV language: {language} · detected automatically"
+			},
+			"interpolations": ["language"],
+			"lingui": {
+				"msgid": "CV language: {language} · detected automatically",
+				"msgctxt": "onboarding.import.detectedLanguageSummary",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/start.tsx",
+				"runtimeId": "lJVUiO"
+			}
+		},
+		{
 			"key": "onboarding.import.continueToReview",
 			"context": {
 				"surfaces": ["screens:S05"],

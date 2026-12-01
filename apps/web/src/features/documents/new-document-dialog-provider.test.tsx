@@ -113,7 +113,7 @@ it("keeps Word unavailable without a provider lookup or model call", async () =>
 	mount(new File([new Uint8Array([0x50, 0x4b, 0x03, 0x04])], "resume.docx"));
 	const alert = await screen.findByRole("alert");
 	expect(within(alert).getByText("Choose a readable PDF. Word import is not available.")).toBeVisible();
-	expect(screen.getByRole("button", { name: "Upload an existing CV" })).toBeEnabled();
+	expect(within(alert).getByRole("button", { name: "Choose a file" })).toBeEnabled();
 	expect(api.navigate).not.toHaveBeenCalled();
 	expect(api.providers).not.toHaveBeenCalled();
 	expect(api.parseDocx).not.toHaveBeenCalled();

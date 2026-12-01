@@ -58,7 +58,7 @@ function renderImport() {
 	);
 	mocks.detectImportKind.mockResolvedValue("pdf");
 	return (name: string) => {
-		const file = new File([], name, { type: "application/pdf" });
+		const file = new File([new Uint8Array(2048)], name, { type: "application/pdf" });
 		const input = screen.getByRole("dialog").querySelector('input[type="file"]');
 		if (!input) throw new Error("Missing CV upload input");
 		fireEvent.change(input, { target: { files: [file] } });
@@ -79,7 +79,7 @@ function deferredRead() {
 function mockExtraction(text: string, ready = Promise.resolve()) {
 	mocks.readResumeFile.mockImplementationOnce(async (_file, _kind, options) => {
 		await ready;
-		options.onCoverage({ partial: false, pages: [{ page: 1, text }], flaggedPages: [] });
+		options.onCoverage({ partial: false, pages: [{ page: 1, text }], flaggedPages: [], pageCount: 3 });
 		return structuredClone(defaultResumeData);
 	});
 }
@@ -90,11 +90,22 @@ it("suggests Arabic from the extracted text and saves the user's later English s
 	const file = upload("arabic.pdf");
 
 	const continueButton = await screen.findByRole("button", { name: "Continue to review" });
-	expect(screen.getByRole("radio", { name: "Arabic" })).toBeChecked();
-	expect(screen.getByRole("status")).toHaveTextContent("CV language detected.");
+	const summary = screen.getByRole("status");
+	expect(summary).toHaveTextContent("CV language: Arabic · detected automatically");
+	const fileName = screen.getByText("arabic.pdf", { exact: true });
+	expect(fileName).toHaveAttribute("dir", "auto");
+	expect(fileName).toHaveAttribute("title", "arabic.pdf");
+	expect(fileName).toHaveClass("truncate");
+	expect(screen.getByText("2 KB", { exact: true })).toHaveAttribute("dir", "ltr");
+	expect(screen.getByText(/3 pages/u)).toBeVisible();
+	expect(fileName.compareDocumentPosition(summary)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+	expect(summary.compareDocumentPosition(continueButton)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+	expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
 	expect(mocks.navigate).not.toHaveBeenCalled();
 	expect(mocks.saveReviewDraft).not.toHaveBeenCalled();
 
+	fireEvent.click(screen.getByRole("button", { name: "Change" }));
+	expect(screen.getByRole("radio", { name: "Arabic" })).toBeChecked();
 	fireEvent.click(screen.getByRole("radio", { name: "English" }));
 	expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
 	fireEvent.click(continueButton);
@@ -110,45 +121,59 @@ it("suggests Arabic from the extracted text and saves the user's later English s
 	);
 });
 
-it("keeps the language selected before choosing the first PDF", async () => {
+it("shows only the upload step before extraction completes", async () => {
 	const upload = renderImport();
-	fireEvent.click(screen.getByRole("radio", { name: "English" }));
-	mockExtraction(arabicCvText);
-	upload("arabic.pdf");
+	expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+	expect(screen.queryByRole("button", { name: "Continue to review" })).not.toBeInTheDocument();
 
-	await screen.findByRole("button", { name: "Continue to review" });
-	expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
-});
-
-it("keeps a choice made during extraction and detects again for a replacement file", async () => {
-	const upload = renderImport();
-	const firstRead = deferredRead();
-	mockExtraction("Software engineer and product designer", firstRead.promise);
-	upload("english.pdf");
-	await screen.findByText("Reading the file");
-	fireEvent.click(screen.getByRole("radio", { name: "Arabic" }));
-	firstRead.resolve();
-	await screen.findByRole("button", { name: "Continue to review" });
-	expect(screen.getByRole("radio", { name: "Arabic" })).toBeChecked();
-	expect(screen.getByRole("status")).toBeEmptyDOMElement();
-
-	mockExtraction("Software engineer and product designer");
-	upload("replacement.pdf");
-	await screen.findByText("CV language detected.");
-	expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
-});
-
-it("keeps the current language if the user explicitly selects it during extraction", async () => {
-	const upload = renderImport();
 	const read = deferredRead();
 	mockExtraction(arabicCvText, read.promise);
 	upload("arabic.pdf");
-
 	await screen.findByText("Reading the file");
-	fireEvent.click(screen.getByRole("radio", { name: "English" }));
+	expect(screen.getByText("arabic.pdf", { exact: true })).toBeVisible();
+	expect(screen.getByRole("button", { name: "Replace file" })).toBeDisabled();
+	expect(screen.queryByText(/3 pages/u)).not.toBeInTheDocument();
+	expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+
 	read.resolve();
 	await screen.findByRole("button", { name: "Continue to review" });
+});
+
+it("offers the interface language after inconclusive detection on a replacement PDF", async () => {
+	const upload = renderImport();
+	mockExtraction(arabicCvText);
+	upload("arabic.pdf");
+	const change = await screen.findByRole("button", { name: "Change" });
+	fireEvent.click(change);
+	expect(screen.getByRole("radio", { name: "Arabic" })).toBeChecked();
+	const replace = screen.getByRole("button", { name: "Replace file" });
+	const picker = vi.spyOn(screen.getByLabelText("Choose a file to import"), "click");
+	fireEvent.click(replace);
+	expect(picker).toHaveBeenCalledOnce();
+
+	mockExtraction("");
+	const replacement = new File(["%PDF-"], "mixed.pdf", { type: "application/pdf" });
+	fireEvent.drop(screen.getByText("arabic.pdf", { exact: true }), { dataTransfer: { files: [replacement] } });
+	const continueButton = await screen.findByRole("button", { name: "Continue to review" });
+	const fileName = screen.getByText("mixed.pdf", { exact: true });
+	const language = screen.getByRole("radiogroup");
+	expect(fileName.compareDocumentPosition(language)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+	expect(language.compareDocumentPosition(continueButton)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+	expect(screen.queryByText("arabic.pdf", { exact: true })).not.toBeInTheDocument();
 	expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+	expect(screen.queryByRole("button", { name: "Change" })).not.toBeInTheDocument();
+	expect(continueButton).toBeEnabled();
+	fireEvent.click(continueButton);
+	await waitFor(() =>
+		expect(mocks.saveReviewDraft).toHaveBeenCalledWith(
+			expect.objectContaining({
+				file: replacement,
+				initial: expect.objectContaining({
+					metadata: expect.objectContaining({ page: expect.objectContaining({ locale: "en-US" }) }),
+				}),
+			}),
+		),
+	);
 });
 
 it("announces detection in the interface language and keeps that language when opening review", async () => {
@@ -163,8 +188,9 @@ it("announces detection in the interface language and keeps that language when o
 	upload("english.pdf");
 
 	const continueButton = await screen.findByRole("button", { name: "متابعة إلى المراجعة" });
-	expect(screen.getByRole("radio", { name: "الإنجليزية" })).toBeChecked();
-	expect(screen.getByRole("status")).toHaveTextContent("تم تحديد لغة السيرة الذاتية تلقائيًا.");
+	expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
+	expect(screen.getByRole("status")).toHaveTextContent("لغة السيرة الذاتية: الإنجليزية · تم تحديدها تلقائيًا");
+	expect(screen.getByRole("button", { name: "استبدال الملف" })).toBeEnabled();
 	fireEvent.click(continueButton);
 	await waitFor(() =>
 		expect(mocks.navigate).toHaveBeenCalledWith(expect.objectContaining({ search: { locale: "ar-SA" } })),
@@ -187,7 +213,8 @@ it.each([
 			</I18nProvider>,
 		);
 		expect(screen.getByRole("heading", { name: title })).toBeVisible();
-		expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+		if (intent === "create") expect(screen.getByRole("radio", { name: "English" })).toBeChecked();
+		else expect(screen.queryByRole("radiogroup")).not.toBeInTheDocument();
 		expect(screen.getByRole("button", { name: action })).toBeEnabled();
 		expect(screen.queryByRole("button", { name: absent })).toBeNull();
 		if (intent === "improve") {

@@ -49,9 +49,11 @@ const nativeFixture = {
 
 it("imports Arabic month dates using the source PDF language while the interface is English", async () => {
 	pdf.extract.mockResolvedValue(nativeFixture);
-	const data = await readResumeFile(new File(["%PDF-"], "ar.pdf"), "pdf", { aiAvailable: false });
+	const onCoverage = vi.fn();
+	const data = await readResumeFile(new File(["%PDF-"], "ar.pdf"), "pdf", { aiAvailable: false, onCoverage });
 	expect(data.metadata.page.locale).toBe("ar-SA");
 	expect(data.sections.experience.items[0]?.dates).toMatchObject({ start: "2020-01", end: "2022-03" });
+	expect(onCoverage).toHaveBeenCalledWith(expect.objectContaining({ pageCount: 1 }));
 });
 
 beforeAll(() => i18n.loadAndActivate({ locale: "en-US", messages: {} }));
@@ -183,5 +185,6 @@ it("reports the page limit even when a PDF cannot enter Import Review", async ()
 	pdf.extract.mockResolvedValue({ ...nativeFixture, pageCount: 31, pages, truncated: true });
 	await expect(readResumeFile(new File(["%PDF-"], "long.pdf"), "pdf", { aiAvailable: false })).rejects.toMatchObject({
 		pageLimitNotice: "Only the first 30 pages were read.",
+		pageCount: 31,
 	});
 });

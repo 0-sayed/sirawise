@@ -32,6 +32,7 @@ export class PdfReadError extends ImportError {
 		readonly quality: PdfImport["quality"],
 		readonly pages: PdfImport["pages"],
 		pageLimit?: number,
+		readonly pageCount?: number,
 	) {
 		super(
 			quality.tier === "warn"
@@ -161,7 +162,9 @@ export async function readResumeFile(
 	options: {
 		aiAvailable: boolean;
 		signal?: AbortSignal;
-		onCoverage?: (value: Pick<PdfImport, "partial" | "pages" | "quality" | "flaggedPages">) => void;
+		onCoverage?: (
+			value: Pick<PdfImport, "partial" | "pages" | "quality" | "flaggedPages"> & { pageCount: number },
+		) => void;
 		onRead?: (note: string) => void;
 		onUncertain?: (issue: ImportReviewIssue) => void;
 	},
@@ -186,11 +189,11 @@ export async function readResumeFile(
 		import("./pdf-text"),
 		import("@reactive-resume/import/pdf-lines"),
 	]);
-	const { data, issues, partial, pages, quality, flaggedPages, pageLimit } = readPdfImport(
-		await extractPdfText(file, options.signal),
-	);
-	if (!data) throw new PdfReadError(quality, pages, pageLimit);
-	options.onCoverage?.({ partial, pages, quality, flaggedPages });
+	const extracted = await extractPdfText(file, options.signal);
+	const { pageCount } = extracted;
+	const { data, issues, partial, pages, quality, flaggedPages, pageLimit } = readPdfImport(extracted);
+	if (!data) throw new PdfReadError(quality, pages, pageLimit, pageCount);
+	options.onCoverage?.({ partial, pages, quality, flaggedPages, pageCount });
 	for (const issue of issues) options.onUncertain?.(issue);
 	options.onRead?.(t`text layer found`);
 	return data;

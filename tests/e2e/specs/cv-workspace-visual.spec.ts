@@ -21,17 +21,22 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			).toBeVisible();
 			await settleScreen(page);
 			await page.screenshot({ path: testInfo.outputPath("start.png") });
-			await page
+			const importDialog = page
 				.getByRole("dialog")
-				.and(page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]'))
-				.locator('input[type="file"]')
-				.setInputFiles("tooling/document-qualification/native/en.pdf");
+				.and(page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]'));
+			await importDialog.locator('input[type="file"]').setInputFiles("tooling/document-qualification/native/en.pdf");
 			await expect(
-				page
-					.getByRole("status")
-					.filter({ hasText: ar ? "تم تحديد لغة السيرة الذاتية تلقائيًا." : "CV language detected." }),
+				importDialog.getByRole("status").filter({
+					hasText: ar
+						? "لغة السيرة الذاتية: الإنجليزية · تم تحديدها تلقائيًا"
+						: "CV language: English · detected automatically",
+				}),
 			).toBeVisible({ timeout: 30000 });
-			await expect(page.getByRole("radio", { name: ar ? "الإنجليزية" : "English", exact: true })).toBeChecked();
+			await expect(importDialog.getByText("en.pdf", { exact: true })).toBeVisible();
+			await expect(
+				importDialog.getByRole("button", { name: ar ? "استبدال الملف" : "Replace file", exact: true }),
+			).toBeInViewport();
+			await expect(importDialog.getByRole("radiogroup")).toHaveCount(0);
 			await page.screenshot({ path: testInfo.outputPath("language-detected.png") });
 			await page.getByRole("button", { name: ar ? "متابعة إلى المراجعة" : "Continue to review", exact: true }).click();
 			await expect(page).toHaveURL(/\/dashboard\/import\//, { timeout: 30000 });

@@ -29,6 +29,7 @@ import { useDialogStore } from "@/dialogs/store";
 import { ApplicationPicker, applicationCompany } from "@/features/applications/components/application-picker";
 import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { usePersonalToolAvailable } from "@/features/personal-tools/availability";
+import { ImportFileRow } from "@/features/resume/import/file-row";
 import { detectImportKind, ImportError, readResumeFile, summarizeImport } from "@/features/resume/import/read-file";
 import { AiProviderLoadState } from "@/features/settings/integrations/ai-provider-load-state";
 import { useHasUsableAiProvider } from "@/features/settings/integrations/hooks/use-has-usable-ai-provider";
@@ -60,9 +61,6 @@ type Step =
 type OpenResumeOptions = { importedFrom?: string };
 
 const ACCEPT = ".pdf,.docx,.json,.zip,application/pdf,application/json,application/zip";
-
-const formatSize = (bytes: number) =>
-	bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 
 function requireImportKind(kind: ImportKind | null): ImportKind {
 	if (!kind) {
@@ -370,18 +368,16 @@ function ImportStep({ step, creating, onCancel, onStartBlank, onChooseFile, onCl
 					)}
 				</DialogTitle>
 			</DialogHeader>
-			<div className="flex items-center gap-3 rounded-lg border border-line p-3">
-				<Icon name={step.file.name.toLowerCase().endsWith(".pdf") ? "file-pdf" : "file-text"} className="text-ink-2" />
-				<span className="grid min-w-0 flex-1">
-					<span className="truncate type-body font-medium">{step.file.name}</span>
-					<span className="type-metadata text-ink-3">{formatSize(step.file.size)}</span>
-				</span>
-				{step.name === "importing" && (
-					<Button variant="ghost" size="sm" onClick={onCancel}>
-						<Trans>Cancel</Trans>
-					</Button>
-				)}
-			</div>
+			<ImportFileRow
+				file={step.file}
+				actions={
+					step.name === "importing" && (
+						<Button variant="ghost" size="sm" onClick={onCancel}>
+							<Trans>Cancel</Trans>
+						</Button>
+					)
+				}
+			/>
 
 			{/* One ImportProgress for importing and imported, so its checks don't replay when the import finishes. */}
 			{step.name !== "failed" && (
