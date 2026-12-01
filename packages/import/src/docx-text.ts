@@ -25,7 +25,7 @@ const incomplete = new Set([
 	"sym",
 	"ruby",
 ]);
-const suppressed = new Set(["del", "moveFrom", "fldSimple", "instrText", "delText"]);
+const suppressed = new Set(["del", "moveFrom", "instrText", "delText"]);
 const relationshipKinds = new Set(["officeDocument", "header", "footer", "styles", "numbering"]);
 const maxText = 128_000;
 
@@ -149,7 +149,8 @@ class WordText {
 	partial = false;
 	images = false;
 	private length = 0;
-	private fields = 0;
+	// One entry per complex field. True means its stored result is visible.
+	private readonly fields: boolean[] = [];
 	private readonly styles = new Map<string, Element>();
 	private readonly numbering = new Set<string>();
 
@@ -165,8 +166,10 @@ class WordText {
 	}
 
 	part(root: Element): Line[] {
-		this.fields = 0;
-		return this.blocks(root);
+		this.fields.length = 0;
+		const lines = this.blocks(root);
+		if (this.fields.length) this.partial = true;
+		return lines;
 	}
 
 	private unsupported(node: Element): boolean {
@@ -188,18 +191,23 @@ class WordText {
 		if (this.unsupported(node) || (word && suppressed.has(node.localName))) return "";
 		if (isWord(node, "fldChar")) {
 			const type = wordAttribute(node, "fldCharType");
-			if (type === "begin") this.fields++;
-			if (type === "end") this.fields = Math.max(0, this.fields - 1);
+			if (type === "begin") this.fields.push(false);
+			if (type === "separate" && this.fields.length) {
+				this.fields[this.fields.length - 1] = this.fields.at(-2) ?? true;
+			}
+			if (type === "end") this.fields.pop();
+			return "";
 		}
-		if (this.fields === 0 && isWord(node, "t") && node.parentElement && isWord(node.parentElement, "r")) {
+		const visible = this.fields.at(-1) ?? true;
+		if (visible && isWord(node, "t") && node.parentElement && isWord(node.parentElement, "r")) {
 			return node.textContent ?? "";
 		}
-		if (this.fields === 0 && word) {
+		if (visible && word) {
 			if (node.localName === "tab" || node.localName === "ptab") return "\t";
 			if (node.localName === "br" || node.localName === "cr") return "\n";
 			if (node.localName === "noBreakHyphen") return "\u2011";
 		}
-		if (!word || ["pPr", "rPr", "fldChar", "t"].includes(node.localName)) return "";
+		if (!word || ["pPr", "rPr", "t"].includes(node.localName)) return "";
 		return Array.from(node.children, (child) => this.inline(child)).join("");
 	}
 

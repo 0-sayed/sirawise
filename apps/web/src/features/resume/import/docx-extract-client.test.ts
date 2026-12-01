@@ -10,8 +10,9 @@ const worker = {
 function wordFile(size: number) {
 	const file = new File([], "fictional.docx");
 	Object.defineProperty(file, "size", { value: size });
-	const read = vi.spyOn(file, "arrayBuffer").mockResolvedValue(new ArrayBuffer(4));
-	return { file, read };
+	const bytes = new ArrayBuffer(4);
+	const read = vi.spyOn(file, "arrayBuffer").mockResolvedValue(bytes);
+	return { file, read, bytes };
 }
 
 beforeEach(() => {
@@ -32,9 +33,14 @@ afterEach(() => {
 
 describe("Word worker", () => {
 	it("reads a file at the 25 MB boundary and closes its worker", async () => {
-		const { file, read } = wordFile(25_000_000);
+		const { file, read, bytes } = wordFile(25_000_000);
 		const result = extractDocxParts(file);
 		await Promise.resolve();
+		expect(worker.postMessage).toHaveBeenCalledOnce();
+		const [message, transfer] = worker.postMessage.mock.calls[0] ?? [];
+		expect(message).toBe(bytes);
+		expect(transfer).toEqual([bytes]);
+		expect(transfer?.[0]).toBe(message);
 		const parts = new Map([["word/document.xml", new Uint8Array([1])]]);
 		worker.onmessage?.({ data: { parts } });
 		await expect(result).resolves.toBe(parts);

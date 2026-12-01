@@ -141,6 +141,11 @@ describe("detectImportKind", () => {
 		expect(await detectImportKind(file(zip, "Basic_LinkedInDataExport.zip"))).toBe("linkedin");
 		expect(await detectImportKind(file(zip, "resume.docx"))).toBe("docx");
 	});
+
+	it("accepts Word ZIP bytes with a .docx extension and a legacy MIME label", async () => {
+		const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04]);
+		await expect(detectImportKind(file(zip, "resume.docx", "application/msword"))).resolves.toBe("docx");
+	});
 });
 
 describe("parseResumeJson (legacy styles)", () => {

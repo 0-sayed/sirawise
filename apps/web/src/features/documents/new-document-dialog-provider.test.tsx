@@ -15,6 +15,7 @@ const api = vi.hoisted(() => ({
 	extractPdfText: vi.fn(),
 	saveDraft: vi.fn(),
 	navigate: vi.fn(),
+	copyForJob: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => api.navigate,
@@ -36,6 +37,7 @@ vi.mock("@/libs/orpc/client", () => ({
 			key: () => ["documents"],
 			counts: { queryKey: () => ["documents", "counts"] },
 			list: { queryOptions: () => ({ queryKey: ["documents", "list"], queryFn: async () => [] }) },
+			copyForJob: { mutationOptions: () => ({ mutationFn: api.copyForJob }) },
 		},
 		applications: {
 			key: () => ["applications"],
@@ -164,6 +166,7 @@ it.each(["preselected", "copy"])("routes a %s Word file through review", async (
 	expect(api.navigate).toHaveBeenCalledWith(expect.objectContaining({ to: "/dashboard/import/$flowId" }));
 	expect(api.providers).not.toHaveBeenCalled();
 	expect(api.parseDocx).not.toHaveBeenCalled();
+	expect(api.copyForJob).not.toHaveBeenCalled();
 	expect(api.extractPdfText).not.toHaveBeenCalled();
 	expect(api.importResume).not.toHaveBeenCalled();
 });

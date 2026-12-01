@@ -138,6 +138,39 @@ describe("Word text", () => {
 		}
 	});
 
+	it("reads stored field results and skips field instructions", () => {
+		const parts = partsWith("word/document.xml", (xml) =>
+			xml.replace(
+				"<w:body>",
+				'<w:body><w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r>' +
+					'<w:r><w:instrText>HYPERLINK "https://portfolio.example.test"</w:instrText></w:r>' +
+					'<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r>' +
+					'<w:r><w:t>Hidden instruction value</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r>' +
+					'<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>Portfolio</w:t></w:r>' +
+					'<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>' +
+					'<w:p><w:fldSimple w:instr="PAGE"><w:r><w:t>Page 1</w:t></w:r></w:fldSimple></w:p>',
+			),
+		);
+		const { sourceText, partial } = extractDocxText(parts);
+		expect(sourceText).toContain("Portfolio\nPage 1");
+		expect(sourceText).not.toContain(".example.test");
+		expect(sourceText).not.toContain("Hidden instruction value");
+		expect(partial).toBe(false);
+	});
+
+	it("marks an unfinished field as partial", () => {
+		const parts = partsWith("word/document.xml", (xml) =>
+			xml.replace(
+				"</w:body>",
+				'<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText>PAGE</w:instrText></w:r></w:p></w:body>',
+			),
+		);
+		expect(extractDocxText(parts)).toMatchObject({
+			sourceText: expect.stringContaining("Nora Example"),
+			partial: true,
+		});
+	});
+
 	it("rejects unsafe, malformed and non-Word packages", () => {
 		const cases = [
 			readDocxZip(zipSync({ "word/document.xml": strToU8("<document/>") })),

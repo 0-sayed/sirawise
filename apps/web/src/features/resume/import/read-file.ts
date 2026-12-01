@@ -112,7 +112,7 @@ export async function detectNativeImportKind(file: File): Promise<"pdf" | "docx"
 	if (name.endsWith(".docm") || mime === "application/vnd.ms-word.document.macroenabled.12") {
 		throw new DocxImportError("active-content");
 	}
-	if (name.endsWith(".doc") || mime === "application/msword") throw wordImportError("legacy");
+	if (name.endsWith(".doc") || (!word && mime === "application/msword")) throw wordImportError("legacy");
 	const header = new Uint8Array(await file.slice(0, 8).arrayBuffer());
 	const compound = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((byte, index) => header[index] === byte);
 	if (compound) {
