@@ -293,7 +293,9 @@ test("career rings and navigation totals fit expanded, collapsed, and mobile lay
 						await page.mouse.move(width / 2, 900);
 						await expect(page.getByRole("tooltip")).not.toBeVisible();
 					}
-					const badges = await aside.locator('[data-slot="sidebar-count-badge"]').evaluateAll((elements) =>
+					const countBadges = aside.locator('[data-slot="sidebar-count-badge"]');
+					await expect(countBadges).toHaveCount(3);
+					const badges = await countBadges.evaluateAll((elements) =>
 						elements.map((badge) => {
 							const b = badge.getBoundingClientRect();
 							const link = badge.closest("a");

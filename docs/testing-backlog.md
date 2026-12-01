@@ -1,5 +1,10 @@
 # Testing backlog
 
+## Career navigation totals retry-only pass
+
+Browser partition 4 reported a retry-only pass for the career navigation layout test. [CI run 46697608255](https://github.com/0-sayed/sirawise/actions/runs/46697608255)
+The test measured the badges before all three totals loaded. It now waits for the totals before it measures the layout.
+
 ## Completed wording review scroll retry-only pass
 
 Browser partition 6 reported a retry-only pass for the Arabic desktop wording review. [CI run 46687404774](https://github.com/0-sayed/sirawise/actions/runs/46687404774)
