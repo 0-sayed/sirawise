@@ -81,6 +81,40 @@ describe("Word text", () => {
 		);
 	});
 
+	it.each([
+		{
+			language: "arabic",
+			locale: "ar-SA",
+			label: "المسمّى الوظيفي",
+			name: "نورة مثال",
+			headline: "مديرة برامج رقمية — PMP®",
+			email: "noura@example.test",
+			phone: "+966 50 000 0000",
+			location: "جدة، المملكة العربية السعودية",
+			url: "https://linkedin.com/in/noura-example",
+		},
+		{
+			language: "english",
+			locale: "en-US",
+			label: "Title",
+			name: "Robin Example, MSc",
+			headline: "Senior Research Scientist & Data Engineering Lead",
+			email: "robin@example.test",
+			phone: "+1 (555) 010-0123",
+			location: "Portland, OR, USA",
+			url: "https://github.com/robin-example",
+		},
+	])("reads labeled contact table cells in $language", ({ language, locale, label, url, ...expected }) => {
+		const { sourceText, parseText } = extract(`contact-table-${language}`);
+		expect(sourceText).toContain(`${label}\t\t${expected.headline}`);
+		const onUncertain = vi.fn();
+		expect(parseResumeText(parseText, { locale, preserveListBlocks: true, onUncertain }).basics).toMatchObject({
+			...expected,
+			website: { url },
+		});
+		expect(onUncertain).not.toHaveBeenCalled();
+	});
+
 	it("distinguishes image-only from readable partial coverage", () => {
 		expect(() => extract("image-only")).toThrow(expect.objectContaining({ code: "image-only" }));
 		expect(extract("text-with-image")).toMatchObject({

@@ -311,6 +311,7 @@ it("clears an uncertainty after the user corrects or confirms the field", async 
 
 it("confirms an uncertain basic field", () => {
 	importedReview(vi.fn(), {
+		initial: parseResumeText("Sara Example\nCairo, Egypt"),
 		issues: () => [{ field: "location", source: "Cairo, Egypt", section: "basics" }],
 	});
 	expect(screen.getByRole("button", { name: "Confirm" })).toBeVisible();
@@ -318,9 +319,23 @@ it("confirms an uncertain basic field", () => {
 	expect(screen.queryByText("Please confirm this information")).not.toBeInTheDocument();
 });
 
+it("offers editing instead of confirmation when an imported basic value is blank", async () => {
+	importedReview(vi.fn(), {
+		docxSourceText: "Sara Example\nProduct Strategy",
+		issues: () => [{ field: "headline", source: "Product Strategy" }],
+	});
+	const headline = screen.getByRole("textbox", { name: "Headline" });
+	expect(headline).toHaveValue("");
+	expect(screen.queryByText("Please confirm this information")).not.toBeInTheDocument();
+	expect(screen.queryByRole("button", { name: /^Confirm$/u })).not.toBeInTheDocument();
+	fireEvent.click(screen.getByRole("button", { name: "Edit field" }));
+	await waitFor(() => expect(headline).toHaveFocus());
+});
+
 it("includes confirmed uncertainty resolutions in its saved review state", async () => {
 	let saved: ReviewState | undefined;
 	importedReview(vi.fn(), {
+		initial: parseResumeText("Sara Example\nCairo, Egypt"),
 		issues: () => [{ field: "location", source: "Cairo, Egypt", section: "basics" }],
 		onCheckpoint: async (state) => {
 			saved = state;
@@ -751,6 +766,10 @@ it.each(["", "Designer"])("shows the second job's position %j and focuses that f
 	const entry = screen.getByRole("article", { name: position || "Other Labs" });
 	const field = within(entry).getByRole("textbox", { name: "Position" });
 	expect(field).toHaveValue(position);
+	if (!position) {
+		expect(within(entry).queryByText("Please confirm this information")).not.toBeInTheDocument();
+		expect(within(entry).queryByRole("button", { name: /^Confirm$/u })).not.toBeInTheDocument();
+	}
 	await waitFor(() => expect(field).toHaveFocus());
 });
 

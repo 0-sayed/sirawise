@@ -49,20 +49,56 @@ const mixed =
 	) +
 	heading("Work Experience") +
 	table(...jobs.map(([employer, title, dates]) => row(paragraph(employer), paragraph(title), paragraph(dates))));
+const contactTable = (name, details, summary) =>
+	paragraph(name) +
+	table(...details.map(([label, value]) => row(paragraph(label), paragraph(value)))) +
+	heading(summary);
 
-for (const [name, body, images] of [
+for (const [name, body, images, omitHeader] of [
 	["english", english, false],
 	["arabic", arabic, false],
 	["mixed-layout", mixed, false],
-	["image-only", image, true],
+	["image-only", image, true, true],
 	["text-with-image", english + image, true],
+	[
+		"contact-table-arabic",
+		contactTable(
+			"نورة مثال",
+			[
+				["المسمّى الوظيفي", "مديرة برامج رقمية — PMP®"],
+				["البريد", "noura@example.test"],
+				["الجوال", "+966 50 000 0000"],
+				["المدينة", "جدة، المملكة العربية السعودية"],
+				["لينكدإن", "linkedin.com/in/noura-example"],
+			],
+			"الملخص",
+		),
+		false,
+		true,
+	],
+	[
+		"contact-table-english",
+		contactTable(
+			"Robin Example, MSc",
+			[
+				["Title", "Senior Research Scientist & Data Engineering Lead"],
+				["Email", "robin@example.test"],
+				["Phone", "+1 (555) 010-0123"],
+				["Location", "Portland, OR, USA (open to relocation to Dubai)"],
+				["GitHub", "github.com/robin-example"],
+			],
+			"Summary",
+		),
+		false,
+		true,
+	],
 ]) {
 	const parts = {
 		"[Content_Types].xml": `<Types xmlns="${types}"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/></Types>`,
 		"_rels/.rels": `<Relationships xmlns="${rels}"><Relationship Id="main" Type="${office}/officeDocument" Target="/word/document.xml"/></Relationships>`,
 		"word/document.xml": tag(
 			"document",
-			`<w:body>${body}<w:sectPr>${name === "image-only" ? "" : '<w:headerReference r:id="header" />'}</w:sectPr></w:body>`,
+			`<w:body>${body}<w:sectPr>${omitHeader ? "" : '<w:headerReference r:id="header" />'}</w:sectPr></w:body>`,
 		),
 		"word/_rels/document.xml.rels": `<Relationships xmlns="${rels}"><Relationship Id="header" Type="${office}/header" Target="header1.xml"/><Relationship Id="list" Type="${office}/numbering" Target="numbering.xml"/><Relationship Id="style" Type="${office}/styles" Target="styles.xml"/><Relationship Id="rIdExternalImage" Type="${office}/image" Target="https://images.example.test/never.png" TargetMode="External"/></Relationships>`,
 		"word/header1.xml": tag(

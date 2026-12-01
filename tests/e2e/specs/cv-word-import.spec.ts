@@ -29,6 +29,90 @@ async function shot(page: Page, name: string) {
 	await page.screenshot({ path: join(evidence, `${name}.png`) });
 }
 
+async function flagContactFields(page: Page) {
+	const flowId = new URL(page.url()).pathname.split("/").at(-1);
+	// Reopen a retained draft with both fields marked uncertain, independently of current parser confidence.
+	await page.evaluate(
+		(id) =>
+			new Promise<void>((resolve, reject) => {
+				const request = indexedDB.open("master-cv-import-review", 1);
+				request.onerror = () => reject(request.error);
+				request.onsuccess = () => {
+					const db = request.result;
+					const transaction = db.transaction("drafts", "readwrite");
+					transaction.oncomplete = () => {
+						db.close();
+						resolve();
+					};
+					transaction.onabort = () => reject(transaction.error);
+					const drafts = transaction.objectStore("drafts").openCursor();
+					drafts.onsuccess = () => {
+						const draft = drafts.result;
+						if (!draft) return reject(new Error("Import draft not found"));
+						if (draft.value.flowId !== id) return draft.continue();
+						const value = draft.value;
+						for (const field of ["headline", "phone"]) {
+							value.issues.push({ field, source: value.initial.basics[field], section: "basics" });
+						}
+						draft.update(value);
+					};
+				};
+			}),
+		flowId,
+	);
+	await page.reload();
+}
+
+async function fieldBounds(field: Locator) {
+	return field.evaluate((container) => {
+		const label = container.querySelector("label")?.getBoundingClientRect();
+		const input = container.querySelector("input")?.getBoundingClientRect();
+		const note = container.querySelector('[data-slot="form-description"]')?.getBoundingClientRect();
+		if (!label || !input) throw new Error("Expected a labeled input");
+		return { labelTop: label.top, inputTop: input.top, inputBottom: input.bottom, noteTop: note?.top };
+	});
+}
+
+for (const locale of ["en-US", "ar-SA"] as const)
+	for (const width of [1440, 390]) {
+		test(`aligns contact fields with confirmation notes in ${locale} at ${width}px`, async ({
+			authPage: page,
+			baseURL,
+		}) => {
+			const ar = locale === "ar-SA";
+			await page.setViewportSize({ width, height: 900 });
+			await page.request.post("/api/auth/update-user", {
+				headers: { origin: baseURL ?? "http://localhost:3030" },
+				data: { uiLocale: locale },
+			});
+			await openPdfReview(page, locale, undefined, docx(`contact-table-${ar ? "arabic" : "english"}`));
+			const field = (name: string) => page.locator(`[data-import-field="${name}"]`);
+			await flagContactFields(page);
+			await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
+			const note = ar ? "يرجى تأكيد هذه المعلومة" : "Please confirm this information";
+			for (const [first, second] of [
+				["name", "headline"],
+				["email", "phone"],
+			] as const) {
+				await expect(field(second).getByText(note)).toBeVisible();
+				const plain = await fieldBounds(field(first));
+				const flagged = await fieldBounds(field(second));
+				expect(flagged.noteTop).toBeGreaterThanOrEqual(flagged.inputBottom);
+				if (width === 1440) {
+					expect(plain.labelTop).toBeCloseTo(flagged.labelTop);
+					expect(plain.inputTop).toBeCloseTo(flagged.inputTop);
+				} else {
+					expect(flagged.labelTop).toBeGreaterThan(plain.inputBottom);
+				}
+			}
+			await expect(field("headline").getByRole("textbox")).toHaveValue(
+				ar ? "مديرة برامج رقمية — PMP®" : "Senior Research Scientist & Data Engineering Lead",
+			);
+			await field("headline").evaluate((element) => element.scrollIntoView({ block: "center" }));
+			await shot(page, `${locale}-${width}-contact-confirmation`);
+		});
+	}
+
 async function expectArabicLegacyFileOrder(message: Locator) {
 	const { dot, letters, first, as, period } = await message.evaluate(async (paragraph) => {
 		await document.fonts.ready;

@@ -292,6 +292,49 @@ function introducesEntry(
 	return false;
 }
 
+type BasicHeaderField = "name" | "headline" | "location";
+type ContactTableField = BasicHeaderField | "email" | "phone" | "website";
+const basicHeaderLabels: Record<string, BasicHeaderField | undefined> = {
+	name: "name",
+	"full name": "name",
+	الاسم: "name",
+	"الاسم الكامل": "name",
+	headline: "headline",
+	title: "headline",
+	"job title": "headline",
+	"المسمى الوظيفي": "headline",
+	location: "location",
+	city: "location",
+	"city and country": "location",
+	"المدينة والدولة": "location",
+	المدينة: "location",
+	الموقع: "location",
+};
+const contactTableLabels: Record<string, ContactTableField | undefined> = {
+	...basicHeaderLabels,
+	email: "email",
+	البريد: "email",
+	"البريد الإلكتروني": "email",
+	phone: "phone",
+	الهاتف: "phone",
+	الجوال: "phone",
+	website: "website",
+	link: "website",
+	linkedin: "website",
+	github: "website",
+	لينكدإن: "website",
+	"الموقع الإلكتروني": "website",
+};
+
+function readContactTableField(text: string) {
+	// The Word reader uses double tabs between cells in rows without a colon after the label.
+	const cells = /^([^\t]+)\t{2,}([^\t]+)$/u.exec(text);
+	if (!cells?.[1] || !cells[2]) return;
+	const key = normalizeHeading(cells[1]);
+	const field = Object.hasOwn(contactTableLabels, key) ? contactTableLabels[key] : undefined;
+	if (field) return { field, value: cells[2].trim() };
+}
+
 function headerBoundary(lines: string[]): number {
 	let boundary = 0;
 
@@ -301,6 +344,7 @@ function headerBoundary(lines: string[]): number {
 			EMAIL_PATTERN.test(line) ||
 			URL_TEST.test(line) ||
 			extractPhone(line) ||
+			readContactTableField(line) ||
 			(/[ \t]{2,}/u.test(line) &&
 				splitHeaderParts(line).length > 1 &&
 				splitHeaderParts(line).some((part) => looksLikeLocation(part) && credibleLocation(part)))
@@ -1244,44 +1288,42 @@ function pdfHeaderName(units: readonly PdfParagraph[], firstPageHeight = Infinit
 function parseHeader(lines: HeaderLine[], options: PdfImportOptions, pdfUnits?: readonly PdfParagraph[]) {
 	// Split geometry-delimited fields BEFORE normalizing spaces; never scan across a line/column.
 	const fields = lines
-		.flatMap(({ text, unit }) => text.split(/\s*[|•]\s*/).map((field) => ({ field, unit })))
-		.flatMap(({ field, unit }) => {
-			const value = normalizeImportedText(field)
-				.replace(/^(?:phone|tel|الهاتف)\s*[:：]\s*/iu, "")
-				.trim();
-			// A standalone phone may deliberately use wide digit grouping. Keep its exact spacing.
-			const parts = value && extractPhone(value) === value ? [field] : field.split(/[ \t]{2,}/);
-			return parts.map((part) => ({ raw: normalizeArabicPresentationForms(part.trim()), unit }));
+		.flatMap<{ raw: string; unit: HeaderLine["unit"]; tableField?: ContactTableField }>(({ text, unit }) => {
+			const tableField = readContactTableField(text);
+			if (tableField)
+				return [{ raw: normalizeArabicPresentationForms(tableField.value), unit, tableField: tableField.field }];
+			return text.split(/\s*[|•]\s*/).flatMap((field) => {
+				const value = normalizeImportedText(field)
+					.replace(/^(?:phone|tel|الهاتف)\s*[:：]\s*/iu, "")
+					.trim();
+				// A standalone phone may deliberately use wide digit grouping. Keep its exact spacing.
+				const parts = value && extractPhone(value) === value ? [field] : field.split(/[ \t]{2,}/);
+				return parts.map((part) => ({ raw: normalizeArabicPresentationForms(part.trim()), unit }));
+			});
 		})
 		.filter(({ raw }) => raw && !/^(?:Saudi|visa sponsorship not required)$/iu.test(raw))
-		.map(({ raw, unit }) => ({ raw, unit, field: normalizeImportedText(raw) }));
+		.map(({ raw, unit, tableField }) => ({ raw, unit, tableField, field: normalizeImportedText(raw) }));
 	const email = fields.map(({ field }) => field.match(EMAIL_PATTERN)?.[0]).find(Boolean) ?? "";
 	const phone = fields.map(({ field }) => extractPhone(field)).find(Boolean) ?? "";
-	const urls = fields.flatMap(({ field }) => field.match(URL_PATTERN) ?? []);
+	const urls = fields.flatMap(({ field, tableField }) => {
+		if (tableField === "website" && /^(?:[a-z\d-]+\.)+[a-z]{2,}(?:[/?#][^\s]*)?$/iu.test(field)) {
+			return [`https://${field}`];
+		}
+		return field.match(URL_PATTERN) ?? [];
+	});
 	const remaining: string[] = [];
 	const nameValues = new Map<string, HeaderLine>();
-	const labelled: Partial<Record<"name" | "headline" | "location", string>> = {};
-	const labels: Record<string, "name" | "headline" | "location"> = {
-		name: "name",
-		"full name": "name",
-		الاسم: "name",
-		"الاسم الكامل": "name",
-		headline: "headline",
-		title: "headline",
-		"job title": "headline",
-		"المسمى الوظيفي": "headline",
-		location: "location",
-		"city and country": "location",
-		"المدينة والدولة": "location",
-		الموقع: "location",
-	};
-	for (const { raw, field, unit } of fields) {
-		const label = /^([^:：]+)[:：]\s*(.*)$/u.exec(field);
-		const key = label?.[1] ? labels[normalizeHeading(label[1])] : undefined;
+	const labelled: Partial<Record<BasicHeaderField, string>> = {};
+	for (const { raw, field, unit, tableField } of fields) {
+		if (tableField === "email" || tableField === "phone" || tableField === "website") continue;
+		const label = tableField ? null : /^([^:：]+)[:：]\s*(.*)$/u.exec(field);
+		const labelKey = label?.[1] ? normalizeHeading(label[1]) : "";
+		const key = tableField ?? (Object.hasOwn(basicHeaderLabels, labelKey) ? basicHeaderLabels[labelKey] : undefined);
 		if (key) {
-			const value = label?.[2] ?? "";
+			const value = tableField ? field : (label?.[2] ?? "");
 			labelled[key] = value;
-			if (key === "name") nameValues.set(value, { text: raw.replace(/^[^:：]+[:：]\s*/u, ""), unit });
+			if (key === "name")
+				nameValues.set(value, { text: tableField ? raw : raw.replace(/^[^:：]+[:：]\s*/u, ""), unit });
 			continue;
 		}
 		let value = field;
@@ -1306,7 +1348,9 @@ function parseHeader(lines: HeaderLine[], options: PdfImportOptions, pdfUnits?: 
 	const commaName = remaining[0]?.match(/^([\p{L}'’-]+),\s*([\p{L}'’-]+)$/u);
 	const nameCandidate = !labelled.name && commaName ? remaining.shift() : undefined;
 	const locationIndex = remaining.findIndex(looksLikeLocation);
-	const locationSource = labelled.location ?? (locationIndex >= 0 ? (remaining.splice(locationIndex, 1)[0] ?? "") : "");
+	const locationSource =
+		labelled.location?.replace(/\s+\((?:open to relocation|willing to relocate)\b[^()]*\)$/iu, "") ??
+		(locationIndex >= 0 ? (remaining.splice(locationIndex, 1)[0] ?? "") : "");
 	let name = labelled.name ?? nameCandidate ?? "";
 	if (pdfUnits) {
 		const { prominent, eligible } = pdfHeaderName(pdfUnits, options.firstPageHeight);
@@ -1339,9 +1383,10 @@ function parseHeader(lines: HeaderLine[], options: PdfImportOptions, pdfUnits?: 
 		options.onUncertain?.({ field: "location", source: location });
 		location = "";
 	}
-	const headlineSource = labelled.headline ?? remaining[0] ?? "";
-	const headline = looksLikeRole(headlineSource) ? headlineSource : "";
-	if (headlineSource && !headline) options.onUncertain?.({ field: "headline", source: headlineSource });
+	const headlineSource = remaining[0] ?? "";
+	const headline = labelled.headline ?? (looksLikeRole(headlineSource) ? headlineSource : "");
+	if (labelled.headline === undefined && headlineSource && !headline)
+		options.onUncertain?.({ field: "headline", source: headlineSource });
 	return { name, headline, location, email, phone, website: urls[0] ?? "" };
 }
 

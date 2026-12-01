@@ -853,7 +853,7 @@ export function ImportReview({
 								</Button>
 							</SectionCardHeader>
 							{selected === "basics" ? (
-								<div className="grid gap-3 sm:grid-cols-2">
+								<div className="grid items-start gap-3 sm:grid-cols-2">
 									{(
 										[
 											["name", t`Full name`],
@@ -879,7 +879,7 @@ export function ImportReview({
 													type={field === "phone" ? "tel" : field === "email" ? "email" : "text"}
 													value={data.basics[field]}
 													hint={
-														flagged ? (
+														flagged && !missing(data.basics[field]) ? (
 															<span className="flex items-center gap-2 text-warn-text">
 																<Trans>Please confirm this information</Trans>
 																<Button variant="link" onClick={() => confirmField("basics", "", field)}>
@@ -999,7 +999,11 @@ export function ImportReview({
 																			!resolvedIssues[index] &&
 																			issueSection(issue) === section.id &&
 																			issueEntryIndex(issue) ===
-																				initial.sections.experience.items.findIndex((item) => item.id === entry.id),
+																				initial.sections.experience.items.findIndex((item) => item.id === entry.id) &&
+																			values.some(
+																				([field, value]) =>
+																					field === issue.field && displayValue(field, value, data).trim(),
+																			),
 																	)
 																	.map(({ issue, index }) => (
 																		<div
@@ -1079,6 +1083,7 @@ export function ImportReview({
 															<dl className="grid gap-3">
 																{values.map(([field, value]) => {
 																	const display = displayValue(field, value, data);
+																	const hasValue = Boolean(display.trim());
 																	const suggested = aiUncertain(section.id, entry, field);
 																	const parserFlagged =
 																		uncertain(field, value, section.id, entry.id) ||
@@ -1112,9 +1117,9 @@ export function ImportReview({
 																				)}
 																			</dd>
 																			{suggested && <p className="type-meta">{copy("review.import.aiUncertain")}</p>}
-																			{parserFlagged && (
+																			{parserFlagged && (hasValue || documentReview) && (
 																				<div className="type-meta flex flex-wrap items-center gap-2">
-																					<Trans>Please confirm this information</Trans>
+																					{hasValue && <Trans>Please confirm this information</Trans>}
 																					{documentReview && (
 																						<Button
 																							variant="secondary"
@@ -1143,12 +1148,14 @@ export function ImportReview({
 																							<Trans context="review.import.editField">Edit field</Trans>
 																						</Button>
 																					)}
-																					<Button
-																						variant="link"
-																						onClick={() => confirmField(section.id, entry.id, field)}
-																					>
-																						<Trans>Confirm</Trans>
-																					</Button>
+																					{hasValue && (
+																						<Button
+																							variant="link"
+																							onClick={() => confirmField(section.id, entry.id, field)}
+																						>
+																							<Trans>Confirm</Trans>
+																						</Button>
+																					)}
 																				</div>
 																			)}
 																			{sourceTag(sourceFor(section.id, entry.id, field))}
