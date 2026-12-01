@@ -44,7 +44,12 @@ for (const [intent, title] of [
 		await expect(dialog).toBeVisible();
 		await expect(page).toHaveURL(/\/dashboard\?locale=en-US$/);
 		await expect.poll(() => welcomeAttempts).toBe(1);
-		await expect(dialog.getByRole("radio", { name: "English" })).toBeChecked();
+		if (intent === "improve") {
+			await expect(dialog.getByRole("button", { name: "Upload an existing CV" })).toBeVisible();
+			await expect(dialog.getByRole("radiogroup")).toHaveCount(0);
+		} else {
+			await expect(dialog.getByRole("radio", { name: "English" })).toBeChecked();
+		}
 		await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
 		await page.reload();
 		await expect(page.getByRole("heading", { name: "My documents", level: 1 })).toBeVisible();
