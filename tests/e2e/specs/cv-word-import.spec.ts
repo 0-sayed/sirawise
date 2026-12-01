@@ -350,8 +350,19 @@ test("keeps partial Word text reviewable and does not load an external relations
 	expect(outside).toEqual([]);
 });
 
+test("reveals the flagged Word job when the headline and another job share its title", async ({ authPage: page }) => {
+	await openPdfReview(page, "en-US", undefined, docx("repeated-job-title"));
+	const issue = page.getByRole("listitem").filter({ hasText: "Position: Senior Data Scientist" }).last();
+	await issue.getByRole("button", { name: "View original Word document" }).press("Enter");
+	const source = page.getByRole("region", { name: "Extracted text", exact: true });
+	const highlighted = source.locator("mark");
+	await expect(highlighted).toHaveText("Example Labs | Senior Data Scientist");
+	await expect(highlighted.locator("..")).toBeFocused();
+	await shot(page, "repeated-job-title-source");
+});
+
 function wordFacts(data: ResumeData) {
-	const { education, experience, skills, certifications, publications } = data.sections;
+	const { awards, education, experience, languages, skills, certifications, publications, volunteer } = data.sections;
 	return {
 		basics: data.basics,
 		jobs: experience.items.map(({ company, position, location, period, description }) => ({
@@ -365,6 +376,13 @@ function wordFacts(data: ResumeData) {
 		skills: skills.items.map(({ name, keywords }) => ({ name, keywords })),
 		certificates: certifications.items.map(({ title, issuer, date }) => ({ title, issuer, date })),
 		publications: publications.items.map(({ title, publisher, date }) => ({ title, publisher, date })),
+		languages: languages.items.map(({ language, fluency }) => ({ language, fluency })),
+		awards: awards.items.map(({ title }) => title),
+		volunteer: volunteer.items.map(({ organization }) => organization),
+		custom: data.customSections.map(({ title, items }) => ({
+			title,
+			items: items.map((item) => ("content" in item ? item.content : "")),
+		})),
 	};
 }
 
@@ -416,6 +434,27 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 		await shot(page, `${language}-structured-review-mobile`);
 		await page.setViewportSize({ width: 1440, height: 900 });
 		const original = await save();
+		expect(original.facts.languages).toEqual(
+			ar
+				? [
+						{ language: "العربية", fluency: "اللغة الأم" },
+						{ language: "الإنجليزية", fluency: "متقدم (IELTS 7.5)" },
+					]
+				: [
+						{ language: "English", fluency: "native" },
+						{ language: "French", fluency: "advanced (DELF B2)" },
+					],
+		);
+		if (ar) {
+			expect(original.facts.awards).toEqual(["جائزة البحث", "جائزة الإرشاد"]);
+			expect(original.facts.volunteer).toEqual(["نادي المثال", "منتدى المثال"]);
+			expect(original.facts.custom).toEqual([
+				{
+					title: "العمل التطوعي والجوائز",
+					items: ["<p>نشاط مشترك</p>", "<p>مساهمة أخرى</p>"],
+				},
+			]);
+		}
 		await page.route("**/api/rpc/flags/get", async (route) => {
 			const response = await route.fetch();
 			const body = await response.json();

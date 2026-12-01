@@ -52,6 +52,20 @@ describe("Word text", () => {
 
 	afterEach(() => vi.restoreAllMocks());
 
+	it.each([
+		["en-US", "Languages", "English: native", "English", "native"],
+		["en-US", "Languages", "French: advanced (DELF B2)", "French", "advanced (DELF B2)"],
+		["en-US", "Languages", "French — advanced (DELF B2)", "French", "advanced (DELF B2)"],
+		["en-US", "Languages", "French (score: DELF B2)", "French", "score: DELF B2"],
+		["ar-SA", "اللغات", "الإنجليزية: متقدّم (IELTS 7.5)", "الإنجليزية", "متقدم (IELTS 7.5)"],
+	] as const)("reads %s Word language line %s / %s", (locale, section, text, language, fluency) => {
+		const data = parseDocxResume(
+			{ lines: [{ text: "Nora Example" }, { text: section, headingLevel: 2 }, { text, listLevel: 0 }] },
+			{ locale },
+		);
+		expect(data.sections.languages.items).toMatchObject([{ language, fluency }]);
+	});
+
 	it("keeps Word heading levels, table columns and nested list levels", () => {
 		const source = extract("structured-sections-english");
 		expect(source.sourceText).toContain("Degree\t\tInstitution\t\tYear");
@@ -108,10 +122,16 @@ describe("Word text", () => {
 			{ degree: "ماجستير إدارة الأعمال (MBA)", school: "جامعة المثال", period: "2019" },
 		]);
 		expect(data.sections.skills.items).toMatchObject([{ name: "الإدارة", keywords: ["Scrum", "Azure", "SQL"] }]);
-		expect(data.sections.languages.items).toMatchObject([{ language: "العربية" }]);
+		expect(data.sections.languages.items).toMatchObject([
+			{ language: "العربية", fluency: "اللغة الأم" },
+			{ language: "الإنجليزية", fluency: "متقدم (IELTS 7.5)" },
+		]);
 		expect(data.sections.projects.items).toMatchObject([{ name: "دليل البيانات" }, { name: "أرشيف رقمي" }]);
-		expect(data.sections.volunteer.items).toMatchObject([{ organization: "نادي المثال" }]);
-		expect(data.sections.awards.items).toMatchObject([{ title: "جائزة البحث" }]);
+		expect(data.sections.volunteer.items).toMatchObject([
+			{ organization: "نادي المثال" },
+			{ organization: "منتدى المثال" },
+		]);
+		expect(data.sections.awards.items).toMatchObject([{ title: "جائزة البحث" }, { title: "جائزة الإرشاد" }]);
 		expect(data.sections.certifications.items.map((item) => item.title)).toEqual(["Scrum", "Azure", "SQL", "ITIL"]);
 		expect(data.customSections).toMatchObject([
 			{ title: "العمل التطوعي والجوائز", items: [{ content: "<p>نشاط مشترك</p>" }, { content: "<p>مساهمة أخرى</p>" }] },

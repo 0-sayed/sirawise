@@ -1,4 +1,5 @@
 import type { PreviewPageSize } from "../preview/preview.shared.utils";
+import type { ImportReviewIssue } from "@reactive-resume/import/plain-text";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
@@ -10,25 +11,27 @@ import { PdfCanvasDocument, PdfCanvasPage } from "../preview/pdf-canvas";
 import { DEFAULT_PDF_PAGE_SIZE } from "../preview/preview.shared.utils";
 
 type PdfSource = { kind: "pdf"; file: File; page: number; onPage: (page: number) => void; highlighted: boolean };
-type WordSource = { kind: "docx"; fileName: string; text: string; quote?: string | undefined };
+type WordSource = { kind: "docx"; fileName: string; text: string; issue?: ImportReviewIssue | undefined };
 
 const normalizeQuote = (text: string) => normalizeImportedText(text).replace(/\s+/gu, " ").trim();
 
 export function SourcePreview(props: PdfSource | WordSource) {
 	if (props.kind === "pdf") return <PdfSourcePreview {...props} />;
 	const lines = props.text.split("\n");
-	const quote = normalizeQuote(props.quote ?? "");
-	const normalizedLines = quote ? lines.map(normalizeQuote) : [];
+	const quote = normalizeQuote(props.issue?.source ?? "");
+	const range = props.issue?.sourceLines;
+	const start = range?.start ?? 0;
+	const normalizedLines = quote ? lines.slice(start, range?.end).map(normalizeQuote) : [];
 	const exact = normalizedLines.findIndex((line) => line.includes(quote));
 	// The parser can combine separate original lines into one issue quote.
 	const fragments = quote.split(" | ").filter(Boolean);
 	const matches =
 		exact >= 0
-			? [exact]
+			? [start + exact]
 			: normalizedLines.flatMap((line, index) =>
-					fragments.some((fragment) => line.includes(fragment)) ? [index] : [],
+					fragments.some((fragment) => line.includes(fragment)) ? [start + index] : [],
 				);
-	const firstMatch = matches[0];
+	const firstMatch = matches[0] ?? range?.start;
 	return (
 		<SectionCard aria-label={t`Original Word document`}>
 			<SectionCardHeader>

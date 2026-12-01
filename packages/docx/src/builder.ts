@@ -20,7 +20,14 @@ import { parseColorString } from "@reactive-resume/utils/color";
 import { toSafeLink } from "@reactive-resume/utils/link";
 import { isRTL } from "@reactive-resume/utils/locale";
 import { createWordProfile, renderParagraph, wordFont } from "./direction";
-import { renderBuiltInSection, renderCustomSection, renderSummary, setRenderConfig } from "./section-renderers";
+import {
+	customEntryStyle,
+	entryStartStyle,
+	renderBuiltInSection,
+	renderCustomSection,
+	renderSummary,
+	setRenderConfig,
+} from "./section-renderers";
 
 // --- Color helpers ---
 
@@ -447,7 +454,15 @@ export function buildDocument(data: ResumeData, resolveTitle?: SectionTitleResol
 	return new Document({
 		...(profile ? { numbering: profile.numbering } : {}),
 		styles: {
-			...(profile ? { paragraphStyles: [{ id: "Subtitle", name: "Subtitle", basedOn: "Normal" }] } : {}),
+			...(profile
+				? {
+						paragraphStyles: [
+							{ id: "Subtitle", name: "Subtitle", basedOn: "Normal" },
+							{ id: entryStartStyle, name: "Resume Entry", basedOn: "Normal" },
+							{ id: customEntryStyle, name: "Resume Custom Entry", basedOn: "Normal" },
+						],
+					}
+				: {}),
 			default: {
 				document: {
 					run: {

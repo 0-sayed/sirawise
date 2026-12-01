@@ -7,7 +7,7 @@ import { I18nProvider } from "@lingui/react";
 import { ORPCError } from "@orpc/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { buildCareerFactCandidates } from "@reactive-resume/import/career-facts";
-import { parseResumeText, type ImportReviewIssue } from "@reactive-resume/import/plain-text";
+import { parseDocxResume, parseResumeText, type ImportReviewIssue } from "@reactive-resume/import/plain-text";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { Dialog, DialogContent } from "@reactive-resume/ui/components/dialog";
 import { ImportReview } from "./review";
@@ -181,6 +181,33 @@ it("brings the matching original Word line into focus on every activation", () =
 		expect(line).toHaveFocus();
 		expect(scroll).toHaveBeenCalledTimes(click);
 	}
+});
+
+it("reveals the flagged Word job rather than another occurrence of its title", () => {
+	const text = [
+		"Sara Example",
+		"Senior Data Scientist",
+		"Experience",
+		"Other Labs | Senior Data Scientist",
+		"2018 – 2020",
+		"Example Labs | Senior Data Scientist",
+		"2021 – 2024",
+	];
+	const issues: ImportReviewIssue[] = [];
+	const initial = parseDocxResume(
+		{ lines: text.map((line, index) => (index === 2 ? { text: line, headingLevel: 2 } : { text: line })) },
+		{ onUncertain: (issue) => issues.push(issue) },
+	);
+	const flagged = issues.find((issue) => issue.field === "position" && issue.entryIndex === 1);
+	expect(flagged?.source).toBe("Senior Data Scientist");
+	importedReview(vi.fn(), {
+		initial,
+		docxSourceText: text.join("\n"),
+		issues: () => issues.filter((issue) => issue === flagged),
+	});
+	fireEvent.click(screen.getByRole("button", { name: "View original Word document" }));
+	const line = screen.getByText("Example Labs | Senior Data Scientist", { selector: "mark" });
+	expect(line.parentElement).toHaveFocus();
 });
 
 it("confirms uncertain fields directly and keeps section review available", () => {

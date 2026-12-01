@@ -67,6 +67,9 @@ function getBaseRun() {
  * Creates a section heading paragraph with primary color and bottom border.
  * Uses the heading typography set via `setRenderConfig`.
  */
+export const entryStartStyle = "ResumeEntry";
+export const customEntryStyle = "ResumeCustomEntry";
+
 function sectionHeading(title: string, colorHex: string): Paragraph {
 	// Section headings use <h6> in templates: calc(var(--page-heading-font-size) * 0.75pt)
 	const h6Size = headingSize ? Math.round(headingSize * 0.75) : 16;
@@ -342,7 +345,13 @@ function renderLanguages(section: Sections["languages"], colorHex: string): Para
 			children.push(run({ text: ` — ${item.fluency}`, ...baseRun }));
 		}
 
-		paragraphs.push(paragraph({ spacing: { before: 60 }, children }));
+		paragraphs.push(
+			paragraph({
+				...(wordProfile ? { style: entryStartStyle } : {}),
+				spacing: { before: 60 },
+				children,
+			}),
+		);
 	}
 
 	return paragraphs;
@@ -362,7 +371,13 @@ function renderInterests(section: Sections["interests"], colorHex: string): Para
 			children.push(run({ text: `: ${item.keywords.join(", ")}`, ...baseRun }));
 		}
 
-		paragraphs.push(paragraph({ spacing: { before: 60 }, children }));
+		paragraphs.push(
+			paragraph({
+				...(wordProfile ? { style: entryStartStyle } : {}),
+				spacing: { before: 60 },
+				children,
+			}),
+		);
 	}
 
 	return paragraphs;
@@ -465,7 +480,13 @@ function renderReferences(section: Sections["references"], colorHex: string): Pa
 			children.push(run({ text: ` — ${item.position}`, ...baseRun }));
 		}
 
-		paragraphs.push(paragraph({ spacing: { before: 120 }, children }));
+		paragraphs.push(
+			paragraph({
+				...(wordProfile ? { style: entryStartStyle } : {}),
+				spacing: { before: 120 },
+				children,
+			}),
+		);
 
 		if (item.phone) {
 			paragraphs.push(
@@ -500,7 +521,13 @@ function renderProfiles(section: Sections["profiles"], colorHex: string): Paragr
 			children.push(run({ text: ` — ${item.username}`, ...baseRun }));
 		}
 
-		paragraphs.push(paragraph({ spacing: { before: 60 }, children }));
+		paragraphs.push(
+			paragraph({
+				...(wordProfile ? { style: entryStartStyle } : {}),
+				spacing: { before: 60 },
+				children,
+			}),
+		);
 
 		const ws = websiteParagraph(item.website.url, item.website.label);
 		if (ws) paragraphs.push(ws);
@@ -549,10 +576,11 @@ export function renderCustomSection(section: CustomSection, colorHex: string): P
 
 	// Summary-type custom sections render HTML content
 	if (sectionType === "summary") {
-		const paragraphs: Paragraph[] = sectionHeadingParagraph(section, section.title, colorHex);
+		const paragraphs = sectionHeadingParagraph(section, section.title, colorHex);
+		const style = { ...getHtmlStyle(), ...(paragraphs.length ? { firstParagraphStyle: customEntryStyle } : {}) };
 		for (const item of visibleItems) {
 			if ("content" in item && item.content) {
-				paragraphs.push(...htmlToParagraphs(item.content, getHtmlStyle()));
+				paragraphs.push(...htmlToParagraphs(item.content, style));
 			}
 		}
 		return paragraphs;

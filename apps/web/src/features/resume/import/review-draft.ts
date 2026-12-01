@@ -13,6 +13,10 @@ const issueSchema = z
 		sourcePage: z.number().int().positive().optional(),
 		section: z.enum(["basics", "experience"]).optional(),
 		entryIndex: z.number().int().nonnegative().optional(),
+		sourceLines: z
+			.object({ start: z.number().int().nonnegative(), end: z.number().int().positive() })
+			.refine(({ start, end }) => start < end)
+			.optional(),
 	})
 	.transform((issue): ImportReviewIssue => ({
 		field: issue.field,
@@ -20,6 +24,7 @@ const issueSchema = z
 		...(issue.sourcePage !== undefined ? { sourcePage: issue.sourcePage } : {}),
 		...(issue.section !== undefined ? { section: issue.section } : {}),
 		...(issue.entryIndex !== undefined ? { entryIndex: issue.entryIndex } : {}),
+		...(issue.sourceLines !== undefined ? { sourceLines: issue.sourceLines } : {}),
 	}));
 
 const stateSchema = z.object({

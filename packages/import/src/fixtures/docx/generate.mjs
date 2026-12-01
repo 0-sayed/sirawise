@@ -78,7 +78,8 @@ const structuredEnglish =
 	) +
 	section("Skills", grid(["Area", "Skills"], ["Analysis", "SQL, R، Python"])) +
 	section("Certificates", numbered("Data Methods (2021)", "Survey Design (2023)")) +
-	section("Publications", numbered("Guide to public data — Example Press, 2024", "Field Notes, 2020."));
+	section("Publications", numbered("Guide to public data — Example Press, 2024", "Field Notes, 2020.")) +
+	section("Languages", bullet("English: native") + bullet("French — advanced (DELF B2)"));
 const structuredArabic =
 	heading("نُورَة مِثال") +
 	grid(["المسمّى الوظيفي", "مديرة البرامج الرقمية — PMP®"]) +
@@ -88,12 +89,22 @@ const structuredArabic =
 	) +
 	section("التعليم", grid(["السنة", "الدرجة", "الجهة"], ["2019", "ماجستير إدارة الأعمال (MBA)", "جامعة المثال"])) +
 	section("المهارات", grid(["المجال", "المهارات"], ["الإدارة", "Scrum، Azure, SQL"])) +
-	section("اللغات", bullet("العربية: اللغة الأم")) +
+	section("اللغات", bullet("العربية: اللغة الأم") + bullet("الإنجليزية: متقدّم (IELTS 7.5)")) +
 	section("المشاريع البارزة", bullet("دليل البيانات") + bullet("أرشيف رقمي")) +
-	section("العمل التطوعي", bullet("نادي المثال")) +
-	section("الجوائز", bullet("جائزة البحث")) +
+	section("العمل التطوعي", bullet("نادي المثال") + bullet("منتدى المثال")) +
+	section("الجوائز", bullet("جائزة البحث") + bullet("جائزة الإرشاد")) +
 	section("العمل التطوعي والجوائز", bullet("نشاط مشترك") + bullet("مساهمة أخرى")) +
 	section("الشهادات", numbered("Scrum (2019)", "Azure (2020)", "SQL (2021)", "ITIL (2022)"));
+const repeatedWordTitle =
+	heading("Rowan Example") +
+	grid(["Title", "Senior Data Scientist"]) +
+	section(
+		"Experience",
+		paragraph("Other Labs | Senior Data Scientist") +
+			paragraph("2018 – 2020") +
+			paragraph("Example Labs | Senior Data Scientist") +
+			paragraph("2021 – 2024"),
+	);
 
 for (const [name, body, images, omitHeader] of [
 	["english", english, false],
@@ -101,6 +112,7 @@ for (const [name, body, images, omitHeader] of [
 	["mixed-layout", mixed, false],
 	["structured-sections-english", structuredEnglish, false, true],
 	["structured-sections-arabic", structuredArabic, false, true],
+	["repeated-job-title", repeatedWordTitle, false, true],
 	["image-only", image, true, true],
 	["text-with-image", english + image, true],
 	[

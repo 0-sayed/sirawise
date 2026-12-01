@@ -33,6 +33,7 @@ export type DocxLine = {
 	text: string;
 	headingLevel?: number;
 	headerField?: "name" | "headline";
+	entryStart?: "standard" | "custom";
 	listLevel?: number;
 	cells?: string[];
 	tableHeader?: boolean;
@@ -244,6 +245,9 @@ class WordText {
 		if (level >= 1 && level <= 9) result.headingLevel = level;
 		if (styleId === "Title") result.headerField = "name";
 		if (styleId === "Subtitle") result.headerField = "headline";
+		// The CV's Word export uses these styles to mark boundaries without changing body formatting.
+		if (styleId === "ResumeEntry") result.entryStart = "standard";
+		if (styleId === "ResumeCustomEntry") result.entryStart = "custom";
 		const numbering = (name: string) =>
 			styles
 				.map((entry) => wordAttribute(wordChild(wordChild(entry, "numPr"), name)))

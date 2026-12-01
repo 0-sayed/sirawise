@@ -94,7 +94,7 @@ export function ImportReview({
 	const [active, setActive] = useState(state?.active ?? "basics");
 	const [view, setView] = useState("information");
 	const [sourcePage, setSourcePage] = useState(1);
-	const [sourceJump, setSourceJump] = useState<{ page?: number | undefined; quote?: string | undefined }>();
+	const [sourceJump, setSourceJump] = useState<{ page: number | undefined; issue: ImportReviewIssue | undefined }>();
 	const sourcePanel = useRef<HTMLDivElement>(null);
 	useEffect(() => {
 		if (!sourceJump) return;
@@ -565,10 +565,10 @@ export function ImportReview({
 		});
 	};
 	const reviewFirstIssue = () => editField(openIssues[0]?.issue, documentReview);
-	const showSource = (page?: number, quote?: string) => {
+	const showSource = (page: number | undefined, issue?: ImportReviewIssue) => {
 		if (page !== undefined) setSourcePage(page);
 		setView("source");
-		setSourceJump({ page, quote });
+		setSourceJump({ page, issue });
 	};
 	const sectionTitle = (id: string) =>
 		id === "basics"
@@ -741,7 +741,7 @@ export function ImportReview({
 												<Trans context="review.import.editField">Edit field</Trans>
 											</Button>
 											{(wordSource || (file && page)) && (
-												<Button variant="secondary" onClick={() => showSource(page, issue.source)}>
+												<Button variant="secondary" onClick={() => showSource(page, issue)}>
 													{wordSource ? (
 														<Trans>View original Word document</Trans>
 													) : (
@@ -1232,7 +1232,7 @@ export function ImportReview({
 									kind="docx"
 									fileName={sourceName ?? file?.name ?? ""}
 									text={docxSourceText}
-									quote={sourceJump?.quote}
+									issue={sourceJump?.issue}
 								/>
 							) : (
 								file && (

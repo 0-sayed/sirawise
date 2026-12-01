@@ -13,6 +13,7 @@ export interface HtmlStyleConfig {
 	color?: string;
 	linkColor?: string;
 	wordProfile?: WordProfile;
+	firstParagraphStyle?: string;
 }
 
 interface InlineStyle {
@@ -28,6 +29,20 @@ interface InlineStyle {
 
 type InlineChild = Inline;
 type ListNumbering = ReturnType<WordProfile["addList"]>;
+type WordHtml = { profile: WordProfile; firstParagraphStyle: string | undefined };
+
+function htmlParagraph(options: Parameters<typeof renderParagraph>[0], word?: WordHtml, direction?: Direction) {
+	const style = word?.firstParagraphStyle;
+	if (
+		word &&
+		style &&
+		options.children.some((child) => ("link" in child ? child.children : [child]).some((run) => run.text?.trim()))
+	) {
+		word.firstParagraphStyle = undefined;
+		return renderParagraph({ ...options, style }, word.profile, direction);
+	}
+	return renderParagraph(options, word?.profile, direction);
+}
 
 function authoredDirection(element: HTMLElement): Direction | undefined {
 	for (let node: HTMLElement | null = element; node; node = node.parentNode) {
@@ -167,13 +182,14 @@ function processBlockElement(
 	paragraphs: Paragraph[],
 	listLevel?: number,
 	quoteIndent = 0,
-	profile?: WordProfile,
+	word?: WordHtml,
 	numbering?: ListNumbering,
 	inheritedDirection?: Direction,
 ): void {
+	const profile = word?.profile;
 	const direction = profile ? (authoredDirection(el) ?? inheritedDirection) : undefined;
 	const paragraph = (options: Parameters<typeof renderParagraph>[0]) =>
-		renderParagraph({ ...options, ...(numbering ? { numbering } : {}) }, profile, direction);
+		htmlParagraph({ ...options, ...(numbering ? { numbering } : {}) }, word, direction);
 	const tag = el.tagName;
 	const mergedStyle = mergeStyle(style, tag, el);
 	const level = Number(el.getAttribute("data-indent"));
@@ -210,8 +226,8 @@ function processBlockElement(
 	}
 
 	if (tag === "UL" || tag === "OL") {
-		if (profile) {
-			renderWordList(el, mergedStyle, paragraphs, (listLevel ?? -1) + 1, quoteIndent, profile, direction);
+		if (word) {
+			renderWordList(el, mergedStyle, paragraphs, (listLevel ?? -1) + 1, quoteIndent, word, direction);
 			return;
 		}
 		// ponytail: ordered-list numbering (numberingRef path) was never reachable; always uses bullet
@@ -263,7 +279,7 @@ function processBlockElement(
 		const inline = parse("<p></p>").firstChild as HTMLElement;
 		const flushInline = () => {
 			if (inline.childNodes.length === 0) return;
-			processBlockElement(inline, quoteStyle, paragraphs, listLevel, quoteIndent + 720, profile, undefined, direction);
+			processBlockElement(inline, quoteStyle, paragraphs, listLevel, quoteIndent + 720, word, undefined, direction);
 			inline.set_content([]);
 		};
 		// Keep each semantic paragraph's own offset and preserve adjacent inline
@@ -279,7 +295,7 @@ function processBlockElement(
 						paragraphs,
 						listLevel,
 						quoteIndent + 720,
-						profile,
+						word,
 						undefined,
 						direction,
 					);
@@ -338,9 +354,10 @@ function renderWordList(
 	paragraphs: Paragraph[],
 	depth: number,
 	quoteIndent: number,
-	profile: WordProfile,
+	word: WordHtml,
 	direction?: Direction,
 ) {
+	const { profile } = word;
 	const startValue = list.getAttribute("start");
 	const start = startValue !== undefined && /^-?\d+$/.test(startValue) ? Number(startValue) : 1;
 	const numbering = profile.addList(list.tagName === "OL", depth, profile.baseDirection, start);
@@ -360,7 +377,7 @@ function renderWordList(
 				paragraphs,
 				depth,
 				first ? quoteIndent : itemIndent,
-				profile,
+				word,
 				first ? numbering : undefined,
 				itemDirection,
 			);
@@ -376,7 +393,7 @@ function renderWordList(
 				const block = child as HTMLElement;
 				if (block.tagName === "UL" || block.tagName === "OL") {
 					flushInline();
-					processBlockElement(block, itemStyle, paragraphs, depth, quoteIndent, profile, undefined, itemDirection);
+					processBlockElement(block, itemStyle, paragraphs, depth, quoteIndent, word, undefined, itemDirection);
 					continue;
 				}
 				if (block.tagName === "P" || block.tagName === "DIV" || HEADING_MAP[block.tagName]) {
@@ -413,18 +430,21 @@ export function htmlToParagraphs(html: string, styleConfig?: HtmlStyleConfig): P
 	// Script and style text is code, not content: drop it before any walk below prints it.
 	for (const element of doc.querySelectorAll("script, style")) element.remove();
 	const paragraphs: Paragraph[] = [];
+	const word = styleConfig?.wordProfile
+		? { profile: styleConfig.wordProfile, firstParagraphStyle: styleConfig.firstParagraphStyle }
+		: undefined;
 
 	for (const child of doc.childNodes) {
 		if (child.nodeType === NodeType.TEXT_NODE) {
 			const text = (child.textContent ?? "").trim();
 			if (text) {
-				paragraphs.push(renderParagraph({ children: [{ text, ...baseStyle }] }, styleConfig?.wordProfile));
+				paragraphs.push(htmlParagraph({ children: [{ text, ...baseStyle }] }, word));
 			}
 			continue;
 		}
 
 		if (child.nodeType === NodeType.ELEMENT_NODE) {
-			processBlockElement(child as HTMLElement, baseStyle, paragraphs, undefined, 0, styleConfig?.wordProfile);
+			processBlockElement(child as HTMLElement, baseStyle, paragraphs, undefined, 0, word);
 		}
 	}
 

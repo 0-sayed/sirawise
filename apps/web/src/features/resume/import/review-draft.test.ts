@@ -56,14 +56,21 @@ it.each(["pdf", "docx"])("saves and restores %s issue targets and confirmed reso
 			return request;
 		},
 	});
-	const issue = { field: "location" as const, source: "Cairo", section: "experience" as const, entryIndex: 0 };
+	const issue = {
+		field: "location" as const,
+		source: "Cairo",
+		section: "experience" as const,
+		entryIndex: 0,
+		...(kind === "docx" ? { sourceLines: { start: 1, end: 2 } } : {}),
+	};
 	const state = { ...createReviewState(defaultResumeData, identity.flowId), resolvedIssues: { 0: true } };
+	const docxSourceText = kind === "docx" ? "نُورة مثال\nCairo" : undefined;
 	await saveReviewDraft({
 		version: 1,
 		...identity,
 		expiresAt: Date.now() + 60_000,
 		file: new File(["resume"], `resume.${kind}`),
-		...(kind === "docx" ? { docxSourceText: "نُورة مثال" } : {}),
+		...(docxSourceText ? { docxSourceText } : {}),
 		initial: defaultResumeData,
 		pages: [{ page: 1, text: "Resume" }],
 		issues: [issue],
@@ -72,7 +79,7 @@ it.each(["pdf", "docx"])("saves and restores %s issue targets and confirmed reso
 	});
 
 	const restored = await readReviewDraft(identity);
-	expect(restored?.docxSourceText).toBe(kind === "docx" ? "نُورة مثال" : undefined);
+	expect(restored?.docxSourceText).toBe(docxSourceText);
 	expect(await readReviewDraft({ ...identity, ownerId: "other-owner" })).toBeNull();
 
 	expect(restored?.issues).toEqual([issue]);

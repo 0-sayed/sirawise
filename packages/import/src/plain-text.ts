@@ -21,6 +21,8 @@ export type ImportReviewIssue = {
 	source: string;
 	section?: "basics" | "experience";
 	entryIndex?: number;
+	/** Half-open line range in the original Word text, before normalization. */
+	sourceLines?: { start: number; end: number };
 };
 type ImportOptions = {
 	locale?: string;
@@ -28,7 +30,8 @@ type ImportOptions = {
 	preserveListBlocks?: boolean;
 };
 type PdfImportOptions = ImportOptions & { firstPageHeight?: number };
-type HeaderLine = { text: string; unit?: PdfParagraph | undefined; word?: DocxLine | undefined };
+type SourceDocxLine = DocxLine & { sourceLine: number };
+type HeaderLine = { text: string; unit?: PdfParagraph | undefined; word?: SourceDocxLine | undefined };
 
 type SectionKey = SectionType | "summary";
 
@@ -38,7 +41,7 @@ type Segment = {
 	lines: string[];
 	startLine: number;
 	pdfUnits?: PdfParagraph[];
-	wordLines?: DocxLine[];
+	wordLines?: SourceDocxLine[];
 };
 
 type RawEntry = {
@@ -47,6 +50,7 @@ type RawEntry = {
 	body: string[];
 	dateFragments?: string[];
 	wordHeading?: string;
+	sourceLines?: ImportReviewIssue["sourceLines"];
 };
 
 const MAX_HEADING_WORDS = 4;
@@ -87,7 +91,9 @@ const SECTION_ALIASES: Readonly<Record<string, SectionKey>> = {
 	"العمل التطوعي": "volunteer",
 	الاهتمامات: "interests",
 	المراجع: "references",
+	المراجعون: "references",
 	الروابط: "profiles",
+	"الملفات الشخصية": "profiles",
 	summary: "summary",
 	"professional summary": "summary",
 	"career summary": "summary",
@@ -423,8 +429,9 @@ function parseLanguages(lines: string[], pdfUnits?: readonly PdfParagraph[]) {
 		for (const entry of line.split(/[;؛]/u)) {
 			if (!entry.trim()) continue;
 			const pair =
+				/^([^()[\]]+?)(?:\s*[:：–—]\s*|\s+-\s+|\s{2,})(.+)$/u.exec(entry.trim()) ??
 				/^(.+?)\s*[([]\s*(.+?)\s*[)\]]?$/u.exec(entry.trim()) ??
-				/^(.+?)(?:\s*[:：–—-]\s*|\s{2,})(.+)$/u.exec(entry.trim());
+				/^(.+?)\s*-\s*(.+)$/u.exec(entry.trim());
 			languages.push({ language: (pair?.[1] ?? entry).trim(), fluency: (pair?.[2] ?? "").trim() });
 		}
 	}
@@ -461,11 +468,23 @@ function groupEntries(
 	locale = "en-US",
 	pdfUnits?: readonly PdfParagraph[],
 	experience = false,
+	wordLines?: readonly SourceDocxLine[],
 ): RawEntry[] {
 	const cleaned = lines.map((line) => line.trim()).filter(Boolean);
 	const pdf = Boolean(pdfUnits);
 	const entries: RawEntry[] = [];
 	let current: RawEntry | null = null;
+	let previousSourceLines: RawEntry["sourceLines"];
+	const startEntry = (entry: RawEntry, index: number): RawEntry => {
+		const first = wordLines?.[index];
+		const last = wordLines?.at(-1);
+		if (first && last) {
+			if (previousSourceLines) previousSourceLines.end = first.sourceLine;
+			entry.sourceLines = { start: first.sourceLine, end: last.sourceLine + 1 };
+			previousSourceLines = entry.sourceLines;
+		}
+		return entry;
+	};
 
 	const headerParts = (text: string) => {
 		const location = experience && pdf ? splitRecognizedCityRegion(text) : undefined;
@@ -538,12 +557,12 @@ function groupEntries(
 			}
 
 			if (current) entries.push(current);
-			current = { period: date, headerParts: remainder, body: [] };
+			current = startEntry({ period: date, headerParts: remainder, body: [] }, index);
 			continue;
 		}
 
 		if (!current) {
-			current = { period: "", headerParts: headerParts(line), body: [] };
+			current = startEntry({ period: "", headerParts: headerParts(line), body: [] }, index);
 			continue;
 		}
 
@@ -575,7 +594,7 @@ function groupEntries(
 
 		if (leadsToDate) {
 			entries.push(current);
-			current = { period: "", headerParts: headerParts(line), body: [] };
+			current = startEntry({ period: "", headerParts: headerParts(line), body: [] }, index);
 			continue;
 		}
 
@@ -602,12 +621,13 @@ function docxLineText(line: DocxLine): string {
 	return line.listLevel === undefined ? line.text : "\t".repeat(line.listLevel) + "• " + line.text;
 }
 
-function splitDocxEntries(lines: DocxLine[], splitListItems: boolean): DocxLine[][] | undefined {
-	const hasHeading = lines.some((line) => (line.headingLevel ?? 0) >= 3);
+function splitDocxEntries<T extends DocxLine>(lines: T[], splitListItems: boolean): T[][] | undefined {
+	const isExplicitStart = (line: DocxLine) => line.entryStart || (line.headingLevel ?? 0) >= 3;
+	const hasExplicitStart = lines.some(isExplicitStart);
 	const startsEntry = (line: DocxLine) =>
-		(line.headingLevel ?? 0) >= 3 || (!hasHeading && splitListItems && line.listLevel === 0);
+		isExplicitStart(line) || (!hasExplicitStart && splitListItems && line.listLevel === 0);
 	if (!lines.some(startsEntry)) return undefined;
-	const entries: DocxLine[][] = [];
+	const entries: T[][] = [];
 	for (const line of lines) {
 		const current = entries.at(-1);
 		if (!current || startsEntry(line)) entries.push([line]);
@@ -951,6 +971,14 @@ function experienceFields(
 ) {
 	const wordJob = entry.wordHeading ? docxJobHeading(entry.wordHeading) : undefined;
 	if (wordJob) return { ...wordJob, description: renderDescription(entry.body) };
+	const reportUncertain = (field: ImportReviewIssue["field"], source: string) =>
+		options.onUncertain?.({
+			field,
+			source,
+			section: "experience",
+			entryIndex,
+			...(entry.sourceLines ? { sourceLines: entry.sourceLines } : {}),
+		});
 
 	const dates = [...(entry.dateFragments ?? [])];
 	let parts = entry.headerParts.filter((part) => {
@@ -958,8 +986,7 @@ function experienceFields(
 		dates.push(part);
 		return false;
 	});
-	if (dates.length)
-		options.onUncertain?.({ field: "dates", source: dates.join(" | "), section: "experience", entryIndex });
+	if (dates.length) reportUncertain("dates", dates.join(" | "));
 	const first = parts[0] ?? "";
 	const at = /^(.+?)\s+(?:at|@|لدى|في)\s+(.+)$/iu.exec(first);
 	if (at?.[1] && at[2] && looksLikeRole(at[1])) parts = [at[2], at[1], ...parts.slice(1)];
@@ -1007,15 +1034,9 @@ function experienceFields(
 		unused.shift();
 	}
 	if (!position || !looksLikeRole(position))
-		options.onUncertain?.({
-			field: "position",
-			source: position || unused.join(" | ") || entry.headerParts.join(" | "),
-			section: "experience",
-			entryIndex,
-		});
+		reportUncertain("position", position || unused.join(" | ") || entry.headerParts.join(" | "));
 	const location = locations.join(" · ");
-	if (location && !credibleLocation(location))
-		options.onUncertain?.({ field: "location", source: location, section: "experience", entryIndex });
+	if (location && !credibleLocation(location)) reportUncertain("location", location);
 	return {
 		company,
 		position,
@@ -1125,7 +1146,7 @@ function buildSectionItems(
 	renderDescription: typeof toHtml,
 	experienceEntryOffset = 0,
 	pdfUnits?: readonly PdfParagraph[],
-	wordLines?: DocxLine[],
+	wordLines?: SourceDocxLine[],
 ): unknown[] {
 	if (key === "skills") {
 		const skills = wordLines
@@ -1156,12 +1177,22 @@ function buildSectionItems(
 	}
 
 	if (key === "interests") {
-		return splitList(lines).map((name) => ({
+		const entries = wordLines && splitDocxEntries(wordLines, false);
+		const interests = entries
+			? entries.map(([first, ...rest]) => {
+					const text = first?.text ?? "";
+					const separator = text.search(/[:：]/u);
+					return {
+						name: separator < 0 ? text : text.slice(0, separator).trim(),
+						keywords: splitList([...(separator < 0 ? [] : [text.slice(separator + 1)]), ...rest.map(docxLineText)]),
+					};
+				})
+			: splitList(lines).map((name) => ({ name, keywords: [] }));
+		return interests.map((interest) => ({
 			...baseItem(),
 			icon: "",
 			iconColor: "",
-			name,
-			keywords: [],
+			...interest,
 		}));
 	}
 
@@ -1170,6 +1201,20 @@ function buildSectionItems(
 	}
 
 	if (key === "profiles") {
+		const entries = wordLines && splitDocxEntries(wordLines, false);
+		if (entries)
+			return entries.map(([first, ...rest]) => {
+				const [network = "", username = ""] = (first?.text ?? "").split(/\s+—\s+/u, 2);
+				const url = rest.map(({ text }) => text.match(URL_PATTERN)?.[0]).find(Boolean) ?? "";
+				return {
+					...baseItem(),
+					icon: "",
+					iconColor: "",
+					network,
+					username,
+					website: { url, label: "", inlineLink: false },
+				};
+			});
 		return lines
 			.map((line) => line.replace(BULLET_PATTERN, "").trim())
 			.filter(Boolean)
@@ -1225,8 +1270,15 @@ function buildSectionItems(
 	const dated = key === "awards" || key === "certifications" || key === "publications";
 	const structured = wordLines && splitDocxEntries(wordLines, key !== "experience");
 	const groupedEntries = structured
-		? structured.map((entry) => readDocxEntry(entry, locale, dated))
-		: groupEntries(lines, dated, locale, pdfUnits, key === "experience");
+		? structured.map((lines) => {
+				const entry = readDocxEntry(lines, locale, dated);
+				const first = lines[0];
+				const last = lines.at(-1);
+				if (key === "experience" && first && last)
+					entry.sourceLines = { start: first.sourceLine, end: last.sourceLine + 1 };
+				return entry;
+			})
+		: groupEntries(lines, dated, locale, pdfUnits, key === "experience", key === "experience" ? wordLines : undefined);
 	const entries = key === "experience" && !structured ? attachSharedEmployer(groupedEntries) : groupedEntries;
 
 	if (key === "experience") {
@@ -1293,14 +1345,18 @@ function buildSectionItems(
 		}));
 	}
 
-	return entries.map((entry) => ({
-		...baseItem(),
-		name: entry.headerParts[0] ?? "",
-		position: entry.headerParts[1] ?? "",
-		phone: "",
-		website: emptyWebsite,
-		description: entryDescription(entry, 2, renderDescription),
-	}));
+	return entries.map((entry) => {
+		const first = entry.body[0] ?? "";
+		const phone = structured && extractPhone(first) === first ? first : "";
+		return {
+			...baseItem(),
+			name: entry.headerParts[0] ?? "",
+			position: entry.headerParts[1] ?? "",
+			phone,
+			website: emptyWebsite,
+			description: entryDescription(phone ? { ...entry, body: entry.body.slice(1) } : entry, 2, renderDescription),
+		};
+	});
 }
 
 function hasFieldContinuations(section: Segment | null): boolean {
@@ -1311,7 +1367,7 @@ function segment(
 	lines: string[],
 	locale: string,
 	pdfUnits?: readonly PdfParagraph[],
-	wordLines?: readonly DocxLine[],
+	wordLines?: readonly SourceDocxLine[],
 ): { header: HeaderLine[]; segments: Segment[] } {
 	const hasHeading2 = wordLines?.some((line) => line.headingLevel === 2);
 	const hasWordTitle = wordLines?.some((line) => line.headerField === "name");
@@ -1373,6 +1429,7 @@ function segment(
 		}
 
 		if (current) {
+			if (word?.entryStart === "custom") current.key = null;
 			if (current.key === "summary" && precededByBlank && current.lines.length) current.lines.push("");
 			current.lines.push(word ? docxLineText(word) : listField ? raw.trimEnd() : line);
 			if (word) current.wordLines?.push(word);
@@ -1587,8 +1644,9 @@ export function parseResumeText(text: string, options: ImportOptions = {}): Resu
 }
 
 export function parseDocxResume(source: { lines: readonly DocxLine[] }, options: ImportOptions = {}): ResumeData {
-	const lines = source.lines.map((line) => ({
+	const lines = source.lines.map((line, sourceLine) => ({
 		...line,
+		sourceLine,
 		text: normalizeImportedText(line.text).trim(),
 		...(line.cells ? { cells: line.cells.map((cell) => normalizeImportedText(cell).trim()) } : {}),
 	}));
@@ -1607,7 +1665,7 @@ function parseResumeLines(
 	lines: string[],
 	options: PdfImportOptions,
 	pdfUnits?: readonly PdfParagraph[],
-	wordLines?: readonly DocxLine[],
+	wordLines?: readonly SourceDocxLine[],
 ): ResumeData {
 	const locale = options.locale ?? defaultResumeData.metadata.page.locale;
 	const { header, segments } = segment(lines, locale, pdfUnits, wordLines);
@@ -1655,7 +1713,10 @@ function parseResumeLines(
 				keepTogether: false,
 				startOnNewPage: false,
 				items: (groups
-					? groups.map(([first, ...rest]) => [first?.text ?? "", ...rest.map(docxLineText)])
+					? groups.map(([first, ...rest]) => [
+							first ? (first.entryStart ? docxLineText(first) : first.text) : "",
+							...rest.map(docxLineText),
+						])
 					: [item.lines]
 				).map((lines) => ({ id: generateId(), hidden: false, content: renderDescription(lines) })),
 			});
