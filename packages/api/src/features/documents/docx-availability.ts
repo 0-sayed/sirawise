@@ -1,8 +1,8 @@
 import { env } from "@reactive-resume/env/server";
 
 const currentProfile = "a05-v1";
-// The owner records the qualified profile here after the A05 viewer matrix passes.
-const ownerApproval: { profile?: string } = {};
+// The owner approved this profile on 2026-12-01 based on local LibreOffice evidence.
+const ownerApproval = { profile: "a05-v1" };
 
 type DocxPolicy = {
 	mode: string | undefined;

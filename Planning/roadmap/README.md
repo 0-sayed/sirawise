@@ -100,7 +100,7 @@ credentials/provider doubles may proceed; missing resources required for actual 
 | Boundary                 | Owner action / gate                                                                                                                                                                          | Affected tasks                          |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | Repository/bootstrap     | Ownership/visibility, safe workflows, protection/access, setup mode and later scheduler registration                                                                                         | T000; all merges                        |
-| Input/export             | D04 allows PDF and Word import under A01. PDF output requires A04. Word export requires the A05 Word Windows/Mac and Google Docs matrix.                                                     | T001/T004/T011/T013                     |
+| Input/export             | D04 allows PDF and Word import under A01. PDF output requires A04. The owner approved the A05 Word export profile. Production requires `FLAG_ENABLE_DOCX_EXPORT=true`.                       | T001/T004/T011/T013                     |
 | Real CV/AI               | Contabo pilot accepts real users and CVs under D43; Saudi production retains D09/D16 Saudi residency, company registration, real-data gates, PDPL transfer safeguards and A11 evidence       | T005-T009/T012/T013                     |
 | Later mobile Phase 1     | Off at launch; company registration, sender approval, D20/D21 and A14-A16 before activation; A15 before any real-number send                                                                 | T014 only; not a beta/paid prerequisite |
 | SMS Phase 2              | SMS-code-only sign-in stays off; separate owner risk decision and scoped A14-A16 evidence required                                                                                           | T014 disposition only                   |
@@ -118,7 +118,7 @@ reasons to return, using no real CVs and taking no payments; decide subscription
 Moyasar is the selected gateway; raw PAN/CVV and CV content never belong in our payment backend/logs/payloads.
 Provider-authenticated durable webhooks plus retrieved status/amount/currency/ownership, not browser redirects, drive
 idempotent entitlements. Tokenization does not approve all recurring methods. UI uses neutral gateway naming until
-permission. The Start/Focus design fixtures match D05/D18. The 49 SAR price still requires a Moyasar quote and activation. The gates for real payments, AI and data still apply. D04 allows readable .docx import at launch. Word export requires A05.
+permission. The Start/Focus design fixtures match D05/D18. The 49 SAR price still requires a Moyasar quote and activation. The gates for real payments, AI and data still apply. D04 allows readable .docx import at launch. On 2026-12-01, the owner approved Word export based on local LibreOffice QA. The full Word Windows/Mac and Google Docs matrix remains unverified.
 
 ## Validation and evidence limits
 

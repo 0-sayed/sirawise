@@ -70,7 +70,8 @@ it("exports an editable OpenDocument Text file", async () => {
 	expect(xml).toContain("Builds analytical engines.");
 });
 
-it("renders a Word CV only with local opt-in", async () => {
+it.each(["development", "production"])("renders a Word CV in %s only with opt-in", async (mode) => {
+	vi.stubEnv("NODE_ENV", mode);
 	await expect(call(documentExports.resume, { id: "resume-1", format: "docx" }, { context })).rejects.toMatchObject({
 		code: "FORBIDDEN",
 	});
@@ -95,13 +96,10 @@ it("blocks Word across owners before invoking the packer", async () => {
 	expect(buildDocx).not.toHaveBeenCalled();
 });
 
-it("blocks Word for unapproved production, unsupported templates and cover letters", async () => {
+it("blocks Word for unsupported templates and cover letters even with production opt-in", async () => {
 	config.FLAG_ENABLE_DOCX_EXPORT = true;
 	vi.stubEnv("NODE_ENV", "production");
 	const request = () => call(documentExports.resume, { id: "resume-1", format: "docx" }, { context });
-	await expect(request()).rejects.toMatchObject({ code: "FORBIDDEN" });
-
-	vi.stubEnv("NODE_ENV", "development");
 	const data = structuredClone(defaultResumeData);
 	data.metadata.template = "gengar";
 	getResume.mockResolvedValueOnce({ id: "resume-1", name: "Ada", data });
