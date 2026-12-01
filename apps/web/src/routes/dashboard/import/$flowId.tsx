@@ -123,6 +123,7 @@ function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
 					file={draft.file}
 					sourceName={draft.file.name}
 					pages={draft.pages}
+					docxSourceText={draft.docxSourceText}
 					flaggedPages={draft.flaggedPages}
 					partial={draft.partial}
 					issues={draft.issues}

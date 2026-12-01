@@ -75,13 +75,11 @@ function requireImportKind(kind: ImportKind | null): ImportKind {
 function useResumeImport(
 	setStep: Dispatch<SetStateAction<Step>>,
 	openLetter: (coverLetterId: string) => void,
-	reviewPdf: (file: File) => void,
+	reviewDocument: (file: File) => void,
 	applicationId?: string,
 ) {
 	const queryClient = useQueryClient();
 	const markNew = useNewDocumentsStore((state) => state.markNew);
-	const providerState = useHasUsableAiProvider();
-	const { hasUsableProvider } = providerState;
 	const run = useRef(0);
 	const refreshDocuments = () => queryClient.invalidateQueries({ queryKey: orpc.documents.key() });
 
@@ -102,8 +100,8 @@ function useResumeImport(
 		try {
 			const kind = requireImportKind(await detectImportKind(file));
 			if (!current()) return;
-			if (kind === "pdf") {
-				reviewPdf(file);
+			if (kind === "pdf" || kind === "docx") {
+				reviewDocument(file);
 				return;
 			}
 
@@ -117,18 +115,8 @@ function useResumeImport(
 				return;
 			}
 
-			let aiAvailable = hasUsableProvider;
-			if (kind === "docx" && providerState.isUnavailable) {
-				try {
-					const providers = await queryClient.fetchQuery({ ...orpc.aiProviders.list.queryOptions(), staleTime: 0 });
-					aiAvailable = providers.some((provider) => provider.enabled && provider.testStatus === "success");
-				} catch {
-					throw new ImportError(t`Couldn't load AI connections. Try again before importing this file.`);
-				}
-			}
-			if (!current()) return;
 			const resume = await readResumeFile(file, kind, {
-				aiAvailable,
+				aiAvailable: false,
 				onRead: (note) => advance(1, note),
 			});
 			if (!current()) return;
@@ -175,11 +163,11 @@ function useResumeImport(
 function LegacyNewDocumentDialog({
 	data,
 	onStart,
-	reviewPdf,
+	reviewDocument,
 }: {
 	data?: NewDocumentDialogData | undefined;
 	onStart: () => void;
-	reviewPdf: (file: File) => void;
+	reviewDocument: (file: File) => void;
 }) {
 	const lettersEnabled = usePersonalToolAvailable("coverLetters");
 	const navigate = useNavigate();
@@ -203,7 +191,12 @@ function LegacyNewDocumentDialog({
 		void navigate({ to: "/builder/letter/$coverLetterId", params: { coverLetterId } });
 	};
 
-	const { importFile, cancel, refreshDocuments } = useResumeImport(setStep, openLetter, reviewPdf, data?.applicationId);
+	const { importFile, cancel, refreshDocuments } = useResumeImport(
+		setStep,
+		openLetter,
+		reviewDocument,
+		data?.applicationId,
+	);
 
 	// A file dropped on the page starts importing as soon as the dialog opens.
 	const dropped = useRef(data?.file);
@@ -820,21 +813,22 @@ function CopyForApplication({ initialSourceId, initialJobId, onBack, onCreated }
 
 export function NewDocumentDialog({ data }: { data?: NewDocumentDialogData | undefined }) {
 	const [start, setStart] = useState(false);
-	const [pdf, setPdf] = useState<File>();
+	const [documentFile, setDocumentFile] = useState<File>();
 	return data?.step === "copy" && !start ? (
 		<LegacyNewDocumentDialog
 			onStart={() => setStart(true)}
-			reviewPdf={(file) => {
-				setPdf(file);
+			reviewDocument={(file) => {
+				setDocumentFile(file);
 				setStart(true);
 			}}
 			data={{
 				step: "copy",
+				...(data.file ? { file: data.file } : {}),
 				...(data.sourceResumeId ? { sourceResumeId: data.sourceResumeId } : {}),
 				...(data.applicationId ? { applicationId: data.applicationId } : {}),
 			}}
 		/>
 	) : (
-		<StartCvDialog data={pdf ? { ...data, file: pdf } : data} />
+		<StartCvDialog data={documentFile ? { ...data, file: documentFile } : data} />
 	);
 }

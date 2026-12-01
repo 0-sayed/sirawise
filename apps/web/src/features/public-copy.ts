@@ -10,7 +10,7 @@ const publicMessages = {
 	"landing.hero.eyebrow": msg({ message: "Arabic first, ready in English", context: "landing.hero.eyebrow" }),
 	"landing.hero.subtitle": msg({
 		message:
-			"Import your PDF, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS).",
+			"Import your PDF or Word CV, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS).",
 		context: "landing.hero.subtitle",
 	}),
 	"landing.hero.startFree": msg({ message: "Start free", context: "landing.hero.startFree" }),
@@ -203,8 +203,7 @@ const publicMessages = {
 		context: "landing.faq.import.question",
 	}),
 	"landing.faq.import.answer": msg({
-		message:
-			"Yes, from a readable PDF. You review the imported facts before you save them. Word files are not supported.",
+		message: "Import a readable PDF or Word (.docx) CV and review the information before saving.",
 		context: "landing.faq.import.answer",
 	}),
 	"landing.faq.word.question": msg({ message: "Can I download Word files?", context: "landing.faq.word.question" }),

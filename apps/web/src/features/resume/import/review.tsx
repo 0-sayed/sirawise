@@ -8,6 +8,7 @@ import { ORPCError } from "@orpc/client";
 import { produce } from "immer";
 import { useMemo, useState, useRef, useEffect, useCallback, useId } from "react";
 import { buildCareerFactCandidates } from "@reactive-resume/import/career-facts";
+import { normalizeImportedText } from "@reactive-resume/import/normalize";
 import { formatResumeDates } from "@reactive-resume/schema/resume/dates";
 import { Alert, AlertTitle, AlertDescription, AlertActions } from "@reactive-resume/ui/components/alert";
 import { Button } from "@reactive-resume/ui/components/button";
@@ -51,6 +52,7 @@ export function ImportReview({
 	initial,
 	flowId,
 	sourceName,
+	docxSourceText,
 	pages,
 	flaggedPages,
 	partial,
@@ -66,6 +68,7 @@ export function ImportReview({
 	initial: ResumeData;
 	flowId: string;
 	sourceName?: string | undefined;
+	docxSourceText?: string | undefined;
 	pages?: { page: number; text: string }[] | undefined;
 	flaggedPages?: number[] | undefined;
 	partial?: boolean | undefined;
@@ -78,6 +81,7 @@ export function ImportReview({
 	onCheckpoint?: ((state: ReviewState) => Promise<void>) | undefined;
 	onOpenExisting?: ((id: string) => void) | undefined;
 }) {
+	const wordSource = docxSourceText !== undefined;
 	const ask = useConfirm();
 	const copy = useVariantsCopy();
 	const panelId = useId();
@@ -202,12 +206,13 @@ export function ImportReview({
 	const acceptedCandidates = candidates.filter((fact) => confirmed[keyOf(fact)] === JSON.stringify(fact.value));
 	const withSource = (fact: (typeof candidates)[number]) => {
 		const value = typeof fact.value === "string" ? fact.value.trim() : fact.value.raw;
-		const page = value ? uniqueSourcePage(value, pages) : undefined;
+		const page = value && !wordSource ? uniqueSourcePage(value, pages) : undefined;
+		const wordQuote = value && docxSourceText?.split("\n").find((line) => normalizeImportedText(line).includes(value));
 		return {
 			...fact,
 			source: {
 				...fact.source,
-				quote: page ? `PDF page ${page}: ${value}`.slice(0, 4000) : (value?.slice(0, 4000) ?? ""),
+				quote: (wordSource ? wordQuote || "" : page ? `PDF page ${page}: ${value}` : (value ?? "")).slice(0, 4000),
 			},
 		};
 	};
@@ -473,7 +478,7 @@ export function ImportReview({
 		const accepted: typeof candidates = [];
 		for (const id of ids) {
 			if (safeOnly && (partial || unreviewedPdfPages.length)) continue;
-			if (pdfReview && openIssues.some(({ issue }) => issueSection(issue) === id) && !safeOnly) continue;
+			if (documentReview && openIssues.some(({ issue }) => issueSection(issue) === id) && !safeOnly) continue;
 			if (id === "basics" || id === "summary") {
 				if (
 					safeOnly &&
@@ -496,18 +501,18 @@ export function ImportReview({
 		confirmFacts(accepted);
 	};
 	const acceptEntry = (section: string, entry: { id: string }) => {
-		if (pdfReview && unresolvedEntry(section, entry.id)) return;
+		if (documentReview && unresolvedEntry(section, entry.id)) return;
 		setReviewed((current) => ({ ...current, [entryKey(section, entry.id)]: JSON.stringify(entry) }));
 		confirmFacts(candidates.filter((fact) => fact.section === section && fact.entityId === entry.id));
 	};
 	const reviewedCount = groups.filter(isReviewed).length;
 	const total = groups.length;
-	const pdfReview = Boolean(partial || pages?.length);
-	const unreviewedPdfPages = (flaggedPages ?? []).filter((page) => !reviewedPdfPages.includes(page));
+	const documentReview = Boolean(wordSource || partial || pages?.length);
+	const unreviewedPdfPages = wordSource ? [] : (flaggedPages ?? []).filter((page) => !reviewedPdfPages.includes(page));
 	const openIssues = (issues ?? []).flatMap((issue, index) => {
 		if (resolvedIssues[index]) return [];
 		const section = issueSection(issue);
-		if (!pdfReview && isReviewed(section)) return [];
+		if (!documentReview && isReviewed(section)) return [];
 		const entryId =
 			section === "experience" ? initial.sections.experience.items[issueEntryIndex(issue)]?.id : undefined;
 		const entry = entryId ? data.sections.experience.items.find((item) => item.id === entryId) : undefined;
@@ -522,7 +527,8 @@ export function ImportReview({
 			({ issue }) =>
 				issueSection(issue) === section && initial.sections.experience.items[issueEntryIndex(issue)]?.id === entryId,
 		);
-	const reviewRequired = pdfReview && (reviewedCount < total || unreviewedPdfPages.length > 0 || openIssues.length > 0);
+	const reviewRequired =
+		documentReview && (reviewedCount < total || unreviewedPdfPages.length > 0 || openIssues.length > 0);
 	const savingCareer = (submittedFacts ?? acceptedCandidates.length) > 0;
 	const hasOpenIssues = openIssues.length > 0;
 	const editField = (issue: ImportReviewIssue | undefined, stage: boolean) => {
@@ -550,9 +556,9 @@ export function ImportReview({
 			input?.focus({ preventScroll: true });
 		});
 	};
-	const reviewFirstIssue = () => editField(openIssues[0]?.issue, pdfReview);
-	const showSource = (page: number) => {
-		setSourcePage(page);
+	const reviewFirstIssue = () => editField(openIssues[0]?.issue, documentReview);
+	const showSource = (page?: number) => {
+		if (page !== undefined) setSourcePage(page);
 		setView("source");
 	};
 	const sectionTitle = (id: string) =>
@@ -577,7 +583,7 @@ export function ImportReview({
 				: value && typeof value === "object" && "raw" in value && typeof value.raw === "string"
 					? value.raw
 					: "";
-		return text ? uniqueSourcePage(text, pages) : undefined;
+		return text && !wordSource ? uniqueSourcePage(text, pages) : undefined;
 	};
 	const sourceTag = (page: number | undefined) =>
 		page ? (
@@ -608,7 +614,7 @@ export function ImportReview({
 							<Trans context="review.import.createOnly">Create CV only</Trans>
 						)}
 					</Button>
-					{pdfReview && !reviewRequired && !submitted && savingCareer && (
+					{documentReview && !reviewRequired && !submitted && savingCareer && (
 						<Button
 							variant="secondary"
 							disabled={busy || !!baseCvLimit || needsReconciliation}
@@ -639,6 +645,7 @@ export function ImportReview({
 						}}
 						flowId={flowId}
 						pages={pages}
+						sourceKind={wordSource ? "docx" : "pdf"}
 						onSourcePage={setSourcePage}
 						partial={partial ?? false}
 						onChange={(next) => {
@@ -659,9 +666,13 @@ export function ImportReview({
 					<Trans context="review.import.title">Review imported information</Trans>
 				</h1>
 				<p className="type-body text-ink-2">
-					<Trans context="review.import.subtitle">
-						Review each section beside the original PDF. Highlighted information needs checking.
-					</Trans>
+					{wordSource ? (
+						<Trans>Review each section beside the original Word text. Highlighted information needs checking.</Trans>
+					) : (
+						<Trans context="review.import.subtitle">
+							Review each section beside the original PDF. Highlighted information needs checking.
+						</Trans>
+					)}
 				</p>
 				{sourceName && (
 					<p className="type-meta wrap-anywhere text-ink-3" dir="auto">
@@ -704,15 +715,21 @@ export function ImportReview({
 						<Trans context="review.import.title">Review imported information</Trans>
 					</AlertTitle>
 					<AlertDescription>
-						{pdfReview && (
-							<Trans context="review.import.compareOriginal">
-								Compare the highlighted fields with the original PDF.
-							</Trans>
+						{wordSource ? (
+							<Trans>Compare the highlighted fields with the original Word text.</Trans>
+						) : (
+							documentReview && (
+								<Trans context="review.import.compareOriginal">
+									Compare the highlighted fields with the original PDF.
+								</Trans>
+							)
 						)}
 						{hasOpenIssues && (
 							<ul className="grid gap-2">
 								{openIssues.map(({ issue, index, value }) => {
-									const page = issue.sourcePage ?? (issue.source ? uniqueSourcePage(issue.source, pages) : undefined);
+									const page = wordSource
+										? undefined
+										: (issue.sourcePage ?? (issue.source ? uniqueSourcePage(issue.source, pages) : undefined));
 									return (
 										<li key={index} className="flex flex-wrap items-center gap-2">
 											<span>
@@ -721,9 +738,13 @@ export function ImportReview({
 											<Button variant="secondary" onClick={() => editField(issue, true)}>
 												<Trans context="review.import.editField">Edit field</Trans>
 											</Button>
-											{file && page && (
+											{(wordSource || (file && page)) && (
 												<Button variant="secondary" onClick={() => showSource(page)}>
-													<Trans context="review.import.viewOriginal">View original PDF</Trans>
+													{wordSource ? (
+														<Trans>View original Word document</Trans>
+													) : (
+														<Trans context="review.import.viewOriginal">View original PDF</Trans>
+													)}
 												</Button>
 											)}
 										</li>
@@ -745,7 +766,7 @@ export function ImportReview({
 							</div>
 						))}
 					</AlertDescription>
-					{!pdfReview && (
+					{!documentReview && (
 						<AlertActions>
 							<Button
 								variant="secondary"
@@ -797,13 +818,13 @@ export function ImportReview({
 							id={`${panelId}-source-tab`}
 							aria-controls={`${panelId}-source`}
 							value="source"
-							disabled={!file}
+							disabled={!file && !wordSource}
 						>
-							<Trans>Original PDF</Trans>
+							{wordSource ? <Trans>Word text</Trans> : <Trans>Original PDF</Trans>}
 						</TabsTrigger>
 					</TabsList>
 				</Tabs>
-				<div className={cn("grid min-w-0 items-start gap-4", file && "lg:grid-cols-2")}>
+				<div className={cn("grid min-w-0 items-start gap-4", (file || wordSource) && "lg:grid-cols-2")}>
 					<div
 						role="tabpanel"
 						id={`${panelId}-information`}
@@ -822,7 +843,7 @@ export function ImportReview({
 												: "secondary"
 									}
 									onClick={() => accept([selected])}
-									disabled={pdfReview && openIssues.some(({ issue }) => issueSection(issue) === selected)}
+									disabled={documentReview && openIssues.some(({ issue }) => issueSection(issue) === selected)}
 								>
 									{isReviewed(selected) ? (
 										<Trans context="review.fact.status.confirmed">Confirmed</Trans>
@@ -1094,7 +1115,7 @@ export function ImportReview({
 																			{parserFlagged && (
 																				<div className="type-meta flex flex-wrap items-center gap-2">
 																					<Trans>Please confirm this information</Trans>
-																					{pdfReview && (
+																					{documentReview && (
 																						<Button
 																							variant="secondary"
 																							onClick={() =>
@@ -1139,7 +1160,7 @@ export function ImportReview({
 														<Button
 															variant={reviewed[id] === JSON.stringify(entry) ? "ghost" : "primary"}
 															onClick={() => acceptEntry(section.id, entry)}
-															disabled={pdfReview && unresolvedEntry(section.id, entry.id)}
+															disabled={documentReview && unresolvedEntry(section.id, entry.id)}
 														>
 															{reviewed[id] === JSON.stringify(entry) ? (
 																<Trans context="review.fact.status.confirmed">Confirmed</Trans>
@@ -1189,19 +1210,23 @@ export function ImportReview({
 							<Trans>Use confirmed career information</Trans>
 						</Button>
 					</div>
-					{file && (
+					{(file || wordSource) && (
 						<div
 							role="tabpanel"
 							id={`${panelId}-source`}
 							aria-labelledby={`${panelId}-source-tab`}
 							className={cn("min-w-0 lg:sticky lg:top-4", view !== "source" && "hidden lg:block")}
 						>
-							<SourcePreview file={file} page={sourcePage} onPage={setSourcePage} />
+							{docxSourceText !== undefined ? (
+								<SourcePreview kind="docx" fileName={sourceName ?? file?.name ?? ""} text={docxSourceText} />
+							) : (
+								file && <SourcePreview kind="pdf" file={file} page={sourcePage} onPage={setSourcePage} />
+							)}
 						</div>
 					)}
 				</div>
 			</fieldset>
-			{!pdfReview && (
+			{!documentReview && (
 				<p className="type-meta text-ink-3">
 					<Trans>
 						Confirm an entry or section to add its supported facts to your career information. Unreviewed information

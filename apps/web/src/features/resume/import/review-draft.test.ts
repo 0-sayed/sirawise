@@ -44,7 +44,7 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-it("saves and restores issue targets and confirmed resolutions", async () => {
+it.each(["pdf", "docx"])("saves and restores %s issue targets and confirmed resolutions", async (kind) => {
 	vi.stubGlobal("indexedDB", {
 		open: () => {
 			const request: FakeRequest = {};
@@ -62,7 +62,8 @@ it("saves and restores issue targets and confirmed resolutions", async () => {
 		version: 1,
 		...identity,
 		expiresAt: Date.now() + 60_000,
-		file: new File(["resume"], "resume.pdf"),
+		file: new File(["resume"], `resume.${kind}`),
+		...(kind === "docx" ? { docxSourceText: "نُورة مثال" } : {}),
 		initial: defaultResumeData,
 		pages: [{ page: 1, text: "Resume" }],
 		issues: [issue],
@@ -71,6 +72,8 @@ it("saves and restores issue targets and confirmed resolutions", async () => {
 	});
 
 	const restored = await readReviewDraft(identity);
+	expect(restored?.docxSourceText).toBe(kind === "docx" ? "نُورة مثال" : undefined);
+	expect(await readReviewDraft({ ...identity, ownerId: "other-owner" })).toBeNull();
 
 	expect(restored?.issues).toEqual([issue]);
 	expect(restored?.state.resolvedIssues).toEqual({ 0: true });

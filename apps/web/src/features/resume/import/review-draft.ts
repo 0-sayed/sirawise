@@ -72,6 +72,7 @@ const draftSchema = z.object({
 	applicationId: z.string().min(1).optional(),
 	initial: resumeDataSchema,
 	pages: z.array(z.object({ page: z.number().int().positive(), text: z.string() })),
+	docxSourceText: z.string().min(1).max(128_000).optional(),
 	issues: z.array(issueSchema),
 	partial: z.boolean(),
 	flaggedPages: z.array(z.number().int().positive()).optional(),

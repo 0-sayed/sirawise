@@ -53,7 +53,7 @@ For visual work, open the [Cover](https://www.figma.com/design/K3UTevGCFBhsoSLXH
 Follow the [task roadmap](../roadmap/tasks.md) and the existing [P0 engineering dependencies](business/requirements.md#delivery-phases--engineering-dependencies). T000 bootstraps the full fork; do not begin another planning or framework-selection project.
 
 1. **Run and pin the full fork with synthetic fixtures.** Inspect actual components, schemas, scripts and services. Record the commit, environment and tests; verify the actual checked-out source baseline.
-2. **Prove one complete document path:** import/manual facts → review → edit → save/reopen → free PDF export; retain Word as unavailable at launch. Check Arabic, English and mixed-direction contacts/dates. Retain existing code; fix measured defects instead of rewriting the stack.
+2. **Prove one complete document path:** import/manual facts → review → edit → save/reopen → free PDF export; allow readable Word import and keep Word export behind A05. Check Arabic, English and mixed-direction contacts/dates. Retain existing code; fix measured defects instead of rewriting the stack.
 3. **Connect bounded AI and the selected payment adapter as their prerequisites pass.** Start Moyasar in the sandbox; keep real data and real charging disabled until their gates below are met. Final retail terms do not need to be invented to build a sandbox integration.
 
 ### ATS readiness planning increment
@@ -90,7 +90,7 @@ Product direction only; implementation and release remain subject to A01-A16. Th
 | D21       | Taqnyat primary, Unifonic fallback, sender `MasterCV`; simulator until A15.                                                                                        |
 | D09 / D16 | Saudi core/database/backups; explicitly consented overseas OpenRouter AI with PDPL safeguards, minimized CV text and no contact fields.                            |
 | D23       | Authenticated, owner-scoped `POST /pdf-checks` only; no public launch endpoint.                                                                                    |
-| D04       | PDF-only launch; Word unavailable. Future A05: Microsoft 365 Word Windows/Mac, Google Docs, single-column/default-font matrix.                                     |
+| D04       | Readable PDF and Word import under A01. Word export requires A05: Microsoft 365 Word Windows/Mac, Google Docs, single-column/default-font matrix.                  |
 | D05 / D18 | Start free: editing/PDF/ATS, 1 CV, 5 AI operations. Focus: 49 SAR/month hypothesis, 10 CVs, 100 AI operations, cancel anytime; server limits, PDF never paywalled. |
 
 ## Open company inputs

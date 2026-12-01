@@ -5,8 +5,8 @@ description: "Import and review a CV, then check its actual PDF in the authentic
 
 The public `/ats-checker` page points to the private workspace. It has no public upload or anonymous checking flow.
 
-Sign in, choose **New CV**, and import a readable PDF or enter information manually. Review the information and save the CV before opening **Check**. See [Starting and importing a CV](/guides/importing-resumes) and [Reviewing your CV](/guides/checking-your-resume).
+Sign in and choose **New CV**. Import a PDF or Word CV, or enter your information manually. Review the information and save the CV before you open **Check**. See [Starting and importing a CV](/guides/importing-resumes) and [Reviewing your CV](/guides/checking-your-resume).
 
 The editor reads the selected PDF locally and does not retain extracted text in readiness state. The server PDF-check endpoint requires authentication, ownership and a current saved revision; it recomputes the submitted file's SHA-256 and stores neither the file nor extracted text. A server report identifies submitted bytes and does not prove they were generated from the CV.
 
-Native CV import does not send original PDF/Word attachments to AI, and contact-bearing legacy full-text review actions are blocked. This guarantee applies to native CV import; attachments sent through other assistant surfaces follow their configured provider processing. Word import and export remain unavailable. No public score or hiring-success prediction is shown.
+The browser imports PDF and Word CVs locally. It sends no original attachment to AI. The ATS Checker reads PDFs. This guarantee applies to native CV import; attachments sent through other assistant surfaces follow their configured provider processing. Word import and export remain unavailable. No public score or hiring-success prediction is shown.

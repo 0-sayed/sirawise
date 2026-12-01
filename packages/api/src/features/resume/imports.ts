@@ -13,7 +13,7 @@ export const importResumeFile = protectedProcedure
 		operationId: "importResumeFile",
 		summary: "Import a PDF, resume JSON or LinkedIn archive",
 		description:
-			"Multipart form with file and format fields. PDF imports read the text layer without AI. Original attachments cannot be processed by AI. Word import is unavailable.",
+			"Multipart form with file and format fields. Supports readable PDF, resume JSON and LinkedIn archives. For Word (.docx), use the browser import and review flow.",
 	})
 	.input(
 		z.object({

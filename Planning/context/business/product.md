@@ -1,5 +1,7 @@
 # Master CV — Product
 
+Users can import readable PDF and Word (.docx) CVs and review the information before saving. Word export requires A05.
+
 **Version:** 0.8 · **Updated:** 2026-11-03 · **Status:** Product baseline preserved; design references updated to the v1 Figma redesign  
 **Owns:** Product direction, audience, scope boundaries and commercial contract.  
 **Start here:** [Documentation index](../README.md) · **Decisions:** [Status and approvals](../decisions.md)

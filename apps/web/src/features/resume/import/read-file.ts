@@ -2,6 +2,7 @@ import type { readPdfImport } from "@reactive-resume/import/pdf-lines";
 import type { ImportReviewIssue } from "@reactive-resume/import/plain-text";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { t } from "@lingui/core/macro";
+import { DocxImportError } from "@reactive-resume/import/docx-zip";
 import { parseJSONResume } from "@reactive-resume/import/json-resume";
 import { parseReactiveResumeJSON } from "@reactive-resume/import/reactive-resume-json";
 import { parseReactiveResumeV4JSON } from "@reactive-resume/import/reactive-resume-v4-json";
@@ -92,21 +93,44 @@ export function detectJsonImportKind(parsed: unknown): ImportKind | null {
 }
 
 /** Sniffs the format from magic bytes and JSON shape: several resume formats share the .json extension. */
+const wordMime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+export async function detectNativeImportKind(file: File): Promise<"pdf" | "docx" | null> {
+	const name = file.name.toLowerCase();
+	const mime = file.type;
+	const word = name.endsWith(".docx") || mime === wordMime;
+	const legacyWord = () =>
+		new ImportError(t`Legacy Word files aren't supported. Open the file in Word and save it as .docx first.`);
+	if (name.endsWith(".docm") || mime === "application/vnd.ms-word.document.macroenabled.12") {
+		throw new DocxImportError("active-content");
+	}
+	if (name.endsWith(".doc") || mime === "application/msword") throw legacyWord();
+	const header = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+	const compound = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1].every((byte, index) => header[index] === byte);
+	if (compound) {
+		if (word) throw new DocxImportError("protected");
+		throw legacyWord();
+	}
+	if (word) {
+		const zip = [0x50, 0x4b, 0x03, 0x04].every((byte, index) => header[index] === byte);
+		if (!zip) throw new DocxImportError("invalid");
+		return "docx";
+	}
+	if (
+		[0x25, 0x50, 0x44, 0x46].every((byte, index) => header[index] === byte) ||
+		mime === "application/pdf" ||
+		name.endsWith(".pdf")
+	)
+		return "pdf";
+	return null;
+}
+
 export async function detectImportKind(file: File): Promise<ImportKind | null> {
+	const native = await detectNativeImportKind(file);
+	if (native) return native;
 	const name = file.name.toLowerCase();
 	const mime = file.type;
 
-	const header = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-	const isPdf = header[0] === 0x25 && header[1] === 0x50 && header[2] === 0x44 && header[3] === 0x46; // "%PDF"
-	const isZip = header[0] === 0x50 && header[1] === 0x4b && header[2] === 0x03 && header[3] === 0x04; // "PK\x03\x04"
-
-	if (isPdf || mime === "application/pdf" || name.endsWith(".pdf")) return "pdf";
-	if (mime === "application/msword" || name.endsWith(".doc")) {
-		throw new ImportError(t`Legacy Word files aren't supported. Open the file in Word and save it as .docx first.`);
-	}
-
-	// Word documents are also ZIPs, so a bare "PK" header is ambiguous. LinkedIn's export is
-	// only ever named with a .zip extension, so check that first and let it win the tie.
 	if (name.endsWith(".zip") || mime === "application/zip") {
 		const { unzipSync } = await import("fflate");
 		let accountArchive = false;
@@ -124,14 +148,6 @@ export async function detectImportKind(file: File): Promise<ImportKind | null> {
 			);
 		}
 		return "linkedin";
-	}
-
-	if (
-		isZip ||
-		mime === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
-		name.endsWith(".docx")
-	) {
-		return "docx";
 	}
 
 	// JSON by type, extension or its first character: downloads and drag-outs can arrive without either.
@@ -155,12 +171,35 @@ export function parseResumeJson(text: string, kind: ResumeJsonKind): ResumeData 
 	return parseJSONResume(data);
 }
 
+export type DocxSource = {
+	sourceText: string;
+	parseText: string;
+	locale: "ar-SA" | "en-US" | null;
+	partial: boolean;
+};
+
+export function docxReadMessage(error: DocxImportError): string {
+	switch (error.code) {
+		case "image-only":
+			return t`Choose a Word or PDF file with selectable text, or write from scratch.`;
+		case "active-content":
+		case "protected":
+			return t`Choose an unprotected .docx file without macros.`;
+		case "limits":
+			return t`This Word file exceeds the import limits. Choose another file or write from scratch.`;
+		default:
+			return t`The Word file could not be read. Choose another file or write from scratch.`;
+	}
+}
+
 /** Native import never transmits the original attachment to a model. */
 export async function readResumeFile(
 	file: File,
 	kind: Exclude<ImportKind, "cover-letter-json">,
 	options: {
 		aiAvailable: boolean;
+		fallbackLocale?: "ar-SA" | "en-US";
+		onDocxSource?: (source: DocxSource) => void;
 		signal?: AbortSignal;
 		onCoverage?: (
 			value: Pick<PdfImport, "partial" | "pages" | "quality" | "flaggedPages"> & { pageCount: number },
@@ -182,8 +221,26 @@ export async function readResumeFile(
 		return parseLinkedInExport(bytes);
 	}
 
-	if (kind === "docx")
-		throw new ImportError(t`Word import is not available. Import a readable PDF or enter your information manually.`);
+	if (kind === "docx") {
+		if ((await detectNativeImportKind(file)) !== "docx") throw new DocxImportError("invalid");
+		const [{ extractDocxParts }, { extractDocxText }, { parseResumeText }, { detectCvLanguage }] = await Promise.all([
+			import("./docx-extract-client"),
+			import("@reactive-resume/import/docx-text"),
+			import("@reactive-resume/import/plain-text"),
+			import("./detect-language"),
+		]);
+		const parts = await extractDocxParts(file, options.signal);
+		options.signal?.throwIfAborted();
+		const source = extractDocxText(parts);
+		const locale = detectCvLanguage(source.parseText);
+		const data = parseResumeText(source.parseText, {
+			locale: locale ?? options.fallbackLocale ?? "en-US",
+			preserveListBlocks: true,
+			...(options.onUncertain ? { onUncertain: options.onUncertain } : {}),
+		});
+		options.onDocxSource?.({ ...source, locale });
+		return data;
+	}
 
 	const [{ extractPdfText }, { readPdfImport }] = await Promise.all([
 		import("./pdf-text"),

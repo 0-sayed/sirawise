@@ -123,7 +123,7 @@ Implement this inventory with existing shared components, the appropriate shared
 
 ## Acceptance evidence
 
-- Verify native PDF/manual import with AI disabled; if DOCX is withheld, state it before file selection.
+- Verify PDF and Word import and manual CV entry with AI disabled.
 - Inspect model-bound payloads and direct API attempts: no original attachments or contacts; approved minimized text only.
 - Verify local CV edits never mutate master/other variants; master updates require explicit acceptance.
 
@@ -135,17 +135,19 @@ Implement this inventory with existing shared components, the appropriate shared
   and language/owner isolation.
 - A06 is the owning persistence gate. A01/A04/A05 gate document capabilities; A02/A03/A11/A13 gate optional
   semantics/exposure and A07/A08 interaction/access.
-- ALWAYS check Arabic RTL and English LTR at desktop 1440 and mobile 390, with the correct loaded fonts and direction.
-  For non-UI work, exercise the affected consumer journey; document any unavailable browser/visual evidence as
-  blocked.
-- Record tested commit, commands/results, fixtures, browser artifacts and unresolved gates. Test real state and
-  services;
-  distinguish synthetic doubles, sandbox checks, document viewers and production evidence. This brief passes no A
-  gate.
+- Check Arabic RTL and English LTR at desktop 1440 and mobile 390 with the correct loaded fonts and direction. Exercise the affected journey for non-UI work. Record unavailable browser or visual evidence as blocked.
+- Test real state and services. Record the commit, commands, results, fixtures, browser artifacts and open gates. Distinguish test doubles, sandbox tests, document viewers and production evidence. This brief passes no approval gate.
+
+### Word import evidence
+
+- D04 adds `.docx` to the S05 upload dialog. Under D36, S06 and S07 use selectable Word text because the browser does not paginate Word files. The mobile label “Word text” lets both tabs fit on screen.
+- Confirmed live Figma metadata for S05–S07 and the unsupported-file recovery. The browser screenshots use the built application, fictional responses, and the real local Word worker.
+- Inspected Arabic and English captures at 1440 and 390 pixels for upload, language choice, review, legacy and macro files, broken files, and image-only recovery. The [Arabic review capture](../../../docs/images/guides/t004/review-ar-desktop.png) shows the text source.
+- The database-backed browser run needs a synthetic `E2E_DATABASE_ADMIN_URL`. The screenshots provide browser evidence for local extraction and review only.
 
 ## Open approvals/blockers affecting the task
 
-- D03 still requires supported-input/template evidence. D04 is PDF-only launch; Word unavailable. D18 requires server-side AI/CV-count enforcement with PDF never paywalled; use server-owned quotas, not renderer/button blocking.
+- D03 still requires supported-input/template evidence. D04 allows readable PDF and Word import under A01. Word export requires A05. D18 requires server-side AI/CV-count enforcement with PDF never paywalled; use server-owned quotas, not renderer/button blocking.
 - D22 is a working approach, not qualification. D23 is authenticated owner-scoped /pdf-checks only at launch; no public exposure. Test authorization and response/artifact ownership under A08/A11/A13.
 - T007 arrives later: selected-job evidence stays honestly not checked until supplied, with no fake successful
   placeholder.

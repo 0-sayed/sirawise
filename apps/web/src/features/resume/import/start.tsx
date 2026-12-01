@@ -6,6 +6,7 @@ import { Trans } from "@lingui/react/macro";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
+import { DocxImportError } from "@reactive-resume/import/docx-zip";
 import { HARVEST_DEFAULTS } from "@reactive-resume/resume/ats-pdf";
 import { ActionChoice } from "@reactive-resume/ui/components/action-choice";
 import { Alert, AlertTitle, AlertDescription, AlertActions } from "@reactive-resume/ui/components/alert";
@@ -23,7 +24,7 @@ import { RadioGroup, RadioGroupItem } from "@reactive-resume/ui/components/radio
 import { Spinner } from "@reactive-resume/ui/components/spinner";
 import { detectCvLanguage } from "./detect-language";
 import { ImportFileRow } from "./file-row";
-import { detectImportKind, PdfReadError, readResumeFile } from "./read-file";
+import { detectNativeImportKind, docxReadMessage, ImportError, PdfReadError, readResumeFile } from "./read-file";
 import { createReviewState, saveReviewDraft, type ReviewDraft } from "./review-draft";
 import { useDialogStore } from "@/dialogs/store";
 import { MAX_UPLOAD_BYTES } from "@/features/ats-checker/extract-client";
@@ -35,7 +36,7 @@ import { getOrpcErrorMessage } from "@/libs/error-message";
 import { client, orpc } from "@/libs/orpc/client";
 
 type StartCvDialogProps = { data?: NewDocumentDialogData | undefined };
-type ExtractedCv = Pick<ReviewDraft, "initial" | "pages" | "partial" | "flaggedPages" | "issues">;
+type ExtractedCv = Pick<ReviewDraft, "initial" | "pages" | "partial" | "flaggedPages" | "issues" | "docxSourceText">;
 export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 	const queryClient = useQueryClient();
 	const intent = initial?.intent;
@@ -43,7 +44,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 	const { session } = useRouteContext({ strict: false });
 	const { i18n } = useLingui();
 	const uiLocale = i18n.locale === "ar-SA" ? "ar-SA" : "en-US";
-	const [locale, setLocale] = useState(uiLocale);
+	const [locale, setLocale] = useState<"ar-SA" | "en-US">(uiLocale);
 	const language = locale === "ar-SA" ? t`Arabic` : t`English`;
 	const [selectedFile, setSelectedFile] = useState<{ file: File; pageCount?: number } | null>(null);
 	const [extractedCv, setExtractedCv] = useState<ExtractedCv | null>(null);
@@ -143,21 +144,30 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 		setInspectText(false);
 		try {
 			if (!session?.user.id) throw new Error(t`Sign in to continue`);
-			const kind = await detectImportKind(file);
-			if (kind !== "pdf") {
+			const kind = await detectNativeImportKind(file);
+			if (!kind) {
 				setFailedAction("read");
-				setError(t`Choose a readable PDF. Word import is not available.`);
+				setError(t`Choose a readable PDF or Word (.docx) file.`);
 				return;
 			}
 			let partial = false;
 			let pages: { page: number; text: string }[] = [];
 			let flaggedPages: number[] = [];
 			let pageCount: number | undefined;
+			let docxSourceText: string | undefined;
+			let detected: "ar-SA" | "en-US" | null = null;
 			const issues: ImportReviewIssue[] = [];
-			const data = await readResumeFile(file, "pdf", {
+			const data = await readResumeFile(file, kind, {
 				aiAvailable: false,
+				fallbackLocale: isImprove ? uiLocale : locale,
 				onUncertain: (issue) => issues.push(issue),
 				signal: controller.signal,
+				onDocxSource: (source) => {
+					docxSourceText = source.sourceText;
+					partial = source.partial;
+					pages = [{ page: 1, text: source.parseText }];
+					detected = source.locale;
+				},
 				onCoverage: (coverage) => {
 					partial = coverage.partial;
 					pages = coverage.pages;
@@ -167,14 +177,21 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 			});
 			controller.signal.throwIfAborted();
 			if (isImprove || !languageChosenManually.current) {
-				const detected = detectCvLanguage(pages.map((page) => page.text).join("\n"));
+				if (kind === "pdf") detected = detectCvLanguage(pages.map((page) => page.text).join("\n"));
 				if (detected) {
 					setLocale(detected);
 					setLanguageDetected(true);
 				}
 			}
 			if (pageCount !== undefined) setSelectedFile({ file, pageCount });
-			setExtractedCv({ initial: data, pages, partial, flaggedPages, issues });
+			setExtractedCv({
+				initial: data,
+				pages,
+				partial,
+				flaggedPages,
+				issues,
+				...(docxSourceText !== undefined ? { docxSourceText } : {}),
+			});
 		} catch (error) {
 			if (!controller.signal.aborted) {
 				setFailedAction("read");
@@ -183,9 +200,11 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 					if (error.pageCount !== undefined) setSelectedFile({ file, pageCount: error.pageCount });
 				}
 				setError(
-					error instanceof PdfReadError
-						? error.message
-						: getOrpcErrorMessage(error, { fallback: t`The file could not be read.` }),
+					error instanceof DocxImportError
+						? docxReadMessage(error)
+						: error instanceof ImportError
+							? error.message
+							: getOrpcErrorMessage(error, { fallback: t`The file could not be read.` }),
 				);
 			}
 		} finally {
@@ -201,12 +220,25 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 		setError(null);
 		try {
 			const flowId = crypto.randomUUID();
+			let { initial: facts, issues } = extractedCv;
+			const wordText = extractedCv.docxSourceText === undefined ? undefined : extractedCv.pages[0]?.text;
+			if (wordText !== undefined && facts.metadata.page.locale !== locale) {
+				const { parseResumeText } = await import("@reactive-resume/import/plain-text");
+				controller.signal.throwIfAborted();
+				issues = [];
+				facts = parseResumeText(wordText, {
+					locale,
+					preserveListBlocks: true,
+					onUncertain: (issue) => issues.push(issue),
+				});
+			}
 			const data = {
-				...extractedCv.initial,
-				metadata: { ...extractedCv.initial.metadata, page: { ...extractedCv.initial.metadata.page, locale } },
+				...facts,
+				metadata: { ...facts.metadata, page: { ...facts.metadata.page, locale } },
 			};
 			await saveReviewDraft({
 				...extractedCv,
+				issues,
 				file: selectedFile.file,
 				version: 1,
 				ownerId: session.user.id,
@@ -303,7 +335,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 				{!intent && (
 					<DialogDescription>
 						<Trans context="onboarding.method.startHint">
-							Start with a blank CV, or review a PDF before creating your CV.
+							Start with a blank CV, or review a PDF or Word file before creating your CV.
 						</Trans>
 					</DialogDescription>
 				)}
@@ -353,7 +385,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 								{failedAction === "create" ? <Trans>Try again</Trans> : <Trans>Choose a file</Trans>}
 							</Button>
 						)}
-						{pdfError && (
+						{failedAction === "read" && (
 							<Button variant="secondary" disabled={busy !== null} onClick={() => void manual()}>
 								<Trans context="onboarding.method.write">Write from scratch</Trans>
 							</Button>
@@ -411,7 +443,9 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 									aria-describedby="cv-upload-requirements"
 									icon={<Icon name="upload-simple" />}
 									title={t({ context: "onboarding.upload.title", message: "Upload an existing CV" })}
-									description={<Trans context="onboarding.upload.dropAction">Drop a PDF here or choose a file</Trans>}
+									description={
+										<Trans context="onboarding.upload.dropAction">Drop a PDF or Word file here or choose a file</Trans>
+									}
 									details={
 										<span
 											id="cv-upload-requirements"
@@ -422,7 +456,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 											<Badge role="listitem">
 												<Icon name="file-pdf" />
 												<span>
-													<Trans context="onboarding.upload.fileType">PDF only</Trans>
+													<Trans context="onboarding.upload.fileType">PDF or Word (.docx)</Trans>
 												</span>
 											</Badge>
 											<Badge role="listitem">
@@ -436,7 +470,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 											<Badge role="listitem">
 												<Icon name="files" />
 												<span>
-													<Trans context="onboarding.upload.pageLimit">Up to {maxPages} pages</Trans>
+													<Trans context="onboarding.upload.pageLimit">PDFs up to {maxPages} pages</Trans>
 												</span>
 											</Badge>
 										</span>
@@ -511,7 +545,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 					ref={input}
 					className="hidden"
 					type="file"
-					accept=".pdf,application/pdf"
+					accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 					disabled={!!busy}
 					aria-label={t`Choose a file to import`}
 					onChange={(event) => {

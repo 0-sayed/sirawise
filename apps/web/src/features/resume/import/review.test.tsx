@@ -100,7 +100,13 @@ it("requires review after an edit and preserves the CV-only choice when replacin
 		acceptedFacts: [],
 	});
 });
-vi.mock("./source-preview", () => ({ SourcePreview: () => <div>PDF fixture</div> }));
+vi.mock("./source-preview", async (importOriginal) => {
+	const { SourcePreview } = await importOriginal<typeof import("./source-preview")>();
+	return {
+		SourcePreview: (props: Parameters<typeof SourcePreview>[0]) =>
+			"kind" in props && props.kind === "docx" ? <SourcePreview {...props} /> : <div>PDF fixture</div>,
+	};
+});
 const flowId = "550e8400-e29b-41d4-a716-446655440000";
 const saveButton = () => screen.getByRole("button", { name: /^Create CV (?:only|and save career information)$/ });
 
@@ -112,6 +118,7 @@ function importedReview(
 		partial?: boolean;
 		onCheckpoint?: (state: ReviewState) => Promise<void>;
 		file?: File;
+		docxSourceText?: string;
 		pages?: { page: number; text: string }[];
 		issues?: (initial: ReturnType<typeof parseResumeText>) => ImportReviewIssue[];
 	} = {},
@@ -142,6 +149,23 @@ function importedReview(
 		</I18nProvider>,
 	);
 }
+it("shows marked Word source text safely and blocks bulk confirmation when extraction is partial", () => {
+	importedReview(vi.fn(), {
+		file: new File(["PK"], "fictional.docx"),
+		docxSourceText: "نُورة مثال\nBuilt <services>.",
+		pages: [{ page: 1, text: "نورة مثال\nBuilt <services>." }],
+		partial: true,
+	});
+	expect(screen.getByRole("heading", { name: "Original Word document" })).toBeInTheDocument();
+	expect(screen.getByText("نُورة مثال")).toHaveAttribute("dir", "auto");
+	expect(screen.getByText("Built <services>.")).toBeInTheDocument();
+	expect(screen.queryByText("PDF fixture")).not.toBeInTheDocument();
+	expect(screen.queryByRole("button", { name: "Next page" })).not.toBeInTheDocument();
+	expect(screen.getByRole("button", { name: /confirm all/i })).toBeDisabled();
+	fireEvent.click(screen.getByRole("button", { name: "View original Word document" }));
+	expect(screen.getByRole("tab", { name: "Word text" })).toHaveAttribute("aria-selected", "true");
+});
+
 it("confirms uncertain fields directly and keeps section review available", () => {
 	importedReview();
 	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("0 of 3 sections reviewed");

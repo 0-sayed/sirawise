@@ -1,5 +1,7 @@
 # Master CV — AI Workflows and Economics
 
+Word import reads the attachment on the device and sends no file to AI. Users can select a passage for text assistance under the same consent and redaction rules as PDF.
+
 **Version:** 0.7 · **Updated:** 2026-11-03 · **Status:** Working build reference; supplier qualification and release gates remain explicit  
 **Owns:** Extraction, bounded AI operations, gateway structure, model evaluation candidates and AI-cost assumptions.  
 **Start here:** [Documentation index](../README.md) · **Decisions:** [Status and approvals](../decisions.md)

@@ -7,8 +7,23 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en-US\n"
 
-#. js-lingui-explicit-id
-#: src/features/locale/provider.tsx
+#: src/dialogs/auth/change-email.tsx
+#: src/dialogs/auth/change-password.tsx
+#: src/dialogs/auth/confirm-account-access.tsx
+#: src/dialogs/manager.tsx
+#: src/features/applications/components/calendar-grid.tsx
+#: src/features/applications/components/interview-dialog.tsx
+#: src/features/career/coach.tsx
+#: src/features/career/information/entry-dialog.tsx
+#: src/features/career/information/usage-disclosure.tsx
+#: src/features/career/schedule-sheet.tsx
+#: src/features/career/workspace/coach-sheet.tsx
+#: src/features/career/workspace/prepare.tsx
+#: src/features/resume/editor/write/improve.tsx
+#: src/features/resume/stylesheet/editor-extensions.ts
+#: src/features/resume/variants/translation-review.tsx
+#: src/routes/builder/$resumeId/-components/share-sheet.tsx
+#: src/routes/builder/letter/-components/share-sheet.tsx
 msgid "Close"
 msgstr "Close"
 
@@ -3890,8 +3905,8 @@ msgid "Choose a password you have not used here before. We will sign you out on 
 msgstr "Choose a password you have not used here before. We will sign you out on other devices after saving."
 
 #: src/features/resume/import/start.tsx
-msgid "Choose a readable PDF. Word import is not available."
-msgstr "Choose a readable PDF. Word import is not available."
+msgid "Choose a readable PDF or Word (.docx) file."
+msgstr "Choose a readable PDF or Word (.docx) file."
 
 #: src/routes/builder/letter/-components/design-panel.tsx
 msgid "Choose a resume in Write to match its design. Until then, the letter has its own."
@@ -3925,6 +3940,10 @@ msgstr "Choose a valid time in this time zone."
 msgid "Choose a WebM, MP4, MP3, WAV or Ogg file up to 2 MB."
 msgstr "Choose a WebM, MP4, MP3, WAV or Ogg file up to 2 MB."
 
+#: src/features/resume/import/read-file.ts
+msgid "Choose a Word or PDF file with selectable text, or write from scratch."
+msgstr "Choose a Word or PDF file with selectable text, or write from scratch."
+
 #: src/features/ats-checker/messages.ts
 msgid "Choose A4 or US Letter and export again."
 msgstr "Choose A4 or US Letter and export again."
@@ -3946,6 +3965,10 @@ msgstr "Choose an area to see its checks."
 #: src/features/career/offers.tsx
 msgid "Choose an offer"
 msgstr "Choose an offer"
+
+#: src/features/resume/import/read-file.ts
+msgid "Choose an unprotected .docx file without macros."
+msgstr "Choose an unprotected .docx file without macros."
 
 #: src/features/documents/new-document-dialog.tsx
 msgid "Choose another file"
@@ -4081,26 +4104,6 @@ msgstr "Click anything on the page to style it. The rule you're in is outlined o
 #: src/features/auth/pages/consent.tsx
 msgid "Client ID"
 msgstr "Client ID"
-
-#: src/dialogs/auth/change-email.tsx
-#: src/dialogs/auth/change-password.tsx
-#: src/dialogs/auth/confirm-account-access.tsx
-#: src/dialogs/manager.tsx
-#: src/features/applications/components/calendar-grid.tsx
-#: src/features/applications/components/interview-dialog.tsx
-#: src/features/career/coach.tsx
-#: src/features/career/information/entry-dialog.tsx
-#: src/features/career/information/usage-disclosure.tsx
-#: src/features/career/schedule-sheet.tsx
-#: src/features/career/workspace/coach-sheet.tsx
-#: src/features/career/workspace/prepare.tsx
-#: src/features/resume/editor/write/improve.tsx
-#: src/features/resume/stylesheet/editor-extensions.ts
-#: src/features/resume/variants/translation-review.tsx
-#: src/routes/builder/$resumeId/-components/share-sheet.tsx
-#: src/routes/builder/letter/-components/share-sheet.tsx
-msgid "Close"
-msgstr "Close"
 
 #: src/features/resume/editor/write/section-row.tsx
 msgid "Close {title}"
@@ -4259,6 +4262,10 @@ msgstr "Compare job requirements with your saved facts."
 #: src/features/career/workspace/shell.tsx
 msgid "Compare offers"
 msgstr "Compare offers"
+
+#: src/features/resume/import/review.tsx
+msgid "Compare the highlighted fields with the original Word text."
+msgstr "Compare the highlighted fields with the original Word text."
 
 #: src/features/resume/editor/check/job-match.tsx
 msgid "Compare with a job"
@@ -4652,6 +4659,10 @@ msgstr "Continue"
 #: src/features/auth/pages/login.tsx
 msgid "Continue as guest"
 msgstr "Continue as guest"
+
+#: src/features/resume/import/ai-assistance-panel.tsx
+msgid "Continue reviewing manually"
+msgstr "Continue reviewing manually"
 
 #: src/features/settings/privacy/deletion-page.tsx
 msgctxt "privacy.deletion.proofConfirmedHint"
@@ -5226,10 +5237,6 @@ msgstr "Couldn't hide this role."
 #: src/features/documents/new-document-dialog.tsx
 msgid "Couldn't import"
 msgstr "Couldn't import"
-
-#: src/features/documents/new-document-dialog.tsx
-msgid "Couldn't load AI connections. Try again before importing this file."
-msgstr "Couldn't load AI connections. Try again before importing this file."
 
 #: src/features/settings/integrations/ai-provider-load-state.tsx
 msgid "Couldn't load AI connections. Your saved connections haven't changed."
@@ -6549,8 +6556,8 @@ msgstr "Drop a CSV file here or choose a file"
 
 #: src/features/resume/import/start.tsx
 msgctxt "onboarding.upload.dropAction"
-msgid "Drop a PDF here or choose a file"
-msgstr "Drop a PDF here or choose a file"
+msgid "Drop a PDF or Word file here or choose a file"
+msgstr "Drop a PDF or Word file here or choose a file"
 
 #: src/features/documents/new-document-dialog.tsx
 msgid "Drop a PDF, Word or JSON file, or browse."
@@ -7466,6 +7473,14 @@ msgstr "Extracted from the PDF on the page · reading order"
 #: src/features/resume/import/review.tsx
 msgid "Extracted information"
 msgstr "Extracted information"
+
+#: src/features/resume/import/source-preview.tsx
+msgid "Extracted text"
+msgstr "Extracted text"
+
+#: src/features/resume/import/source-preview.tsx
+msgid "Extracted text. Word layout and images are not shown."
+msgstr "Extracted text. Word layout and images are not shown."
 
 #: src/features/career/knowledge/facts.tsx
 msgid "Fact forgotten"
@@ -8505,6 +8520,11 @@ msgstr "Images may be missed, and photo conventions vary by country."
 msgid "Import"
 msgstr "Import"
 
+#: src/features/public-copy.ts
+msgctxt "landing.faq.import.answer"
+msgid "Import a readable PDF or Word (.docx) CV and review the information before saving."
+msgstr "Import a readable PDF or Word (.docx) CV and review the information before saving."
+
 #: src/features/documents/new-document-dialog.tsx
 msgid "Import a resume"
 msgstr "Import a resume"
@@ -8548,14 +8568,14 @@ msgid "Import steps"
 msgstr "Import steps"
 
 #: src/features/public-copy.ts
+msgctxt "landing.hero.subtitle"
+msgid "Import your PDF or Word CV, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS)."
+msgstr "Import your PDF or Word CV, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS)."
+
+#: src/features/public-copy.ts
 msgctxt "landing.steps.add.body"
 msgid "Import your PDF or write it yourself."
 msgstr "Import your PDF or write it yourself."
-
-#: src/features/public-copy.ts
-msgctxt "landing.hero.subtitle"
-msgid "Import your PDF, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS)."
-msgstr "Import your PDF, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS)."
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "review.withheldReason.importance"
@@ -11666,6 +11686,15 @@ msgctxt "review.translation.gapsBody"
 msgid "Original text was kept to protect accuracy. Retry the untranslated parts or approve as is."
 msgstr "Original text was kept to protect accuracy. Retry the untranslated parts or approve as is."
 
+#: src/features/resume/import/review.tsx
+#: src/features/resume/import/source-preview.tsx
+msgid "Original Word document"
+msgstr "Original Word document"
+
+#: src/features/resume/import/review.tsx
+msgid "Word text"
+msgstr "Word text"
+
 #: src/features/applications/components/application-form-sheet.tsx
 #: src/features/applications/interviews.ts
 #: src/features/career/information/entry-fields.tsx
@@ -12005,8 +12034,8 @@ msgstr "PDF now, with a tailored copy for each job whenever you need it."
 
 #: src/features/resume/import/start.tsx
 msgctxt "onboarding.upload.fileType"
-msgid "PDF only"
-msgstr "PDF only"
+msgid "PDF or Word (.docx)"
+msgstr "PDF or Word (.docx)"
 
 #: src/features/resume/import/ai-assistance-panel.tsx
 msgid "PDF page {firstPage}"
@@ -12065,6 +12094,11 @@ msgstr "PDF: 4 MB"
 #: src/features/ats-guide/examples.ts
 msgid "PDF: under 2.5 MB after image compression"
 msgstr "PDF: under 2.5 MB after image compression"
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.upload.pageLimit"
+msgid "PDFs up to {maxPages} pages"
+msgstr "PDFs up to {maxPages} pages"
 
 #: src/features/resume/variants/translation-review.tsx
 msgid "Pending"
@@ -13761,6 +13795,10 @@ msgstr "Review each section before using this resume."
 msgctxt "review.import.subtitle"
 msgid "Review each section beside the original PDF. Highlighted information needs checking."
 msgstr "Review each section beside the original PDF. Highlighted information needs checking."
+
+#: src/features/resume/import/review.tsx
+msgid "Review each section beside the original Word text. Highlighted information needs checking."
+msgstr "Review each section beside the original Word text. Highlighted information needs checking."
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.reviewEnglish"
@@ -15786,8 +15824,8 @@ msgstr "Start review"
 
 #: src/features/resume/import/start.tsx
 msgctxt "onboarding.method.startHint"
-msgid "Start with a blank CV, or review a PDF before creating your CV."
-msgstr "Start with a blank CV, or review a PDF before creating your CV."
+msgid "Start with a blank CV, or review a PDF or Word file before creating your CV."
+msgstr "Start with a blank CV, or review a PDF or Word file before creating your CV."
 
 #: src/features/ats-checker/messages.ts
 msgid "Start with the action instead of “I”"
@@ -16294,6 +16332,10 @@ msgstr "Text alignment"
 #: src/features/ats-guide/examples.ts
 msgid "Text almost touches the page edge"
 msgstr "Text almost touches the page edge"
+
+#: src/features/resume/import/ai-assistance-panel.tsx
+msgid "Text assistance cannot process all contact details in this file."
+msgstr "Text assistance cannot process all contact details in this file."
 
 #: src/features/ats-checker/messages.ts
 msgid "Text close to an edge can be cut off."
@@ -16947,6 +16989,10 @@ msgctxt "review.translation.factMissing"
 msgid "The translation omitted this segment."
 msgstr "The translation omitted this segment."
 
+#: src/features/resume/import/read-file.ts
+msgid "The Word file could not be read. Choose another file or write from scratch."
+msgstr "The Word file could not be read. Choose another file or write from scratch."
+
 #: src/features/command-palette/pages/navigation.tsx
 #: src/features/command-palette/pages/preferences/theme.tsx
 #: src/features/theme/choices.tsx
@@ -17354,6 +17400,10 @@ msgstr "This week"
 #: src/features/career/workspace/debrief.tsx
 msgid "This week: make your evidence easier to follow"
 msgstr "This week: make your evidence easier to follow"
+
+#: src/features/resume/import/read-file.ts
+msgid "This Word file exceeds the import limits. Choose another file or write from scratch."
+msgstr "This Word file exceeds the import limits. Choose another file or write from scratch."
 
 #: src/features/career/workspace/shell.tsx
 msgid "This workspace couldn't be loaded."
@@ -17980,11 +18030,6 @@ msgid "Unverified finding"
 msgstr "Unverified finding"
 
 #: src/features/resume/import/start.tsx
-msgctxt "onboarding.upload.pageLimit"
-msgid "Up to {maxPages} pages"
-msgstr "Up to {maxPages} pages"
-
-#: src/features/resume/import/start.tsx
 msgctxt "onboarding.upload.sizeLimit"
 msgid "Up to <0>{maxMb} MB</0>"
 msgstr "Up to <0>{maxMb} MB</0>"
@@ -18493,6 +18538,10 @@ msgstr "View full posting"
 msgctxt "editor.conflict.viewLatest"
 msgid "View latest copy"
 msgstr "View latest copy"
+
+#: src/features/resume/import/review.tsx
+msgid "View original Word document"
+msgstr "View original Word document"
 
 #: src/features/applications/components/add-application-dialog.tsx
 #: src/features/career/workspace/shell.tsx
@@ -19069,14 +19118,6 @@ msgstr "Word downloads are not available."
 msgid "Word export is not available."
 msgstr "Word export is not available."
 
-#: src/features/documents/documents-page.tsx
-msgid "Word import is not available."
-msgstr "Word import is not available."
-
-#: src/features/resume/import/read-file.ts
-msgid "Word import is not available. Import a readable PDF or enter your information manually."
-msgstr "Word import is not available. Import a readable PDF or enter your information manually."
-
 #: src/features/ats-guide/ai-features.ts
 msgctxt "reviewGuide.ai.wording.name"
 msgid "Wording"
@@ -19212,11 +19253,6 @@ msgstr "Yellow"
 msgctxt "jobs.evidence.confirmFact"
 msgid "Yes, add a fact"
 msgstr "Yes, add a fact"
-
-#: src/features/public-copy.ts
-msgctxt "landing.faq.import.answer"
-msgid "Yes, from a readable PDF. You review the imported facts before you save them. Word files are not supported."
-msgstr "Yes, from a readable PDF. You review the imported facts before you save them. Word files are not supported."
 
 #: src/features/career/coach-thread.tsx
 msgid "Yesterday"

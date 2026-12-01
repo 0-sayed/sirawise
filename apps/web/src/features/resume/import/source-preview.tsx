@@ -7,8 +7,36 @@ import { SectionCard, SectionCardHeader } from "@reactive-resume/ui/components/s
 import { PdfCanvasDocument, PdfCanvasPage } from "../preview/pdf-canvas";
 import { DEFAULT_PDF_PAGE_SIZE } from "../preview/preview.shared.utils";
 
-type SourcePreviewProps = { file: File; page: number; onPage: (page: number) => void };
-export function SourcePreview({ file, page, onPage }: SourcePreviewProps) {
+type PdfSource = { kind: "pdf"; file: File; page: number; onPage: (page: number) => void };
+type WordSource = { kind: "docx"; fileName: string; text: string };
+
+export function SourcePreview(props: PdfSource | WordSource) {
+	if (props.kind === "pdf") return <PdfSourcePreview {...props} />;
+	return (
+		<SectionCard aria-label={t`Original Word document`}>
+			<SectionCardHeader>
+				<h2 className="type-section">
+					<Trans>Original Word document</Trans>
+				</h2>
+			</SectionCardHeader>
+			<p className="type-meta wrap-anywhere text-ink-3" dir="auto">
+				{props.fileName}
+			</p>
+			<p className="type-meta text-ink-3">
+				<Trans>Extracted text. Word layout and images are not shown.</Trans>
+			</p>
+			<div className="grid gap-2" role="region" aria-label={t`Extracted text`}>
+				{props.text.split("\n").map((line, index) => (
+					<p key={index} className="type-body wrap-anywhere whitespace-pre-wrap" dir="auto">
+						{line || "\u00a0"}
+					</p>
+				))}
+			</div>
+		</SectionCard>
+	);
+}
+
+function PdfSourcePreview({ file, page, onPage }: PdfSource) {
 	const host = useRef<HTMLDivElement>(null);
 	const [width, setWidth] = useState(0);
 	const [total, setTotal] = useState(0);

@@ -1,10 +1,16 @@
 import { beforeAll, describe, expect, it, vi } from "vite-plus/test";
 import { i18n } from "@lingui/core";
 import { sampleResumeData } from "@reactive-resume/schema/resume/sample";
-import { detectImportKind, detectJsonImportKind, parseResumeJson, readResumeFile } from "./read-file";
+import {
+	detectImportKind,
+	detectJsonImportKind,
+	detectNativeImportKind,
+	parseResumeJson,
+	readResumeFile,
+} from "./read-file";
 
 const pdf = vi.hoisted(() => ({ extract: vi.fn() }));
-vi.mock("@/features/ats-checker/extract-client", () => ({ extractPdf: pdf.extract }));
+vi.mock("@/features/ats-checker/extract-client", () => ({ extractPdf: pdf.extract, MAX_UPLOAD_BYTES: 25_000_000 }));
 
 const lines = [
 	"أحمد العتيبي",
@@ -172,12 +178,25 @@ it("rejects legacy Word before it reaches the OOXML parser", async () => {
 	await expect(detectImportKind(file)).rejects.toThrow("save it as .docx");
 });
 
-it("keeps PDF native even with a provider, and refuses Word without selecting a model", async () => {
+it("keeps PDF native even with a provider and refuses damaged Word files", async () => {
 	pdf.extract.mockResolvedValue(nativeFixture);
 	await expect(readResumeFile(new File(["%PDF-"], "cv.pdf"), "pdf", { aiAvailable: true })).resolves.toBeDefined();
-	await expect(readResumeFile(new File(["PK"], "cv.docx"), "docx", { aiAvailable: true })).rejects.toThrow(
-		"not available",
-	);
+	await expect(readResumeFile(new File(["PK"], "cv.docx"), "docx", { aiAvailable: true })).rejects.toMatchObject({
+		code: "invalid",
+	});
+});
+
+it("uses Word filename hints with a ZIP signature and rejects misleading native files", async () => {
+	const signature = new Uint8Array([0x50, 0x4b, 3, 4]);
+	for (const type of ["", "application/octet-stream", "application/zip"]) {
+		await expect(detectNativeImportKind(new File([signature], "CV.DOCX", { type }))).resolves.toBe("docx");
+	}
+	await expect(detectNativeImportKind(new File([signature], "CV.zip"))).resolves.toBeNull();
+	await expect(detectNativeImportKind(new File(["%PDF"], "CV.docx"))).rejects.toMatchObject({ code: "invalid" });
+	await expect(detectNativeImportKind(new File([signature], "CV.docm"))).rejects.toMatchObject({
+		code: "active-content",
+	});
+	await expect(detectNativeImportKind(new File([signature], "CV.doc"))).rejects.toThrow("save it as .docx");
 });
 
 it("reports the page limit even when a PDF cannot enter Import Review", async () => {

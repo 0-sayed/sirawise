@@ -183,7 +183,7 @@ A document canvas can be zoomed or panned when implemented, but provide explicit
 
 - Help uses the dashboard shell when signed in and the public shell otherwise; use a seven-line growing message field, localized inline validation and a saved-not-resolved receipt. Do not invent policies or response times.
 - Use dashed shared EmptyState surfaces only for successful empty collections, including an unconstrained empty document type; keep export/email outcomes as notices or status cards and filtered results distinct.
-- Upload choices show PDF-only, size and page-limit icon chips derived from validator constants; isolate the full size/unit LTR and show scan/partial-read warnings only when applicable.
+- Upload choices show PDF or Word (.docx), the shared size limit and the PDF page limit in icon chips; isolate the full size/unit LTR and show scan/partial-read warnings only when applicable.
 - Language, fluency and skill selectors offer localized presets plus Other/custom text; document-language rendering never rewrites saved values or follows the interface language.
 - CSV import has three explicit steps: Choose file, Match columns, Review and import. Save job separates Link and Paste text tabs, preserving both drafts and visible clipping/recovery feedback.
 - Remove repeated career trust footnotes and the Help/Privacy publication promise and Help draft-status notice; retain approval behavior and the unresolved legal/retention release gates. Sadu, logo-entry and confirmed-success animation decisions remain recorded in section 3.

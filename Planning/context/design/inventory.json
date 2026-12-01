@@ -877,7 +877,7 @@
 		"The easing curve is a proposal; the docs specify the 120/200/320 ms durations only.",
 		"Mobile masters keep the documented 390 px reference breakpoint instead of the skill default 402 px; this does not mandate a production CSS breakpoint.",
 		"Noto Sans Arabic, Noto Sans and Noto Serif await owner approval D11; font binaries are not bundled and document typography is independent.",
-		"D04 OWNER DECIDED 2026-11-04: PDF-only launch; Word unavailable. Future A05 targets Microsoft 365 Word Windows/Mac plus Google Docs, single-column templates and default fonts.",
+		"D04 OWNER DECIDED 2026-12-01: Readable PDF and Word (.docx) import. Word export requires A05: Microsoft 365 Word Windows/Mac plus Google Docs, single-column templates and default fonts.",
 		"Google sign-in remains gated pending data-flow review and a matching S30 re-authentication path.",
 		"Moyasar is the selected provider, not a fixture; interface copy stays neutral as a Saudi payment gateway until merchant activation and naming permission.",
 		"Merchant fees, enabled methods, recurring eligibility, production offer, tax, entitlements and cancellation/refund policy remain unapproved.",

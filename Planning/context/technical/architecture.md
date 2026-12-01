@@ -80,7 +80,7 @@ Qualify the actual checked-out build with executable Arabic/mixed-script fixture
 | Arabic words and mixed-script paragraphs | Compare PDF.js and Poppler extraction for intact, meaningful text.        |
 | Arabic headings and imported calendars   | Preserve section meaning, date precision and labelled calendar ambiguity. |
 
-Record fixtures, renderer/fonts/template versions and actual PDF bytes under A04. DOCX remains unavailable until A05.
+Record fixtures, renderer/fonts/template versions and actual PDF bytes under A04. Word export requires A05. Word import uses a bounded ZIP reader and the browser XML parser. The local review shows extracted text.
 Use the existing [Arabic export fixtures](#t-s38); current document capabilities do not replace qualification.
 
 ## Module layout and request flow
@@ -203,7 +203,7 @@ Editing a CV changes only that CV and its revision. Offer an explicit, reviewed 
 
 ### Import processing boundary
 
-T004 extracts readable PDFs locally. If the user starts an extraction review, the server reads only the selected text and contact values from the unsaved draft. It stores a masked selection and expiring contact fingerprints. The shared provider check protects extraction, verification, and retries. Original files stay private.
+T004 extracts text from PDF and Word CVs in the browser. If the user starts an extraction review, the server reads only the selected text and contact values from the unsaved draft. It stores a masked selection and expiring contact fingerprints. The shared provider check protects extraction, verification, and retries. Original files stay private.
 
 ### Proposed mobile identity and fresh-proof records
 

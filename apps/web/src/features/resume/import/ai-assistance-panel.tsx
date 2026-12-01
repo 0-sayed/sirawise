@@ -2,6 +2,7 @@ import type { ReviewState } from "./review-draft";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
+import { normalizeImportedText } from "@reactive-resume/import/normalize";
 import { importPersonalValues } from "@reactive-resume/import/personal-values";
 import { masterSectionSchema } from "@reactive-resume/schema/career-master";
 import { formatResumeDates, type ResumeDates } from "@reactive-resume/schema/resume/dates";
@@ -40,6 +41,7 @@ export function ImportAssistance({
 	state,
 	flowId,
 	pages,
+	sourceKind = "pdf",
 	partial,
 	onChange,
 	onSourcePage,
@@ -47,6 +49,7 @@ export function ImportAssistance({
 	state: ReviewState;
 	flowId: string;
 	pages: { page: number; text: string }[];
+	sourceKind?: "pdf" | "docx";
 	partial: boolean;
 	onChange: (state: ReviewState) => void;
 	onSourcePage?: (page: number) => void;
@@ -76,8 +79,11 @@ export function ImportAssistance({
 			: { text: "", pages: [] };
 	const selection = passage.text;
 	const selectionCount = selection.replace(/\r\n/g, "\n").length;
-	const firstPage = passage.pages[0];
-	const lastPage = passage.pages.at(-1);
+	const firstPage = sourceKind === "pdf" ? passage.pages[0] : undefined;
+	const lastPage = sourceKind === "pdf" ? passage.pages.at(-1) : undefined;
+	const fullText = pages.map(({ text }) => text).join("\n");
+	const contacts = importPersonalValues(state.data, sourceKind === "docx" ? normalizeImportedText(fullText) : fullText);
+	const contactLimit = contacts.length > 100 || contacts.some((value) => value.length > 1000);
 	const id = useId();
 	return (
 		<SectionCard variant="flush" className="text-content-start">
@@ -152,7 +158,7 @@ export function ImportAssistance({
 								const field = event.currentTarget;
 								setSelectedRange({ section, sourceText, start: field.selectionStart, end: field.selectionEnd });
 								const selected = getImportPassageSelection(source, field.selectionStart, field.selectionEnd);
-								if (selected.pages[0] !== undefined) onSourcePage?.(selected.pages[0]);
+								if (sourceKind === "pdf" && selected.pages[0] !== undefined) onSourcePage?.(selected.pages[0]);
 							}}
 						/>
 						{!sourceText.trim() && (
@@ -184,20 +190,26 @@ export function ImportAssistance({
 								</>
 							)}
 						</p>
+						{contactLimit && (
+							<ReviewNotice title={t`Continue reviewing manually`}>
+								<Trans>Text assistance cannot process all contact details in this file.</Trans>
+							</ReviewNotice>
+						)}
 						<ReviewLaunch
 							retryRequest={retryRequest}
 							id={`${id}-review`}
 							key={JSON.stringify([flowId, section, selection])}
 							kind="review.extraction"
-							disabled={!selection.trim()}
+							disabled={!selection.trim() || contactLimit}
 							prepare={async () => {
+								if (contactLimit) throw new Error("AI_INPUT_LIMIT");
 								const draftGeneration = importDraftGeneration(state.data);
 								const staged = await client.ai.review.importSource({
 									flowId,
 									section,
 									text: selection,
 									partial,
-									contactValues: importPersonalValues(state.data, pages.map(({ text }) => text).join("\n")),
+									contactValues: contacts,
 								});
 								pending.current = {
 									version: 1,

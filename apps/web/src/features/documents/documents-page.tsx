@@ -483,11 +483,7 @@ function FirstRun({ showNew }: { showNew: boolean }) {
 					</Button>
 				)
 			}
-		>
-			<p className="type-metadata text-ink-3">
-				<Trans>Word import is not available.</Trans>
-			</p>
-		</EmptyState>
+		/>
 	);
 }
 

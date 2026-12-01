@@ -22,7 +22,7 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("./read-file", async (importOriginal) => ({
 	...(await importOriginal<typeof import("./read-file")>()),
-	detectImportKind: mocks.detectImportKind,
+	detectNativeImportKind: mocks.detectImportKind,
 	readResumeFile: mocks.readResumeFile,
 }));
 vi.mock("./review-draft", async (importOriginal) => ({
@@ -44,6 +44,45 @@ beforeEach(() => {
 	vi.resetAllMocks();
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	useDialogStore.getState().openDialog("document.new", undefined);
+});
+
+it("reviews Word text in the chosen CV language without adding a page count", async () => {
+	const text = "نورة مثال\nالملخص\nطورت الأدوات";
+	renderImport();
+	mocks.detectImportKind.mockResolvedValue("docx");
+	mocks.readResumeFile.mockImplementation(async (_file, _kind, options) => {
+		options.onDocxSource({
+			sourceText: "نُورة مثال\nالملخص\nطوّرت الأدوات",
+			parseText: text,
+			locale: "ar-SA",
+			partial: true,
+		});
+		return structuredClone(defaultResumeData);
+	});
+	const file = new File(["PK"], "fictional.docx");
+	const input = screen.getByRole("dialog").querySelector('input[type="file"]');
+	if (!input) throw new Error("Missing CV upload input");
+	fireEvent.change(input, { target: { files: [file] } });
+	await screen.findByText("fictional.docx");
+	const change = await screen.findByRole("button", { name: "Change" });
+	fireEvent.click(change);
+	expect(screen.getByRole("radio", { name: "Arabic" })).toHaveFocus();
+	fireEvent.click(screen.getByRole("radio", { name: "English" }));
+	fireEvent.click(screen.getByRole("button", { name: /review/i }));
+	await waitFor(() =>
+		expect(mocks.saveReviewDraft).toHaveBeenCalledWith(
+			expect.objectContaining({
+				file,
+				docxSourceText: expect.stringContaining("طوّرت"),
+				partial: true,
+				pages: [{ page: 1, text }],
+				initial: expect.objectContaining({
+					metadata: expect.objectContaining({ page: expect.objectContaining({ locale: "en-US" }) }),
+				}),
+			}),
+		),
+	);
+	expect(screen.queryByText(/^1 page$/u)).not.toBeInTheDocument();
 });
 
 function renderImport() {
@@ -300,7 +339,7 @@ it("groups language before matching option cards and keeps upload limits and fil
 	expect(choices).toHaveLength(2);
 	expect(choices[0]).toHaveClass("border-dashed");
 	const upload = screen.getByRole("button", { name: /^Upload an existing CV/ });
-	expect(upload).toHaveTextContent("Drop a PDF here or choose a file");
+	expect(upload).toHaveTextContent("Drop a PDF or Word file here or choose a file");
 	expect(upload.querySelectorAll('[data-slot="badge"]')).toHaveLength(3);
 	const requirements = screen.getByRole("list", { name: "File requirements" });
 	expect(upload).toContainElement(requirements);
@@ -308,7 +347,7 @@ it("groups language before matching option cards and keeps upload limits and fil
 		within(requirements)
 			.getAllByRole("listitem")
 			.map((item) => item.textContent),
-	).toEqual(["PDF only", "Up to 25 MB", "Up to 30 pages"]);
+	).toEqual(["PDF or Word (.docx)", "Up to 25 MB", "PDFs up to 30 pages"]);
 	expect(within(requirements).getByText("25 MB")).toHaveAttribute("dir", "ltr");
 	expect(within(requirements).getByText("25 MB").tagName).toBe("BDI");
 	expect(upload).not.toHaveTextContent("Scanned");
@@ -352,7 +391,7 @@ it("keeps the Arabic size value and unit together while retaining the page-count
 		within(requirements)
 			.getAllByRole("listitem")
 			.map((item) => item.textContent),
-	).toEqual(["PDF فقط", "حتى 25 MB", "حتى 30 صفحة"]);
+	).toEqual(["PDF أو Word (.docx)", "حتى 25 MB", "ملفات PDF حتى 30 صفحة"]);
 });
 
 it("offers creation retry after a manual start fails, rather than opening the file picker", async () => {

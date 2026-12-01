@@ -29,7 +29,7 @@
 		"source": "figma-en requires exact exported English provenance; translated entries retain observed nodeIds. figma-recovery records normalized recovery-master text matches, including sample values for typed placeholders. Only spec-only entries may have empty nodeIds: authored, nonvisual, email, SMS, accessibility, validation or unmatched specification copy. Keep these entries valid without claiming Figma publication; recovery behavior remains the later T014 increment.",
 		"gates": [
 			"A01-A16 apply; product direction is not implementation/release approval",
-			"PDF-only launch; Word unavailable, future A05 matrix in D04. OTP A14-A16; Phase 1 SMS reset/recovery codes, Phase 2 SMS-only sign-in off",
+			"Readable PDF and Word import; Word export stays behind A05. OTP A14-A16; Phase 1 SMS reset/recovery codes, Phase 2 SMS-only sign-in off",
 			"Legal processing/payment evidence and remaining company inputs are required; UI gateway copy stays neutral"
 		],
 		"transactional": "Snapshot initiating UI locale; resend preserves it; ar-SA fallback. Sender-neutral SMS without links. Email uses approved first-party locale-preserving action URLs.",
@@ -444,11 +444,11 @@
 			"context": {
 				"surfaces": ["screens:S05"],
 				"audience": "Candidate / account owner",
-				"translatorNotes": ["Read-only language summary after PDF language detection."]
+				"translatorNotes": ["Read-only language summary after PDF or Word language detection."]
 			},
 			"nodeIds": [],
 			"source": "spec-only",
-			"sourceReferences": ["B-C02/A01 native PDF import and manual correction"],
+			"sourceReferences": ["B-C02/A01 native PDF and Word import and manual correction"],
 			"variants": [],
 			"messages": {
 				"ar-SA": "لغة السيرة الذاتية: {language} · تم تحديدها تلقائيًا",
@@ -3139,8 +3139,8 @@
 		{
 			"key": "onboarding.upload.formatsHint",
 			"messages": {
-				"ar-SA": "ملفات PDF أو Word القابلة للقراءة. نقرأ النص فقط، وتراجع كل معلومة قبل الحفظ.",
-				"en-US": "Readable PDF or Word files. We read only the text. Review every detail before saving."
+				"ar-SA": "اختر ملف PDF أو Word (.docx) بنص قابل للتحديد. راجع المعلومات قبل الحفظ.",
+				"en-US": "Choose a PDF or Word (.docx) file with selectable text. Review the information before saving."
 			},
 			"context": {
 				"surfaces": ["components:upload.area", "screens:S06"],
@@ -3153,9 +3153,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Readable PDF or Word files. We read only the text. Review every detail before saving.",
+				"msgid": "Choose a PDF or Word (.docx) file with selectable text. Review the information before saving.",
 				"msgctxt": "onboarding.upload.formatsHint",
-				"runtimeId": "hlmqIN",
+				"runtimeId": "2OOgkE",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -19846,8 +19846,8 @@
 		{
 			"key": "landing.hero.subtitle",
 			"messages": {
-				"ar-SA": "استورد ملف PDF، واعتمد كل اقتراح، وفصّلها على الوظيفة، ونزّل PDF مهيّأ لأنظمة الفرز (ATS).",
-				"en-US": "Import your PDF, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS)."
+				"ar-SA": "استورد سيرتك بصيغة PDF أو Word، ووافق على كل اقتراح، وخصصها لوظيفة، ونزّل ملف PDF مهيّأ لأنظمة فرز السير الذاتية (ATS).",
+				"en-US": "Import your PDF or Word CV, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS)."
 			},
 			"context": {
 				"surfaces": ["screens:S01"],
@@ -19860,9 +19860,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Import your PDF, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS).",
+				"msgid": "Import your PDF or Word CV, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS).",
 				"msgctxt": "landing.hero.subtitle",
-				"runtimeId": "7U18yo",
+				"runtimeId": "RpCSHf",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/public-copy.ts",
 				"mappingStatus": "verified extraction"
@@ -28839,8 +28839,8 @@
 		{
 			"key": "onboarding.upload.acceptedFormats",
 			"messages": {
-				"ar-SA": "الملفات المقبولة: PDF أو DOCX نصي؛ حد الحجم: {sizeMb, plural, zero {صفر ميجابايت} one {ميجابايت واحد} two {ميجابايتان} few {# ميجابايتات} many {# ميجابايت} other {# ميجابايت}}؛ حد الصفحات: {pages, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}.",
-				"en-US": "Accepted files: text-based PDF or DOCX, up to {sizeMb, plural, one {# megabyte} other {# megabytes}} and {pages, plural, one {# page} other {# pages}}."
+				"ar-SA": "الملفات المقبولة: PDF أو DOCX بنص قابل للتحديد، حتى {sizeMb} ميغابايت. الحد الأقصى لملفات PDF هو {pageLimit} صفحة.",
+				"en-US": "Accepted files: text-based PDF or DOCX, up to {sizeMb, plural, one {# megabyte} other {# megabytes}}. PDFs can have up to {pageLimit, plural, one {# page} other {# pages}}."
 			},
 			"context": {
 				"surfaces": ["screens:S06", "states:s06.import.cv.unsupported.file"],
@@ -28885,9 +28885,9 @@
 				}
 			],
 			"lingui": {
-				"msgid": "Accepted files: text-based PDF or DOCX, up to {sizeMb, plural, one {# megabyte} other {# megabytes}} and {pages, plural, one {# page} other {# pages}}.",
+				"msgid": "Accepted files: text-based PDF or DOCX, up to {sizeMb, plural, one {# megabyte} other {# megabytes}}. PDFs can have up to {pageLimit, plural, one {# page} other {# pages}}.",
 				"msgctxt": "onboarding.upload.acceptedFormats",
-				"runtimeId": "yQ2HD5",
+				"runtimeId": "WFWYkH",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -60854,44 +60854,6 @@
 			}
 		},
 		{
-			"key": "workspace.documents.couldn.t.load.ai.connections.try.again.before.importing.this.file_iPNZMs",
-			"messages": {
-				"ar-SA": "تعذّر تحميل اتصالات الذكاء الاصطناعي. حاول مرة أخرى قبل استيراد هذا الملف.",
-				"en-US": "Couldn't load AI connections. Try again before importing this file."
-			},
-			"context": {
-				"surfaces": ["messages:workspace"],
-				"audience": "candidate/account owner",
-				"translatorNotes": ["Retained or T003 recovery copy; product owner review pending."]
-			},
-			"nodeIds": [],
-			"source": "translated",
-			"sourceReferences": [],
-			"interpolations": [],
-			"variants": [],
-			"lingui": {
-				"msgid": "Couldn't load AI connections. Try again before importing this file.",
-				"msgctxt": "",
-				"runtimeId": "iPNZMs",
-				"mappingStatus": "verified runtime extraction",
-				"sourceLocale": "en-US",
-				"sourcePath": "src/features/documents/new-document-dialog.tsx",
-				"verification": "T003 scoped extraction; owner review pending."
-			},
-			"review": {
-				"ar-SA": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "T003 / 2026-11-09"
-				},
-				"en-US": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "T003 / 2026-11-09"
-				}
-			}
-		},
-		{
 			"key": "workspace.documents.couldn.t.load.documents_C0C2fg",
 			"messages": {
 				"ar-SA": "تعذّر تحميل المستندات",
@@ -70873,8 +70835,8 @@
 		{
 			"key": "workspace.cv.1FDhoD",
 			"messages": {
-				"en-US": "Choose a readable PDF. Word import is not available.",
-				"ar-SA": "اختر ملف PDF قابلًا للقراءة. استيراد Word غير متاح."
+				"en-US": "Choose a readable PDF or Word (.docx) file.",
+				"ar-SA": "اختر ملف PDF أو Word (.docx) قابلًا للقراءة."
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -70887,13 +70849,13 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Choose a readable PDF. Word import is not available.",
+				"msgid": "Choose a readable PDF or Word (.docx) file.",
 				"msgctxt": "",
 				"mappingStatus": "verified runtime extraction",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/import/start.tsx",
 				"verification": "T004 scoped extraction, 2026-11-11.",
-				"runtimeId": "1FDhoD"
+				"runtimeId": "qryxBe"
 			},
 			"review": {
 				"ar-SA": {
@@ -71364,44 +71326,7 @@
 				}
 			}
 		},
-		{
-			"key": "workspace.cv.yLoIiI",
-			"messages": {
-				"en-US": "Import a readable PDF or write from scratch. Review your information before saving. Word import is not available.",
-				"ar-SA": "استورد ملف PDF قابلًا للقراءة أو ابدأ الكتابة. راجع معلوماتك قبل الحفظ. استيراد Word غير متاح."
-			},
-			"context": {
-				"surfaces": ["messages:workspace"],
-				"audience": "candidate/account owner",
-				"translatorNotes": ["T004 native CV workspace. Draft copy pending owner review."]
-			},
-			"nodeIds": [],
-			"source": "spec-only",
-			"sourceReferences": [],
-			"interpolations": [],
-			"variants": [],
-			"lingui": {
-				"msgid": "Import a readable PDF or write from scratch. Review your information before saving. Word import is not available.",
-				"msgctxt": "",
-				"mappingStatus": "verified runtime extraction",
-				"sourceLocale": "en-US",
-				"sourcePath": "src/features/documents/documents-page.tsx",
-				"verification": "T004 scoped extraction, 2026-11-11.",
-				"runtimeId": "yLoIiI"
-			},
-			"review": {
-				"ar-SA": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "T004 / 2026-11-11"
-				},
-				"en-US": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "T004 / 2026-11-11"
-				}
-			}
-		},
+
 		{
 			"key": "workspace.cv.tsMngc",
 			"messages": {
@@ -71939,44 +71864,7 @@
 				}
 			}
 		},
-		{
-			"key": "workspace.cv.Rb8jmp",
-			"messages": {
-				"en-US": "Readable PDF. Word import is not available.",
-				"ar-SA": "ملف PDF قابل للقراءة. استيراد Word غير متاح."
-			},
-			"context": {
-				"surfaces": ["messages:workspace"],
-				"audience": "candidate/account owner",
-				"translatorNotes": ["T004 native CV workspace. Draft copy pending owner review."]
-			},
-			"nodeIds": [],
-			"source": "spec-only",
-			"sourceReferences": [],
-			"interpolations": [],
-			"variants": [],
-			"lingui": {
-				"msgid": "Readable PDF. Word import is not available.",
-				"msgctxt": "",
-				"mappingStatus": "verified runtime extraction",
-				"sourceLocale": "en-US",
-				"sourcePath": "src/features/resume/import/start.tsx",
-				"verification": "T004 scoped extraction, 2026-11-11.",
-				"runtimeId": "Rb8jmp"
-			},
-			"review": {
-				"ar-SA": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "T004 / 2026-11-11"
-				},
-				"en-US": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "T004 / 2026-11-11"
-				}
-			}
-		},
+
 		{
 			"key": "workspace.cv.S2iOP6",
 			"messages": {
@@ -72550,44 +72438,7 @@
 				}
 			}
 		},
-		{
-			"key": "workspace.cv.-Zo9J-",
-			"messages": {
-				"en-US": "Word import is not available. Import a readable PDF or enter your information manually.",
-				"ar-SA": "استيراد Word غير متاح. استورد PDF قابلًا للقراءة أو أدخل معلوماتك يدويًا."
-			},
-			"context": {
-				"surfaces": ["messages:workspace"],
-				"audience": "candidate/account owner",
-				"translatorNotes": ["T004 native CV workspace. Draft copy pending owner review."]
-			},
-			"nodeIds": [],
-			"source": "spec-only",
-			"sourceReferences": [],
-			"interpolations": [],
-			"variants": [],
-			"lingui": {
-				"msgid": "Word import is not available. Import a readable PDF or enter your information manually.",
-				"msgctxt": "",
-				"mappingStatus": "verified runtime extraction",
-				"sourceLocale": "en-US",
-				"sourcePath": "src/features/resume/import/read-file.ts",
-				"verification": "T004 scoped extraction, 2026-11-11.",
-				"runtimeId": "-Zo9J-"
-			},
-			"review": {
-				"ar-SA": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "T004 / 2026-11-11"
-				},
-				"en-US": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "T004 / 2026-11-11"
-				}
-			}
-		},
+
 		{
 			"key": "workspace.cv.2VZHlg",
 			"messages": {
@@ -74281,8 +74132,8 @@
 		{
 			"key": "onboarding.method.startHint",
 			"messages": {
-				"en-US": "Start with a blank CV, or review a PDF before creating your CV.",
-				"ar-SA": "ابدأ بسيرة فارغة، أو راجع ملف PDF قبل إنشاء سيرتك."
+				"en-US": "Start with a blank CV, or review a PDF or Word file before creating your CV.",
+				"ar-SA": "ابدأ بسيرة فارغة، أو راجع ملف PDF أو Word قبل إنشاء سيرتك."
 			},
 			"context": {
 				"surfaces": ["screens:S05", "screens:S06", "screens:S07", "screens:S08"],
@@ -74295,9 +74146,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Start with a blank CV, or review a PDF before creating your CV.",
+				"msgid": "Start with a blank CV, or review a PDF or Word file before creating your CV.",
 				"msgctxt": "onboarding.method.startHint",
-				"runtimeId": "kqHJrX",
+				"runtimeId": "AcvUba",
 				"mappingStatus": "extracted current source",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/import/start.tsx",
@@ -75323,44 +75174,7 @@
 				}
 			}
 		},
-		{
-			"key": "review.audit.copyC830Zo",
-			"messages": {
-				"en-US": "Import a readable PDF or write from scratch, then review the information before saving. Scanned files and Word import are not available.",
-				"ar-SA": "استورد ملف PDF قابلًا للقراءة أو اكتب من البداية، ثم راجع المعلومات قبل الحفظ. الملفات الممسوحة ضوئيًا واستيراد Word غير متاحين."
-			},
-			"context": {
-				"surfaces": ["screens:S01"],
-				"audience": "candidate/account owner",
-				"translatorNotes": ["Owner UX fix batch 2026-11-11; pending A13 owner review."]
-			},
-			"nodeIds": [],
-			"source": "spec-only",
-			"sourceReferences": [],
-			"interpolations": [],
-			"variants": [],
-			"lingui": {
-				"msgid": "Import a readable PDF or write from scratch, then review the information before saving. Scanned files and Word import are not available.",
-				"msgctxt": "",
-				"runtimeId": "C830Zo",
-				"mappingStatus": "extracted current source",
-				"sourceLocale": "en-US",
-				"sourcePath": "src/features/homepage/faq.tsx",
-				"verification": "Lingui extraction; pending owner review."
-			},
-			"review": {
-				"en-US": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "UX fix batch / 2026-11-11"
-				},
-				"ar-SA": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "UX fix batch / 2026-11-11"
-				}
-			}
-		},
+
 		{
 			"key": "review.audit.copyPlicwP",
 			"messages": {
@@ -107380,44 +107194,7 @@
 				}
 			}
 		},
-		{
-			"key": "account.interface.ef059a0488c1",
-			"messages": {
-				"en-US": "Word import is not available.",
-				"ar-SA": "استيراد Word غير متاح."
-			},
-			"context": {
-				"surfaces": ["messages:workspace"],
-				"audience": "candidate/account owner",
-				"translatorNotes": ["Owner-requested empty collections, account preferences and email recovery copy."]
-			},
-			"nodeIds": [],
-			"source": "spec-only",
-			"sourceReferences": ["Planning/roadmap/tasks/T009-account-data-controls.md"],
-			"interpolations": [],
-			"variants": [],
-			"lingui": {
-				"msgid": "Word import is not available.",
-				"msgctxt": "",
-				"runtimeId": "FjDUZf",
-				"mappingStatus": "verified extraction",
-				"sourceLocale": "en-US",
-				"sourcePath": "src/features/documents/documents-page.tsx",
-				"verification": "Extracted from implemented UI; owner wording review pending."
-			},
-			"review": {
-				"ar-SA": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "2026-11-15"
-				},
-				"en-US": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "2026-11-15"
-				}
-			}
-		},
+
 		{
 			"key": "account.interface.925a815b954b",
 			"messages": {
@@ -108595,8 +108372,8 @@
 		{
 			"key": "onboarding.upload.dropAction",
 			"messages": {
-				"en-US": "Drop a PDF here or choose a file",
-				"ar-SA": "أفلت ملف PDF هنا أو اختر ملفًا"
+				"en-US": "Drop a PDF or Word file here or choose a file",
+				"ar-SA": "أفلت ملف PDF أو Word هنا أو اختر ملفًا"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -108609,9 +108386,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Drop a PDF here or choose a file",
+				"msgid": "Drop a PDF or Word file here or choose a file",
 				"msgctxt": "onboarding.upload.dropAction",
-				"runtimeId": "iQN6gh",
+				"runtimeId": "DhBECq",
 				"mappingStatus": "extracted current source",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/import/start.tsx",
@@ -108676,8 +108453,8 @@
 		{
 			"key": "onboarding.upload.pageLimit",
 			"messages": {
-				"en-US": "Up to {maxPages} pages",
-				"ar-SA": "حتى {maxPages} صفحة"
+				"en-US": "PDFs up to {maxPages} pages",
+				"ar-SA": "ملفات PDF حتى {maxPages} صفحة"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -108695,9 +108472,9 @@
 			],
 			"variants": [],
 			"lingui": {
-				"msgid": "Up to {maxPages} pages",
+				"msgid": "PDFs up to {maxPages} pages",
 				"msgctxt": "onboarding.upload.pageLimit",
-				"runtimeId": "1mwAQe",
+				"runtimeId": "ISRDl5",
 				"mappingStatus": "extracted current source",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/import/start.tsx",
@@ -112537,8 +112314,8 @@
 		{
 			"key": "onboarding.upload.fileType",
 			"messages": {
-				"en-US": "PDF only",
-				"ar-SA": "PDF فقط"
+				"en-US": "PDF or Word (.docx)",
+				"ar-SA": "PDF أو Word (.docx)"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -112551,9 +112328,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "PDF only",
+				"msgid": "PDF or Word (.docx)",
 				"msgctxt": "onboarding.upload.fileType",
-				"runtimeId": "-uMWxu",
+				"runtimeId": "vlmMQO",
 				"mappingStatus": "extracted current source",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/import/start.tsx",
@@ -116137,8 +115914,8 @@
 		{
 			"key": "landing.faq.import.answer",
 			"messages": {
-				"ar-SA": "نعم، من ملف PDF مقروء. تراجع المعلومات المستوردة قبل حفظها. ملفات Word غير مدعومة.",
-				"en-US": "Yes, from a readable PDF. You review the imported facts before you save them. Word files are not supported."
+				"ar-SA": "استورد سيرة ذاتية قابلة للقراءة بصيغة PDF أو Word (.docx)، وراجع المعلومات قبل الحفظ.",
+				"en-US": "Import a readable PDF or Word (.docx) CV and review the information before saving."
 			},
 			"context": {
 				"surfaces": ["screens:S01"],
@@ -116151,9 +115928,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Yes, from a readable PDF. You review the imported facts before you save them. Word files are not supported.",
+				"msgid": "Import a readable PDF or Word (.docx) CV and review the information before saving.",
 				"msgctxt": "landing.faq.import.answer",
-				"runtimeId": "IWCKbt",
+				"runtimeId": "SmfsLQ",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/public-copy.ts",
 				"mappingStatus": "verified extraction"
@@ -140128,6 +139905,7 @@
 			"lingui": {
 				"msgid": "Needs your review ({needsCount})",
 				"msgctxt": null,
+				"runtimeId": "2srjsB",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/editor/proposals/review-panel.tsx"
 			}
@@ -140150,6 +139928,7 @@
 			"lingui": {
 				"msgid": "Past reviews ({pastCount})",
 				"msgctxt": null,
+				"runtimeId": "aF9we7",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/editor/proposals/review-panel.tsx"
 			}
@@ -140172,6 +139951,7 @@
 			"lingui": {
 				"msgid": "No reviews yet",
 				"msgctxt": null,
+				"runtimeId": "YkP-0Y",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/editor/proposals/review-panel.tsx"
 			}
@@ -140194,6 +139974,7 @@
 			"lingui": {
 				"msgid": "Choose a section to improve wording or review your summary. Your results stay saved here.",
 				"msgctxt": null,
+				"runtimeId": "zwmYgY",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/editor/proposals/review-panel.tsx"
 			}
@@ -140216,6 +139997,7 @@
 			"lingui": {
 				"msgid": "Applied",
 				"msgctxt": "Review history outcome",
+				"runtimeId": "eleV-r",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/editor/proposals/review-panel.tsx"
 			}
@@ -140238,6 +140020,7 @@
 			"lingui": {
 				"msgid": "Kept original",
 				"msgctxt": null,
+				"runtimeId": "RxW6jf",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/editor/proposals/review-panel.tsx"
 			}
@@ -140260,6 +140043,7 @@
 			"lingui": {
 				"msgid": "Answer saved",
 				"msgctxt": null,
+				"runtimeId": "on0VX3",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/editor/proposals/review-panel.tsx"
 			}
@@ -140282,6 +140066,7 @@
 			"lingui": {
 				"msgid": "Out of date",
 				"msgctxt": null,
+				"runtimeId": "vH_GbI",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/editor/proposals/review-panel.tsx"
 			}
@@ -140304,6 +140089,7 @@
 			"lingui": {
 				"msgid": "Completed",
 				"msgctxt": null,
+				"runtimeId": "qqWcBV",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/editor/proposals/review-panel.tsx"
 			}
@@ -140326,6 +140112,7 @@
 			"lingui": {
 				"msgid": "Cancelled",
 				"msgctxt": null,
+				"runtimeId": "vv7kpg",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/editor/proposals/review-panel.tsx"
 			}
@@ -140348,6 +140135,7 @@
 			"lingui": {
 				"msgid": "Your answer was saved. Your CV is unchanged.",
 				"msgctxt": null,
+				"runtimeId": "KfPo7L",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/variants/clarification.tsx"
 			}
@@ -140370,6 +140158,7 @@
 			"lingui": {
 				"msgid": "Review with this answer",
 				"msgctxt": null,
+				"runtimeId": "Sf4D_r",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/variants/clarification.tsx"
 			}
@@ -140392,6 +140181,7 @@
 			"lingui": {
 				"msgid": "Your answer",
 				"msgctxt": null,
+				"runtimeId": "Vtq6ex",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/variants/clarification.tsx"
 			}
@@ -140414,6 +140204,7 @@
 			"lingui": {
 				"msgid": "Skip",
 				"msgctxt": "Skip a review question",
+				"runtimeId": "gOxUyv",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/variants/clarification.tsx"
 			}
@@ -148231,7 +148022,6 @@
 				"review.audit.copyKMT606",
 				"review.audit.copyydtkmC",
 				"review.audit.copytWNJsw",
-				"review.audit.copyC830Zo",
 				"review.audit.copyPlicwP",
 				"review.audit.copyThmAZ2",
 				"review.audit.copyeNxtDw",
@@ -153683,7 +153473,6 @@
 			"workspace.documents.couldn.t.copy.the.resume_lgttWy",
 			"workspace.documents.couldn.t.create.the.document_V-GqdE",
 			"workspace.documents.couldn.t.import_lvqH9G",
-			"workspace.documents.couldn.t.load.ai.connections.try.again.before.importing.this.file_iPNZMs",
 			"workspace.documents.couldn.t.load.documents_C0C2fg",
 			"workspace.documents.couldn.t.reach.the.ai.provider.try.again.in.a.moment_3KssxT",
 			"workspace.documents.cover.letter.imported_u3lcYq",
@@ -153955,7 +153744,6 @@
 			"workspace.cv.-SVQY9",
 			"workspace.cv.qk-d2R",
 			"workspace.cv.76gPWk",
-			"workspace.cv.yLoIiI",
 			"workspace.cv.tsMngc",
 			"workspace.cv.mGcepO",
 			"workspace.cv.hjX085",
@@ -153970,7 +153758,6 @@
 			"workspace.cv.gmbJyR",
 			"workspace.cv.5DzuvM",
 			"workspace.cv.w8S0LE",
-			"workspace.cv.Rb8jmp",
 			"workspace.cv.S2iOP6",
 			"workspace.cv.jbVL3y",
 			"workspace.cv.qCiRJJ",
@@ -153986,7 +153773,6 @@
 			"workspace.cv.QDzorT",
 			"workspace.cv.PDi2sw",
 			"workspace.cv.FK6WXJ",
-			"workspace.cv.-Zo9J-",
 			"workspace.cv.2VZHlg",
 			"workspace.cv.Il58uw",
 			"workspace.cv.8QmUNn",
@@ -154760,7 +154546,6 @@
 			"account.interface.65ad6aaaab73",
 			"account.interface.4f7838402f37",
 			"account.interface.c3bddd7276a5",
-			"account.interface.ef059a0488c1",
 			"account.interface.925a815b954b",
 			"account.interface.a0e75e229be7",
 			"account.interface.5589c25d4592",
