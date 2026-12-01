@@ -72,7 +72,7 @@ function sectionHeading(title: string, colorHex: string): Paragraph {
 	const h6Size = headingSize ? Math.round(headingSize * 0.75) : 16;
 
 	return paragraph({
-		heading: wordProfile ? HeadingLevel.HEADING_1 : HeadingLevel.HEADING_6,
+		heading: wordProfile ? HeadingLevel.HEADING_2 : HeadingLevel.HEADING_6,
 		spacing: { before: 240, after: 120 },
 		border: {
 			bottom: { style: BorderStyle.SINGLE, size: 1, color: colorHex.replace("#", "") },
@@ -122,7 +122,7 @@ function titleAndSubtitle(primary: string, secondary: string, date?: string, bol
 
 	const title = paragraph({
 		...(!wordProfile ? { tabStops: [{ type: TabStopType.RIGHT, position: TabStopPosition.MAX }] } : {}),
-		...(wordProfile && date ? { keepNext: true } : {}),
+		...(wordProfile ? { heading: HeadingLevel.HEADING_3, keepNext: Boolean(date) } : {}),
 		spacing: { before: 120 },
 		children,
 	});
@@ -213,10 +213,16 @@ function renderExperience(section: Sections["experience"], colorHex: string): Pa
 				}
 			}
 		} else {
-			paragraphs.push(...titleAndSubtitle(item.company, item.position, item.period));
-
-			const loc = locationAndPeriod(item.location, "");
-			if (loc) paragraphs.push(loc);
+			if (wordProfile && item.position && item.company) {
+				const employer = item.location ? `${item.company} (${item.location})` : item.company;
+				paragraphs.push(...titleAndSubtitle(item.position, employer, item.period));
+			} else {
+				paragraphs.push(
+					...titleAndSubtitle(item.company || item.position, item.company ? item.position : "", item.period),
+				);
+				const loc = locationAndPeriod(item.location, "");
+				if (loc) paragraphs.push(loc);
+			}
 		}
 		if (item.description) paragraphs.push(...htmlToParagraphs(item.description, getHtmlStyle()));
 
@@ -298,10 +304,23 @@ function renderSkills(section: Sections["skills"], colorHex: string): Paragraph[
 			children.push(run({ text: `: ${item.keywords.join(", ")}`, ...baseRun }));
 		}
 
-		paragraphs.push(paragraph({ spacing: { before: 60 }, children }));
+		const keywordsInList = section.keywordLayout === "list" && item.keywords.length > 0;
+		paragraphs.push(
+			paragraph({
+				...(wordProfile ? { heading: HeadingLevel.HEADING_3, keepNext: keywordsInList } : {}),
+				spacing: { before: 60 },
+				children,
+			}),
+		);
 		if (section.keywordLayout === "list") {
-			for (const keyword of item.keywords) {
-				paragraphs.push(paragraph({ bullet: { level: 0 }, children: [run({ text: keyword, ...baseRun })] }));
+			for (const [index, keyword] of item.keywords.entries()) {
+				paragraphs.push(
+					paragraph({
+						...(wordProfile ? { keepNext: index < item.keywords.length - 1 } : {}),
+						bullet: { level: 0 },
+						children: [run({ text: keyword, ...baseRun })],
+					}),
+				);
 			}
 		}
 	}

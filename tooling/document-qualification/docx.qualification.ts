@@ -43,7 +43,7 @@ function pandocContent(blocks: PandocNode[]) {
 			for (const item of value) visit(item);
 		} else if (isPandocNode(value)) {
 			if (["Para", "Plain", "Header"].includes(value.t)) paragraphs.push(pandocText(value.c));
-			if (value.t === "Header") headings.push(pandocText(value.c));
+			if (value.t === "Header" && Array.isArray(value.c) && value.c[0] === 2) headings.push(pandocText(value.c));
 			if (value.t === "BulletList" && Array.isArray(value.c)) lists.push([value.t, null, value.c.length]);
 			if (value.t === "OrderedList" && Array.isArray(value.c)) {
 				const [attributes, items] = value.c;
@@ -85,7 +85,7 @@ describe("DOCX A05 local qualification", () => {
 		const paragraphs = [...doc.getElementsByTagName("w:p")].filter((node) => text(node).trim());
 		expect(compareWordParagraphs(paragraphs.map(text), fixture.paragraphs)).toBe(true);
 		expect(
-			paragraphs.filter((p) => p.getElementsByTagName("w:pStyle")[0]?.getAttribute("w:val") === "Heading1").map(text),
+			paragraphs.filter((p) => p.getElementsByTagName("w:pStyle")[0]?.getAttribute("w:val") === "Heading2").map(text),
 		).toEqual(fixture.headings);
 		expect(paragraphs.filter((p) => p.getElementsByTagName("w:numPr").length).map(text)).toEqual(
 			fixture.listParagraphs,

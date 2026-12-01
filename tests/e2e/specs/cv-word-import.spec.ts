@@ -1,9 +1,11 @@
 import type { Locator, Page } from "@playwright/test";
+import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { confirmPdfSections, openPdfReview } from "../fixtures/import-review";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
+import { variantClient } from "../fixtures/variants";
 
 const fixtures = "packages/import/src/fixtures/docx";
 const evidence = process.env.E2E_PUBLIC_EVIDENCE_DIR;
@@ -347,3 +349,96 @@ test("keeps partial Word text reviewable and does not load an external relations
 	await expect(page).toHaveURL(/\/dashboard(?:[/?]|$)/u);
 	expect(outside).toEqual([]);
 });
+
+function wordFacts(data: ResumeData) {
+	const { education, experience, skills, certifications, publications } = data.sections;
+	return {
+		basics: data.basics,
+		jobs: experience.items.map(({ company, position, location, period, description }) => ({
+			company,
+			position,
+			location,
+			period,
+			description,
+		})),
+		education: education.items.map(({ degree, school, period }) => ({ degree, school, period })),
+		skills: skills.items.map(({ name, keywords }) => ({ name, keywords })),
+		certificates: certifications.items.map(({ title, issuer, date }) => ({ title, issuer, date })),
+		publications: publications.items.map(({ title, publisher, date }) => ({ title, publisher, date })),
+	};
+}
+
+for (const locale of ["en-US", "ar-SA"] as const) {
+	test(`keeps structured ${locale} Word jobs and facts after export and reimport`, async ({ authPage: page }, info) => {
+		const ar = locale === "ar-SA";
+		const language = ar ? "arabic" : "english";
+		const jobs = ar
+			? [["مديرة برامج", "شركة المثال", "الرياض"]]
+			: [
+					["Research Lead", "Example Labs", "Austin, TX"],
+					["Research Intern", "Fictional Studio", "Boston, MA"],
+				];
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.request.post("/api/auth/update-user", {
+			headers: { origin: new URL(page.url()).origin },
+			data: { uiLocale: locale },
+		});
+		const assertJobs = async () => {
+			const nav = page.getByRole("navigation", { name: ar ? "أقسام المراجعة" : "Review sections" });
+			await nav.getByRole("button", { name: ar ? /^الخبرة/ : /^Experience/u }).click();
+			const entries = page.locator("[data-import-entry]");
+			await expect(entries).toHaveCount(jobs.length);
+			for (const [index, fields] of jobs.entries()) {
+				for (const [fieldIndex, field] of ["position", "company", "location"].entries()) {
+					await expect(entries.nth(index).locator(`[data-import-field="${field}"] dd`)).toHaveText(
+						fields[fieldIndex] ?? "",
+					);
+				}
+			}
+		};
+		const save = async () => {
+			const nav = page.getByRole("navigation", { name: ar ? "أقسام المراجعة" : "Review sections" });
+			for (const section of await nav.getByRole("button").all()) {
+				await section.click();
+				await page.getByRole("button", { name: ar ? "تأكيد القسم" : "Confirm section", exact: true }).click();
+			}
+			await page.getByRole("button", { name: ar ? "إنشاء السيرة فقط" : "Create CV only", exact: true }).click();
+			await expect(page).toHaveURL(/\/builder\/[^/?]+/u);
+			const id = new URL(page.url()).pathname.split("/").at(-1);
+			if (!id) throw new Error("Expected a saved CV");
+			return { id, facts: wordFacts((await variantClient(page).resume.getById({ id })).data) };
+		};
+		await openPdfReview(page, locale, undefined, docx(`structured-sections-${language}`));
+		await assertJobs();
+		await shot(page, `${language}-structured-review-desktop`);
+		await page.setViewportSize({ width: 390, height: 900 });
+		await assertJobs();
+		await shot(page, `${language}-structured-review-mobile`);
+		await page.setViewportSize({ width: 1440, height: 900 });
+		const original = await save();
+		await page.route("**/api/rpc/flags/get", async (route) => {
+			const response = await route.fetch();
+			const body = await response.json();
+			body.json.resumeDocxAvailable = true;
+			await route.fulfill({ response, json: body });
+		});
+		await page.reload();
+		await page
+			.getByRole("button", { name: ar ? "المزيد من صيغ التحميل" : "More download formats", exact: true })
+			.click();
+		await page.getByRole("radio", { name: /Word/u }).click();
+		const download = page.waitForEvent("download");
+		await page.getByRole("button", { name: ar ? "تنزيل ملف Word" : "Download Word", exact: true }).click();
+		const exported = info.outputPath(`${language}-structured-export.docx`);
+		const file = await download;
+		await file.saveAs(exported);
+		if (evidence) await file.saveAs(join(evidence, `${language}-structured-export.docx`));
+		const api = variantClient(page);
+		await api.resume.delete({ id: original.id });
+		await api.documents.purge({ type: "resume", id: original.id });
+		await openPdfReview(page, locale, undefined, exported);
+		await assertJobs();
+		await shot(page, `${language}-structured-review-roundtrip`);
+		expect((await save()).facts).toEqual(original.facts);
+	});
+}

@@ -183,10 +183,14 @@ function processBlockElement(
 	const indent = start ? { start } : undefined;
 
 	if (HEADING_MAP[tag]) {
-		const inlineChildren = collectInlineChildren(el, mergedStyle);
+		const inlineChildren = collectInlineChildren(el, profile ? { ...mergedStyle, bold: true } : mergedStyle);
 		if (inlineChildren.length > 0) {
 			paragraphs.push(
-				paragraph({ heading: HEADING_MAP[tag], children: inlineChildren, ...(indent ? { indent } : {}) }),
+				paragraph({
+					...(profile ? { keepNext: true } : { heading: HEADING_MAP[tag] }),
+					children: inlineChildren,
+					...(indent ? { indent } : {}),
+				}),
 			);
 		}
 		return;
@@ -339,8 +343,7 @@ function renderWordList(
 ) {
 	const startValue = list.getAttribute("start");
 	const start = startValue !== undefined && /^-?\d+$/.test(startValue) ? Number(startValue) : 1;
-	const listDirection = direction ?? firstStrongDirection(list.textContent) ?? profile.baseDirection;
-	const numbering = profile.addList(list.tagName === "OL", depth, listDirection, start);
+	const numbering = profile.addList(list.tagName === "OL", depth, profile.baseDirection, start);
 	const itemIndent = quoteIndent + (numbering.level + 1) * 420;
 
 	for (const item of list.children) {

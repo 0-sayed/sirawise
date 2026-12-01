@@ -25,7 +25,7 @@ it.each(
 it("accepts reader whitespace and the source's expected change to Western digits", () => {
 	expect(
 		comparison.compareWordParagraphs(
-			["test.person@example.test", "+966  (50) 123-4567", "Company", ...expected.slice(3)],
+			["\u2066test.person@example.test\u2069", "+966  (50) 123-4567", "Company", ...expected.slice(3)],
 			expected.map((fact) => fact.replace("966", "٩٦٦")),
 		),
 	).toBe(true);

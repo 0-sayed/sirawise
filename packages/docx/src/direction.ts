@@ -1,13 +1,5 @@
-import type { IContext, INumberingOptions, IParagraphOptions, IRunOptions } from "docx";
-import {
-	AlignmentType,
-	ExternalHyperlink,
-	ImportedXmlComponent,
-	LevelFormat,
-	LevelSuffix,
-	Paragraph,
-	TextRun,
-} from "docx";
+import type { INumberingOptions, IParagraphOptions, IRunOptions } from "docx";
+import { AlignmentType, ExternalHyperlink, LevelFormat, LevelSuffix, Paragraph, TextRun } from "docx";
 import { normalizeNumericDigits } from "@reactive-resume/utils/string";
 
 export type Direction = "ltr" | "rtl";
@@ -60,20 +52,6 @@ export function createWordProfile(baseDirection: Direction) {
 	};
 }
 export type WordProfile = ReturnType<typeof createWordProfile>;
-
-// docx accepts TextRun children but has no class for the w:dir inline container.
-class LeftToRightText extends TextRun {
-	private readonly embedding = new ImportedXmlComponent("w:dir", { "w:val": "ltr" });
-
-	constructor(runs: TextRun[]) {
-		super({});
-		for (const run of runs) this.embedding.push(run);
-	}
-
-	override prepForXml(context: IContext) {
-		return this.embedding.prepForXml(context);
-	}
-}
 
 function styledRun(run: IRunOptions, text: string, direction: Direction): TextRun {
 	const rtl = direction === "rtl";
@@ -131,9 +109,17 @@ function directionalRuns(runs: IRunOptions[], baseDirection: Direction, embedTok
 			directions[match.index + index] = direction;
 		}
 	}
+	// LibreOffice ignores inline w:dir for numeric ranges. Isolates keep tokens in
+	// left-to-right order without changing the direction or alignment of the paragraph.
+	const entirelyLtr =
+		baseDirection === "ltr" && !/(?=\p{L})[\p{Script_Extensions=Arabic}\p{Script_Extensions=Hebrew}]/u.test(text);
+	const isolates = !embedTokens
+		? []
+		: entirelyLtr
+			? [{ start: 0, end: text.length }]
+			: matches.map((match) => ({ start: match.index, end: match.index + match[0].length }));
 	let offset = 0;
 	let tokenIndex = 0;
-	let embedded: TextRun[] = [];
 	const result: TextRun[] = [];
 
 	for (const [index, run] of runs.entries()) {
@@ -141,24 +127,20 @@ function directionalRuns(runs: IRunOptions[], baseDirection: Direction, embedTok
 		let cursor = 0;
 		if (run.break) result.push(new TextRun({ break: run.break }));
 		while (cursor < segment.length) {
-			const match = matches[tokenIndex];
+			const isolate = isolates[tokenIndex];
 			const position = offset + cursor;
-			const inToken = match && position >= match.index;
-			const tokenEnd = inToken ? match.index + match[0].length : undefined;
-			const boundary = tokenEnd ?? match?.index ?? text.length;
+			const inToken = isolate && position >= isolate.start;
+			const tokenEnd = inToken ? isolate.end : undefined;
+			const boundary = tokenEnd ?? isolate?.start ?? text.length;
 			const limit = Math.min(segment.length, boundary - offset);
 			const direction = directions[position] ?? baseDirection;
 			let end = cursor + 1;
 			while (end < limit && directions[offset + end] === direction) end++;
-			const nextRun = styledRun(run, segment.slice(cursor, end), direction);
-			if (inToken && embedTokens) embedded.push(nextRun);
-			else result.push(nextRun);
+			const startMark = isolate?.start === position ? "\u2066" : "";
+			const endMark = tokenEnd === offset + end ? "\u2069" : "";
+			result.push(styledRun(run, startMark + segment.slice(cursor, end) + endMark, direction));
 			cursor = end;
-			if (offset + cursor === tokenEnd) {
-				if (embedded.length) result.push(new LeftToRightText(embedded));
-				embedded = [];
-				tokenIndex++;
-			}
+			if (endMark) tokenIndex++;
 		}
 		offset += segment.length;
 	}
@@ -175,8 +157,9 @@ export function renderParagraph(
 		.map((run) => run.text ?? "")
 		.join("");
 	const direction = authoredDirection ?? firstStrongDirection(plainText) ?? profile?.baseDirection ?? "ltr";
+	const paragraphDirection = profile?.baseDirection;
 	const renderRuns = (runs: IRunOptions[]) =>
-		profile ? directionalRuns(runs, direction, direction === "rtl") : runs.map((run) => new TextRun(run));
+		profile ? directionalRuns(runs, direction, paragraphDirection === "rtl") : runs.map((run) => new TextRun(run));
 
 	const content: (TextRun | ExternalHyperlink)[] = [];
 	let pending: IRunOptions[] = [];
@@ -203,10 +186,10 @@ export function renderParagraph(
 		...options,
 		...(profile
 			? {
-					bidirectional: direction === "rtl",
-					alignment: direction === "rtl" ? AlignmentType.RIGHT : AlignmentType.LEFT,
-					...(options.heading ? { keepNext: true } : {}),
-					...(bullet ? { numbering: profile.addList(false, bullet.level, direction, 1) } : {}),
+					bidirectional: paragraphDirection === "rtl",
+					alignment: AlignmentType.START,
+					...(options.heading && options.keepNext === undefined ? { keepNext: true } : {}),
+					...(bullet ? { numbering: profile.addList(false, bullet.level, profile.baseDirection, 1) } : {}),
 				}
 			: bullet
 				? { bullet }

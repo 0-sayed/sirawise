@@ -167,6 +167,7 @@ function buildHeader(data: ResumeData, colorHex: string, textColorHex: string, p
 	if (basics.headline) {
 		paragraphs.push(
 			paragraph({
+				...(profile ? { style: "Subtitle" } : {}),
 				spacing: { after: 60 },
 				children: [
 					run({
@@ -446,6 +447,7 @@ export function buildDocument(data: ResumeData, resolveTitle?: SectionTitleResol
 	return new Document({
 		...(profile ? { numbering: profile.numbering } : {}),
 		styles: {
+			...(profile ? { paragraphStyles: [{ id: "Subtitle", name: "Subtitle", basedOn: "Normal" }] } : {}),
 			default: {
 				document: {
 					run: {

@@ -1,6 +1,10 @@
 import { normalizeNumericDigits } from "@reactive-resume/utils/string";
 
-const normalizeWhitespace = (text: string) => text.replace(/\s+/gu, " ").trim();
+const normalizeWhitespace = (text: string) =>
+	text
+		.replace(/[\u2066-\u2069]/gu, "")
+		.replace(/\s+/gu, " ")
+		.trim();
 
 export function compareWordParagraphs(actual: readonly string[], source: readonly string[]): boolean {
 	return (

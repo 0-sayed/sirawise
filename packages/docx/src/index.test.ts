@@ -7,7 +7,45 @@ import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { sampleResumeData } from "@reactive-resume/schema/resume/sample";
 import { buildDocx } from "./index";
 
+const withoutIsolates = (text: string | null | undefined) => (text ?? "").replace(/[\u2066\u2069]/gu, "");
+
 describe("buildDocx", () => {
+	it.each([
+		["ar-SA", "true"],
+		["en-US", "false"],
+	] as const)("keeps every paragraph aligned for %s, including foreign-script text and dates", async (locale, bidi) => {
+		const data = structuredClone(sampleResumeData);
+		data.metadata.page.locale = locale;
+		data.sections.skills.keywordLayout = "list";
+		const [skill] = data.sections.skills.items;
+		const [education] = data.sections.education.items;
+		assert(skill && education);
+		skill.keywords = ["Scrum", "Azure"];
+		skill.proficiency = "";
+		education.period = "2019";
+		delete education.dates;
+		data.summary.content = '<p dir="ltr">Latin text</p><p dir="rtl">نص عربي</p>';
+		const blob = await buildDocx(data, (id) => id, { profile: "a05" });
+		const xml = unzipSync(new Uint8Array(await blob.arrayBuffer()))["word/document.xml"];
+		assert(xml);
+		const doc = new DOMParser().parseFromString(strFromU8(xml), "application/xml");
+		const paragraphs = [...doc.getElementsByTagName("w:p")];
+		const contents = paragraphs.map((p) => withoutIsolates(p.textContent));
+		expect(contents).toEqual(expect.arrayContaining(["Scrum", "Azure", "2019", "نص عربي"]));
+		for (const p of paragraphs) {
+			expect(p.getElementsByTagName("w:jc")[0]?.getAttribute("w:val")).toBe("start");
+			const direction = p.getElementsByTagName("w:bidi")[0];
+			assert(direction);
+			expect(direction.getAttribute("w:val") ?? "true").toBe(bidi);
+		}
+		for (const text of ["Scrum", skill.name]) {
+			const p = paragraphs[contents.indexOf(text)];
+			expect(p?.getElementsByTagName("w:keepNext")).toHaveLength(1);
+		}
+		const year = paragraphs[contents.indexOf("2019")];
+		expect(year?.previousElementSibling?.getElementsByTagName("w:keepNext")).toHaveLength(1);
+	});
+
 	it("retains Arabic text, mixed contacts and role/date order in the actual ZIP XML", async () => {
 		const data = structuredClone(defaultResumeData);
 		data.metadata.page.locale = "ar-SA";
@@ -137,10 +175,11 @@ it("packs a flowing A05 profile with explicit directions, safe links and real li
 	const tags = (node: Document | Element, name: string) => [...node.getElementsByTagName(name)];
 	const doc = parse("word/document.xml");
 	const paragraphs = tags(doc, "w:p");
-	const text = (node: Element) =>
+	const rawText = (node: Element) =>
 		tags(node, "w:t")
 			.map((run) => run.textContent)
 			.join("");
+	const text = (node: Element) => withoutIsolates(rawText(node));
 	expect(paragraphs.map(text).filter(Boolean)).toEqual([
 		"لَيْلَى الحربي",
 		"synthetic@example.test",
@@ -164,15 +203,19 @@ it("packs a flowing A05 profile with explicit directions, safe links and real li
 	for (const name of ["w:tbl", "w:tab", "w:pageBreakBefore"]) expect(tags(doc, name)).toHaveLength(0);
 	const [, contact, , heading, mixed] = paragraphs;
 	assert(contact && heading && mixed);
-	expect(tags(contact, "w:bidi")[0]?.getAttribute("w:val")).toMatch(/^(false|0)$/);
+	expect(tags(contact, "w:bidi")).toHaveLength(1);
+	expect(tags(contact, "w:jc")[0]?.getAttribute("w:val")).toBe("start");
+	expect(rawText(contact)).toBe("\u2066synthetic@example.test\u2069");
 	for (const date of ["2020 / 2021", "2022 / 2023"]) {
 		const period = paragraphs.find((paragraph) => text(paragraph) === date);
 		assert(period);
-		expect(tags(period, "w:bidi")[0]?.getAttribute("w:val")).toMatch(/^(false|0)$/);
+		expect(tags(period, "w:bidi")).toHaveLength(1);
+		expect(tags(period, "w:jc")[0]?.getAttribute("w:val")).toBe("start");
+		expect(rawText(period)).toBe(`\u2066${date}\u2069`);
 		expect(tags(period, "w:keepNext")).toHaveLength(1);
 	}
 	expect(tags(mixed, "w:bidi")).toHaveLength(1);
-	expect(tags(mixed, "w:dir").map(text)).toEqual(
+	expect([...rawText(mixed).matchAll(/\u2066(.*?)\u2069/gu)].map((match) => match[1])).toEqual(
 		expect.arrayContaining(["https://example.test/1", "+966 (50) 123-4567", "2020/01 – 2021/02"]),
 	);
 	const arabic = tags(mixed, "w:r").find((run) => text(run) === "لِلتَّوَاصُلِ");
@@ -187,7 +230,7 @@ it("packs a flowing A05 profile with explicit directions, safe links and real li
 	expect(tags(english, "w:rFonts")[0]?.getAttribute("w:ascii")).toBe("Arial");
 	const styles = parse("word/styles.xml");
 	expect(tags(styles, "w:rFonts").some((fonts) => fonts.getAttribute("w:cs") === "Arial")).toBe(true);
-	expect(tags(heading, "w:pStyle")[0]?.getAttribute("w:val")).toBe("Heading1");
+	expect(tags(heading, "w:pStyle")[0]?.getAttribute("w:val")).toBe("Heading2");
 	expect(tags(heading, "w:keepNext")).toHaveLength(1);
 
 	const numbering = parse("word/numbering.xml");
@@ -214,7 +257,7 @@ it("keeps mixed punctuation, combining marks and international contact text in t
 	const runs = [...doc.getElementsByTagName("w:r")].map((run) => {
 		const rtl = run.getElementsByTagName("w:rtl")[0];
 		return {
-			text: run.getElementsByTagName("w:t")[0]?.textContent,
+			text: withoutIsolates(run.getElementsByTagName("w:t")[0]?.textContent),
 			rtl: Boolean(rtl && !["false", "0"].includes(rtl.getAttribute("w:val") ?? "")),
 		};
 	});
@@ -229,5 +272,6 @@ it("keeps mixed punctuation, combining marks and international contact text in t
 			{ text: ".", rtl: true },
 		]),
 	);
-	expect(doc.getElementsByTagName("w:dir")[0]?.textContent).toBe("https://example.test/سيرة");
+	const content = [...doc.getElementsByTagName("w:t")].map((run) => run.textContent).join("");
+	expect(content).toContain("\u2066https://example.test/سيرة\u2069");
 });
