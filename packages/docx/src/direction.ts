@@ -15,6 +15,39 @@ const combiningMark = /\p{M}/u;
 // End before sentence punctuation, including the Arabic comma and semicolon.
 const tokens =
 	/https?:\/\/[^\s<>"،؛؟]+(?<![.,;:!?()[\]{}])|[\p{L}\d._%+-]+@[\p{L}\d.-]+\.[\p{L}]{2,}|(?<![\p{L}\d])(?:\+?\d+(?:[ /.:–—-]*\(\d+\)|[ /.:–—-]+\d+)*|\(\d+\)(?:[ -]+\d+)*)(?![\p{L}\d])/giu;
+const ltrLetter = String.raw`(?!${rtlScript.source})\p{L}`;
+const ltrWords = new RegExp(String.raw`${ltrLetter}(?:${ltrLetter}|[\p{M}\d])*`, "gu");
+
+type Span = { start: number; end: number };
+
+function matchSpans(text: string, pattern: RegExp): Span[] {
+	return [...text.matchAll(pattern)].map(({ index, 0: match }) => ({ start: index, end: index + match.length }));
+}
+
+function ltrSpans(text: string, tokenSpans: Span[]): Span[] {
+	const candidates = [
+		...tokenSpans.map((span) => ({ ...span, needsIsolation: true })),
+		...matchSpans(text, ltrWords).map((span) => ({
+			...span,
+			needsIsolation: /\d/u.test(text.slice(span.start, span.end)),
+		})),
+	].sort((a, b) => a.start - b.start);
+	const spans: typeof candidates = [];
+	for (const { start, end, needsIsolation } of candidates) {
+		let extendedEnd = end;
+		// Suffix symbols belong to the preceding word or number, even across formatting boundaries.
+		while (/[®™©%°]/u.test(text[extendedEnd] ?? "")) extendedEnd++;
+		const isolate = needsIsolation || extendedEnd > end;
+		const previous = spans.at(-1);
+		if (previous && (start <= previous.end || /^(?:\p{Zs}+|[.+/_-])$/u.test(text.slice(previous.end, start)))) {
+			previous.end = Math.max(previous.end, extendedEnd);
+			previous.needsIsolation ||= isolate;
+		} else {
+			spans.push({ start, end: extendedEnd, needsIsolation: isolate });
+		}
+	}
+	return spans.filter((span) => span.needsIsolation);
+}
 
 export function firstStrongDirection(text: string): Direction | undefined {
 	for (const character of text) {
@@ -102,22 +135,19 @@ function directionalRuns(runs: IRunOptions[], baseDirection: Direction, embedTok
 		if (segments[index]) previousIndex = index;
 	}
 	const text = segments.join("");
-	const matches = [...text.matchAll(tokens)];
+	const tokenSpans = matchSpans(text, tokens);
 	const directions = textDirections(text, baseDirection);
-	for (const match of matches) {
-		for (const [index, direction] of textDirections(match[0], "ltr").entries()) {
-			directions[match.index + index] = direction;
-		}
-	}
-	// LibreOffice ignores inline w:dir for numeric ranges. Isolates keep tokens in
-	// left-to-right order without changing the direction or alignment of the paragraph.
+	// LibreOffice ignores inline w:dir for numeric ranges. Keep neighboring Latin words,
+	// digits, and suffix symbols in one isolate within the right-to-left paragraph.
 	const entirelyLtr =
 		baseDirection === "ltr" && !/(?=\p{L})[\p{Script_Extensions=Arabic}\p{Script_Extensions=Hebrew}]/u.test(text);
-	const isolates = !embedTokens
-		? []
-		: entirelyLtr
-			? [{ start: 0, end: text.length }]
-			: matches.map((match) => ({ start: match.index, end: match.index + match[0].length }));
+	const mixedSpans = embedTokens && !entirelyLtr ? ltrSpans(text, tokenSpans) : tokenSpans;
+	const isolates = !embedTokens ? [] : entirelyLtr ? [{ start: 0, end: text.length }] : mixedSpans;
+	for (const { start, end } of mixedSpans) {
+		for (const [index, direction] of textDirections(text.slice(start, end), "ltr").entries()) {
+			directions[start + index] = direction;
+		}
+	}
 	let offset = 0;
 	let tokenIndex = 0;
 	const result: TextRun[] = [];

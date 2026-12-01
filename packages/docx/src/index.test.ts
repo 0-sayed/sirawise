@@ -9,6 +9,32 @@ import { buildDocx } from "./index";
 
 const withoutIsolates = (text: string | null | undefined) => (text ?? "").replace(/[\u2066\u2069]/gu, "");
 
+it.each([
+	["قائد مشاريع PMP®", "قائد مشاريع \u2066PMP®\u2069"],
+	["الإنجليزية — IELTS 7.5", "الإنجليزية — \u2066IELTS 7.5\u2069"],
+	["<b>IELTS</b> 7.5، ثم PMP<em>®</em>.", "\u2066IELTS 7.5\u2069، ثم \u2066PMP®\u2069."],
+	["نص عربي فقط.", "نص عربي فقط."],
+	["English text only.", "\u2066English text only.\u2069"],
+] as const)("keeps %s in logical order in an Arabic Word export", async (content, expected) => {
+	const data = structuredClone(defaultResumeData);
+	data.metadata.page.locale = "ar-SA";
+	data.metadata.layout.pages = [{ fullWidth: true, main: ["summary"], sidebar: [] }];
+	data.summary.content = `<p>${content}</p>`;
+	const blob = await buildDocx(data, undefined, { profile: "a05" });
+	const xml = unzipSync(new Uint8Array(await blob.arrayBuffer()))["word/document.xml"];
+	assert(xml);
+	const doc = new DOMParser().parseFromString(strFromU8(xml), "application/xml");
+	const paragraph = [...doc.getElementsByTagName("w:p")].find(
+		(node) => withoutIsolates(node.textContent) === content.replace(/<\/?\w+>/gu, ""),
+	);
+	assert(paragraph);
+	expect(paragraph.textContent).toBe(expected);
+	const rtlRuns = [...paragraph.getElementsByTagName("w:r")].filter(
+		(run) => run.getElementsByTagName("w:rtl")[0]?.getAttribute("w:val") !== "false",
+	);
+	expect(rtlRuns.map((run) => run.textContent).join("")).not.toMatch(/PMP|®|IELTS|7\.5/u);
+});
+
 describe("buildDocx", () => {
 	it.each([
 		["ar-SA", "true"],
