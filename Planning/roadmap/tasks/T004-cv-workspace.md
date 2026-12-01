@@ -140,10 +140,10 @@ Implement this inventory with existing shared components, the appropriate shared
 
 ### Word import evidence
 
-- D04 adds `.docx` to the S05 upload dialog. Under D36, S06 and S07 use selectable Word text because the browser does not paginate Word files. The mobile label “Word text” lets both tabs fit on screen.
+- S05 starts the CV. Under D04, S06 accepts `.docx` files. Under D36, S07 shows selectable Word text because the browser does not paginate Word files. The mobile label “Word text” lets both tabs fit on screen.
 - Confirmed live Figma metadata for S05–S07 and the unsupported-file recovery. The browser screenshots use the built application, fictional responses, and the real local Word worker.
 - Inspected Arabic and English captures at 1440 and 390 pixels for upload, language choice, review, legacy and macro files, broken files, and image-only recovery. The [Arabic review capture](../../../docs/images/guides/t004/review-ar-desktop.png) shows the text source.
-- The database-backed browser run needs a synthetic `E2E_DATABASE_ADMIN_URL`. The screenshots provide browser evidence for local extraction and review only.
+- The database-backed browser run needs a synthetic `E2E_DATABASE_ADMIN_URL`. Document qualification failed PDF cases AR02, AR03, MX02 and MX03. Word export still requires A05.
 
 ## Open approvals/blockers affecting the task
 
