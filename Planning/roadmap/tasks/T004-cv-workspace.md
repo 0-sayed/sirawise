@@ -14,7 +14,7 @@ CV workspace.
 
 - Own native readable-PDF text extraction and contact separation before optional AI normalization.
   Disable inherited original PDF/attachment-to-model paths at server and UI boundaries; optional AI gets minimized text only.
-- Native DOCX input may be deferred if costly; PDF/manual entry remains the launch import path.
+- D04 includes readable PDF and Word (.docx) import at launch. Users can also enter a CV manually.
 
 - Own B-C02 import/manual confirmation, B-C03 repeatable editing/live preview, B-C05 revisions/restoration/conflicts
   and B-C08 export integration.
@@ -42,8 +42,7 @@ CV workspace.
 ## Explicit exclusions
 
 - No universal ATS score, hiring probability, keyword stuffing, paid parser per action or new ATS/AI foundation.
-- No OCR promise, parallel editor, auto-applied fixes or public PDF-check exposure inferred from retained code. DOCX
-  stays not available before A05.
+- No OCR, parallel editor, automatic fixes or public PDF-check access. Word export requires A05.
 
 ## Requirement IDs
 
@@ -141,7 +140,7 @@ Implement this inventory with existing shared components, the appropriate shared
 ### Word import evidence
 
 - S05 starts the CV. Under D04, S06 accepts `.docx` files. Under D36, S07 shows selectable Word text because the browser does not paginate Word files. The mobile label “Word text” lets both tabs fit on screen.
-- The map lists S06 upload at `28:820` and `43:717`, with unsupported-file states `51:89` and `120:10350`. It lists S07 review at `28:875` and `43:755`. The headless browser used fictional responses and the local Word worker.
+- See the [Figma map](../../context/design/figma-map.json) for S06 upload, its unsupported-file states and S07 review. The headless browser used fictional responses and the local Word worker.
 - Inspected Arabic and English captures at 1440 and 390 pixels for upload, language choice, review and all four file errors. S06 shows specific recovery titles and isolates Latin file formats in Arabic. Both pickers accept `.docx`. The [Arabic review capture](../../../docs/images/guides/t004/review-ar-desktop.png) shows the source.
 - Document qualification failed AR02, AR03, MX02 and MX03 on `feat/word-import` (`132d0e05d`), `fixes-batch-4` (`7890e973b`) and `main` (`8ac056ac2`). The PDF hashes and reader verdicts matched across all three runs. The branch and `fixes-batch-4` also produced identical reader reports. The database-backed browser run needs a synthetic `E2E_DATABASE_ADMIN_URL`. Word export still requires A05.
 

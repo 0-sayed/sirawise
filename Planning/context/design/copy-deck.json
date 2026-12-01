@@ -28852,7 +28852,7 @@
 			"sourceReferences": [],
 			"interpolations": [
 				{
-					"name": "pages",
+					"name": "pageLimit",
 					"type": "integer",
 					"format": "decimal",
 					"isolation": "bdi dir=ltr for numeric/date/email/URL/code tokens; bdi dir=auto for user text",
@@ -28876,7 +28876,7 @@
 					}
 				},
 				{
-					"argument": "pages",
+					"argument": "pageLimit",
 					"type": "plural",
 					"branches": {
 						"ar-SA": ["zero", "one", "two", "few", "many", "other"],

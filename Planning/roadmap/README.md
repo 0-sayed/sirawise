@@ -118,7 +118,7 @@ reasons to return, using no real CVs and taking no payments; decide subscription
 Moyasar is the selected gateway; raw PAN/CVV and CV content never belong in our payment backend/logs/payloads.
 Provider-authenticated durable webhooks plus retrieved status/amount/currency/ownership, not browser redirects, drive
 idempotent entitlements. Tokenization does not approve all recurring methods. UI uses neutral gateway naming until
-permission; design Start/Focus fixtures match D05/D18, while 49 SAR remains subject to the Moyasar quote/activation. Real charging/AI/data gates remain; DOCX is excluded from launch and unavailable until future reconsideration/A05.
+permission. The Start/Focus design fixtures match D05/D18. The 49 SAR price still requires a Moyasar quote and activation. The gates for real payments, AI and data still apply. D04 allows readable .docx import at launch. Word export requires A05.
 
 ## Validation and evidence limits
 
