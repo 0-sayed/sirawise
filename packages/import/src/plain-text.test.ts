@@ -3,6 +3,14 @@ import { describe, expect, it } from "vite-plus/test";
 import { resumeDataSchema } from "@reactive-resume/schema/resume/data";
 import { parsePdfResume, parseResumeText } from "./plain-text";
 
+it.each([
+	["en-US", "Work Experience", "Example Systems — Software Engineer  2021–2024", "Built tools", "Helped teammates"],
+	["ar-SA", "الخبرات العملية", "شركة المثال — مهندسة برمجيات  2021–2024", "بنت الأدوات", "ساعدت الفريق"],
+])("keeps one Word list item next to prose in %s", (locale, heading, job, prose, item) => {
+	const data = parseResumeText(`${heading}\n${job}\n${prose}\n• ${item}`, { locale, preserveListBlocks: true });
+	expect(data.sections.experience.items[0]?.description).toBe(`<p>${prose}</p><ul><li>${item}</li></ul>`);
+});
+
 it("keeps typed Summary hyphens outside a bullet run and promotes those within it", () => {
 	const data = parseResumeText(
 		"Summary\n-Standalone note\n\n• Built AI-assisted tools\n-أصمم خطط التدريب\n-Train new hires\n• Wrote guides\n\n-5 degrees overnight",

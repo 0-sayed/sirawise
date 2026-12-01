@@ -9,12 +9,15 @@
 		"./pdf-lines": "./src/pdf-lines.ts",
 		"./normalize": "./src/normalize.ts",
 		"./plain-text": "./src/plain-text.ts",
+		"./docx-zip": "./src/docx-zip.ts",
+		"./docx-text": "./src/docx-text.ts",
 		"./personal-values": "./src/personal-values.ts",
 		"./reactive-resume-json": "./src/reactive-resume-json.tsx",
 		"./reactive-resume-v4-json": "./src/reactive-resume-v4-json.tsx",
 		"./career-facts": "./src/career-facts.ts"
 	},
 	"scripts": {
+		"fixtures:docx": "node src/fixtures/docx/generate.mjs",
 		"typecheck": "tsrs --noEmit",
 		"test": "vp test run --passWithNoTests",
 		"test:coverage": "vp test run --coverage --passWithNoTests",

@@ -1,0 +1,175 @@
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { strToU8, strFromU8, zipSync } from "fflate";
+import { extractDocxText } from "./docx-text";
+import { readDocxZip } from "./docx-zip";
+import { parseResumeText } from "./plain-text";
+
+const root = existsSync("pnpm-workspace.yaml") ? process.cwd() : resolve("../..");
+const fixture = (name: string) => readFileSync(resolve(root, "packages/import/src/fixtures/docx", `${name}.docx`));
+const extract = (name: string) => extractDocxText(readDocxZip(fixture(name)));
+const expectedJobs = [
+	["Example Systems", "Software Engineer", "2021", "2024"],
+	["Fictional Labs", "Release Engineer", "2018", "2021"],
+];
+
+function partsWith(path: string, replace: (xml: string) => string) {
+	const parts = readDocxZip(fixture("english"));
+	const original = parts.get(path);
+	if (!original) throw new Error("Expected fixture part");
+	parts.set(path, strToU8(replace(strFromU8(original))));
+	return parts;
+}
+
+describe("Word text", () => {
+	beforeEach(() => {
+		// Happy DOM retains XML attribute prefixes but drops their namespace URIs.
+		const getAttributeNS = Element.prototype.getAttributeNS;
+		vi.spyOn(Element.prototype, "getAttributeNS").mockImplementation(function (
+			this: Element,
+			namespace: string | null,
+			name: string,
+		) {
+			return (
+				getAttributeNS.call(this, namespace, name) ??
+				Array.from(this.attributes).find((attribute) => {
+					const [prefix, local] = attribute.name.split(":");
+					if (local !== name || !prefix) return false;
+					let node: Element | null = this.parentElement;
+					const localUri = this.getAttribute(`xmlns:${prefix}`);
+					if (localUri !== null) return localUri === namespace;
+					for (; node; node = node.parentElement) {
+						const uri = node.getAttribute(`xmlns:${prefix}`);
+						if (uri !== null) return uri === namespace;
+					}
+					return false;
+				})?.value ??
+				null
+			);
+		});
+	});
+
+	afterEach(() => vi.restoreAllMocks());
+
+	it.each(["english", "mixed-layout"])("extracts exact role and date pairs from %s", (name) => {
+		const { sourceText, parseText, partial } = extract(name);
+		expect(partial).toBe(false);
+		expect(sourceText).toContain("nora@example.test");
+		const data = parseResumeText(parseText, { locale: "en-US", preserveListBlocks: true });
+		expect(data.basics).toMatchObject({ name: "Nora Example", email: "nora@example.test", phone: "+966 00 000 0000" });
+		expect(
+			data.sections.experience.items.map((item) => [item.company, item.position, item.dates?.start, item.dates?.end]),
+		).toEqual(expectedJobs);
+		expect(data.summary.content).toContain("<ul><li>");
+		if (name === "english") {
+			expect(sourceText).toContain("Built <services>.");
+			expect(data.summary.content).toContain("Built &lt;services&gt;.");
+		} else {
+			expect(data.summary.content).toContain("<li>Published a guide</li>");
+			expect(data.sections.skills.items.map((item) => item.name)).toEqual(["TypeScript", "SQL"]);
+		}
+	});
+
+	it("retains authored Arabic marks only in the source", () => {
+		const { sourceText, parseText } = extract("arabic");
+		expect(sourceText).toContain("بًٌٍَُِّْٰنَتْ نِظامًا في عام ٢٠٢٤هـ.");
+		expect(parseText).toContain("بنت نظاما في عام 2024هـ.");
+		expect(sourceText).not.toContain("•");
+		expect(parseResumeText(parseText, { locale: "ar-SA", preserveListBlocks: true }).summary.content).toContain(
+			"<ul><li>طورت الأدوات</li></ul>",
+		);
+	});
+
+	it("distinguishes image-only from readable partial coverage", () => {
+		expect(() => extract("image-only")).toThrow(expect.objectContaining({ code: "image-only" }));
+		expect(extract("text-with-image")).toMatchObject({
+			sourceText: expect.stringContaining("Nora Example"),
+			partial: true,
+		});
+	});
+
+	it("keeps text when a paragraph style exceeds the inheritance limit", () => {
+		const parts = partsWith("word/document.xml", (xml) =>
+			xml.replace(
+				"<w:body>",
+				'<w:body><w:p><w:pPr><w:pStyle w:val="Chain0"/></w:pPr><w:r><w:t>Keep this text</w:t></w:r></w:p>',
+			),
+		);
+		const styles = Array.from(
+			{ length: 70 },
+			(_, index) => `<w:style w:styleId="Chain${index}"><w:basedOn w:val="Chain${index + 1}"/></w:style>`,
+		).join("");
+		const original = parts.get("word/styles.xml");
+		if (!original) throw new Error("Expected fixture styles");
+		parts.set("word/styles.xml", strToU8(strFromU8(original).replace("</w:styles>", `${styles}</w:styles>`)));
+		expect(extractDocxText(parts)).toMatchObject({
+			sourceText: expect.stringContaining("Keep this text"),
+			partial: true,
+		});
+	});
+
+	it("preserves hyperlink display text without resolving external relationships", () => {
+		const fetch = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("Unexpected request"));
+		try {
+			const parts = partsWith("word/document.xml", (xml) =>
+				xml.replace(
+					"<w:body>",
+					'<w:body><w:p><w:hyperlink r:id="link"><w:r><w:t>Portfolio</w:t></w:r></w:hyperlink></w:p>',
+				),
+			);
+			const path = "word/_rels/document.xml.rels";
+			const rels = strFromU8(parts.get(path) ?? new Uint8Array());
+			parts.set(
+				path,
+				strToU8(
+					rels.replace(
+						"</Relationships>",
+						'<Relationship Id="link" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://portfolio.example.test" TargetMode="External"/></Relationships>',
+					),
+				),
+			);
+			const { sourceText } = extractDocxText(parts);
+			expect(sourceText).toContain("Portfolio");
+			expect(sourceText).not.toContain(".example.test");
+			expect(fetch).not.toHaveBeenCalled();
+		} finally {
+			fetch.mockRestore();
+		}
+	});
+
+	it("rejects unsafe, malformed and non-Word packages", () => {
+		const cases = [
+			readDocxZip(zipSync({ "word/document.xml": strToU8("<document/>") })),
+			partsWith("word/document.xml", (xml) => '<!DOCTYPE w:document [<!ENTITY fake "bad">]>' + xml),
+			partsWith("word/document.xml", (xml) =>
+				xml.replace('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"', 'xmlns:w="urn:example"'),
+			),
+			partsWith("_rels/.rels", (xml) => xml.replace("/word/document.xml", "word/../word/document.xml")),
+		];
+		for (const parts of cases)
+			expect(() => extractDocxText(parts)).toThrow(expect.objectContaining({ code: "invalid" }));
+		expect(() =>
+			extractDocxText(
+				partsWith("[Content_Types].xml", (xml) =>
+					xml.replace("wordprocessingml.document.main+xml", "ms-word.document.macroEnabled.main+xml"),
+				),
+			),
+		).toThrow(expect.objectContaining({ code: "active-content" }));
+	});
+
+	it("rejects a parser-error document", () => {
+		const parserError = new DOMParser().parseFromString("<parsererror/>", "application/xml");
+		vi.spyOn(DOMParser.prototype, "parseFromString").mockReturnValue(parserError);
+		expect(() => extract("english")).toThrow(expect.objectContaining({ code: "invalid" }));
+	});
+
+	it("reads the independent Office fixture", () => {
+		const base = resolve(root, "tooling/document-qualification/import-layout");
+		const expected = JSON.parse(readFileSync(resolve(base, "expected.json"), "utf-8"))["office-mixed"];
+		const { parseText } = extractDocxText(readDocxZip(readFileSync(resolve(base, "office-mixed.docx"))));
+		const data = parseResumeText(parseText, { locale: "en-US", preserveListBlocks: true });
+		expect(data.basics.name).toBe(expected.name);
+		expect(data.sections.experience.items.map((item) => [item.company, item.position])).toEqual(expected.fields);
+	});
+});

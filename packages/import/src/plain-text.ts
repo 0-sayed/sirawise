@@ -21,7 +21,11 @@ export type ImportReviewIssue = {
 	section?: "basics" | "experience";
 	entryIndex?: number;
 };
-type ImportOptions = { locale?: string; onUncertain?: (issue: ImportReviewIssue) => void };
+type ImportOptions = {
+	locale?: string;
+	onUncertain?: (issue: ImportReviewIssue) => void;
+	preserveListBlocks?: boolean;
+};
 type PdfImportOptions = ImportOptions & { firstPageHeight?: number };
 type HeaderLine = { text: string; unit?: PdfParagraph | undefined };
 
@@ -1361,6 +1365,7 @@ function parseResumeLines(lines: string[], options: PdfImportOptions, pdfUnits?:
 	const locale = options.locale ?? defaultResumeData.metadata.page.locale;
 	const { header, segments } = segment(lines, locale, pdfUnits);
 	const renderDescription = (body: string[]) => {
+		if (options.preserveListBlocks) return toHtmlBlocks(body);
 		if (locale !== "ar-SA" || (!pdfUnits && body.filter((line) => BULLET_PATTERN.test(line)).length < 2))
 			return toHtml(body);
 		return toHtmlBlocks(body, !pdfUnits);
