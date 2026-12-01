@@ -1,5 +1,10 @@
 # Testing backlog
 
+## Completed wording review scroll retry-only pass
+
+Browser partition 6 reported a retry-only pass for the Arabic desktop wording review. [CI run 46687404774](https://github.com/0-sayed/sirawise/actions/runs/46687404774)
+The test tried to scroll while the history refresh moved the completed review to Past reviews. The test now uses the completed card for scrolling and assertions.
+
 ## Demo workspace footer retry-only pass
 
 CI run [46657414799](https://github.com/0-sayed/sirawise/actions/runs/46657414799), browser partition 7, reported a retry-only pass.

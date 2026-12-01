@@ -24,7 +24,14 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				await openWriting(page, width);
 				await startReview(page);
 				const review = page.getByTestId("durable-review");
-				const passage = review.locator('.review-wording p[dir="auto"]');
+				const pastReview = page
+					.locator("summary")
+					.filter({ hasText: ar ? /المراجعات السابقة/u : /Past reviews/u })
+					.locator("..")
+					.getByTestId("durable-review");
+				const wording = '.review-wording p[dir="auto"]';
+				const passage = review.locator(wording);
+				const pastWording = pastReview.locator(wording);
 				const original = ar ? "Built services." : "بنيت خدمات.";
 				const proposed = ar ? "Developed services." : "طورت خدمات.";
 				const removed = passage.locator("bdi > del.diff-del");
@@ -125,7 +132,9 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				await dialog.getByRole("button", { name: ar ? "إلغاء" : "Cancel", exact: true }).click();
 				await review.locator("[data-proposal-index]").focus();
 				await page.keyboard.press("A");
-				const undo = review.getByRole("button", { name: ar ? "تراجع" : "Undo", exact: true });
+				const undoName = ar ? "تراجع" : "Undo";
+				const undo = review.getByRole("button", { name: undoName, exact: true });
+				const pastUndo = pastReview.getByRole("button", { name: undoName, exact: true });
 				await expect(undo).toBeVisible();
 				await page.screenshot({ path: testInfo.outputPath("accept-card-frame.png") });
 				if (width === 390)
@@ -137,13 +146,13 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				await expect(pulse).toBeVisible();
 				await page.screenshot({ path: testInfo.outputPath("accept-preview-frame.png") });
 				if (width === 390) await openWriting(page, width);
-				await review.scrollIntoViewIfNeeded();
-				await undo.scrollIntoViewIfNeeded();
+				// The history refresh remounts finished reviews under Past reviews.
+				await pastUndo.scrollIntoViewIfNeeded();
 				await settleScreen(page);
-				await expect(passage).toHaveText(proposed);
-				await expect(passage.locator("ins, del")).toHaveCount(0);
+				await expect(pastWording).toHaveText(proposed);
+				await expect(pastWording.locator("ins, del")).toHaveCount(0);
 				await page.screenshot({ path: testInfo.outputPath("accepted.png") });
-				await undo.click();
+				await pastUndo.click();
 				await expect(page.locator('.review-wording[data-review-action="undo"]')).toBeVisible();
 				await page.screenshot({ path: testInfo.outputPath("undo-card-frame.png") });
 				if (width === 390)
@@ -158,18 +167,15 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				// Switching mobile views remounts the review panel; supply this decision's wording explicitly.
 				await dialog.getByRole("textbox").fill(ar ? "My supplied wording." : "صياغتي التي أضفتها بنفسي.");
 				await dialog.getByRole("button", { name: ar ? "حفظ صياغتي" : "Save my wording", exact: true }).click();
-				await expect(undo).toBeVisible();
-				await review.scrollIntoViewIfNeeded();
-				await undo.scrollIntoViewIfNeeded();
+				await pastUndo.scrollIntoViewIfNeeded();
 				await settleScreen(page);
-				const ownWording = passage;
-				await expect(ownWording.locator("ins, del")).toHaveCount(0);
-				await expect(ownWording).toHaveText(ar ? "My supplied wording." : "صياغتي التي أضفتها بنفسي.");
-				await expect(ownWording).toHaveCSS("opacity", "1");
-				await ownWording.scrollIntoViewIfNeeded();
-				await expect(ownWording).toBeInViewport();
+				await expect(pastWording.locator("ins, del")).toHaveCount(0);
+				await expect(pastWording).toHaveText(ar ? "My supplied wording." : "صياغتي التي أضفتها بنفسي.");
+				await expect(pastWording).toHaveCSS("opacity", "1");
+				await pastWording.scrollIntoViewIfNeeded();
+				await expect(pastWording).toBeInViewport();
 				await page.screenshot({ path: testInfo.outputPath("own-wording.png") });
-				await undo.click();
+				await pastUndo.click();
 				const reopened = page
 					.getByRole("region", { name: ar ? /بانتظار مراجعتك/u : /Needs your review/u })
 					.getByTestId("durable-review");
