@@ -1,14 +1,14 @@
 import type { RouterClient } from "@orpc/server";
 import type { Page, TestInfo } from "@playwright/test";
 import type router from "@reactive-resume/api/routers";
-import type { CareerMaster, MasterFactInput } from "@reactive-resume/schema/career-master";
+import type { MasterFactInput } from "@reactive-resume/schema/career-master";
 import { execFileSync } from "node:child_process";
 import { writeFile } from "node:fs/promises";
 import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { demoCredentials, demoAccountName } from "../../../tooling/local/demo-fixture";
 import { loginViaUi } from "../fixtures/auth";
-import { expect, test } from "../fixtures/demo-test";
+import { expect, masterSnapshot, test } from "../fixtures/demo-test";
 import { detectAuthenticatedPage } from "../fixtures/design-detector";
 import { settleScreen } from "../fixtures/screen";
 
@@ -38,16 +38,6 @@ async function capture(page: Page, info: TestInfo, locale: string, width: number
 		fullPage: false,
 	});
 }
-function masterSnapshot(master: CareerMaster): CareerMaster {
-	return {
-		...master,
-		facts: master.facts.toSorted((first, second) => first.id.localeCompare(second.id)),
-		links: master.links.toSorted(
-			(first, second) => first.factId.localeCompare(second.factId) || first.resumeId.localeCompare(second.resumeId),
-		),
-	};
-}
-
 test("dense master keeps facts and CVs intact across all four layouts", async ({ page, baseURL, demoLock }, info) => {
 	test.setTimeout(300_000);
 	await demoLock();

@@ -1,5 +1,11 @@
 # Testing backlog
 
+## Demo workspace footer retry-only pass
+
+CI run [46657414799](https://github.com/0-sayed/sirawise/actions/runs/46657414799), browser partition 7, reported a retry-only pass.
+The footer test compared career facts in database retrieval order.
+The test now uses the shared snapshot that sorts facts and links by ID and preserves section order.
+
 ## CV save deadlock in review history
 
 CI run [46290081628](https://github.com/0-sayed/sirawise/actions/runs/46290081628), browser partition 6, reported a retry-only pass.

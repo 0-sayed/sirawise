@@ -6,7 +6,7 @@ import { createORPCClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
 import { demoCredentials, demoAccountName } from "../../../tooling/local/demo-fixture";
 import { loginViaUi } from "../fixtures/auth";
-import { expect, test } from "../fixtures/demo-test";
+import { expect, masterSnapshot, test } from "../fixtures/demo-test";
 import { privacyDatabase } from "../fixtures/privacy";
 import { settleScreen } from "../fixtures/screen";
 
@@ -237,7 +237,7 @@ test("synthetic demo workspace actions agree without changing saved facts", asyn
 	});
 	await loginViaUi(page, { ...demoCredentials, name: demoAccountName });
 	const client = api(page);
-	const before = await client.career.master.read({});
+	const before = masterSnapshot(await client.career.master.read({}));
 	const ids = [...new Set(before.links.map((link) => link.resumeId))];
 	const saved = await Promise.all(ids.map((id) => client.resume.getById({ id })));
 	for (const locale of ["ar-SA", "en-US"] as const)
@@ -258,7 +258,7 @@ test("synthetic demo workspace actions agree without changing saved facts", asyn
 				.getByRole("button", { name: locale === "ar-SA" ? "English" : "العربية", exact: true })
 				.click();
 			await expect(page.locator("html")).toHaveAttribute("lang", locale === "ar-SA" ? "en-US" : "ar-SA");
-			expect(await client.career.master.read({})).toEqual(before);
+			expect(masterSnapshot(await client.career.master.read({}))).toEqual(before);
 			expect(await Promise.all(ids.map((id) => client.resume.getById({ id })))).toEqual(saved);
 			await page.locator('section[aria-labelledby="cta-title"] a').click();
 			await expect(page).toHaveURL(/\/dashboard/);
