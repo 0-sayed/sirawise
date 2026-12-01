@@ -94,6 +94,14 @@ export function ImportReview({
 	const [active, setActive] = useState(state?.active ?? "basics");
 	const [view, setView] = useState("information");
 	const [sourcePage, setSourcePage] = useState(1);
+	const [sourceJump, setSourceJump] = useState<{ page?: number | undefined; quote?: string | undefined }>();
+	const sourcePanel = useRef<HTMLDivElement>(null);
+	useEffect(() => {
+		if (!sourceJump) return;
+		const target = sourcePanel.current?.querySelector<HTMLElement>("[data-import-source-target]");
+		target?.scrollIntoView({ block: sourceJump.page === undefined ? "center" : "start" });
+		target?.focus({ preventScroll: true });
+	}, [sourceJump]);
 	const [editing, setEditing] = useState<string | null>(null);
 	const [fieldEdit, setFieldEdit] = useState<{ entry: Entry; changed: string[] } | null>(null);
 	const [reviewedPdfPages, setReviewedPdfPages] = useState(state?.reviewedPdfPages ?? []);
@@ -557,9 +565,10 @@ export function ImportReview({
 		});
 	};
 	const reviewFirstIssue = () => editField(openIssues[0]?.issue, documentReview);
-	const showSource = (page?: number) => {
+	const showSource = (page?: number, quote?: string) => {
 		if (page !== undefined) setSourcePage(page);
 		setView("source");
+		setSourceJump({ page, quote });
 	};
 	const sectionTitle = (id: string) =>
 		id === "basics"
@@ -587,14 +596,7 @@ export function ImportReview({
 	};
 	const sourceTag = (page: number | undefined) =>
 		page ? (
-			<Button
-				variant="metadata-link"
-				size="link-touch"
-				onClick={() => {
-					setSourcePage(page);
-					setView("source");
-				}}
-			>
+			<Button variant="metadata-link" size="link-touch" onClick={() => showSource(page)}>
 				<Trans>PDF page {page}</Trans>
 			</Button>
 		) : null;
@@ -739,7 +741,7 @@ export function ImportReview({
 												<Trans context="review.import.editField">Edit field</Trans>
 											</Button>
 											{(wordSource || (file && page)) && (
-												<Button variant="secondary" onClick={() => showSource(page)}>
+												<Button variant="secondary" onClick={() => showSource(page, issue.source)}>
 													{wordSource ? (
 														<Trans>View original Word document</Trans>
 													) : (
@@ -1219,15 +1221,29 @@ export function ImportReview({
 					</div>
 					{(file || wordSource) && (
 						<div
+							ref={sourcePanel}
 							role="tabpanel"
 							id={`${panelId}-source`}
 							aria-labelledby={`${panelId}-source-tab`}
 							className={cn("min-w-0 lg:sticky lg:top-4", view !== "source" && "hidden lg:block")}
 						>
 							{docxSourceText !== undefined ? (
-								<SourcePreview kind="docx" fileName={sourceName ?? file?.name ?? ""} text={docxSourceText} />
+								<SourcePreview
+									kind="docx"
+									fileName={sourceName ?? file?.name ?? ""}
+									text={docxSourceText}
+									quote={sourceJump?.quote}
+								/>
 							) : (
-								file && <SourcePreview kind="pdf" file={file} page={sourcePage} onPage={setSourcePage} />
+								file && (
+									<SourcePreview
+										kind="pdf"
+										file={file}
+										page={sourcePage}
+										onPage={setSourcePage}
+										highlighted={sourceJump?.page === sourcePage}
+									/>
+								)
 							)}
 						</div>
 					)}

@@ -166,6 +166,23 @@ it("shows marked Word source text safely and blocks bulk confirmation when extra
 	expect(screen.getByRole("tab", { name: "Word text" })).toHaveAttribute("aria-selected", "true");
 });
 
+it("brings the matching original Word line into focus on every activation", () => {
+	importedReview(vi.fn(), {
+		docxSourceText: "سارة مثال\nالمسمى: مُهَنْدِسة نُظُم\nExample Labs",
+		issues: () => [{ field: "position", source: "مهندسة نظم", section: "experience", entryIndex: 0 }],
+	});
+	const line = screen.getByText("المسمى: مُهَنْدِسة نُظُم", { selector: "p" });
+	const scroll = vi.spyOn(line, "scrollIntoView");
+	const button = screen.getByRole("button", { name: "View original Word document" });
+	for (let click = 1; click <= 2; click++) {
+		button.focus();
+		fireEvent.click(button);
+		expect(screen.getByText("المسمى: مُهَنْدِسة نُظُم", { selector: "mark" })).toBeVisible();
+		expect(line).toHaveFocus();
+		expect(scroll).toHaveBeenCalledTimes(click);
+	}
+});
+
 it("confirms uncertain fields directly and keeps section review available", () => {
 	importedReview();
 	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("0 of 3 sections reviewed");

@@ -90,9 +90,10 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			const position = warning.getByRole("listitem").filter({ hasText: ar ? "المسمى الوظيفي" : "Position" });
 			const dates = warning.getByRole("listitem").filter({ hasText: ar ? "التواريخ" : "Dates" });
 			await dates.getByRole("button", { name: ar ? "عرض ملف PDF الأصلي" : "View original PDF" }).click();
+			const preview = page.getByRole("region", { name: ar ? "معاينة PDF" : "PDF preview", exact: true });
+			await expect(preview).toBeFocused();
 			const canvas = page.locator("canvas");
-			await expect(canvas).toBeVisible();
-			await canvas.scrollIntoViewIfNeeded();
+			await expect(canvas).toBeInViewport();
 			await screenshot("source");
 			await dates.getByRole("button", { name: ar ? "تعديل الحقل" : "Edit field" }).press("Enter");
 			await expect(page.locator('[data-entry-field="dates"] :focus')).toHaveCount(1);

@@ -110,6 +110,21 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			);
 			await field("headline").evaluate((element) => element.scrollIntoView({ block: "center" }));
 			await shot(page, `${locale}-${width}-contact-confirmation`);
+
+			const original = page
+				.getByRole("listitem")
+				.filter({ hasText: ar ? "مديرة برامج رقمية" : "Senior Research Scientist" })
+				.getByRole("button", { name: ar ? `عرض مستند ${isolateLtr("Word")} الأصلي` : "View original Word document" });
+			await original.press("Enter");
+			const source = page.getByRole("region", { name: ar ? "النص المستخرج" : "Extracted text", exact: true });
+			const line = source.getByRole("paragraph").filter({ has: page.locator("mark") });
+			await expect(line).toContainText(
+				ar ? "مديرة برامج رقمية — PMP®" : "Senior Research Scientist & Data Engineering Lead",
+			);
+			await expect(line).toBeFocused();
+			await expect(line).toBeInViewport({ ratio: 1 });
+			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+			await shot(page, `${locale}-${width}-view-word-source`);
 		});
 	}
 

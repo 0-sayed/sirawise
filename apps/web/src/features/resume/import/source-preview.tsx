@@ -2,20 +2,41 @@ import type { PreviewPageSize } from "../preview/preview.shared.utils";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
+import { normalizeImportedText } from "@reactive-resume/import/normalize";
 import { Button } from "@reactive-resume/ui/components/button";
 import { SectionCard, SectionCardHeader } from "@reactive-resume/ui/components/section-card";
+import { cn } from "@reactive-resume/utils/style";
 import { PdfCanvasDocument, PdfCanvasPage } from "../preview/pdf-canvas";
 import { DEFAULT_PDF_PAGE_SIZE } from "../preview/preview.shared.utils";
 
-type PdfSource = { kind: "pdf"; file: File; page: number; onPage: (page: number) => void };
-type WordSource = { kind: "docx"; fileName: string; text: string };
+type PdfSource = { kind: "pdf"; file: File; page: number; onPage: (page: number) => void; highlighted: boolean };
+type WordSource = { kind: "docx"; fileName: string; text: string; quote?: string | undefined };
+
+const normalizeQuote = (text: string) => normalizeImportedText(text).replace(/\s+/gu, " ").trim();
 
 export function SourcePreview(props: PdfSource | WordSource) {
 	if (props.kind === "pdf") return <PdfSourcePreview {...props} />;
+	const lines = props.text.split("\n");
+	const quote = normalizeQuote(props.quote ?? "");
+	const normalizedLines = quote ? lines.map(normalizeQuote) : [];
+	const exact = normalizedLines.findIndex((line) => line.includes(quote));
+	// The parser can combine separate original lines into one issue quote.
+	const fragments = quote.split(" | ").filter(Boolean);
+	const matches =
+		exact >= 0
+			? [exact]
+			: normalizedLines.flatMap((line, index) =>
+					fragments.some((fragment) => line.includes(fragment)) ? [index] : [],
+				);
+	const firstMatch = matches[0];
 	return (
 		<SectionCard aria-label={t`Original Word document`}>
 			<SectionCardHeader>
-				<h2 className="type-section">
+				<h2
+					className="type-section"
+					data-import-source-target={firstMatch === undefined ? "" : undefined}
+					tabIndex={firstMatch === undefined ? -1 : undefined}
+				>
 					<Trans>Original Word document</Trans>
 				</h2>
 			</SectionCardHeader>
@@ -26,9 +47,19 @@ export function SourcePreview(props: PdfSource | WordSource) {
 				<Trans>Extracted text. Word layout and images are not shown.</Trans>
 			</p>
 			<div className="grid gap-2" role="region" aria-label={t`Extracted text`}>
-				{props.text.split("\n").map((line, index) => (
-					<p key={index} className="type-body wrap-anywhere whitespace-pre-wrap" dir="auto">
-						{line || "\u00a0"}
+				{lines.map((line, index) => (
+					<p
+						key={index}
+						className="type-body wrap-anywhere whitespace-pre-wrap"
+						dir="auto"
+						data-import-source-target={index === firstMatch ? "" : undefined}
+						tabIndex={index === firstMatch ? -1 : undefined}
+					>
+						{matches.includes(index) ? (
+							<mark className="bg-accent-soft text-accent-text">{line}</mark>
+						) : (
+							line || "\u00a0"
+						)}
 					</p>
 				))}
 			</div>
@@ -36,7 +67,7 @@ export function SourcePreview(props: PdfSource | WordSource) {
 	);
 }
 
-function PdfSourcePreview({ file, page, onPage }: PdfSource) {
+function PdfSourcePreview({ file, page, onPage, highlighted }: PdfSource) {
 	const host = useRef<HTMLDivElement>(null);
 	const [width, setWidth] = useState(0);
 	const [total, setTotal] = useState(0);
@@ -73,7 +104,14 @@ function PdfSourcePreview({ file, page, onPage }: PdfSource) {
 					<Trans>Next page</Trans>
 				</Button>
 			</div>
-			<div ref={host} className="min-w-0 overflow-hidden" aria-label={t`PDF preview`}>
+			<div
+				ref={host}
+				role="region"
+				aria-label={t`PDF preview`}
+				data-import-source-target=""
+				tabIndex={-1}
+				className={cn("min-w-0 scroll-mt-4 overflow-hidden", highlighted && "outline-2 outline-accent")}
+			>
 				<PdfCanvasDocument file={file} onLoadSuccess={(document) => setTotal(document.numPages)}>
 					{(document) => (
 						<PdfCanvasPage
