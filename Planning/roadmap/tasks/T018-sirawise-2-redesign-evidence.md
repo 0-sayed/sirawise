@@ -24,6 +24,18 @@ Style lab adjusts interface appearance with presets, individual controls, and sa
 
 Style lab ships enabled by default in production. To turn it off, build with `VITE_ENABLE_STYLE_LAB=false`. The earlier production build with the flag off omitted the launcher and its chunks. [Build flag](../../../docs/self-hosting/environment-variables.mdx#style-lab-build-flag)
 
+## PR 41 browser regressions
+
+- D36 account menu and dashboard shell. The approved Style lab launcher adds a control to the header. The group has four controls where the theme button is visible. The account menu still has five actions.
+- D36 header search. The dashboard uses an icon launcher and equal space on both sides of search. With the launcher present, the language button keeps its text label and omits the globe icon. Narrow tablet and desktop layouts use part of the trailing gutter for controls.
+- D36 career information. The phone header gives the full title more room by removing the decorative brand mark. It keeps the approval control next to the title.
+- D36 application edit. The test targets the shared sheet body so it can still prove that the form scrolls and the footer stays in place.
+- D36 Style lab gallery. The reading and motion tests measure duration values on the shared loading skeleton that replaced the spinner. The gallery stays still while Style lab is open.
+
+The local run reproduced the reported failures and the two English account menu variants, for 15 failing cases. It used a copy of an existing synthetic test database to avoid migrations. After the fix, search had zero center offset in Arabic and English at all tested widths. With the sidebar expanded, the field measured 606 px at 1280 px and 640 px at 1440 px. At 640 px in rail mode, it measured 260 px.
+
+All 66 cases across the five affected browser specs and the Style lab spec passed with one worker and zero retries. Static validation and all 84 targeted web unit tests passed.
+
 ## Recorded browser evidence
 
 - Guided start, editing, review, and export used synthetic CVs. The guided editing runs passed 61 and 17 regression cases. The review run passed 41 regression cases, six capture cases, and six Word-enabled cases.
@@ -40,6 +52,6 @@ Style lab ships enabled by default in production. To turn it off, build with `VI
 | `pnpm --filter web test`                 | All 2,220 tests passed across 289 files.                                                     |
 | `pnpm --filter @reactive-resume/ui test` | All 228 tests passed across 42 files.                                                        |
 
-The PR preparation used offline checks and synthetic test fixtures. The earlier phase reports supply the browser results above. This run used no environment files or database migrations. Fresh browser and Figma results are still pending.
+The PR preparation used offline checks and synthetic test fixtures. The earlier phase reports supply the browser results above. This run used no environment files or database migrations. Full PR browser results and fresh Figma results are still pending.
 
 A04 PDF qualification, A09 payments, A11 live AI, A13 gated integrations, and A14–A16 phone authentication remain separate release gates. The approved Word export profile requires `FLAG_ENABLE_DOCX_EXPORT=true` in production. T013 owns beta qualification.

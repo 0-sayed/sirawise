@@ -189,16 +189,11 @@ export function AppShell({ children, contentLabel }: AppShellProps) {
 									<BrandIcon variant="logo" />
 								</Link>
 							) : breakpoint === "mobile" && careerInformation ? (
-								<div className="me-auto flex min-w-0 items-center">
-									<span className="mobile-brand-slot">
-										<BrandIcon variant="icon" alt="" />
+								<div className="flex min-w-0 items-center gap-1 type-label">
+									<span data-slot="dashboard-header-label" className="min-w-0 wrap-anywhere">
+										{mobileTitle}
 									</span>
-									<span className="flex min-w-0 items-center gap-1 type-label">
-										<span data-slot="dashboard-header-label" className="min-w-0 wrap-anywhere">
-											{mobileTitle}
-										</span>
-										<CareerApprovalPromise />
-									</span>
+									<CareerApprovalPromise />
 								</div>
 							) : null
 						}
@@ -211,7 +206,7 @@ export function AppShell({ children, contentLabel }: AppShellProps) {
 						>
 							<ThemeToggleButton size="header-icon" />
 						</div>
-						<StyleLabHeaderSlot />
+						<StyleLabHeaderSlot compact />
 						<HeaderAccountMenu current={accountCurrent} />
 					</DashboardHeader>
 				)}

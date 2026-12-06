@@ -102,6 +102,12 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				const search = await header.locator('[data-slot="shell-search"]').boundingBox();
 				expect(search?.width).toBe(640);
 				const controls = header.locator('[data-slot="dashboard-header-controls"] button');
+				await expect(controls).toHaveCount(4);
+				await expect(
+					header
+						.locator('[data-slot="dashboard-header-controls"]')
+						.getByRole("button", { name: locale === "ar-SA" ? "مختبر المظهر" : "Style lab", exact: true }),
+				).toBeVisible();
 				const treatments = await controls.evaluateAll((buttons) =>
 					buttons.map((button) => {
 						const s = getComputedStyle(button);
@@ -115,15 +121,15 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 						};
 					}),
 				);
-				expect(treatments).toHaveLength(3);
 				expect(treatments[0]).toEqual(treatments[1]);
-				expect(treatments[2]).toMatchObject({
+				expect(treatments[0]).toEqual(treatments[2]);
+				expect(treatments[3]).toMatchObject({
 					height: treatments[0].height,
 					y: treatments[0].y,
 					radius: treatments[0].radius,
 				});
 				if (state === 0) {
-					const theme = header.locator('button[data-size="header-icon"]:not([data-slot="header-account"])');
+					const theme = header.locator('[data-slot="theme-toggle"]');
 					await theme.click();
 					await page.mouse.move(0, 0);
 					await settleScreen(page);
@@ -134,6 +140,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 						}),
 					);
 					expect(alternate[0]).toEqual(alternate[1]);
+					expect(alternate[0]).toEqual(alternate[2]);
 					await theme.click();
 					await page.mouse.move(0, 0);
 					await settleScreen(page);

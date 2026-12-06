@@ -26,7 +26,8 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				const search = header.locator('[data-slot="shell-search"]');
 				const box = await search.boundingBox();
 				const band = await header.boundingBox();
-				if (!box || !band) throw new Error("Header search absent");
+				const toolbar = await page.locator("header.shell-toolbar").boundingBox();
+				if (!box || !band || !toolbar) throw new Error("Header search absent");
 				expect(Math.abs(box.x + box.width / 2 - band.x - band.width / 2)).toBeLessThanOrEqual(1);
 				expect(box.width).toBeGreaterThanOrEqual(width === 640 ? 260 : 280);
 				expect(box.width).toBeLessThanOrEqual(640);
@@ -41,6 +42,8 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					if (!other) throw new Error("Control absent");
 					expect(box.x + box.width <= other.x || other.x + other.width <= box.x).toBe(true);
 					expect(other.height).toBe(box.height);
+					expect(other.x).toBeGreaterThanOrEqual(toolbar.x);
+					expect(other.x + other.width).toBeLessThanOrEqual(toolbar.x + toolbar.width);
 				}
 				await search.click();
 				const dialog = page.getByRole("dialog");
@@ -56,9 +59,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				await expect(search).toBeFocused();
 				await page.screenshot({ path: info.outputPath(`${locale}-${width}-${collapsed ? "rail" : "sidebar"}.png`) });
 				if (width === 1440 && !collapsed) {
-					const theme = header.locator(
-						'[data-slot="dashboard-header-controls"] button[data-size="header-icon"]:not([data-slot="header-account"])',
-					);
+					const theme = header.locator('[data-slot="theme-toggle"]');
 					await theme.click();
 					await expect(page.locator("html")).toHaveClass(/dark/);
 					await page.screenshot({ path: info.outputPath(`${locale}-1440-dark.png`) });

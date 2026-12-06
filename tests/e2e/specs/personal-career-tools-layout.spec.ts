@@ -80,8 +80,10 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			expect((dialogBox?.x ?? 0) + (dialogBox?.width ?? 0)).toBeLessThanOrEqual(width + 1);
 			const sheet = page.getByRole("dialog");
 			await expect(sheet).toHaveAttribute("data-side", locale === "ar-SA" ? "left" : "right");
-			const body = sheet.locator('[data-slot="editor-panel-body"]');
+			const body = sheet.locator('[data-slot="sheet-body"]');
 			const footer = sheet.locator('[data-slot="sheet-footer"]');
+			await expect(body).toBeVisible();
+			await expect(footer).toBeVisible();
 			const beforeScroll = await footer.boundingBox();
 			await body.evaluate((element) => element.scrollTo(0, element.scrollHeight));
 			await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);

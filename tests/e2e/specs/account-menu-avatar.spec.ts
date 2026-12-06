@@ -86,13 +86,13 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					await expect(account).toBeVisible();
 					await expect(account).toHaveCount(1);
 					await expect(page.locator('header button[data-size="language"]')).toHaveCount(1);
+					const controls = page.locator('[data-slot="dashboard-header-controls"]');
+					await expect(
+						controls.getByRole("button", { name: locale === "ar-SA" ? "مختبر المظهر" : "Style lab", exact: true }),
+					).toBeVisible();
+					const hasTheme = width !== 390 || (path !== "/dashboard" && path !== "/dashboard/career/information");
+					await expect(controls.getByRole("button")).toHaveCount(hasTheme ? 4 : 3);
 					{
-						if (width !== 390)
-							await expect(
-								page
-									.locator('[data-slot="dashboard-header-content"] button[aria-label]:not([data-slot=header-account])')
-									.filter({ has: page.locator("svg") }),
-							).toHaveCount(3);
 						await account.click();
 						await expect(page.getByRole("menuitem")).toHaveCount(5);
 						await expect(page.getByRole("menuitem")).toHaveText(

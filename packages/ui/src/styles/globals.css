@@ -553,11 +553,6 @@
 			1fr
 		);
 	gap: calc(var(--spacing) * 3);
-	@media (width >= 40rem) {
-		&:has([data-style-lab-trigger]) {
-			grid-template-columns: minmax(0, 1fr) minmax(0, var(--header-search-width)) minmax(max-content, 1fr);
-		}
-	}
 	@media (64rem <= width < 90rem) {
 		& [data-slot="dashboard-header-controls"] [data-size="language"] {
 			inline-size: var(--header-language-width);
@@ -573,6 +568,43 @@
 	}
 	@media (40rem <= width < 48rem) {
 		--header-side-width: calc(var(--space-48) * 2 + var(--space-12));
+	}
+	@media (width >= 40rem) {
+		&:has([data-style-lab-trigger]) {
+			--header-control-size: var(--space-44);
+			--header-icon-count: 3;
+			--header-control-gap: var(--space-4);
+			/* At narrow widths, use the trailing gutter while keeping the search on center. */
+			--header-controls-overhang: clamp(
+				var(--space-0),
+				(var(--dashboard-content-width) - 100cqw) / 2,
+				var(--dashboard-gutter) - var(--space-4)
+			);
+			--header-side-width: calc(
+				var(--header-language-width) + var(--header-icon-count) *
+					(var(--header-control-size) + var(--header-control-gap)) - var(--header-controls-overhang)
+			);
+			gap: var(--header-control-gap);
+
+			& [data-slot="dashboard-header-controls"] {
+				gap: var(--header-control-gap);
+				margin-inline-end: calc(-1 * var(--header-controls-overhang));
+			}
+			& [data-slot="dashboard-header-controls"] [data-size="language"] {
+				inline-size: var(--header-language-width);
+				padding-inline: 0;
+			}
+			& [data-slot="dashboard-header-controls"] [data-size="language"] > [data-slot="icon"] {
+				display: none;
+			}
+			@media (width < 64rem) {
+				--header-control-size: var(--space-48);
+				--header-control-gap: calc(var(--space-4) / 2);
+			}
+			@media (width < 48rem) {
+				--header-icon-count: 2;
+			}
+		}
 	}
 	@media (width < 40rem) {
 		display: flex;
@@ -691,17 +723,6 @@
 	@variant rtl {
 		padding-inline: calc(var(--app-sidebar-inset) + var(--app-nav-gutter));
 	}
-}
-
-@utility mobile-brand-slot {
-	display: flex;
-	align-items: center;
-	justify-content: center;
-	flex-shrink: 0;
-	/* The leading mobile destination and brand share one column, including the root scrollbar gutter. */
-	inline-size: calc(
-		(100cqw + 2 * var(--dashboard-gutter)) / var(--app-mobile-nav-columns) - 2 * var(--dashboard-gutter)
-	);
 }
 
 /* The visible 24px circle sits on the border; its 40px target never consumes layout space. */

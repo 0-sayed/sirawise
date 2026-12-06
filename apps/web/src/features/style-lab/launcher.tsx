@@ -5,7 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
-import { StyleLabHeaderContext } from "./header-slot";
+import { StyleLabHeaderContext, type HeaderSlot } from "./header-slot";
 import { readPanelWindow, savePanelWindow } from "./window-storage";
 import { ThemeToggleButton } from "@/features/theme/toggle-button";
 
@@ -21,7 +21,7 @@ function EnabledLauncher({ load, children }: PropsWithChildren<{ load: NonNullab
 	const [Panel, setPanel] = useState<Panel | null>(null);
 	const [layout, setLayout] = useState(readPanelWindow);
 	const [failed, setFailed] = useState(false);
-	const [headers, setHeaders] = useState<{ node: HTMLSpanElement; withTheme: boolean }[]>([]);
+	const [headers, setHeaders] = useState<HeaderSlot[]>([]);
 	const header = headers.at(-1);
 	const register = useCallback((slot: NonNullable<typeof header>, present: boolean) => {
 		setHeaders((current) => (present ? [...current, slot] : current.filter(({ node }) => node !== slot.node)));
@@ -77,6 +77,7 @@ function EnabledLauncher({ load, children }: PropsWithChildren<{ load: NonNullab
 	}
 
 	const hint = t({ message: "Try different looks here", context: "styleLab" });
+	const showLabel = header && !header.compact;
 	const launcher = (
 		<div
 			data-style-lab-trigger
@@ -89,7 +90,7 @@ function EnabledLauncher({ load, children }: PropsWithChildren<{ load: NonNullab
 		>
 			<Button
 				ref={trigger}
-				size={header ? "header-adaptive" : "header-icon"}
+				size={showLabel ? "header-adaptive" : "header-icon"}
 				variant="control"
 				aria-label={title}
 				title={layout.seen ? title : hint}
@@ -99,7 +100,7 @@ function EnabledLauncher({ load, children }: PropsWithChildren<{ load: NonNullab
 				onClick={() => (layout.mode !== "minimized" && !failed ? minimize() : show())}
 			>
 				<Icon name="sliders-horizontal" />
-				{header && <span className="hidden sm:inline">{title}</span>}
+				{showLabel && <span className="hidden sm:inline">{title}</span>}
 				{!layout.seen && (
 					<span
 						aria-hidden="true"

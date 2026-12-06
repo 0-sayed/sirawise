@@ -839,7 +839,7 @@ const galleryTargets: Record<string, readonly (readonly [string, string, (string
 	appearance: [[".shell-toolbar", "background-color color"]],
 	reading: [
 		[".type-body.text-ink-2", "font-size color"],
-		["[data-slot=spinner] span", "animation-duration"],
+		["[data-slot=skeleton]", "--d2"],
 	],
 	brandCoverage: [
 		["[aria-current=page]", "background-color color"],
@@ -921,7 +921,7 @@ const galleryTargets: Record<string, readonly (readonly [string, string, (string
 	fieldAppearance: [["[data-style-gallery-focused]", "background-color border-top-color"]],
 	focusRing: [["[data-style-gallery-focused]", "outline-width outline-offset"]],
 	// The gallery is static while the lab is open. The motion choice still sets the saved duration tokens.
-	motion: [["[data-slot=spinner] span", "--d1 --d2 --d3"]],
+	motion: [["[data-slot=skeleton]", "--d1 --d2 --d3"]],
 	arabicLeading: [["p[lang=ar]", "line-height"]],
 	baseSize: [[".type-body.text-ink-2", "font-size"]],
 	lineHeight: [[".type-body.text-ink-2", "line-height"]],
