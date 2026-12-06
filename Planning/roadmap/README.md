@@ -1,7 +1,7 @@
 # Master CV — Roadmap execution guide
 
 **Roadmap:** 1.1 · **Prepared:** 2026-11-03 · **Status:** Proposed implementation plan; owner review required.
-**Delivery policy:** 18 large PRs, T000-T017; every Task Graph row has size `L`.
+**Delivery policy:** 19 large PRs, T000–T018. Every Task Graph row has size `L`.
 **Basis:** current context v0.8, Figma `K3UTevGCFBhsoSLXH7BDni`, fork-adapted bootstrap v1.2.
 
 ## What is source-derived and what is proposed
@@ -55,6 +55,7 @@ Dependencies outrank numeric priority. After T005 merges, T006 and T009 may beco
 their blockers. D39 moves T008 after T007. D42 retains the rename; D43 adds the two-stage deployment sequence above.
 T010 follows T017 at priority 100 under amended D43. Preserve the exact
 [scheduler contract](tasks.md#scheduler-contract): no waves, ID-only FIFO or fake completed setup nodes.
+T018 follows T017. T013 qualifies the redesigned app after T018.
 
 ## Large-PR and ownership rules
 

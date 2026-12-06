@@ -92,9 +92,9 @@ def check(snapshot=None):
 
     table_text = (roadmap / 'tasks.md').read_text()
     table = parse_table(table_text)
-    task_ids = {f'T{i:03}' for i in range(18)}
+    task_ids = {f'T{i:03}' for i in range(19)}
     if set(table) != task_ids:
-        errors.append('Task table must contain exactly T000-T017.')
+        errors.append('Task table must contain exactly T000-T018.')
     for ident, tid in req_rows + screen_rows:
         if tid not in table:
             errors.append(f'{ident}: unknown owner {tid}')
@@ -111,8 +111,8 @@ def check(snapshot=None):
     files = [roadmap / 'README.md', roadmap / 'tasks.md'] + sorted(file for file in (roadmap / 'tasks').glob('T*.md') if not file.name.endswith('-evidence.md'))
     for file in files:
         errors.extend(f'{file.name}: {error}' for error in registry_claim_errors(file.read_text(), inventory, figma))
-    if len(files) != 20:
-        errors.append('Expected README, index and 18 briefs.')
+    if len(files) != 21:
+        errors.append('Expected README, index and 19 briefs.')
     path_count = 0
     required_sections = ['Goal', 'Scope (in)', 'Explicit exclusions', 'Requirement IDs', 'Figma targets',
                          'Source references', 'Ownership boundaries', 'Implementation notes',
@@ -193,7 +193,7 @@ def check(snapshot=None):
         'T011': {'T009', 'T007'},
         'T010': {'T017', 'T005'},
         'T012': {'T013', 'T009', 'T005'},
-        'T013': {'T009', 'T011', 'T007', 'T010'},
+        'T013': {'T009', 'T011', 'T007', 'T010', 'T018'},
         'T014': {'T009', 'T003', 'T015', 'T017'},
         'T015': {'T013', 'T012', 'T008', 'T010'},
         'T016': {'T008'},
@@ -228,7 +228,7 @@ def check(snapshot=None):
     security_text = (context / 'technical/security.md').read_text()
     definitions = {}
     for label, source, pattern, expected in [
-        ('business decisions', decision_text, r'^\| (D\d{2}) \|', {f'D{i:02}' for i in range(1, 44)}),
+        ('business decisions', decision_text, r'^\| (D\d{2}) \|', {f'D{i:02}' for i in range(1, 45)}),
         ('technical decisions', decision_text, r'^\| (T\d{2}) \|', {f'T{i:02}' for i in range(1, 17)}),
         ('requirements', requirements_text, r'^\| (B-[CEO]\d{2}|A\d{2}) \|', required),
         ('OTP controls', security_text, r'^\| (OTP-\d{2}) \|', {f'OTP-{i:02}' for i in range(1, 13)}),

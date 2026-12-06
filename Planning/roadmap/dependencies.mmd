@@ -12,6 +12,7 @@ flowchart TD
     T010["T010: Deliver Moyasar billing and entitlement lifecycle"]
     T011["T011: Deliver the public landing and acquisition journey"]
     T017["T017: Private beta on Contabo"]
+    T018["T018: Build the Sirawise 2.0 redesign"]
     T016["T016: Rename the product to Sirawise"]
     T012["T012: Prepare Saudi production deployment and operational recovery"]
     T013["T013: Qualify the free beta"]
@@ -56,8 +57,10 @@ flowchart TD
     T005 --> T017
     T009 --> T017
     T016 --> T017
+    T017 --> T018
+    T018 --> T013
 
     classDef pending fill:#e5e7eb,stroke:#6b7280,color:#111827;
     classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
-    class T000,T001,T002,T003,T004,T005,T006,T007,T008,T009,T011,T016,T017 done;
+    class T000,T001,T002,T003,T004,T005,T006,T007,T008,T009,T011,T016,T017,T018 done;
     class T010,T012,T013,T014,T015 pending;

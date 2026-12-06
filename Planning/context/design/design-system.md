@@ -6,7 +6,38 @@
 **Companions:** [Coding-agent handoff](figma-handoff.md) · [Verified Figma map](figma-map.json) · [Requirements](../business/requirements.md) · [Architecture](../technical/architecture.md) · [Security](../technical/security.md) · [Decisions](../decisions.md) · [Index](../README.md)
 **Launch contract (owner decided 2026-11-04):** In Arabic and English, launch uses email + password sign-up, email verification and email password recovery. Mobile sign-up, SMS verification/reset, password-recovery codes and S37-S39 are a later T014 increment, off at launch until company registration, sender approval and A14-A16. D20/D21 retain that increment's Phase 1/Phase 2 contracts; no implementation or gate approval is implied.
 
-**MVP visual authority:** [D35 (owner decided 2026-11-09)](../decisions.md) makes existing shared code components with T002 brand tokens authoritative for visual details. Figma supplies the starting screen/state/dialog/content inventory. D36 supersedes its layout and flow-order authority: code may improve layout/UX and order when the owning task records each divergence and reason; requirements and release gates still govern behavior. Pixel parity is not required. Do not tune per-screen sizes to imitate a mock. Shared-component brand polish is post-MVP. Differences from Figma geometry are allowed; inconsistent geometry within the app is a defect, not deferred brand polish.
+**Visual authority (D44, 2026-12-03):** the client-approved Sirawise 2.0 design replaces the Desk & Paper look and the visual parts of D35. The [Sirawise 2.0 tokens](#sirawise-20-tokens-d44) below govern colors, font, radius, sizes and icons, and they live only in shared components and CSS tokens. The v1 Figma file stays the inventory of required screens, states and dialogs. D36 still applies: implemented code owns layout and UX, and each divergence is noted in one line. Pixel parity is not required. Sections 1 to 3 below describe the earlier v1 direction where they conflict with D44.
+
+## Sirawise 2.0 tokens (D44)
+
+These are the production values for T018. They come from the approved prototype screenshots. The prototype mixed some near-identical values, and this table picks one value per role.
+
+| Role                                                  | Value                                                                                                                                                                    |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Page background (paper)                               | `#f1f0eb`                                                                                                                                                                |
+| Surface (cards, panels, dialogs)                      | `#ffffff`                                                                                                                                                                |
+| Stage (preview well, sign-in backdrop)                | `#e9ece4`                                                                                                                                                                |
+| Chrome (header, phone bars)                           | `#faf9f5`                                                                                                                                                                |
+| Text, supporting text, placeholder                    | `#20231d`, `#62665b`, `#6a6c63`                                                                                                                                          |
+| Panel border, subtle control border, control boundary | `#d9dbd2`, `#e6e4de`, `#8a8982`                                                                                                                                          |
+| Primary green, hover, text on primary                 | `#2e6b46`, `#2c6140`, `#f7fef8`                                                                                                                                          |
+| Selection tint, secondary hover, secondary text       | `#e4f0e4`, `#dcede0`, `#1d5a2e`                                                                                                                                          |
+| Destructive, inline problem text                      | `#ba3630`, `#a62d32`                                                                                                                                                     |
+| Scrim                                                 | `rgb(28 27 21 / 45%)`                                                                                                                                                    |
+| Focus                                                 | 2 px green outline, 3 px offset                                                                                                                                          |
+| Radius                                                | 8 px controls and menus, 12 px dense cards, 14 px panels and task dialogs, pill chips                                                                                    |
+| Control heights                                       | 36, 44 and 48 px. Inputs and phone navigation targets are 44 px. Input text is 16 px in both languages.                                                                  |
+| Interface font                                        | IBM Plex Sans Arabic and IBM Plex Sans, self-hosted, weights 400, 500, 600 and 700. Tajawal is the fallback if the owner rejects Plex. CV document fonts stay under D37. |
+| Type roles                                            | Body 16/400, labels 14/600, buttons 16/600, section titles 18/600, builder titles 28/700, page titles 32/700, metadata 13/400.                                           |
+| Elevation                                             | Panels are flat. Input `0 1px 2px rgb(28 27 21 / 5%)`. Menus `0 8px 20px rgb(28 27 21 / 10%)`.                                                                           |
+| Icons                                                 | Hugeicons through the shared semantic `<Icon>` registry. Document icons keep their existing Phosphor path.                                                               |
+
+Layout rules:
+
+- Every main desktop screen fits 1440 x 900 and 1366 x 768 without page scrolling. Long content scrolls inside a named panel, and navigation and action footers stay outside that panel.
+- The guided builder uses a step bar on top and a form beside the real preview. On phones, Back, Preview and Next sit in a bottom bar, and Back is on the reading-start side.
+- One green accent. No gradients, no tables in the user app, and no price surprises.
+- Dark mode keeps working through the same roles and is checked after each shared change.
 
 ## 1. Decision in plain language
 
