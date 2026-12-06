@@ -323,7 +323,7 @@ overrides:
   '@better-auth/infra>@better-fetch/fetch': 1.3.2
   '@tiptap/core@>=3.7.0 <3.30.5': 3.30.5
   node-forge@<1.4.1: 1.4.1
-  dompurify@<3.4.17: 3.4.17
+  dompurify@<3.5.0: ^3.5.0
   zod@>=4.0.0 <4.6.6: 4.6.7
   body-parser@>=2.0.0 <2.4.0: 2.4.0
   undici@>=6.0.0 <6.29.1: 6.29.1
@@ -342,6 +342,8 @@ overrides:
   uuid@<11.1.1: ^11.1.1
   cross-spawn@>=7.0.0 <7.1.0: ^7.1.2
   engine.io@<6.6.12: ^6.6.13
+  ws@>=7.0.0 <7.5.14: ^7.5.14
+  ws@>=8.0.0 <8.23.0: ^8.23.0
 
 patchedDependencies:
   '@dnd-kit/core@6.3.1': 15a22c8ffdbf3452e890b142d88f377529d2d6bc2b34944e2f68dbce72fb4bd6
@@ -366,7 +368,7 @@ importers:
         version: 1.15.7
       '@orpc/server':
         specifier: 'catalog:'
-        version: 1.15.7(ws@8.21.3)
+        version: 1.15.7(ws@8.23.1)
       '@playwright/test':
         specifier: ^1.64.1
         version: 1.64.1
@@ -652,7 +654,7 @@ importers:
         version: 6.10.0(@expo/metro-config@58.0.15(expo@58.0.16)(supports-color@7.2.0)(typescript@7.0.2))(@react-native/metro-babel-transformer@0.88.0(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0))(babel-plugin-macros@3.1.0)(esbuild@0.28.2)(expo@58.0.16)(react-native@0.88.0(@babel/core@7.29.7(supports-color@7.2.0))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0))(rolldown@1.2.13)(supports-color@7.2.0)
       '@orpc/server':
         specifier: 'catalog:'
-        version: 1.15.7(ws@8.22.0)
+        version: 1.15.7(ws@8.23.1)
       '@reactive-resume/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -748,19 +750,19 @@ importers:
         version: 1.15.7
       '@orpc/experimental-ratelimit':
         specifier: ^1.15.7
-        version: 1.15.7(ws@8.21.3)
+        version: 1.15.7(ws@8.23.1)
       '@orpc/json-schema':
         specifier: ^1.15.7
-        version: 1.15.7(ws@8.21.3)
+        version: 1.15.7(ws@8.23.1)
       '@orpc/openapi':
         specifier: ^1.15.7
-        version: 1.15.7(ws@8.21.3)
+        version: 1.15.7(ws@8.23.1)
       '@orpc/server':
         specifier: 'catalog:'
-        version: 1.15.7(ws@8.21.3)
+        version: 1.15.7(ws@8.23.1)
       '@orpc/zod':
         specifier: ^1.15.7
-        version: 1.15.7(@orpc/contract@1.15.7)(@orpc/server@1.15.7(ws@8.21.3))(ws@8.21.3)(zod@4.6.7)
+        version: 1.15.7(@orpc/contract@1.15.7)(@orpc/server@1.15.7(ws@8.23.1))(ws@8.23.1)(zod@4.6.7)
       '@reactive-resume/api':
         specifier: workspace:*
         version: link:../../packages/api
@@ -799,7 +801,7 @@ importers:
         version: 2.8.2
       '@vercel/functions':
         specifier: ^3.10.2
-        version: 3.10.2(@aws-sdk/credential-provider-web-identity@3.972.81)(ws@8.21.3)
+        version: 3.10.2(@aws-sdk/credential-provider-web-identity@3.972.81)(ws@8.23.1)
       ai:
         specifier: 'catalog:'
         version: 7.0.148(zod@4.6.7)
@@ -998,7 +1000,7 @@ importers:
         version: 1.15.7
       '@orpc/server':
         specifier: 'catalog:'
-        version: 1.15.7(ws@8.21.3)
+        version: 1.15.7(ws@8.23.1)
       '@orpc/tanstack-query':
         specifier: ^1.15.7
         version: 1.15.7(@orpc/client@1.15.7)(@tanstack/query-core@5.104.5)
@@ -1300,10 +1302,10 @@ importers:
         version: 1.15.7
       '@orpc/experimental-ratelimit':
         specifier: ^1.15.7
-        version: 1.15.7(ws@8.21.3)
+        version: 1.15.7(ws@8.23.1)
       '@orpc/server':
         specifier: 'catalog:'
-        version: 1.15.7(ws@8.21.3)
+        version: 1.15.7(ws@8.23.1)
       '@reactive-resume/ai':
         specifier: workspace:*
         version: link:../ai
@@ -1746,7 +1748,7 @@ importers:
         version: 1.32.1(supports-color@7.2.0)(zod@4.6.7)
       '@orpc/server':
         specifier: 'catalog:'
-        version: 1.15.7(ws@8.21.3)
+        version: 1.15.7(ws@8.23.1)
       '@reactive-resume/ai':
         specifier: workspace:*
         version: link:../ai
@@ -2069,7 +2071,7 @@ importers:
         version: 6.10.0
       '@orpc/server':
         specifier: 'catalog:'
-        version: 1.15.7(ws@8.21.3)
+        version: 1.15.7(ws@8.23.1)
       '@phosphor-icons/react':
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -3706,7 +3708,7 @@ packages:
   '@expo/ws-tunnel@2.0.1':
     resolution: {integrity: sha512-mljsRffbOHzmSimYQbQu9h9NR3alwCCwEEouRGFL4QRTt8dNvsNtKEPa/5jHmtDLDtsh4xXsWKwzjN9BTpeXHQ==}
     peerDependencies:
-      ws: ^8.0.0
+      ws: ^8.23.0
 
   '@expo/xcpretty@4.4.7':
     resolution: {integrity: sha512-EbxYllZ7/ozONVZd425cm4XnolfW+AmSFT5aP7Jdno6oc3WrYQcHz2CO20z/2rwWwYgztmV2PXvYH+BQ8YFjqg==}
@@ -4555,7 +4557,7 @@ packages:
     resolution: {integrity: sha512-/WPThyU4CeHuNDyCSkTWM1r9LEjewBjWUpawEft1V0RWkdOPwZSBbMvj9d3IZc0xvg0wcx9RJJ3A6lG4v2fJ3w==}
     peerDependencies:
       crossws: '>=0.3.4'
-      ws: '>=8.18.1'
+      ws: ^8.23.0
     peerDependenciesMeta:
       crossws:
         optional: true
@@ -7066,7 +7068,7 @@ packages:
     engines: {node: '>= 20'}
     peerDependencies:
       '@aws-sdk/credential-provider-web-identity': '*'
-      ws: '>=8'
+      ws: ^8.23.0
     peerDependenciesMeta:
       '@aws-sdk/credential-provider-web-identity':
         optional: true
@@ -8179,8 +8181,8 @@ packages:
     resolution: {integrity: sha512-gYzvtM72ZtxQO0T048kd6HWSbbGCNOUwcnfQ01cqIJ4X2IYKFFHZ5mKvrQETcFXxsRObZulDaKmy//R7TPtsBg==}
     engines: {node: '>=20.19.0'}
 
-  dompurify@3.4.17:
-    resolution: {integrity: sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w==}
+  dompurify@3.5.0:
+    resolution: {integrity: sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==}
 
   domutils@3.2.2:
     resolution: {integrity: sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==}
@@ -12039,48 +12041,12 @@ packages:
     resolution: {integrity: sha512-+QU2zd6OTD8XWIJCbffaiQeH9U73qIqafo1x6V1snCWYGJf6cVE0cDR4D8xRzcEnfI21IFrUPzPGtcPf8AC+Rw==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
 
-  ws@7.5.13:
-    resolution: {integrity: sha512-rsKI6xDBFVf4r/x8XyChGK04QR/XHroxs/jUcoWvtEZM8TPU/X/uIY9B1CsSzYws9ZJb/6bbBu7dPhFW00CAoA==}
+  ws@7.5.14:
+    resolution: {integrity: sha512-u9Oi2nQ8SZnTUAf6spLLKF5TyqoG3Nbbrd4ai6Sjo4P24bycDewhQqtNMIg4bFpnpH/TD4qk4IuAVhT0HIIqug==}
     engines: {node: '>=8.3.0'}
     peerDependencies:
       bufferutil: ^4.0.1
       utf-8-validate: ^5.0.2
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
-  ws@8.21.3:
-    resolution: {integrity: sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
-  ws@8.22.0:
-    resolution: {integrity: sha512-Ydggc987+RO0AnWtZ/7Wq9FtNvcrL1b/RO0ud9mWjUPgDrsAAwQSF51sm2hm1XofbU/4jkpGEsLFsZZxU+1DOg==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
     peerDependenciesMeta:
       bufferutil:
         optional: true
@@ -13749,7 +13715,7 @@ snapshots:
       '@expo/router-server': 58.0.15(@expo/metro-runtime@58.0.14)(expo-constants@58.0.12)(expo-font@58.0.9(expo@58.0.16)(react-native@0.88.0(@babel/core@7.29.7(supports-color@7.2.0))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0))(react@19.3.1))(expo-router@58.0.24)(expo-server@58.0.5)(expo@58.0.16)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)
       '@expo/schema-utils': 58.0.2
       '@expo/spawn-async': 1.8.0
-      '@expo/ws-tunnel': 2.0.1(ws@8.22.0)
+      '@expo/ws-tunnel': 2.0.1(ws@8.23.1)
       '@expo/xcpretty': 4.4.7
       '@react-native/asset-utils': 0.88.0
       '@react-native/dev-middleware': 0.88.0(supports-color@7.2.0)
@@ -13788,7 +13754,7 @@ snapshots:
       terminal-link: 2.1.1
       toqr: 0.1.1
       wrap-ansi: 7.0.0
-      ws: 8.22.0
+      ws: 8.23.1
       zod: 3.25.76
     optionalDependencies:
       expo-router: 58.0.24(d970e5ad84c444d0717372191513b46c)
@@ -14118,9 +14084,9 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
       react-native-worklets: 0.13.0(@babel/core@7.29.7(supports-color@7.2.0))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0))(react-native@0.88.0(@babel/core@7.29.7(supports-color@7.2.0))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0))(react@19.3.1)(supports-color@7.2.0)
 
-  '@expo/ws-tunnel@2.0.1(ws@8.22.0)':
+  '@expo/ws-tunnel@2.0.1(ws@8.23.1)':
     dependencies:
-      ws: 8.22.0
+      ws: 8.23.1
 
   '@expo/xcpretty@4.4.7':
     dependencies:
@@ -14816,10 +14782,10 @@ snapshots:
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/experimental-ratelimit@1.15.7(ws@8.21.3)':
+  '@orpc/experimental-ratelimit@1.15.7(ws@8.23.1)':
     dependencies:
       '@orpc/client': 1.15.7
-      '@orpc/server': 1.15.7(ws@8.21.3)
+      '@orpc/server': 1.15.7(ws@8.23.1)
       '@orpc/shared': 1.15.7
       '@orpc/standard-server': 1.15.7
     transitivePeerDependencies:
@@ -14830,12 +14796,12 @@ snapshots:
 
   '@orpc/interop@1.15.7': {}
 
-  '@orpc/json-schema@1.15.7(ws@8.21.3)':
+  '@orpc/json-schema@1.15.7(ws@8.23.1)':
     dependencies:
       '@orpc/contract': 1.15.7
       '@orpc/interop': 1.15.7
-      '@orpc/openapi': 1.15.7(ws@8.21.3)
-      '@orpc/server': 1.15.7(ws@8.21.3)
+      '@orpc/openapi': 1.15.7(ws@8.23.1)
+      '@orpc/server': 1.15.7(ws@8.23.1)
       '@orpc/shared': 1.15.7
       json-schema-typed: 8.0.2
     transitivePeerDependencies:
@@ -14853,13 +14819,13 @@ snapshots:
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/openapi@1.15.7(ws@8.21.3)':
+  '@orpc/openapi@1.15.7(ws@8.23.1)':
     dependencies:
       '@orpc/client': 1.15.7
       '@orpc/contract': 1.15.7
       '@orpc/interop': 1.15.7
       '@orpc/openapi-client': 1.15.7
-      '@orpc/server': 1.15.7(ws@8.21.3)
+      '@orpc/server': 1.15.7(ws@8.23.1)
       '@orpc/shared': 1.15.7
       '@orpc/standard-server': 1.15.7
       json-schema-typed: 8.0.2
@@ -14870,7 +14836,7 @@ snapshots:
       - fastify
       - ws
 
-  '@orpc/server@1.15.7(ws@8.21.3)':
+  '@orpc/server@1.15.7(ws@8.23.1)':
     dependencies:
       '@orpc/client': 1.15.7
       '@orpc/contract': 1.15.7
@@ -14884,26 +14850,7 @@ snapshots:
       '@orpc/standard-server-peer': 1.15.7
       cookie: 1.1.1
     optionalDependencies:
-      ws: 8.21.3
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
-      - fastify
-
-  '@orpc/server@1.15.7(ws@8.22.0)':
-    dependencies:
-      '@orpc/client': 1.15.7
-      '@orpc/contract': 1.15.7
-      '@orpc/interop': 1.15.7
-      '@orpc/shared': 1.15.7
-      '@orpc/standard-server': 1.15.7
-      '@orpc/standard-server-aws-lambda': 1.15.7
-      '@orpc/standard-server-fastify': 1.15.7
-      '@orpc/standard-server-fetch': 1.15.7
-      '@orpc/standard-server-node': 1.15.7
-      '@orpc/standard-server-peer': 1.15.7
-      cookie: 1.1.1
-    optionalDependencies:
-      ws: 8.22.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - '@opentelemetry/api'
       - fastify
@@ -14966,12 +14913,12 @@ snapshots:
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
-  '@orpc/zod@1.15.7(@orpc/contract@1.15.7)(@orpc/server@1.15.7(ws@8.21.3))(ws@8.21.3)(zod@4.6.7)':
+  '@orpc/zod@1.15.7(@orpc/contract@1.15.7)(@orpc/server@1.15.7(ws@8.23.1))(ws@8.23.1)(zod@4.6.7)':
     dependencies:
       '@orpc/contract': 1.15.7
-      '@orpc/json-schema': 1.15.7(ws@8.21.3)
-      '@orpc/openapi': 1.15.7(ws@8.21.3)
-      '@orpc/server': 1.15.7(ws@8.21.3)
+      '@orpc/json-schema': 1.15.7(ws@8.23.1)
+      '@orpc/openapi': 1.15.7(ws@8.23.1)
+      '@orpc/server': 1.15.7(ws@8.23.1)
       '@orpc/shared': 1.15.7
       escape-string-regexp: 5.0.0
       wildcard-match: 5.1.6
@@ -15829,7 +15776,7 @@ snapshots:
       nullthrows: 1.1.1
       open: 8.4.2
       serve-static: 1.16.3(supports-color@7.2.0)
-      ws: 7.5.13
+      ws: 7.5.14
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -16262,7 +16209,7 @@ snapshots:
 
   '@tanstack/devtools-event-bus@0.4.3':
     dependencies:
-      ws: 8.22.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -17158,12 +17105,12 @@ snapshots:
     dependencies:
       execa: 5.1.1
 
-  '@vercel/functions@3.10.2(@aws-sdk/credential-provider-web-identity@3.972.81)(ws@8.21.3)':
+  '@vercel/functions@3.10.2(@aws-sdk/credential-provider-web-identity@3.972.81)(ws@8.23.1)':
     dependencies:
       '@vercel/oidc': 4.0.2
     optionalDependencies:
       '@aws-sdk/credential-provider-web-identity': 3.972.81
-      ws: 8.21.3
+      ws: 8.23.1
 
   '@vercel/oidc@3.2.0': {}
 
@@ -18161,7 +18108,7 @@ snapshots:
     dependencies:
       domelementtype: 3.0.0
 
-  dompurify@3.4.17:
+  dompurify@3.5.0:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -19060,7 +19007,7 @@ snapshots:
       buffer-image-size: 0.6.4
       entities: 7.0.1
       whatwg-mimetype: 3.0.0
-      ws: 8.22.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -19978,7 +19925,7 @@ snapshots:
       serialize-error: 2.1.0
       source-map: 0.5.7
       throat: 5.0.0
-      ws: 7.5.13
+      ws: 7.5.14
       yargs: 17.7.3
     transitivePeerDependencies:
       - bufferutil
@@ -20217,7 +20164,7 @@ snapshots:
       sharp: 0.35.5(@types/node@26.6.5)
       undici: 7.30.1
       workerd: 1.20261019.1
-      ws: 8.21.0
+      ws: 8.23.1
       youch: 4.1.0-beta.10
     transitivePeerDependencies:
       - '@types/node'
@@ -21002,7 +20949,7 @@ snapshots:
   react-devtools-core@6.1.5:
     dependencies:
       shell-quote: 1.12.0
-      ws: 7.5.13
+      ws: 7.5.14
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
@@ -21111,7 +21058,7 @@ snapshots:
       '@tiptap/extensions': 3.27.1(@tiptap/core@3.30.5(@tiptap/pm@3.27.1))(@tiptap/pm@3.27.1)
       '@tiptap/pm': 3.27.1
       '@tiptap/react': 3.27.1(@floating-ui/dom@1.8.0)(@tiptap/core@3.30.5(@tiptap/pm@3.27.1))(@tiptap/pm@3.27.1)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      dompurify: 3.4.17
+      dompurify: 3.5.0
       react: 19.3.1
       react-native: 0.88.0(@babel/core@7.29.7(supports-color@7.2.0))(@react-native/metro-config@0.88.0(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0)
     transitivePeerDependencies:
@@ -21252,7 +21199,7 @@ snapshots:
       stacktrace-parser: 0.1.11
       tinyglobby: 0.2.17
       whatwg-fetch: 3.6.20
-      ws: 7.5.13
+      ws: 7.5.14
       yargs: 17.7.3
     optionalDependencies:
       '@types/react': 19.3.0
@@ -21738,7 +21685,7 @@ snapshots:
   socket.io-adapter@2.5.8(supports-color@7.2.0):
     dependencies:
       debug: 4.4.3(supports-color@7.2.0)
-      ws: 8.21.3
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -22478,13 +22425,7 @@ snapshots:
       imurmurhash: 0.1.4
       signal-exit: 4.1.0
 
-  ws@7.5.13: {}
-
-  ws@8.21.0: {}
-
-  ws@8.21.3: {}
-
-  ws@8.22.0: {}
+  ws@7.5.14: {}
 
   ws@8.23.1: {}
 
