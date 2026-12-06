@@ -13,9 +13,11 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				await page.keyboard.press("Tab");
 				await expect(page.locator('a[href="#main-content"]')).toBeFocused();
 				const positions: { x: number; y: number }[] = [];
-				const controlCount = width < 1024 ? 4 : path === "/" ? 9 : path === "/help" ? 5 : 4;
-				await expect(page.getByRole("banner").locator("a:visible, button:visible")).toHaveCount(controlCount);
-				for (let index = 0; index < controlCount; index++) {
+				const standardControls = path === "/" ? (width === 390 ? 4 : 9) : path === "/help" && width >= 1024 ? 5 : 4;
+				const banner = page.getByRole("banner");
+				const labControls = await banner.locator("[data-style-lab-trigger] button:visible").count();
+				await expect(banner.locator("a:visible, button:visible")).toHaveCount(standardControls + labControls);
+				for (let index = 0; index < standardControls + labControls; index++) {
 					await page.keyboard.press("Tab");
 					const active = page.locator(":focus");
 					expect(await active.evaluate((element) => !!element.closest("header"))).toBe(true);
@@ -36,6 +38,10 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					await page.getByRole("tab", { selected: true }).focus();
 					await page.keyboard.press("Tab");
 					const panel = page.getByRole("tabpanel");
+					await expect(panel).toBeFocused();
+					await page.keyboard.press("Tab");
+					await expect(panel.getByRole("navigation").getByRole("link").first()).toBeFocused();
+					await page.keyboard.press("Shift+Tab");
 					await expect(panel).toBeFocused();
 					const focus = await panel.evaluate((element) => {
 						const style = getComputedStyle(element);

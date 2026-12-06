@@ -82,6 +82,7 @@ function RouteComponent() {
 
 	return (
 		<DocumentsPage
+			accountName={session.user.name}
 			search={search}
 			onSearchChange={(patch) =>
 				void navigate({

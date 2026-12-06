@@ -20,7 +20,8 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			const create = ar ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV";
 			const improve = ar ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV";
 			const google = ar ? "المتابعة عبر Google" : "Continue with Google";
-			const callbackURL = `/dashboard?cvIntent=improve&locale=${locale}`;
+			const callbackURL = `/cv/start?cvIntent=improve&locale=${locale}`;
+			const upload = ar ? "ارفع السيرة" : "Upload CV";
 			const direction = ar ? "rtl" : "ltr";
 			for (const current of [page, authPage]) {
 				await current.emulateMedia({ reducedMotion: "reduce" });
@@ -30,12 +31,17 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			await page.goto(`/?locale=${locale}`);
 			await capture(page, "landing", locale, width);
 			const heroActions = page.locator('[data-landing-hero] [data-slot="cv-entry-actions"]');
-			const improveLink = heroActions.getByRole("link", { name: improve, exact: true });
+			// D36 (P9): The landing upload card names the file action. Welcome keeps the improve choice.
+			const improveLink = heroActions.getByRole("link", { name: upload, exact: true });
 			const createLink = heroActions.getByRole("link", { name: create, exact: true });
 			await expect(improveLink).toBeVisible();
-			await expect(createLink).toHaveAttribute("href", /cvIntent%3Dcreate/);
-			const a = await createLink.boundingBox();
-			const b = await improveLink.boundingBox();
+			await expect(createLink).toHaveAttribute("href", /cvIntent=create/);
+			const a = await heroActions
+				.getByRole("heading", { name: ar ? "ابدأ من الصفر" : "Start from scratch" })
+				.boundingBox();
+			const b = await heroActions
+				.getByRole("heading", { name: ar ? "رفع سيرة ذاتية موجودة" : "Upload an existing CV" })
+				.boundingBox();
 			if (!a || !b) throw new Error("Hero choice geometry unavailable");
 			if (width === 390) expect(a.y + a.height).toBeLessThanOrEqual(b.y);
 			else {
@@ -43,6 +49,8 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 				expect(ar ? a.x > b.x : a.x < b.x).toBe(true);
 			}
 			await improveLink.click();
+			await expect(page).toHaveURL(/cv\/start/);
+			await page.getByRole("button", { name: upload, exact: true }).click();
 			await expect(page).toHaveURL(/\/auth\/register/);
 			await expect(page.locator("form input[name=email]")).toBeVisible();
 			await expect(page.getByRole("button", { name: google })).toHaveCount(0);
@@ -92,13 +100,15 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			await expect(welcome.getByRole("link", { name: improve })).toBeVisible();
 			await capture(authPage, "welcome", locale, width);
 			await welcome.getByRole("link", { name: improve }).click();
+			await authPage.getByRole("button", { name: upload, exact: true }).click();
 			await expect(authPage.getByRole("dialog", { name: improve })).toBeVisible();
 			await expect(authPage.locator("html")).toHaveAttribute("dir", direction);
 			await capture(authPage, "improve-dialog", locale, width);
 			await authPage.keyboard.press("Escape");
+			await authPage.goto(`/dashboard?locale=${locale}`);
 
-			const documents = authPage.locator('main [data-slot="cv-entry-actions"]');
-			await expect(documents.getByRole("button", { name: create })).toBeVisible();
+			const createDocument = authPage.locator("header").getByRole("link", { name: create });
+			await expect(createDocument).toBeVisible();
 			const accountMenu = authPage.locator('header [data-slot="header-account"]');
 			await expect(accountMenu).toHaveCount(1);
 			await capture(authPage, "documents", locale, width);
@@ -115,23 +125,27 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			await authPage.keyboard.press("Escape");
 			await expect(accountMenu).toBeFocused();
 
-			await documents.getByRole("button", { name: create }).click();
-			const dialog = authPage.getByRole("dialog", { name: create });
-			await expect(dialog).toBeVisible();
-			await capture(authPage, "create-dialog", locale, width);
-			await dialog.getByRole("button", { name: ar ? "إنشاء السيرة الذاتية" : "Create CV", exact: true }).click();
-			await expect(authPage).toHaveURL(/\/builder\//);
+			await createDocument.click();
+			await expect(authPage).toHaveURL(/cv\/start/);
+			await capture(authPage, "start", locale, width);
+			await authPage.getByRole("button", { name: create, exact: true }).click();
+			await expect(authPage).toHaveURL(/\/guided\/job-title/);
+			await authPage.getByRole("link", { name: ar ? "المحرر الكامل" : "Full editor", exact: true }).click();
 			const steps = authPage.locator('[data-slot="write-stepper"]');
 			await expect(steps.getByRole("button")).toHaveCount(6);
-			const rows = await steps.getByRole("button").evaluateAll((buttons) => {
-				const counts = new Map<number, number>();
-				for (const button of buttons) {
-					const { top } = button.getBoundingClientRect();
-					counts.set(top, (counts.get(top) ?? 0) + 1);
-				}
-				return [...counts.values()];
+			const layout = await steps.evaluate((strip) => {
+				const buttons = [...strip.querySelectorAll("button")];
+				return {
+					rows: new Set(buttons.map((button) => button.getBoundingClientRect().top)).size,
+					overflow: strip.scrollWidth - strip.clientWidth,
+					labelsFit: buttons.every((button) => button.scrollWidth <= button.clientWidth),
+				};
 			});
-			expect(rows).toEqual(width === 1440 ? [6] : [3, 3]);
+			// D36 (P7): The Write controls use one row with a horizontal scroll pane on phones.
+			expect(layout.rows).toBe(1);
+			expect(layout.labelsFit).toBe(true);
+			if (width === 1440) expect(layout.overflow).toBe(0);
+			else expect(layout.overflow).toBeGreaterThan(0);
 			await capture(authPage, "write", locale, width);
 			await steps.getByRole("button", { name: ar ? "الإنهاء" : "Finish", exact: true }).click();
 			await expect(authPage).toHaveURL(/mode=check/);

@@ -37,8 +37,9 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			expect(await page.locator("html").getAttribute("dir")).toBe(ar ? "rtl" : "ltr");
 			expect(
 				await page.evaluate(
-					(family) => document.fonts.check(`14px "${family}"`),
-					ar ? "Noto Sans Arabic" : "Noto Sans",
+					(family) =>
+						document.fonts.check(`14px "${family}"`, family === "IBM Plex Sans Arabic" ? "العربية" : "Resume"),
+					ar ? "IBM Plex Sans Arabic" : "IBM Plex Sans",
 				),
 			).toBe(true);
 			const cards = pdf.locator("[data-issue-card]");

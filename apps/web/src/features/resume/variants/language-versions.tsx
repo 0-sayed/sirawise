@@ -189,8 +189,8 @@ export function LanguageVersions({ resumeId }: { resumeId: string }) {
 							{copy(arabic ? "language.translation.savedArabic" : "language.translation.savedEnglish")}
 						</SuccessStatus>
 					)}
-					<div className="grid items-start gap-4 lg:grid-cols-2">
-						<SectionCard className="min-w-0">
+					<div className="grid gap-4 lg:grid-cols-2">
+						<SectionCard variant="spacious" className="min-w-0 content-start">
 							<SectionCardHeader className="flex-wrap justify-between">
 								<SectionCardTitle as="h2" dir="auto" className="wrap-anywhere">
 									{base.name}
@@ -211,7 +211,7 @@ export function LanguageVersions({ resumeId }: { resumeId: string }) {
 								<OpenCopy id={base.resumeId} variant="secondary" label={copy("language.translation.openOriginal")} />
 							</ActionGroup>
 						</SectionCard>
-						<SectionCard className="min-w-0">
+						<SectionCard variant="spacious" className="min-w-0 content-start">
 							<SectionCardHeader className="flex-wrap justify-between">
 								<SectionCardTitle as="h2">
 									{copy(arabic ? "language.translation.copyArabic" : "language.translation.copyEnglish")}

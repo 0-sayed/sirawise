@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { loginViaUi } from "../fixtures/auth";
 import { seedExistingResume } from "../fixtures/existing-inventory";
@@ -6,15 +7,21 @@ import { openReview } from "../fixtures/reviewable-ai";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
 
+async function openBlankEditor(page: Page) {
+	await page.getByRole("link", { name: "Create a new CV", exact: true }).click();
+	await page.getByRole("button", { name: "Create a new CV", exact: true }).click();
+	await expect(page).toHaveURL(/\/guided\/job-title/);
+	await page.getByRole("link", { name: "Full editor", exact: true }).click();
+	await expect(page).toHaveURL(/\/builder\/[^/?]+\?/);
+}
+
 test("history restore survives sign-out and fresh sign-in without changing the other language CV", async ({
 	authPage: page,
 	account,
 	baseURL,
 }) => {
 	await page.goto("/dashboard");
-	await page.getByRole("button", { name: "Create a new CV", exact: true }).click();
-	await page.getByRole("button", { name: "Create CV", exact: true }).click();
-	await expect(page).toHaveURL(/\/builder\//);
+	await openBlankEditor(page);
 	await page.getByLabel("Full name", { exact: true }).fill("Original reviewed name");
 	await expect(page).toHaveURL(/\/builder\//);
 	const url = page.url();
@@ -65,6 +72,9 @@ test("history restore survives sign-out and fresh sign-in without changing the o
 	await page.goto(url);
 	await expect(page).toHaveURL(/\/auth\/login/);
 	await loginViaUi(page, account);
+	await page.goto(`/builder/${id}/guided/review`);
+	await expect(page.locator("#guided-step-title")).toHaveText("Review and download");
+	await expect(page.getByRole("button", { name: "Download PDF free", exact: true })).toBeEnabled();
 	await page.goto(url);
 	await expect(page.getByLabel("Full name", { exact: true })).toHaveValue("Original reviewed name");
 });
@@ -80,9 +90,7 @@ test("reusing confirmed master facts links the CV while local corrections preser
 	await expect(page.getByRole("dialog")).not.toBeVisible();
 	const master = await (await page.request.get("/api/openapi/career/master")).json();
 	await page.goto("/dashboard");
-	await page.getByRole("button", { name: "Create a new CV", exact: true }).click();
-	await page.getByRole("button", { name: "Create CV", exact: true }).click();
-	await expect(page).toHaveURL(/\/builder\//);
+	await openBlankEditor(page);
 	await page.getByRole("button", { name: "Use confirmed career information", exact: true }).click();
 	await expect(page.getByText("Confirmed synthetic skill", { exact: true })).toBeVisible();
 	await page.getByLabel("Full name", { exact: true }).fill("Reused synthetic CV");
@@ -123,9 +131,7 @@ test("entry hover reveals its reorder handle", async ({ authPage: page }, testIn
 test("ignored writing notes can be restored after reloading on mobile", async ({ authPage: page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto("/dashboard");
-	await page.getByRole("button", { name: "Create a new CV", exact: true }).click();
-	await page.getByRole("button", { name: "Create CV", exact: true }).click();
-	await expect(page).toHaveURL(/\/builder\//);
+	await openBlankEditor(page);
 	const id = new URL(page.url()).pathname.split("/").at(-1);
 	await openReview(page, 390, "writing");
 	const key = "MISSING_EMAIL:/basics/email";

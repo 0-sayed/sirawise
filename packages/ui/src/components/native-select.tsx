@@ -21,6 +21,8 @@ function NativeSelect({ className, children, size, fit = "full", directionText, 
 			{/* Give the select and its chevron one direction based on the selected label. */}
 			{directionText !== undefined && <span hidden>{directionText}</span>}
 			<select
+				data-style-part="field control-height shadow"
+				data-size={typeof size === "string" ? size : "default"}
 				size={typeof size === "number" ? size : undefined}
 				className={cn(
 					inputBaseClassName,

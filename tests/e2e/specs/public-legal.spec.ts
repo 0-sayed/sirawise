@@ -77,3 +77,22 @@ test("English data rights return to privacy controls after real sign-in", async 
 	await expect(page.locator("html")).toHaveAttribute("lang", "en-US");
 	await expect(page.getByRole("heading", { name: "Privacy & data", exact: true })).toBeVisible();
 });
+
+for (const locale of ["ar-SA", "en-US"] as const) {
+	test(`legal anchors preserve focus and history in the bounded panel ${locale}`, async ({ page }) => {
+		await page.setViewportSize({ width: 1366, height: 768 });
+		await page.goto(`/privacy-and-terms?locale=${locale}&tab=privacy#legal-data`);
+		await settleScreen(page);
+		const main = page.getByRole("main");
+		await expect(page.locator("#legal-data")).toBeFocused();
+		await main.locator('a[href="#legal-retention"]').click();
+		await expect(page).toHaveURL(/#legal-retention$/);
+		await expect(page.locator("#legal-retention")).toBeFocused();
+		await expect(page.locator("#legal-retention")).toBeInViewport();
+		await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+		expect(await page.evaluate(() => window.scrollY)).toBe(0);
+		await page.goBack();
+		await expect(page.locator("#legal-data")).toBeFocused();
+		await expect(page.locator("#legal-data")).toBeInViewport();
+	});
+}

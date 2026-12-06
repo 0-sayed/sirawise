@@ -14,6 +14,7 @@ function Avatar({
 	return (
 		<AvatarPrimitive.Root
 			data-slot="avatar"
+			data-style-part="avatar"
 			data-size={size}
 			data-shape={shape}
 			className={cn(

@@ -1,3 +1,4 @@
+import { expectInterfaceIcon } from "../fixtures/interface-icon";
 import { expect, test } from "../fixtures/test";
 
 for (const locale of ["ar-SA", "en-US"] as const) {
@@ -15,6 +16,8 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				await expect(authPage.locator("html")).toHaveClass(theme === "dark" ? /dark/ : /^(?!.*\bdark\b)/);
 				expect(await authPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 				if (width < 640) {
+					const back = await expectInterfaceIcon(authPage.locator('main a[href="/dashboard/settings"]'), "arrow-left");
+					await expect(back).toHaveCSS("scale", locale === "ar-SA" ? "-1 1" : "none");
 					const nav = authPage.locator('nav:has(a[href="/dashboard/career/information"])');
 					await expect(nav.locator("a")).toHaveCount(4);
 					await expect(nav.locator("button")).toHaveCount(0);
@@ -35,11 +38,14 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					// Navigation stays on the canvas edge with normal browser scrolling.
 					expect(aside.x).toBe(locale === "ar-SA" ? canvas.x + canvas.width - aside.width : canvas.x);
 				}
-				const family = locale === "ar-SA" ? "Noto Sans Arabic" : "Noto Sans";
+				if (width >= 640) {
+					await expectInterfaceIcon(authPage.getByRole("complementary").locator('a[href="/dashboard"]'), "files");
+				}
+				const family = locale === "ar-SA" ? "IBM Plex Sans Arabic" : "IBM Plex Sans";
 				expect(
 					await authPage.evaluate(
 						async (family) =>
-							(await document.fonts.load(`400 16px "${family}"`, family === "Noto Sans Arabic" ? "سيرة" : "Resume"))
+							(await document.fonts.load(`400 16px "${family}"`, family === "IBM Plex Sans Arabic" ? "سيرة" : "Resume"))
 								.length,
 						family,
 					),

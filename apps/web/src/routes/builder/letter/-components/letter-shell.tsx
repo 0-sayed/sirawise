@@ -6,7 +6,7 @@ import { Trans } from "@lingui/react/macro";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { getRouteApi } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { EditorPanelLayout } from "@reactive-resume/ui/components/editor-panel";
+import { EditorPanel, EditorPanelBody, EditorPanelLayout } from "@reactive-resume/ui/components/editor-panel";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { Tabs, TabsContent } from "@reactive-resume/ui/components/tabs";
 import { toast } from "@reactive-resume/ui/components/toast";
@@ -109,7 +109,7 @@ export function LetterShell() {
 									key={mode}
 									value={mode}
 									aria-label={panelLabel(mode)}
-									className="editor-panel-container relative min-h-0 overflow-y-auto border-e border-line bg-surface [overflow-anchor:none]"
+									className="min-h-0 border-e border-line"
 								>
 									<ModePanel mode={mode} />
 								</TabsContent>
@@ -144,7 +144,13 @@ export function LetterShell() {
 const panelLabel = (mode: LetterMode) => (mode === "design" ? t`Design` : t`Letter details`);
 
 function ModePanel({ mode }: { mode: LetterMode }) {
-	return mode === "design" ? <LetterDesignPanel /> : <LetterWritePanel />;
+	return (
+		<EditorPanel className="h-full">
+			<EditorPanelBody padding="none" tabIndex={0} role="region" aria-label={panelLabel(mode)}>
+				{mode === "design" ? <LetterDesignPanel /> : <LetterWritePanel />}
+			</EditorPanelBody>
+		</EditorPanel>
+	);
 }
 
 function TabletBody({ mode }: { mode: LetterMode }) {
@@ -161,7 +167,7 @@ function TabletBody({ mode }: { mode: LetterMode }) {
 				aria-label={panelLabel(mode)}
 				inert={!drawerOpen}
 				className={cn(
-					"editor-panel-container absolute inset-y-0 start-0 z-20 w-[380px] max-w-[calc(100%-3rem)] overflow-y-auto border-e border-line bg-surface shadow-e3 transition-transform duration-emphasized ease-enter [overflow-anchor:none]",
+					"absolute inset-y-0 start-0 z-20 w-(--editor-panel) max-w-[calc(100%-3rem)] border-e border-line shadow-e3 transition-transform duration-emphasized ease-enter",
 					!drawerOpen && "-translate-x-full rtl:translate-x-full",
 				)}
 			>
@@ -202,11 +208,7 @@ function MobileBody({ mode, onModeChange }: MobileBodyProps) {
 					<LetterPage />
 				</main>
 				{view !== "page" && (
-					<TabsContent
-						key={mode}
-						value={mode}
-						className="editor-panel-container absolute inset-0 overflow-y-auto bg-surface [overflow-anchor:none]"
-					>
+					<TabsContent key={mode} value={mode} className="absolute inset-0">
 						<ModePanel mode={mode} />
 					</TabsContent>
 				)}

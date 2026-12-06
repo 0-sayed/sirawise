@@ -40,10 +40,19 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 							expect
 								.soft(locale === "ar-SA" ? toggle.x + toggle.width <= markBox.x : markBox.x + markBox.width <= toggle.x)
 								.toBe(true);
-						} else {
+						} else if (width === 1440 || route.endsWith("information")) {
 							expect
 								.soft(Math.abs(markBox.x + markBox.width / 2 - navBox.x - navBox.width / 2))
 								.toBeLessThanOrEqual(0.5);
+						} else {
+							const logo = header.locator('[data-slot="dashboard-header-start"] a');
+							await expect(logo.locator('[data-slot="brand-wordmark"]')).toBeVisible();
+							const band = await header.locator('[data-slot="dashboard-header-content"]').boundingBox();
+							const start = await logo.boundingBox();
+							if (!band || !start) throw new Error("Missing phone brand start edge");
+							expect(
+								Math.abs(locale === "ar-SA" ? band.x + band.width - start.x - start.width : band.x - start.x),
+							).toBeLessThanOrEqual(1);
 						}
 						for (const control of await header.locator("button:visible").all()) {
 							const box = await control.boundingBox();

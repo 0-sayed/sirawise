@@ -46,6 +46,7 @@ export function DocumentApplication({ document }: DocumentDetailsProps) {
 				<span className={documentCardLayout.stage}>
 					<span
 						data-slot="stage-dot"
+						data-style-part="status"
 						aria-hidden="true"
 						className={documentCardLayout.stageDot}
 						style={{ backgroundColor: getStageColor(application.status) }}

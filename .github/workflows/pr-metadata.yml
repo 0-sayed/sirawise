@@ -1,6 +1,6 @@
 name: PR Metadata
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 permissions:
   contents: read
@@ -22,7 +22,7 @@ jobs:
             }
   assign:
     name: Assign PR author
-    if: github.event.action == 'opened' && github.event.pull_request.user.type == 'User'
+    if: github.event.action == 'opened' && github.event.pull_request.user.type == 'User' && !github.event.pull_request.head.repo.fork
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

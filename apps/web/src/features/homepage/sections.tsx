@@ -1,5 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Trans } from "@lingui/react/macro";
 import { Icon } from "@reactive-resume/ui/components/icon";
+import { SectionCard, SectionCardBody } from "@reactive-resume/ui/components/section-card";
 import { landingExample } from "./example";
 import { exampleLanguageFor } from "./hero";
 import { reveal } from "./reveal";
@@ -32,21 +34,28 @@ export function Steps() {
 				/>
 				<ol className="grid gap-6 md:grid-cols-3">
 					{steps.map(({ key, art: Art }, index) => (
-						<li
-							key={key}
-							{...reveal(index)}
-							className="grid content-start overflow-hidden rounded-3xl border border-line bg-raised shadow-e1 transition-[border-color,box-shadow] duration-standard hover:border-line-2 hover:shadow-e2"
-						>
-							<div aria-hidden="true" className="grid h-44 place-items-center bg-sunken/60 px-6">
-								<Art />
-							</div>
-							<div className="grid gap-1 p-6">
-								<span aria-hidden="true" className="type-display text-accent tabular-nums">
-									{String(index + 1).padStart(2, "0")}
-								</span>
-								<h3 className="type-title-s text-ink">{copy(`landing.steps.${key}.title`)}</h3>
-								<p className="type-section font-normal text-ink-2">{copy(`landing.steps.${key}.body`)}</p>
-							</div>
+						<li key={key} {...reveal(index)} className="grid min-w-0">
+							<SectionCard
+								variant="flush"
+								className="overflow-hidden shadow-e1 transition-[border-color,box-shadow] duration-standard hover:border-line-2 hover:shadow-e2"
+							>
+								<div aria-hidden="true" className="grid h-44 place-items-center bg-sunken/60 px-6">
+									<Art />
+								</div>
+								<SectionCardBody>
+									<span aria-hidden="true" className="type-display text-accent tabular-nums">
+										{String(index + 1).padStart(2, "0")}
+									</span>
+									<h3 className="type-title-s text-ink">{copy(`landing.steps.${key}.title`)}</h3>
+									<p className="type-section font-normal text-ink-2">
+										{key === "add" ? (
+											<Trans context="landing.steps.add.body">Import your PDF or write it yourself.</Trans>
+										) : (
+											copy(`landing.steps.${key}.body`)
+										)}
+									</p>
+								</SectionCardBody>
+							</SectionCard>
 						</li>
 					))}
 				</ol>
@@ -122,7 +131,7 @@ function PdfArt() {
 					))}
 				</div>
 				<span className="absolute -end-4 -bottom-3 grid size-11 landing-bob place-items-center rounded-full bg-accent text-on-accent shadow-e2">
-					<Icon name="download" size={20} />
+					<Icon name="download" />
 				</span>
 				<span
 					className="absolute -start-5 -top-3 grid size-9 landing-pop place-items-center rounded-lg bg-danger-soft text-danger-text shadow-e1"

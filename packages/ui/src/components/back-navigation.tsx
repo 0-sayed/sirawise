@@ -19,9 +19,9 @@ function BackNavigation({ children, iconOnly = false, render, ...props }: BackNa
 			{
 				...(render ? {} : { type: "button" as const }),
 				className: buttonVariants({
-					variant: "ghost",
+					variant: "secondary",
 					size: iconOnly ? "header-icon" : "header",
-					className: "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+					className: "focus-visible:focus-outline",
 				}),
 				children: (
 					<>
@@ -32,7 +32,7 @@ function BackNavigation({ children, iconOnly = false, render, ...props }: BackNa
 			},
 			props,
 		),
-		state: { slot: "back-navigation", variant: "ghost", size: iconOnly ? "header-icon" : "header" },
+		state: { slot: "back-navigation", variant: "secondary", size: iconOnly ? "header-icon" : "header" },
 	});
 	return iconOnly ? (
 		<Tooltip>

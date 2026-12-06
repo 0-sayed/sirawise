@@ -46,7 +46,7 @@ export function CheckPanel({ phone = false, active = true }: { phone?: boolean; 
 			<EditorPanel className="h-full" role="region" aria-label={t`Review findings`}>
 				<EditorPanelHeader>
 					<div className="flex flex-wrap items-center justify-between gap-2">
-						<h2 className="type-section">
+						<h2 className="type-title-s">
 							<Trans>Review your CV</Trans>
 						</h2>
 						<Link

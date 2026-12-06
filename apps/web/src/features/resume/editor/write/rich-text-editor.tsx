@@ -8,6 +8,7 @@ import { Plural, Trans } from "@lingui/react/macro";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Button } from "@reactive-resume/ui/components/button";
 import {
 	DropdownMenu,
 	DropdownMenuCheckboxItem,
@@ -173,6 +174,8 @@ type RichTextEditorProps = {
 	id?: string;
 	/** Replaces the text area's default height (88px to 360px). */
 	heightClassName?: string;
+	inlineToolbar?: boolean;
+	allowImprove?: boolean;
 };
 
 /**
@@ -188,12 +191,16 @@ export function RichTextEditor({
 	className,
 	id,
 	heightClassName = "max-h-[360px] min-h-[88px]",
+	inlineToolbar = false,
+	allowImprove = true,
 }: RichTextEditorProps) {
 	const [focused, setFocused] = useState(false);
 	const toolbar = useRef<HTMLDivElement>(null);
 	const [improving, setImproving] = useState<ImproveLine | null>(null);
+	if (!allowImprove && improving) setImproving(null);
 	const actions = useToolbarActions();
-	const mobile = useIsMobile();
+	const isMobile = useIsMobile();
+	const mobile = isMobile && !inlineToolbar;
 	const keyboardInset = useKeyboardInset();
 	const readOnlyTable = useMemo(() => hasUnsupportedTableMarkup(value), [value]);
 
@@ -281,24 +288,24 @@ export function RichTextEditor({
 					menus={menus}
 				/>
 			)}
-			<button
-				type="button"
-				aria-expanded={improving !== null}
-				disabled={!state?.canImprove && improving === null}
-				title={state?.canImprove ? undefined : t`Put the caret in a line to improve it`}
-				onMouseDown={(event) => event.preventDefault()}
-				onClick={() => (improving ? setImproving(null) : startImprove())}
-				className={cn(
-					"ms-auto flex shrink-0 items-center gap-1.5 rounded-md bg-accent-soft px-2.5 text-xs font-semibold text-accent-text transition-[filter] duration-quick hover:brightness-95 disabled:opacity-50",
-					mobile ? "h-11" : "h-8",
-				)}
-			>
-				<Icon name="sparkle" size={16} />
-				{/* Icon only where the toolbar is narrow, so the formatting buttons keep one row. */}
-				<span className="@max-[24rem]:sr-only">
-					<Trans>Improve</Trans>
-				</span>
-			</button>
+			{allowImprove && (
+				<Button
+					variant="secondary-accent"
+					size={mobile ? "toolbar" : "sm"}
+					aria-expanded={improving !== null}
+					disabled={!state?.canImprove && improving === null}
+					title={state?.canImprove ? undefined : t`Put the caret in a line to improve it`}
+					onMouseDown={(event) => event.preventDefault()}
+					onClick={() => (improving ? setImproving(null) : startImprove())}
+					className="ms-auto"
+				>
+					<Icon name="sparkle" size={16} />
+					{/* Icon only where the toolbar is narrow, so the formatting buttons keep one row. */}
+					<span className="@max-[24rem]:sr-only">
+						<Trans>Improve</Trans>
+					</span>
+				</Button>
+			)}
 		</>
 	);
 
@@ -328,21 +335,21 @@ export function RichTextEditor({
 						role="toolbar"
 						aria-label={t`Formatting`}
 						style={{ bottom: keyboardInset }}
-						className="fixed inset-x-0 z-50 flex h-11 items-center gap-0.5 border-t border-line bg-raised px-1.5 shadow-e2"
+						className="fixed inset-x-0 z-50 flex items-center gap-0.5 border-t border-line bg-raised px-1.5 shadow-e2"
 					>
 						<div className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto">{toolbarButtons}</div>
-						<button
-							type="button"
+						<Button
+							variant="quiet"
+							size="toolbar"
 							onMouseDown={(event) => event.preventDefault()}
 							onClick={() => {
 								setImproving(null);
 								setFocused(false);
 								editor?.commands.blur();
 							}}
-							className="flex h-11 shrink-0 items-center rounded-md px-3 type-label font-semibold text-accent-text"
 						>
 							<Trans>Done</Trans>
-						</button>
+						</Button>
 					</div>,
 					document.body,
 				)}
@@ -369,7 +376,7 @@ export function RichTextEditor({
 				</div>
 			)}
 
-			{editor && improving && (
+			{allowImprove && editor && improving && (
 				<ImprovePanel
 					key={improving.from}
 					editor={editor}

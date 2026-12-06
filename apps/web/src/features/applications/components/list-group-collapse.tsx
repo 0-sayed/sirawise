@@ -52,7 +52,7 @@ export function ApplicationGroupToggle({
 	return (
 		<Button
 			size="toolbar"
-			variant="secondary"
+			variant="utility"
 			aria-expanded={expanded}
 			aria-pressed={!expanded}
 			disabled={statuses.length === 0}

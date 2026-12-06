@@ -2,6 +2,11 @@ import { useEffect, useId, useRef, useState } from "react";
 import { getProductName } from "@reactive-resume/utils/brand";
 import { cn } from "@reactive-resume/utils/style";
 
+export const brandMarkSources = {
+	light: "/master-cv/light.svg",
+	dark: "/master-cv/dark.svg",
+} as const;
+
 type Props = React.ComponentProps<"img"> & {
 	locale?: string;
 	variant?: "logo" | "icon";
@@ -89,13 +94,13 @@ export function BrandIcon({
 			className="brand-mark"
 		>
 			<img
-				src={"/master-cv/dark.svg"}
+				src={brandMarkSources.dark}
 				alt={variant === "icon" ? (alt ?? getProductName(locale)) : ""}
 				className={cn("brand-dark size-8 max-w-none shrink-0 object-contain", className)}
 				{...props}
 			/>
 			<img
-				src={"/master-cv/light.svg"}
+				src={brandMarkSources.light}
 				alt={variant === "icon" ? (alt ?? getProductName(locale)) : ""}
 				className={cn("brand-light size-8 max-w-none shrink-0 object-contain", className)}
 				{...props}
@@ -134,7 +139,7 @@ export function BrandIcon({
 	);
 	if (variant === "icon") return mark;
 	return (
-		<span dir="ltr" className="inline-flex shrink-0 items-center gap-2">
+		<span dir="ltr" data-slot="brand-logo" className="inline-flex shrink-0 items-center gap-2">
 			{mark}
 			<span data-slot="brand-wordmark" dir={locale.startsWith("ar") ? "rtl" : "ltr"} className="grid whitespace-nowrap">
 				<span data-slot="brand-name" lang={locale} className="type-section">

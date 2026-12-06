@@ -1,3 +1,5 @@
+import { defaultResumeData } from "@reactive-resume/schema/resume/default";
+import { seedExistingResume } from "../fixtures/existing-inventory";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
 
@@ -22,8 +24,23 @@ for (const locale of ["ar-SA", "en-US"] as const)
 					gutter: getComputedStyle(root).scrollbarGutter,
 				})),
 			).toEqual({ overflow: "auto", gutter: "auto" });
-			if (width === 1440)
-				expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+			if (width === 1440) {
+				for (const viewport of [
+					{ width: 1440, height: 900 },
+					{ width: 1366, height: 768 },
+				]) {
+					await page.setViewportSize(viewport);
+					const panel = page.locator('[data-slot="dashboard-scroll-panel"]');
+					await expect(panel).toHaveAccessibleName(/\S/u);
+					await panel.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+					expect(await page.evaluate(() => [document.documentElement.scrollHeight, scrollY])).toEqual([
+						viewport.height,
+						0,
+					]);
+				}
+				await page.setViewportSize({ width, height: 900 });
+				await page.locator('[data-slot="dashboard-scroll-panel"]').evaluate((element) => element.scrollTo(0, 0));
+			}
 			await page.screenshot({ path: info.outputPath("welcome.png"), fullPage: true });
 
 			await page.goto("/dashboard/career/information");
@@ -213,4 +230,61 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			await expect(page.locator(".shell-brand-row")).toHaveCount(0);
 			await expect(page.locator(".shell-toolbar")).toHaveCSS("height", "64px");
 			await page.screenshot({ path: info.outputPath("corner-mobile.png") });
+		});
+
+for (const locale of ["ar-SA", "en-US"] as const)
+	for (const [width, height] of [
+		[1440, 900],
+		[1366, 768],
+	] as const)
+		test(`${locale} ${width}×${height} workspace fits and only its named panel scrolls`, async ({ authPage: page }) => {
+			test.setTimeout(90_000);
+			await page.setViewportSize({ width, height });
+			const panel = page.locator('[data-slot="dashboard-scroll-panel"]');
+			const docs = panel.locator('[data-slot="document-card"]');
+			const shortcuts = panel.locator('[data-slot="workspace-shortcuts"]');
+			const documentGeometry = () =>
+				page.evaluate(() => ({
+					height: document.documentElement.scrollHeight,
+					client: document.documentElement.clientHeight,
+					width: document.documentElement.scrollWidth,
+					scroll: scrollY,
+				}));
+			for (const count of [0, 1, 17]) {
+				if (count === 1) await seedExistingResume(page, "Synthetic workspace CV", defaultResumeData);
+				if (count === 17)
+					for (let index = 1; index < count; index++)
+						await seedExistingResume(page, `Synthetic workspace CV ${index}`, defaultResumeData);
+				await page.goto(`/dashboard?locale=${locale}&view=grid`);
+				await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar-SA" ? "rtl" : "ltr");
+				await expect(docs).toHaveCount(count);
+				await expect(shortcuts.getByRole("link")).toHaveCount(4);
+				await expect(panel).toHaveAccessibleName(locale === "ar-SA" ? "محتوى مساحة العمل" : "Workspace content");
+				await settleScreen(page);
+				const header = await page.locator(".shell-toolbar").boundingBox();
+				const sidebar = await page.locator('[data-slot="app-sidebar"]').boundingBox();
+				expect(sidebar?.width).toBe(236);
+				expect(await documentGeometry()).toEqual({ height, client: height, width, scroll: 0 });
+
+				if (count <= 1) {
+					await expect(shortcuts.getByRole("link").last()).toBeInViewport();
+					expect(await panel.evaluate((element) => element.scrollHeight)).toBe(
+						await panel.evaluate((element) => element.clientHeight),
+					);
+				} else {
+					await panel.hover();
+					await page.mouse.wheel(0, 560);
+					await expect.poll(() => panel.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+				}
+
+				await panel.focus();
+				await page.keyboard.press("End");
+				await expect(shortcuts.getByRole("link").last()).toBeInViewport();
+				expect(await documentGeometry()).toEqual({ height, client: height, width, scroll: 0 });
+				expect(await page.locator(".shell-toolbar").boundingBox()).toEqual(header);
+				expect(await page.locator('[data-slot="app-sidebar"]').boundingBox()).toEqual(sidebar);
+				await page.keyboard.press("Home");
+				await expect.poll(() => panel.evaluate((element) => element.scrollTop)).toBe(0);
+				if (count > 0) await expect(panel.getByRole("searchbox")).toBeInViewport();
+			}
 		});

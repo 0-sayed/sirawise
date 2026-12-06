@@ -28,5 +28,16 @@ test("downloads the exact PDF checked in the editor despite findings", async ({ 
 	await page.getByLabel("Full name", { exact: true }).fill("Changed synthetic artifact");
 	await openReview(page, 1440, "ats");
 	await expect(checked).not.toHaveAttribute("data-pdf-bytes-hash", hash ?? "");
+	await expect(checked).toHaveAttribute("data-pdf-bytes-hash", /^[a-f0-9]{64}$/);
+	const latestHash = await checked.getAttribute("data-pdf-bytes-hash");
+	const latestPanel = await openDownloadDialog(page);
+	const latestEvent = page.waitForEvent("download");
+	await latestPanel.getByRole("button", { name: "Download PDF", exact: true }).click();
+	const latest = await latestEvent;
+	expect(
+		createHash("sha256")
+			.update(await readFile(await latest.path()))
+			.digest("hex"),
+	).toBe(latestHash);
 	expect(saved.data.basics.name).not.toBe("Changed synthetic artifact");
 });

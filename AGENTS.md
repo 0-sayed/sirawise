@@ -1,13 +1,13 @@
 # Master CV — coding-agent entry point
 
 **Planning bundle:** v1.2 · Fork bootstrap adapted 2026-10-21.
-**Product/design context baseline:** v0.8 / Figma “Master CV: Design (v1)”; no new release approval.
+**Product/design context baseline:** v0.8; visual design is Sirawise 2.0 under D44 (2026-12-03); no new release approval.
 
 This file routes implementation work. Read `Planning/context/README.md` before changing code.
 The implementation planning package is this file plus `Planning/bootstrap.md`,
 `Planning/context/` and `Planning/roadmap/`. Archives, root redirects, older ZIPs
 and HTML prototypes are not required. Follow `Planning/roadmap/tasks.md` for the
-18 large PRs (T000–T017); every scheduled PR is `L` and dependency-driven.
+19 large PRs (T000–T018); every scheduled PR is `L` and dependency-driven.
 
 ## Required context
 
@@ -38,7 +38,13 @@ and HTML prototypes are not required. Follow `Planning/roadmap/tasks.md` for the
 
 ## Design source
 
-- Design file: https://www.figma.com/design/K3UTevGCFBhsoSLXH7BDni
+- Visual design (D44, 2026-12-03): Sirawise 2.0, approved by the client. Its core-flow screens are in
+  https://www.figma.com/design/GsKR9eVJQz0ICAAlPbovRE as screenshots, not editable layers. T018 builds it;
+  once a screen is built, its code is the reference. Tokens, font (IBM Plex Sans Arabic + IBM Plex Sans)
+  and icons (Hugeicons) are in `Planning/context/design/design-system.md`. Main desktop app screens fit
+  1440 x 900 and 1366 x 768 without page scrolling. The restored original landing page scrolls by design.
+- The older file below remains the inventory of required screens, states, dialogs and copy, not their look.
+- Inventory file: https://www.figma.com/design/K3UTevGCFBhsoSLXH7BDni
 - Start at Cover `0:1` and Dev Handoff `67:2` (a short pointer; full prototype navigation
   is in `Planning/context/design/figma-map.json`). Prototype flow 0 starts: desktop `57:11289`,
   mobile `58:4837`; flow 1 demo: desktop `54:11651`, mobile `58:2405`.
@@ -66,10 +72,9 @@ and HTML prototypes are not required. Follow `Planning/roadmap/tasks.md` for the
 - Compose UI from existing shared components and layout APIs. Fix missing shared layout behavior
   once in its owning layer. Do not duplicate containers or override shared typography, padding,
   radii or control heights at call sites.
-- Requirements/security/decisions govern behavior and release. Figma governs the inventory of
-  screens, states, dialogs and content as a starting design; implemented code is the layout/UX
-  reference per D36. Existing shared code components and T002 CSS tokens govern visual details
-  per D35. Pixel parity is not required.
+- Requirements/security/decisions govern behavior and release. The inventory Figma file governs the
+  required screens, states, dialogs and content; implemented code is the layout/UX reference per D36.
+  Sirawise 2.0 shared components and tokens govern visual details per D44. Pixel parity is not required.
 - Figma state frames are not a one-to-one list of application routes or tables.
   Review launchers and error-simulation controls are not public product features.
 - Prototype values and Start/Focus prices are fixtures, not approved production

@@ -6,6 +6,11 @@ import { getProductName } from "@reactive-resume/utils/brand";
 // Reuse the visible surface's Lingui identity, including its copy-deck context.
 const pageNames: Record<string, MessageDescriptor> = {
 	"/dashboard/review-guide": msg({ message: "Review guide", context: "atsGuide.title" }),
+	"/email-change": msg`Email change`,
+	"/deletion-requested": msg({
+		message: "We received your account deletion request",
+		context: "privacy.deletion.requestedTitle",
+	}),
 	"/help": msg({ message: "Help and contact", context: "help.page.title" }),
 	"/dashboard/settings/privacy": msg({ message: "Privacy & data", context: "privacy.navigation.data" }),
 	"/dashboard/settings/delete-account": msg({ message: "Privacy & data", context: "privacy.navigation.data" }),

@@ -154,7 +154,9 @@ it("shows the stage for an ungrouped list", () => {
 	mount(null);
 	expect(screen.getByRole("columnheader", { name: "Stage" })).toBeTruthy();
 	expect(document.querySelectorAll("col")).toHaveLength(6);
-	expect(screen.getByText("Offer").closest("td")?.className).toContain("whitespace-nowrap");
+	const stage = screen.getByText("Offer").closest("td");
+	expect(stage).toHaveClass("whitespace-nowrap");
+	expect(stage?.querySelector('[data-style-part="status"]')?.getAttribute("style")).toContain("var(--stage-offer)");
 	expect(screen.queryByRole("button", { name: /Interview/ })).toBeNull();
 });
 it("opens each recorded document version separately without opening the application", () => {

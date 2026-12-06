@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "@reactive-resume/ui/components/button";
+import { getProductName } from "@reactive-resume/utils/brand";
 import { BrandIcon } from "@/components/ui/brand-icon";
 import { useUiLocale } from "@/features/locale/provider";
 import { LocaleSwitch } from "@/features/locale/switch";
@@ -10,7 +11,11 @@ import { usePublicCopy } from "@/features/public-copy";
 const year = new Date().getFullYear();
 
 /** PublicShell owns the landmark, surface and outer container. */
-export function LandingFooter() {
+export function LandingFooter({ compact = false }: { compact?: boolean }) {
+	return compact ? <CompactFooter /> : <LandingFooterColumns />;
+}
+
+function LandingFooterColumns() {
 	const { locale } = useUiLocale();
 	const copy = usePublicCopy();
 	const link = buttonVariants({ variant: "link", size: "link-touch", className: "justify-start text-ink-2" });
@@ -18,7 +23,12 @@ export function LandingFooter() {
 		<div className="grid w-full gap-8">
 			<div className="grid grid-cols-2 gap-8 md:grid-cols-[2fr_1fr_1fr]">
 				<div className="col-span-2 grid content-start justify-items-start gap-3 md:col-span-1">
-					<Link to="/" search={{ locale }} className={buttonVariants({ variant: "ghost", size: "link-touch" })}>
+					<Link
+						to="/"
+						search={{ locale }}
+						aria-label={getProductName(locale)}
+						className={buttonVariants({ variant: "ghost", size: "link-touch" })}
+					>
 						<BrandIcon variant="logo" />
 					</Link>
 					<p className="max-w-xs type-body text-ink-2">{copy("landing.footer.tagline")}</p>
@@ -72,5 +82,30 @@ function FooterColumn({ title, children }: FooterColumnProps) {
 			<p className="type-label text-ink">{title}</p>
 			{children}
 		</nav>
+	);
+}
+
+function CompactFooter() {
+	const { locale } = useUiLocale();
+	const copy = usePublicCopy();
+	const link = buttonVariants({ variant: "link", size: "link-touch" });
+	return (
+		<div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1">
+			<nav aria-label={copy("landing.footer.legal")} className="flex flex-wrap gap-x-3">
+				<Link to="/privacy-and-terms" search={{ locale, tab: "privacy" }} className={link}>
+					{copy("legal.tab.privacy")}
+				</Link>
+				<Link to="/privacy-and-terms" search={{ locale, tab: "terms" }} className={link}>
+					{copy("legal.tab.terms")}
+				</Link>
+				<Link to="/help" search={{ locale }} className={link}>
+					<Trans context="help.page.title">Help and contact</Trans>
+				</Link>
+			</nav>
+			<LocaleSwitch presentation="choices" />
+			<bdi dir="ltr" className="type-metadata text-ink-3">
+				<Trans context="landing.footer.copyright">© {year} Sirawise</Trans>
+			</bdi>
+		</div>
 	);
 }

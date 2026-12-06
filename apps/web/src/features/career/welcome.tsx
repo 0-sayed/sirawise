@@ -34,17 +34,22 @@ export function WelcomePage() {
 	return (
 		<SectionCard aria-labelledby="welcome-title" variant="spacious">
 			<PageHeader
-				title={<span id="welcome-title">{copy("auth.welcome.title", { name: session.user.name })}</span>}
+				title={
+					<span id="welcome-title">{copy("auth.welcome.title", { name: `\u2068${session.user.name}\u2069` })}</span>
+				}
 				description={copy("auth.welcome.subtitle")}
 			/>
-			<CvEntryActions locale={locale} signedIn />
+			<CvEntryActions locale={locale} />
 			<AuthErrorSummary message={error} />
-			<ol className="grid divide-y divide-line border-y border-line">
+			<ol className="grid gap-x-5 border-y border-line md:grid-cols-3">
 				{(["import", "review", "export"] as const).map((step, index) => {
 					const sourceTitle = copy(`auth.welcome.${step}.title`);
 					const title = sourceTitle.replace(/^[\p{Nd}]+\.\s*/u, "");
 					return (
-						<li key={step} className="flex items-start gap-4 py-3">
+						<li
+							key={step}
+							className="flex items-start gap-3 py-3 max-md:border-b max-md:border-line max-md:last:border-b-0"
+						>
 							<bdi
 								dir="ltr"
 								className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft type-label text-accent-text"

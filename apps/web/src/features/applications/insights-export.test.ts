@@ -27,17 +27,17 @@ const context = {
 };
 beforeEach(() => {
 	const css = readFileSync(new NodeURL("../../../../../packages/ui/src/styles/globals.css", import.meta.url), "utf8");
-	const rootTokens = css.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1];
+	const rootTokens = css.match(/^:root(?:,\s*[^{}]+)?\s*\{([\s\S]*?)\n\}/m)?.[1];
 	if (!rootTokens) throw new Error("Shared light-theme tokens are missing");
 	for (const token of rootTokens.matchAll(/(--[\w-]+):\s*([^;]+);/g)) {
 		const [, name, value] = token;
 		if (!name || !value) throw new Error("Invalid shared theme token");
 		document.documentElement.style.setProperty(name, value);
 	}
-	document.documentElement.style.setProperty("--font-ui", '"Noto Sans", "Noto Sans Arabic", sans-serif');
+	document.documentElement.style.setProperty("--font-ui", '"IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif');
 	const style = document.createElement("style");
 	style.textContent =
-		'@font-face{font-family:"Noto Sans";font-style:normal;src:url(/latin.woff2)} @font-face{font-family:"Noto Sans Arabic";font-style:normal;src:url(/arabic.ttf)}';
+		'@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:400;src:url(/latin.woff2)} @font-face{font-family:"IBM Plex Sans Arabic";font-style:normal;font-weight:400;src:url(/arabic.ttf)}';
 	document.head.append(style);
 	Object.defineProperty(document, "fonts", {
 		configurable: true,

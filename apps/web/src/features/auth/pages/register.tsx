@@ -74,18 +74,14 @@ export function RegisterPage({ disableEmailAuth }: { disableEmailAuth: boolean }
 	}
 	return (
 		<>
-			<div className="space-y-1">
-				<AuthHeading>{copy("auth.signUp.title")}</AuthHeading>
-				<p className="type-body text-ink-2">{copy("auth.signUp.subtitle")}</p>
-			</div>
+			<AuthHeading description={copy("auth.signUp.subtitle")}>{copy("auth.signUp.title")}</AuthHeading>
 			<AuthErrorSummary message={error} field={errorField ? `register-${errorField}` : undefined} />
 			<SocialAuth intent="sign-up" showEmailDivider={!disableEmailAuth} />
 			{!disableEmailAuth && (
-				<form className="grid gap-(--space-18) lg:gap-5" onSubmit={submit}>
+				<form className="grid gap-3" onSubmit={submit}>
 					<label className="grid gap-1.5 type-label">
 						{copy("auth.email.label")}
 						<Input
-							size="lg"
 							className="font-normal"
 							id="register-email"
 							aria-invalid={errorField === "email" || undefined}
@@ -102,7 +98,6 @@ export function RegisterPage({ disableEmailAuth }: { disableEmailAuth: boolean }
 					<label className="grid gap-1.5 type-label">
 						<span id="register-password-label">{copy("common.fields.password")}</span>
 						<PasswordInput
-							embedded
 							id="register-password"
 							aria-invalid={errorField === "password" || undefined}
 							aria-errormessage={errorField === "password" ? "register-password-error" : undefined}
@@ -123,7 +118,7 @@ export function RegisterPage({ disableEmailAuth }: { disableEmailAuth: boolean }
 					<div>
 						<label className="flex min-h-11 items-center gap-2 type-body text-ink-2">
 							<Checkbox required name="consent" checked={consent} onCheckedChange={setConsent} />
-							{copy("auth.signUp.consent")}
+							<span className="min-w-0 wrap-anywhere">{copy("auth.signUp.consent")}</span>
 						</label>
 						<Link
 							to="/privacy-and-terms"
@@ -133,11 +128,13 @@ export function RegisterPage({ disableEmailAuth }: { disableEmailAuth: boolean }
 							{copy("auth.signUp.legalLink")}
 						</Link>
 					</div>
-					<Button type="submit" loading={pending} size="lg" className="w-full">{t`Sign up`}</Button>
+					<Button type="submit" loading={pending} size="lg" className="sm:justify-self-start">{t`Sign up`}</Button>
 				</form>
 			)}
-			<p className="type-body text-ink-2">
-				<Trans>Already have an account?</Trans>{" "}
+			<p className="flex flex-wrap items-center gap-x-2 border-t border-line type-body text-ink-2">
+				<span>
+					<Trans>Already have an account?</Trans>
+				</span>
 				<Link
 					className={buttonVariants({ variant: "link", size: "link-touch" })}
 					to="/auth/login"

@@ -12,6 +12,7 @@ import { blockText, readTarget } from "@reactive-resume/resume/proposals";
 import { ActionGroup } from "@reactive-resume/ui/components/action-group";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@reactive-resume/ui/components/collapsible";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@reactive-resume/ui/components/dialog";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { SectionCard } from "@reactive-resume/ui/components/section-card";
 import { SuccessStatus } from "@reactive-resume/ui/components/success-celebration";
@@ -71,6 +72,7 @@ export function TranslationReview({
 	const cache = useQueryClient();
 	const review = useQuery(orpc.ai.variantReview.get.queryOptions({ input: { operationId } }));
 	const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
+	const [tailoringOpen, setTailoringOpen] = useState(false);
 	const pendingRequest = useRef<{ fingerprint: string; input: VariantDecisionInput } | null>(null);
 	const errorNoticeRef = useRef<HTMLDivElement | null>(null);
 	const decision = useMutation({
@@ -434,7 +436,7 @@ export function TranslationReview({
 		),
 	];
 
-	return (
+	const content = (
 		<div className="grid gap-4 text-content-start" aria-label={copy("language.translation.review")}>
 			{stale && (
 				<ReviewNotice retry={onRetry ?? (() => void review.refetch())}>
@@ -581,5 +583,26 @@ export function TranslationReview({
 				/>
 			)}
 		</div>
+	);
+	return result.kind === "review.tailoring" && (proposals.length > 0 || order.length > 0) ? (
+		<Dialog open={tailoringOpen} onOpenChange={setTailoringOpen}>
+			<div className="grid min-w-0 gap-2">
+				<DialogTrigger render={<Button variant="secondary" className="justify-self-start" />}>
+					<Trans>Open review</Trans>
+				</DialogTrigger>
+				{tailoringOpen ? (
+					<DialogContent>
+						<DialogHeader>
+							<DialogTitle>{copy("jobs.tailoring.copyTitle")}</DialogTitle>
+						</DialogHeader>
+						{content}
+					</DialogContent>
+				) : (
+					content
+				)}
+			</div>
+		</Dialog>
+	) : (
+		content
 	);
 }

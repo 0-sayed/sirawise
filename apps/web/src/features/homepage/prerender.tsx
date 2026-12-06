@@ -4,12 +4,10 @@
  * paragraph is in the first response and the page paints before any JavaScript runs; React renders the live page in
  * its place once the route has loaded.
  */
-import type { IconProps } from "@phosphor-icons/react";
 import type { UiLocale } from "@reactive-resume/utils/locale";
 import type { ReactNode } from "react";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
-import { IconContext } from "@phosphor-icons/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory, createRootRoute, createRouter, RouterContextProvider } from "@tanstack/react-router";
 import { renderToString } from "react-dom/server";
@@ -24,9 +22,6 @@ import { getUiLocaleMessages } from "@/libs/locale";
 import { getHomepageMeta, getPublicPageMeta } from "@/libs/seo";
 
 export const locales = productUiLocales;
-
-// Matches the root route's icon defaults (routes/__root.tsx), which the marketing header's icons inherit.
-const iconContextValue: IconProps = { size: 16, weight: "regular" };
 
 const pages = {
 	"legal-privacy": {
@@ -71,13 +66,11 @@ export async function renderPage(name: PrerenderedPage, locale: UiLocale) {
 		<RouterContextProvider router={router}>
 			<QueryClientProvider client={queryClient}>
 				<I18nProvider i18n={i18n}>
-					<IconContext.Provider value={iconContextValue}>
-						<ThemeProvider theme="system">
-							<LocaleProvider locale={locale} session={null}>
-								{page.render()}
-							</LocaleProvider>
-						</ThemeProvider>
-					</IconContext.Provider>
+					<ThemeProvider theme="system">
+						<LocaleProvider locale={locale} session={null}>
+							{page.render()}
+						</LocaleProvider>
+					</ThemeProvider>
 				</I18nProvider>
 			</QueryClientProvider>
 		</RouterContextProvider>,

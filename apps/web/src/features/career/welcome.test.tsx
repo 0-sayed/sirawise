@@ -57,7 +57,7 @@ it("loads the approved Arabic privacy copy and shows Latin step numbers in RTL",
 	const { container } = renderPage();
 	expect(screen.getByRole("link", { name: "حسّن سيرتي الذاتية الحالية" })).toHaveAttribute(
 		"href",
-		"/dashboard?locale=ar-SA&cvIntent=improve",
+		"/cv/start?locale=ar-SA&cvIntent=improve",
 	);
 	expect(screen.getByText(/نستخدم ملفك لبناء سيرتك/u)).toBeVisible();
 	expect(screen.queryByText(/We use your file to build your CV/u)).toBeNull();

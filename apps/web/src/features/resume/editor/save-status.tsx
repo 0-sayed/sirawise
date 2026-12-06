@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Alert, AlertDescription } from "@reactive-resume/ui/components/alert";
+import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { Spinner } from "@reactive-resume/ui/components/spinner";
 import { SuccessTick } from "@reactive-resume/ui/components/success-tick";
@@ -15,7 +16,7 @@ export function SaveStatus() {
 	const retrySave = useResumeStore((state) => state.retrySave);
 
 	return (
-		<span role="status" aria-live="polite" className="flex min-w-0 items-center gap-1.5 text-xs leading-4 text-ink-3">
+		<span role="status" aria-live="polite" className="flex min-w-0 items-center gap-1.5 type-metadata text-ink-2">
 			{status === "saving" && (
 				<>
 					<Spinner decorative className="size-3" />
@@ -46,14 +47,15 @@ export function SaveStatus() {
 					<Icon name="cloud-warning" size={16} />
 					<Trans>Not saved</Trans>
 					<span aria-hidden="true">·</span>
-					<button
+					<Button
 						type="button"
+						variant="metadata-link"
+						size="link-compact"
 						onClick={retrySave}
 						aria-label={t`Retry saving`}
-						className="rounded-sm font-semibold underline underline-offset-2 hover:opacity-80"
 					>
 						<Trans>Retry</Trans>
-					</button>
+					</Button>
 				</span>
 			)}
 		</span>

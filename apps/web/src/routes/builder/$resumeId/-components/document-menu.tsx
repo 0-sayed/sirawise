@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
+import { getRouteApi, useNavigate } from "@tanstack/react-router";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -15,6 +15,7 @@ import { useDialogStore } from "@/dialogs/store";
 import { useCurrentBuilderResumeSelector, useCurrentResume, usePatchResume } from "@/features/resume/builder/draft";
 import { DocumentMenuTrigger } from "@/features/resume/editor/chrome";
 import { SaveStatus } from "@/features/resume/editor/save-status";
+import { firstGuidedStep } from "@/features/resume/guided/step-model";
 import { getResumeErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
 
@@ -35,6 +36,9 @@ export function DocumentMenu() {
 
 function DocumentMenuItems() {
 	const navigate = useNavigate();
+	const route = getRouteApi("/builder/$resumeId");
+	const { guidedStep = firstGuidedStep } = route.useSearch();
+	const { session } = route.useRouteContext();
 	const { openDialog } = useDialogStore();
 	const resume = useCurrentResume();
 	const patchResume = usePatchResume();
@@ -89,6 +93,20 @@ function DocumentMenuItems() {
 
 	return (
 		<DropdownMenuContent align="start" className="w-60">
+			{!session.user.isAnonymous && (
+				<DropdownMenuItem
+					onClick={() =>
+						void navigate({
+							to: "/builder/$resumeId/guided/$step",
+							params: { resumeId: id, step: guidedStep },
+							search: true,
+						})
+					}
+				>
+					<Icon name="list-checks" />
+					<Trans>Guided builder</Trans>
+				</DropdownMenuItem>
+			)}
 			<DropdownMenuItem disabled={isLocked} onClick={() => openDialog("resume.update", { id, name, slug, tags })}>
 				<Icon name="pencil-simple" />
 				<Trans>Rename…</Trans>

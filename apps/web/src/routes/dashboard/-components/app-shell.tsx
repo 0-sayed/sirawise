@@ -7,7 +7,7 @@ import { Link, useMatchRoute, useRouteContext, useRouterState } from "@tanstack/
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { careerCompleteness } from "@reactive-resume/schema/career-completeness";
 import { SidebarCountBadge } from "@reactive-resume/ui/components/badge";
-import { Button } from "@reactive-resume/ui/components/button";
+import { buttonVariants } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { ProgressRing } from "@reactive-resume/ui/components/progress-ring";
@@ -18,19 +18,18 @@ import { cn } from "@reactive-resume/utils/style";
 import { dashboardWidth } from "@/components/layout/dashboard-width";
 import { MobileTabIndicator } from "@/components/layout/mobile-tab-indicator";
 import { DashboardHeader, DashboardPage } from "@/components/layout/page-header";
+import { SidebarFrame, SidebarLabel, sidebarItemProps } from "@/components/layout/sidebar";
 import { QuerySkeleton } from "@/components/query-skeleton";
 import { BrandIcon } from "@/components/ui/brand-icon";
 import { useDialogStore } from "@/dialogs/store";
 import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { GuestBanner } from "@/features/auth/components/guest-banner";
-import { useCareerCopy } from "@/features/career/copy.generated";
-import { CareerApprovalPromise } from "@/features/career/information/approval-promise";
 import { CommandPaletteTrigger } from "@/features/command-palette/trigger";
-import { useDocumentsCopy } from "@/features/documents/copy.generated";
 import { LocaleSwitch } from "@/features/locale/switch";
 import { dashboardNavigation, trashNavigation } from "@/features/navigation";
 import { usePersonalToolAvailable } from "@/features/personal-tools/availability";
 import { isEditableElementFocused } from "@/features/resume/builder/draft";
+import { StyleLabHeaderSlot } from "@/features/style-lab/header-slot";
 import { ThemeToggleButton } from "@/features/theme/toggle-button";
 import { HeaderAccountMenu } from "@/features/user/dropdown-menu";
 import { useSidebarPreference } from "@/hooks/use-sidebar-preference";
@@ -93,12 +92,9 @@ function useIsCurrent() {
  * 640–1023 and a bottom tab bar below 640. An application's tabbed workspace is full screen on phones, with its own back
  * link and action bar. The default detail page retains the shared header and tab bar. N opens New anywhere outside a field.
  */
-type AppShellProps = { children: ReactNode };
+type AppShellProps = { children: ReactNode; contentLabel?: string | undefined };
 
-export function AppShell({ children }: AppShellProps) {
-	const { t } = useLingui();
-	const copy = useDocumentsCopy();
-	const careerCopy = useCareerCopy();
+export function AppShell({ children, contentLabel }: AppShellProps) {
 	const breakpoint = useBreakpoint();
 	const applicationsEnabled = usePersonalToolAvailable("applications");
 	const { session } = useRouteContext({ from: "__root__" });
@@ -119,11 +115,10 @@ export function AppShell({ children }: AppShellProps) {
 		},
 	});
 	const documents = Boolean(matchRoute({ to: "/dashboard", fuzzy: false }));
-	const workspaceTitle = careerInformation
-		? t({ message: "Career information", context: "editor.navigation.career" })
-		: copy("editor.navigation.documentsTitle");
-	const mobileTitle = careerInformation ? careerCopy("editor.career.title") : workspaceTitle;
 	const applicationMatch = matchRoute({ to: "/dashboard/applications/$applicationId/{-$tab}", fuzzy: true });
+	const applicationCollection = Boolean(matchRoute({ to: "/dashboard/applications" }));
+	const career = !careerInformation && Boolean(matchRoute({ to: "/dashboard/career", fuzzy: true }));
+	const bounded = career || applicationCollection || Boolean(applicationMatch && !applicationMatch.tab);
 	const mobileWorkspace = breakpoint === "mobile" && Boolean(applicationMatch && applicationMatch.tab);
 	const tabs = breakpoint === "mobile" && !mobileWorkspace;
 
@@ -137,34 +132,39 @@ export function AppShell({ children }: AppShellProps) {
 	});
 	if (welcome)
 		return (
-			<div className="flex min-h-svh flex-col bg-bg">
-				<header className="flex h-16 shrink-0 items-center justify-between border-b border-line bg-surface dashboard-inline lg:h-18">
+			<div className="flex h-[var(--lab-app-svh,100svh)] min-h-0 flex-col overflow-hidden bg-bg">
+				<header
+					data-style-part="header"
+					className="flex h-16 shrink-0 items-center justify-between border-b border-line previewable-header dashboard-inline lg:h-18"
+				>
 					<BrandIcon variant="logo" />
 					<div className="flex items-center gap-2">
 						<LocaleSwitch />
+						<StyleLabHeaderSlot withTheme />
 						<HeaderAccountMenu />
 					</div>
 				</header>
-				<main id="main-content" className="min-w-0 flex-1">
+				<DashboardScrollPanel contentLabel={contentLabel}>
 					<DashboardPage centered width="form">
 						{children}
 					</DashboardPage>
-				</main>
+				</DashboardScrollPanel>
 			</div>
 		);
 
 	return (
 		<div
+			data-style-part="page"
 			style={{ "--app-mobile-nav-columns": applicationsEnabled ? 4 : 3 } as CSSProperties}
 			className={cn(
-				"dashboard-shell grid h-svh min-h-0 overflow-hidden bg-bg",
+				"dashboard-shell grid h-[var(--lab-app-svh,100svh)] min-h-0 overflow-hidden bg-bg",
 				breakpoint === "mobile"
 					? tabs
 						? "grid-rows-[minmax(0,1fr)_auto]"
 						: ""
 					: rail
-						? "grid-cols-[64px_minmax(0,1fr)]"
-						: "grid-cols-[var(--app-sidebar)_minmax(0,1fr)]",
+						? "grid-cols-[var(--app-rail)_minmax(0,1fr)]"
+						: "grid-cols-[var(--lab-sidebar-width,var(--app-sidebar))_minmax(0,1fr)]",
 			)}
 		>
 			<a
@@ -180,16 +180,14 @@ export function AppShell({ children }: AppShellProps) {
 						width={pageWidth}
 						search={<CommandPaletteTrigger compact={breakpoint === "mobile"} />}
 						start={
-							breakpoint === "mobile" && (documents || careerInformation) ? (
-								<div className="me-auto flex items-center gap-3">
-									<span className="mobile-brand-slot">
-										<BrandIcon variant="icon" alt="" />
-									</span>
-									<span className="flex items-center gap-1 type-section">
-										{mobileTitle}
-										{careerInformation && <CareerApprovalPromise />}
-									</span>
-								</div>
+							breakpoint === "mobile" && documents ? (
+								<Link to="/" className="inline-flex min-h-11 items-center">
+									<BrandIcon variant="logo" />
+								</Link>
+							) : breakpoint === "mobile" && careerInformation ? (
+								<span className="mobile-brand-slot">
+									<BrandIcon variant="icon" alt="" />
+								</span>
 							) : null
 						}
 					>
@@ -201,22 +199,41 @@ export function AppShell({ children }: AppShellProps) {
 						>
 							<ThemeToggleButton size="header-icon" />
 						</div>
+						<StyleLabHeaderSlot compact />
 						<HeaderAccountMenu current={accountCurrent} />
 					</DashboardHeader>
 				)}
-				<main
-					id="main-content"
-					tabIndex={-1}
-					className="min-h-0 min-w-0 flex-1 [scrollbar-gutter:stable_both-edges] overflow-y-auto max-lg:[scrollbar-width:none]"
-				>
+				<DashboardScrollPanel contentLabel={contentLabel} bounded={bounded}>
 					<GuestBanner />
-					<DashboardPage width={pageWidth} fullScreenOnMobile={mobileWorkspace}>
+					<DashboardPage
+						width={pageWidth}
+						bounded={bounded}
+						fullScreenOnMobile={mobileWorkspace}
+						density={documents ? "compact" : "default"}
+					>
 						{children}
 					</DashboardPage>
-				</main>
+				</DashboardScrollPanel>
 			</div>
 			{tabs && <MobileTabs />}
 		</div>
+	);
+}
+
+function DashboardScrollPanel({ children, contentLabel, bounded }: AppShellProps & { bounded?: boolean }) {
+	return (
+		<main
+			id="main-content"
+			data-slot="dashboard-scroll-panel"
+			aria-label={contentLabel}
+			tabIndex={-1}
+			className={cn(
+				"min-h-0 min-w-0 flex-1 [scrollbar-gutter:stable_both-edges] overflow-y-auto overscroll-contain max-lg:[scrollbar-width:none]",
+				bounded && "lg:flex lg:flex-col",
+			)}
+		>
+			{children}
+		</main>
 	);
 }
 
@@ -231,50 +248,37 @@ function SidebarToggle({ collapsed, toggle }: { collapsed: boolean; toggle: () =
 			shortcut="Mod+B"
 			size="icon-lg"
 			variant="quiet"
+			className="app-sidebar-toggle"
 			aria-expanded={!collapsed}
 			onClick={toggle}
 		/>
 	);
 }
 
-/** Expanded and rail navigation share every vertical dimension, at every breakpoint. */
-function SidebarFrame({ rail = false, children }: { rail?: boolean; children: ReactNode }) {
-	const { t } = useLingui();
-	return (
-		<aside
-			aria-label={t`App navigation`}
-			className={cn(
-				"sticky top-0 z-30 flex h-svh flex-col gap-1 border-e border-line bg-surface pb-3 [view-transition-name:app-nav]",
-				rail ? "items-center" : "px-(--app-sidebar-inset)",
-			)}
-		>
-			{children}
-		</aside>
-	);
-}
-
 function NewCvAction({ rail = false }: { rail?: boolean }) {
 	const { t } = useLingui();
-	const openDialog = useDialogStore((state) => state.openDialog);
 	const label = t({ message: "New CV", context: "editor.navigation.newCv" });
-	const button = (
-		<Button
-			size={rail ? "icon-lg" : "toolbar"}
+	const action = (
+		<Link
+			to="/cv/start"
 			aria-label={label}
-			className={rail ? undefined : "w-full"}
-			onClick={() => openDialog("document.new", undefined)}
+			className={buttonVariants({
+				size: rail ? "icon-lg" : "toolbar",
+				variant: "control",
+				className: rail ? undefined : "w-full",
+			})}
 		>
-			<Icon name="plus" />
+			<Icon name="file-plus" />
 			{!rail && label}
-		</Button>
+		</Link>
 	);
 	return rail ? (
 		<Tooltip>
-			<TooltipTrigger render={button} />
+			<TooltipTrigger render={action} />
 			<TooltipContent side="inline-end">{label}</TooltipContent>
 		</Tooltip>
 	) : (
-		button
+		action
 	);
 }
 
@@ -283,7 +287,7 @@ function Sidebar({ toggle }: { toggle: () => void }) {
 	const { items, trash } = useNavItems();
 	const isCurrent = useIsCurrent();
 	return (
-		<SidebarFrame>
+		<SidebarFrame label={t`App navigation`}>
 			<div className="shell-brand-row justify-between gap-2">
 				<Link to="/" className="flex min-w-0 items-center">
 					<BrandIcon variant="logo" />
@@ -321,11 +325,7 @@ function NavLink({ item, current, rail = false }: { item: NavItem; current: bool
 			to={item.to}
 			aria-label={accessibleName}
 			aria-current={current ? "page" : undefined}
-			className={cn(
-				"flex min-h-11 items-center rounded-lg transition-[background-color,color,scale] duration-quick ease-enter",
-				rail ? "relative size-11 justify-center" : "gap-2.5 sidebar-item-inset type-body active:scale-[0.97]",
-				current ? "bg-accent-soft font-semibold text-accent-text" : "text-ink-2 hover:bg-hover hover:text-ink",
-			)}
+			{...sidebarItemProps(rail)}
 		>
 			{item.completeness !== undefined ? (
 				<ProgressRing value={item.completeness} label={t`Career record completeness`} compact>
@@ -334,7 +334,7 @@ function NavLink({ item, current, rail = false }: { item: NavItem; current: bool
 			) : (
 				<Icon name={item.icon} className="size-(--app-nav-icon)" />
 			)}
-			{!rail && <span className="flex-1">{label}</span>}
+			{!rail && <SidebarLabel>{label}</SidebarLabel>}
 			{loading.pending || item.countLoading ? (
 				!rail && <QuerySkeleton shape="badge" label={<Trans>Loading the total</Trans>} />
 			) : (
@@ -363,7 +363,7 @@ function Rail({ toggle }: { toggle?: (() => void) | undefined }) {
 	const { items, trash } = useNavItems();
 	const isCurrent = useIsCurrent();
 	return (
-		<SidebarFrame rail>
+		<SidebarFrame rail label={t`App navigation`}>
 			<div className="relative shell-brand-row w-full justify-center">
 				<Link
 					to="/"
@@ -436,7 +436,7 @@ function MobileTabs() {
 			aria-label={t`App`}
 			ref={ref}
 			data-slot="app-bottom-nav"
-			className="sticky bottom-0 z-30 grid grid-cols-[repeat(var(--app-mobile-nav-columns),minmax(0,1fr))] border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] [view-transition-name:app-nav]"
+			className="sticky bottom-0 z-30 grid grid-cols-[repeat(var(--app-mobile-nav-columns),minmax(0,1fr))] border-t border-line bg-chrome pb-[env(safe-area-inset-bottom)] [view-transition-name:app-nav]"
 		>
 			{dashboardNavigation
 				.filter((item) => item.key !== "applications" || applicationsEnabled)

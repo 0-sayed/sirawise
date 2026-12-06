@@ -100,7 +100,15 @@ function Badge({
 		render,
 		state: {
 			slot: "badge",
+			shape,
 			variant,
+			"style-part":
+				cn(
+					shape === "tag" && (variant === "neutral" || variant === "accent") && "tag",
+					(variant === "accent" || variant === "solid") && "accent",
+					(variant === "warn" || variant === "danger" || variant === "info") && "status",
+					variant === "outline" && "border",
+				) || undefined,
 		},
 	});
 }

@@ -38,7 +38,7 @@ async function capture(page: Page, info: TestInfo, locale: string, width: number
 		fullPage: false,
 	});
 }
-test("dense master keeps facts and CVs intact across all four layouts", async ({ page, baseURL, demoLock }, info) => {
+test("dense master keeps facts and CVs intact across all six layouts", async ({ page, baseURL, demoLock }, info) => {
 	test.setTimeout(300_000);
 	await demoLock();
 	if (!baseURL) throw new Error("MISSING_BROWSER_BASE_URL");
@@ -67,10 +67,10 @@ test("dense master keeps facts and CVs intact across all four layouts", async ({
 	const metrics: unknown[] = [];
 	const touchSession = await page.context().newCDPSession(page);
 	for (const locale of ["ar-SA", "en-US"])
-		for (const width of [1440, 390]) {
+		for (const width of [1440, 1366, 390]) {
 			const ar = locale === "ar-SA";
 			await page.context().addCookies([{ name: "locale", value: locale, url: baseURL }]);
-			await page.setViewportSize({ width, height: 950 });
+			await page.setViewportSize({ width, height: width === 390 ? 844 : width === 1440 ? 900 : 768 });
 			await touchSession.send("Emulation.setTouchEmulationEnabled", { enabled: width === 390 });
 			await page.goto(`/dashboard/career/information?locale=${locale}`);
 			await settleScreen(page);
@@ -111,7 +111,10 @@ test("dense master keeps facts and CVs intact across all four layouts", async ({
 			});
 			expect(geometry.overflow).toBe(0);
 			expect(geometry.fonts).toBe("loaded");
-			expect(geometry.skillsColumns).toBe(width === 1440 ? 2 : 1);
+			expect(geometry.skillsColumns).toBe(width >= 1024 ? 2 : 1);
+			expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+				await page.evaluate(() => innerHeight),
+			);
 			if (width === 390) expect(geometry.coarse).toBe(true);
 			metrics.push({ locale, width, totals, geometry });
 			const firstEntry = page.locator("#career-section-experience article").first();
@@ -156,9 +159,21 @@ test("dense master keeps facts and CVs intact across all four layouts", async ({
 				.getByRole("button", { name: ar ? "إلغاء" : "Cancel", exact: true })
 				.click();
 			const index = page.locator('[data-slot="career-section-index"]');
+			expect(await index.evaluate((element) => element.scrollWidth)).toBe(
+				await index.evaluate((element) => element.clientWidth),
+			);
 			await index.locator('a[href="#career-section-skills"]').click();
 			await expect(page.locator("#career-heading-skills")).toBeFocused();
 			await expect(index.locator('a[href="#career-section-skills"]')).toHaveAttribute("aria-current", "location");
+			if (width === 390)
+				await expect
+					.poll(async () => {
+						const nav = await index.boundingBox();
+						const heading = await page.locator("#career-heading-skills").boundingBox();
+						if (!nav || !heading) return -1;
+						return heading.y - nav.y - nav.height;
+					})
+					.toBeGreaterThanOrEqual(-1);
 			const skills = page.locator("#career-section-skills");
 			await skills.getByRole("button", { name: ar ? "عرض الكل (18)" : "Show all 18", exact: true }).click();
 			await expect(skills.getByRole("article")).toHaveCount(18);

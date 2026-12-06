@@ -15,7 +15,7 @@ describe("authentication callback", () => {
 		["create", "ar-SA"],
 		["improve", "en-US"],
 	] as const)("carries %s and %s through verification and Google cancellation", (intent, locale) => {
-		const destination = `/dashboard?cvIntent=${intent}&locale=${locale}`;
+		const destination = `/cv/start?cvIntent=${intent}&locale=${locale}`;
 		expect(cvIntentCallback(intent, locale)).toBe(destination);
 		const verification = new URL(verificationCallback("test@example.com", destination, locale), "https://example.test");
 		expect(verification.searchParams.get("callbackURL")).toBe(destination);
@@ -30,8 +30,8 @@ describe("authentication callback", () => {
 
 	it.each([
 		"https://evil.example/dashboard?cvIntent=create&locale=en-US",
-		"/dashboard?cvIntent=delete&locale=en-US",
-		"/dashboard?cvIntent=create&cvIntent=improve&locale=en-US",
+		"/cv/start?cvIntent=delete&locale=en-US",
+		"/cv/start?cvIntent=create&cvIntent=improve&locale=en-US",
 		"/dashboard?cvIntent=create&locale=de-DE",
 	])("drops invalid CV choices from Google return URLs: %s", (value) => {
 		const google = getGoogleSignInOptions(value);

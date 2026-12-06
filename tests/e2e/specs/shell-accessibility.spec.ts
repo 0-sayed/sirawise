@@ -2,6 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
+import { expectInterfaceIcon } from "../fixtures/interface-icon";
 import { expect, test } from "../fixtures/test";
 
 for (const locale of ["ar-SA", "en-US"] as const) {
@@ -53,6 +54,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				const navigation = page.locator('nav:has(a[href="/dashboard/career/information"])');
 				// Both layouts expose Settings through the shared account menu.
 				await expect(navigation.locator("a")).toHaveCount(4);
+				await expectInterfaceIcon(navigation.locator('a[href="/dashboard"]'), "files");
 				const settings = page.locator('header [data-slot="header-account"]');
 				await expect(settings).toHaveCount(1);
 				await expect(settings).toBeVisible();

@@ -5,12 +5,12 @@ import { expect, test } from "../fixtures/test";
 import { seedVariantReview, variantClient } from "../fixtures/variants";
 
 for (const locale of ["ar-SA", "en-US"] as const)
-	for (const width of [1440, 390]) {
+	for (const width of [1440, 1366, 390]) {
 		test(`${locale} at ${width}: personal tools preserve direction, content and responsive layout`, async ({
 			authPage: page,
 		}, info) => {
 			test.setTimeout(120_000);
-			await page.setViewportSize({ width, height: width === 390 ? 844 : 1024 });
+			await page.setViewportSize({ width, height: width === 390 ? 844 : width === 1440 ? 900 : 768 });
 			const resumeId = await seedVariantReview(page, info);
 			await page.request.post("/api/auth/update-user", {
 				data: { uiLocale: locale },
@@ -40,7 +40,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			const folder = process.env.E2E_PUBLIC_EVIDENCE_DIR ?? info.outputDir;
 			await mkdir(folder, { recursive: true });
 			for (const [screen, path] of [
-				["letters-list", "/dashboard?type=letter"],
+				["letters-list", "/dashboard/cover-letters"],
 				["letter", `/builder/letter/${letter.id}`],
 				["english-letter", `/builder/letter/${englishLetter.id}`],
 				["board", "/dashboard/applications?view=board"],
@@ -49,6 +49,10 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			] as const) {
 				await page.goto(path);
 				await settleScreen(page);
+				if (screen === "letters-list") await expect(page).toHaveURL(/\/dashboard\?type=letter$/u);
+				expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+					await page.evaluate(() => innerHeight),
+				);
 				await page.evaluate(() => document.fonts.ready);
 				if (screen === "letter" || screen === "english-letter")
 					await page.locator('[data-slot="letter-review-composer"]').scrollIntoViewIfNeeded();
@@ -57,7 +61,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 					await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1),
 				).toBe(true);
 				expect(await page.evaluate(() => document.fonts.status)).toBe("loaded");
-				expect(await page.evaluate(() => document.fonts.check('16px "Noto Sans Arabic"'))).toBe(true);
+				expect(await page.evaluate(() => document.fonts.check('16px "IBM Plex Sans Arabic"', "العربية"))).toBe(true);
 				await page.screenshot({ path: join(folder, `${screen}-${locale}-${width}.png`), fullPage: true });
 			}
 			await page
@@ -74,6 +78,16 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			expect(dialogBox).not.toBeNull();
 			expect(dialogBox?.x).toBeGreaterThanOrEqual(0);
 			expect((dialogBox?.x ?? 0) + (dialogBox?.width ?? 0)).toBeLessThanOrEqual(width + 1);
+			const sheet = page.getByRole("dialog");
+			await expect(sheet).toHaveAttribute("data-side", locale === "ar-SA" ? "left" : "right");
+			const body = sheet.locator('[data-slot="editor-panel-body"]');
+			const footer = sheet.locator('[data-slot="sheet-footer"]');
+			await expect(body).toBeVisible();
+			await expect(footer).toBeVisible();
+			const beforeScroll = await footer.boundingBox();
+			await body.evaluate((element) => element.scrollTo(0, element.scrollHeight));
+			await expect.poll(() => body.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+			expect(await footer.boundingBox()).toEqual(beforeScroll);
 			await page.screenshot({ path: join(folder, `edit-dialog-${locale}-${width}.png`), fullPage: true });
 			await page.keyboard.press("Escape");
 			await page.goto("/dashboard?type=letter");

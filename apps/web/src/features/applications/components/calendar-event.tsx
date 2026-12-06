@@ -15,7 +15,10 @@ export const calendarKindIcon = {
 	other: "dots-three",
 } satisfies Record<ScheduledInterview["interview"]["kind"], IconName>;
 export type CalendarEventProps = {
-	item: ScheduledInterview;
+	item: Pick<ScheduledInterview, "start" | "end"> & {
+		application: Pick<ScheduledInterview["application"], "company" | "role">;
+		interview: Pick<ScheduledInterview["interview"], "id" | "kind" | "durationMinutes" | "location">;
+	};
 	timeZone: string;
 	presentation: "chip" | "agenda" | "detail";
 	tabIndex?: number;

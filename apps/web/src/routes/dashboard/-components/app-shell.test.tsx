@@ -89,7 +89,6 @@ vi.mock("@/libs/orpc/client", () => ({
 	},
 }));
 vi.mock("@/features/applications/queries", () => ({ applicationsListQueryOptions: () => ({ kind: "applications" }) }));
-vi.mock("@/features/documents/copy.generated", () => ({ useDocumentsCopy: () => () => "Documents" }));
 vi.mock("@/features/career/copy.generated", () => ({ useCareerCopy: () => () => "Career" }));
 vi.mock("@/features/auth/components/guest-banner", () => ({ GuestBanner: () => null }));
 vi.mock("@/features/command-palette/trigger", () => ({
@@ -122,17 +121,16 @@ function show() {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	render(
 		<I18nProvider i18n={i18n}>
-			<AppShell>
+			<AppShell contentLabel="Workspace content">
 				<h1>Workspace</h1>
 			</AppShell>
 		</I18nProvider>,
 	);
 }
-it("opens the existing new-document flow and groups Trash with the main destinations", () => {
+it("links to the CV start screen and groups Trash with the main destinations", () => {
 	show();
 	const sidebar = screen.getByRole("complementary");
-	fireEvent.click(within(sidebar).getByRole("button", { name: "New CV" }));
-	expect(state.open).toHaveBeenCalledExactlyOnceWith("document.new", undefined);
+	expect(within(sidebar).getByRole("link", { name: "New CV" })).toHaveAttribute("href", "/cv/start");
 	const nav = within(sidebar).getByRole("navigation");
 	expect(
 		within(nav)
@@ -177,7 +175,7 @@ it("retains creation and account access in the rail, with an accessible Trash to
 	state.collapsed = true;
 	state.trash = 2;
 	show();
-	expect(screen.getByRole("button", { name: "New CV" })).toBeDefined();
+	expect(screen.getByRole("link", { name: "New CV" })).toBeDefined();
 	expect(screen.getByRole("button", { name: "Expand sidebar" })).toBeDefined();
 	const trash = screen.getByRole("link", { name: "Trash, 2 items" });
 	expect(trash.textContent).toBe("");
@@ -188,6 +186,9 @@ it("keeps Trash in the bottom navigation and Account in the phone header", async
 	state.breakpoint = "mobile";
 	show();
 	expect(screen.queryByRole("complementary")).toBeNull();
+	const brand = within(screen.getByRole("banner")).getByRole("link");
+	expect(brand).toHaveAttribute("href", "/");
+	expect(within(brand).getByText("Sirawise")).toBeInTheDocument();
 	const nav = screen.getByRole("navigation");
 	expect(within(nav).getByRole("link", { name: "Trash" })).toBeDefined();
 	expect(within(nav).queryByRole("button", { name: "Account" })).toBeNull();
@@ -315,7 +316,7 @@ it("retains the header on the application detail page", () => {
 	state.path = "/dashboard/applications/application-id";
 	show();
 	expect(screen.getByRole("complementary")).toBeDefined();
-	expect(screen.getByRole("button", { name: "New CV" })).toBeDefined();
+	expect(screen.getByRole("link", { name: "New CV" })).toBeDefined();
 });
 
 it("keeps the rendered documents canvas while the editor destination is pending", () => {
@@ -332,3 +333,18 @@ it("puts the only account trigger in the Welcome header", () => {
 	const account = within(screen.getByRole("banner")).getByRole("button", { name: "Account" });
 	expect(screen.getAllByRole("button", { name: "Account" })).toEqual([account]);
 });
+
+it.each(["/dashboard", "/dashboard/applications", "/dashboard/career/information", "/dashboard/settings/account"])(
+	"keeps navigation and header outside the named scroll panel on %s",
+	(path) => {
+		state.path = path;
+		show();
+		const panel = screen.getByRole("main", { name: "Workspace content" });
+		expect(panel).toHaveAttribute("data-slot", "dashboard-scroll-panel");
+		expect(panel).toHaveAttribute("tabindex", "-1");
+		expect(within(panel).getByRole("heading", { name: "Workspace" })).toBeVisible();
+		expect(panel).not.toContainElement(screen.getByRole("banner"));
+		expect(panel).not.toContainElement(screen.getByRole("complementary"));
+		expect(screen.getByRole("complementary")).toHaveAttribute("data-slot", "app-sidebar");
+	},
+);

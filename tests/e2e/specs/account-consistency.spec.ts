@@ -119,7 +119,7 @@ async function capture(page: Page, info: TestInfo, surface: string, locale: stri
 	});
 	expect(metrics.scrollWidth, surface).toBeLessThanOrEqual(width);
 	expect(
-		metrics.fonts.some((font) => font.includes("Noto")),
+		metrics.fonts.some((font) => font.includes("IBM Plex Sans")),
 		surface,
 	).toBe(true);
 	expect(metrics.clippedControls, surface).toEqual([]);
@@ -456,7 +456,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 					await pool.query("UPDATE resume SET trashed_at=now()-interval '28 days' WHERE id=$1", [fixture.documentId]);
 				});
 				await page.goto("/dashboard/trash");
-				const row = page.getByRole("row", { name: "Synthetic lifecycle CV", exact: true });
+				const row = page.getByRole("listitem", { name: "Synthetic lifecycle CV", exact: true });
 				await expect(row).toBeVisible();
 				const trashLink = page.locator('aside a[href="/dashboard/trash"]');
 				if (width === 1440) {

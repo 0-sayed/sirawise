@@ -16,8 +16,7 @@ const supportsTransitionTypes = globalThis.CSS?.supports?.("selector(:active-vie
 export const getRouter = async () => {
 	const queryClient = getQueryClient();
 
-	const { theme, locale, session, flags } = await loadRootContext(queryClient);
-	await loadUiFonts(locale);
+	const [{ theme, locale, session, flags }] = await Promise.all([loadRootContext(queryClient), loadUiFonts()]);
 
 	const router = createRouter({
 		routeTree,

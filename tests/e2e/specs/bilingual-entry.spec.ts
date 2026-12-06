@@ -12,22 +12,20 @@ for (const path of ["/", "/auth/login"]) {
 					await expect(page.locator("html")).toHaveAttribute("lang", locale);
 					await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar-SA" ? "rtl" : "ltr");
 					await expect(page.getByRole("heading").first()).toBeVisible();
-					const family = locale === "ar-SA" ? "Noto Sans Arabic" : "Noto Sans";
+					const family = locale === "ar-SA" ? "IBM Plex Sans Arabic" : "IBM Plex Sans";
 					expect(
 						await page.evaluate(
 							async (family) =>
-								(await document.fonts.load(`400 16px "${family}"`, family === "Noto Sans Arabic" ? "سيرة" : "Resume"))
-									.length,
+								(
+									await document.fonts.load(
+										`400 16px "${family}"`,
+										family === "IBM Plex Sans Arabic" ? "سيرة" : "Resume",
+									)
+								).length,
 							family,
 						),
 					).toBeGreaterThan(0);
 					expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-					if (path === "/" && width < 1024) {
-						await page
-							.getByRole("banner")
-							.getByRole("button", { name: locale === "ar-SA" ? "القائمة" : "Menu", exact: true })
-							.click();
-					}
 					const trigger = page
 						.getByRole("button", {
 							name: locale === "ar-SA" ? "تغيير الواجهة إلى الإنجليزية" : "Switch interface to Arabic",

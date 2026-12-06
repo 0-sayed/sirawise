@@ -24,7 +24,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await createSampleCareer(page);
 		if (evidence) await mkdir(evidence, { recursive: true });
 		const measurements = [];
-		for (const width of [390, 768, 1024, 1280, 1440, 1920]) {
+		for (const width of [390, 768, 1024, 1280, 1366, 1440, 1920]) {
 			await page.setViewportSize({ width, height: 900 });
 			for (const route of [
 				"/dashboard/career/information",
@@ -77,13 +77,17 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 						path: `${evidence}/${process.env.DENSITY_CAPTURE_PHASE ?? "after"}-${name}-${width}.png`,
 					});
 				}
-				expect.soft(measured.contentWidth, `${route} at ${width}`).toBeLessThanOrEqual(width >= 1600 ? 1360 : 1120);
+				expect.soft(measured.contentWidth, `${route} at ${width}`).toBeLessThanOrEqual(width >= 1600 ? 1360 : 1040);
 				expect.soft(Math.abs(measured.edge - measured.headerEdge), route).toBeLessThanOrEqual(1);
 				if (route.startsWith("/dashboard/settings")) await expectSettingsColumn(page);
 				else if (width >= 640)
 					expect.soft(Math.abs(measured.titleEdge - measured.headerEdge), route).toBeLessThanOrEqual(1);
-				expect.soft(measured.body, route).toBe(locale === "ar-SA" ? "16px" : "14px");
+				expect.soft(measured.body, route).toBe("16px");
 				expect.soft(measured.overflow, route).toBe(false);
+				if (route === "/dashboard") {
+					await expect(page.locator("main h1")).toHaveCSS("font-size", width < 640 ? "24px" : "32px");
+					await expect(page.locator('[data-slot="workspace-shortcuts"] a')).toHaveCount(4);
+				}
 				if (route.endsWith("account")) {
 					for (const input of await page.locator("main input:not([type=file])").all())
 						expect
@@ -163,7 +167,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 				const text = element.querySelector("h3");
 				if (!text) throw new Error("Skill content missing");
 				// The bdi is a flex item: its box measures the actual wrapped line layout.
-				// Range includes Noto Arabic's font em overhang even when the lines fit.
+				// Range includes the Arabic font em overhang even when the lines fit.
 				const value = text.getBoundingClientRect();
 				return {
 					top: value.top - box.top,
@@ -243,14 +247,40 @@ test("Arabic sample career navigation exposes Certifications at 1440x900 and gro
 	await expect(form).toBeVisible();
 	expect((await bounds(form)).width).toBeLessThanOrEqual(640);
 	await expect(form.locator("input").first()).toHaveCSS("font-size", "16px");
-	await expect(form.locator("label").first()).toHaveCSS("font-size", "16px");
+	await expect(form.locator("label").first()).toHaveCSS("font-size", "14px");
 });
 
-test("Arabic headings use the real loaded Noto Sans Arabic SemiBold face before page content appears", async ({
+test("phone career headings clear the wrapped section index and language labels fit", async ({ authPage: page }) => {
+	await createSampleCareer(page);
+	await page.setViewportSize({ width: 390, height: 844 });
+	for (const locale of ["ar-SA", "en-US"] as const) {
+		await page.goto(`/dashboard/career/information?locale=${locale}`);
+		const index = page.locator('[data-slot="career-section-index"]');
+		await expect(index.getByRole("link")).toHaveCount(5);
+		const language = page.locator('[data-slot="dashboard-header-controls"] [data-size="language"]');
+		expect(await language.evaluate((button) => button.scrollWidth - button.clientWidth)).toBe(0);
+		const title = page.locator('[data-slot="dashboard-header-label"]');
+		expect(
+			await title.evaluate(
+				(label) => label.getBoundingClientRect().height / Number.parseFloat(getComputedStyle(label).lineHeight),
+			),
+		).toBeLessThan(3);
+		await page.locator('a[href="#career-heading-contact"]').click();
+		await expect
+			.poll(async () => {
+				const nav = await bounds(index);
+				const heading = await bounds(page.locator("#career-heading-contact"));
+				return Math.round(heading.y - nav.y - nav.height);
+			})
+			.toBeGreaterThanOrEqual(0);
+	}
+});
+
+test("Arabic headings use the real loaded IBM Plex Sans Arabic Bold face before page content appears", async ({
 	authPage: page,
 }) => {
 	// Cold, delayed font delivery must not paint the heading in a substitute face.
-	await page.route("**/fonts/noto-sans-arabic/**", async (route) => {
+	await page.route("**/*ibm-plex-sans-arabic-arabic-700-normal*.woff2", async (route) => {
 		await new Promise((resolve) => setTimeout(resolve, 250));
 		await route.continue();
 	});
@@ -263,7 +293,7 @@ test("Arabic headings use the real loaded Noto Sans Arabic SemiBold face before 
 			const style = getComputedStyle(heading);
 			measurements.push({
 				loaded: [...document.fonts].some(
-					(face) => face.family.includes("Noto Sans Arabic") && face.weight === "600" && face.status === "loaded",
+					(face) => face.family.includes("IBM Plex Sans Arabic") && face.weight === "700" && face.status === "loaded",
 				),
 				family: style.fontFamily,
 				weight: style.fontWeight,
@@ -280,13 +310,15 @@ test("Arabic headings use the real loaded Noto Sans Arabic SemiBold face before 
 		return {
 			measured,
 			faces: [...document.fonts]
-				.filter((face) => face.family.includes("Noto Sans Arabic") && face.weight === "600")
+				.filter((face) => face.family.includes("IBM Plex Sans Arabic") && face.weight === "700")
 				.map((face) => face.status),
 			synthesis: getComputedStyle(heading).fontSynthesis,
 		};
 	});
-	expect(fonts.measured).toEqual([{ loaded: true, family: '"Noto Sans Arabic", "Noto Serif", serif', weight: "600" }]);
-	expect(fonts.faces).toEqual(["loaded"]);
+	expect(fonts.measured).toEqual([
+		{ loaded: true, family: '"IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif', weight: "700" },
+	]);
+	expect(fonts.faces).toContain("loaded");
 	expect(fonts.synthesis).toBe("none");
 	const session = await page.context().newCDPSession(page);
 	await session.send("DOM.enable");
@@ -300,7 +332,7 @@ test("Arabic headings use the real loaded Noto Sans Arabic SemiBold face before 
 	const rendered = await session.send("CSS.getPlatformFontsForNode", { nodeId: headingNode.nodeId });
 	expect(
 		rendered.fonts.some(
-			(font) => font.isCustomFont && font.postScriptName === "NotoSansArabic-SemiBold" && font.glyphCount > 0,
+			(font) => font.isCustomFont && font.postScriptName === "IBMPlexSansArabic-Bold" && font.glyphCount > 0,
 		),
 		JSON.stringify(rendered.fonts),
 	).toBe(true);

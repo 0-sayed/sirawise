@@ -2,7 +2,7 @@ import { t } from "@lingui/core/macro";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { Button } from "@reactive-resume/ui/components/button";
+import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
 import { AuthErrorSummary } from "../components/auth-error-summary";
 import { AuthHeading } from "../components/auth-heading";
 import { useAuthCopy } from "../copy.generated";
@@ -46,21 +46,17 @@ export function ResetPasswordPage({ token }: { token: string }) {
 	}
 	return (
 		<>
-			<div className="space-y-1">
-				<AuthHeading>{copy("auth.password.newLabel")}</AuthHeading>
-				<p className="type-body text-ink-2">{copy("auth.password.newHint")}</p>
-			</div>
+			<AuthHeading description={copy("auth.password.newHint")}>{copy("auth.password.newLabel")}</AuthHeading>
 			<AuthErrorSummary message={error} field={invalid ? undefined : "confirm-password"} />
 			{invalid ? (
-				<Link to="/auth/forgot-password" className="text-accent-text underline">
+				<Link to="/auth/forgot-password" className={buttonVariants({ size: "lg", className: "sm:justify-self-start" })}>
 					{copy("auth.reset.sendLink")}
 				</Link>
 			) : (
-				<form className="grid gap-5" onSubmit={submit}>
+				<form className="grid gap-3" onSubmit={submit}>
 					<label className="grid gap-1.5 type-label">
 						{copy("auth.password.newLabel")}
 						<PasswordInput
-							embedded
 							name="password"
 							autoComplete="new-password"
 							required
@@ -74,7 +70,6 @@ export function ResetPasswordPage({ token }: { token: string }) {
 					<label className="grid gap-1.5 type-label">
 						{copy("auth.password.confirmLabel")}
 						<PasswordInput
-							embedded
 							id="confirm-password"
 							name="confirmation"
 							autoComplete="new-password"
@@ -85,7 +80,7 @@ export function ResetPasswordPage({ token }: { token: string }) {
 							onChange={(e) => setConfirmation(e.target.value)}
 						/>
 					</label>
-					<Button type="submit" loading={pending} size="lg">
+					<Button type="submit" loading={pending} size="lg" className="sm:justify-self-start">
 						{copy("auth.password.save")}
 					</Button>
 				</form>

@@ -31,7 +31,7 @@ it.each([UpdateResumeDialog, DuplicateResumeDialog])(
 			</I18nProvider>,
 		);
 		const cancel = screen.getByRole("button", { name: "Cancel" });
-		expect(cancel).toHaveClass("bg-surface");
+		expect(cancel).toHaveClass("border-line", "bg-surface");
 		fireEvent.change(screen.getByRole("textbox", { name: "Name" }), { target: { value: "Changed" } });
 		mocks.confirm.mockResolvedValueOnce(false);
 		fireEvent.click(cancel);

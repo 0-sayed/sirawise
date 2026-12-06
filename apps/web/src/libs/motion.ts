@@ -1,5 +1,7 @@
 import type { CSSProperties } from "react";
 import { MotionGlobalConfig } from "motion/react";
+import { useSyncExternalStore } from "react";
+import { stylePreviewEvent } from "@/features/style-lab/storage";
 
 // Motion (JS) mirrors of the CSS motion tokens in packages/ui/src/styles/globals.css (--d1/--d2/--d3, --ease,
 // --ease-in-out-strong). Durations are in seconds, Motion's unit; multiply by 1000 for APIs that take ms (dnd-kit).
@@ -18,6 +20,33 @@ export const D3 = 0.32;
 export const REVIEW_HIGHLIGHT_MS = 1200;
 /** Exits run at 70% of the enter duration, e.g. `D2 * EXIT`. */
 export const EXIT = 0.7;
+
+const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
+
+function prefersReducedMotion() {
+	const root = document.documentElement;
+	const preview = root.dataset.styleMotion;
+	return (
+		root.hasAttribute("data-style-lab-active") ||
+		window.matchMedia(reducedMotionQuery).matches ||
+		preview === "none" ||
+		preview === "reduced"
+	);
+}
+
+function subscribeToMotionPreference(update: () => void) {
+	const query = window.matchMedia(reducedMotionQuery);
+	query.addEventListener("change", update);
+	window.addEventListener(stylePreviewEvent, update);
+	return () => {
+		query.removeEventListener("change", update);
+		window.removeEventListener(stylePreviewEvent, update);
+	};
+}
+
+export function useReducedUiMotion() {
+	return useSyncExternalStore(subscribeToMotionPreference, prefersReducedMotion, () => true);
+}
 
 /** Springy, a little elastic: the mobile tab bar's marker hopping to the new tab (interruptible mid-flight). */
 export const TAB_SPRING = { type: "spring", duration: 0.4, bounce: 0.3 } as const;
@@ -58,10 +87,9 @@ export const POP_CLASS = "starting:scale-90 starting:opacity-0 transition-[opaci
  * `reducedMotion="user"` only drops transforms and still fades, so its animations are made instant here as well.
  */
 export function followReducedMotion() {
-	const query = window.matchMedia("(prefers-reduced-motion: reduce)");
 	const apply = () => {
-		MotionGlobalConfig.instantAnimations = query.matches;
+		MotionGlobalConfig.instantAnimations = prefersReducedMotion();
 	};
 	apply();
-	query.addEventListener("change", apply);
+	subscribeToMotionPreference(apply);
 }

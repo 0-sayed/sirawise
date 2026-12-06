@@ -40,6 +40,7 @@ export function DataTable({ className, columns, children, ...props }: DataTableP
 			key={layoutKey}
 			dir={direction}
 			data-slot="data-table"
+			data-style-part="table"
 			className={cn(
 				"data-table w-full border-collapse type-body [&_thead_th]:whitespace-nowrap",
 				columns && "table-fixed",

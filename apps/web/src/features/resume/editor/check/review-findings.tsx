@@ -496,7 +496,15 @@ function IssueCard({ issue, onFix, grouped }: IssueCardProps) {
 		</div>
 	);
 }
-function PdfStateNotice({ state, onRetry, onStart }: { state: string; onRetry: () => void; onStart: () => void }) {
+export function PdfStateNotice({
+	state,
+	onRetry,
+	onStart,
+}: {
+	state: string;
+	onRetry: () => void;
+	onStart: () => void;
+}) {
 	if (state === "complete") return null;
 	const title =
 		state === "stale"

@@ -48,23 +48,56 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			}
 		});
 
-for (const locale of ["ar-SA", "en-US"] as const)
-	for (const width of [320, 390])
-		test(`help header stays on one row with reachable sign-in ${locale} ${width}`, async ({ page, baseURL }) => {
-			await page.setViewportSize({ width, height: 844 });
-			await page.goto(`/help?locale=${locale}`);
-			await settleScreen(page);
-			expect(
-				await page.locator("header > div").evaluate((element) => element.getBoundingClientRect().height),
-			).toBeLessThanOrEqual(80);
-			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-			const signIn = page.getByRole("banner").getByRole("link", {
-				name: locale === "ar-SA" ? "تسجيل الدخول" : "Sign in",
-				exact: true,
+test.describe("Help phone header", () => {
+	test.use({ hasTouch: true });
+	for (const locale of ["ar-SA", "en-US"] as const)
+		for (const width of [320, 390])
+			test(`help header stays on one row with reachable sign-in ${locale} ${width}`, async ({ page, baseURL }) => {
+				await page.setViewportSize({ width, height: 844 });
+				await page.goto(`/help?locale=${locale}`);
+				await settleScreen(page);
+				const launcher = page.getByRole("banner").getByRole("button", {
+					name: locale === "ar-SA" ? "مختبر المظهر" : "Style lab",
+					exact: true,
+				});
+				await expect(launcher).toBeVisible();
+				await expect(launcher.locator('[data-slot="icon"]')).toBeVisible();
+				await expect(launcher.getByText(locale === "ar-SA" ? "مختبر المظهر" : "Style lab")).toBeHidden();
+				const languageSwitch = page.getByRole("banner").getByRole("button", {
+					name: locale === "ar-SA" ? "تغيير الواجهة إلى الإنجليزية" : "Switch interface to Arabic",
+				});
+				expect(await languageSwitch.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+				expect(
+					await page.locator("header > div").evaluate((element) => element.getBoundingClientRect().height),
+				).toBeLessThanOrEqual(80);
+				expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+				const signIn = page.getByRole("banner").getByRole("link", {
+					name: locale === "ar-SA" ? "تسجيل الدخول" : "Sign in",
+					exact: true,
+				});
+				await expect(signIn).toBeVisible();
+				await signIn.focus();
+				await expect(signIn).toBeFocused();
+				await page.keyboard.press("Enter");
+				await expect(page).toHaveURL(`${baseURL}/auth/login?locale=${locale}&callbackURL=%2Fhelp%3Flocale%3D${locale}`);
 			});
-			await expect(signIn).toBeVisible();
-			await signIn.focus();
-			await expect(signIn).toBeFocused();
-			await page.keyboard.press("Enter");
-			await expect(page).toHaveURL(`${baseURL}/auth/login?locale=${locale}&callbackURL=%2Fhelp%3Flocale%3D${locale}`);
+});
+
+for (const locale of ["ar-SA", "en-US"] as const)
+	test(`landing FAQ lists PDF and Word import ${locale}`, async ({ page }) => {
+		await page.goto(`/?locale=${locale}`);
+		await settleScreen(page);
+		const faq = page.locator("#faq");
+		const question = faq.getByRole("button", {
+			name: locale === "ar-SA" ? "هل يمكنني استيراد سيرتي الحالية؟" : "Can I import my current CV?",
 		});
+		await question.click();
+		await expect(question).toHaveAttribute("aria-expanded", "true");
+		await expect(
+			faq.getByText(
+				locale === "ar-SA"
+					? /استورد سيرة ذاتية قابلة للقراءة بصيغة .*PDF.* أو .*Word \(\.docx\).* وراجع المعلومات قبل الحفظ/
+					: "Import a readable PDF or Word (.docx) CV and review the information before saving.",
+			),
+		).toBeVisible();
+	});

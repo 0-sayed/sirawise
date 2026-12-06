@@ -71,10 +71,7 @@ export function HelpPage({ user }: { user: { email: string; emailVerified: boole
 				<SettingsSection
 					title={<Trans context="help.contact.title">Send us a message</Trans>}
 					action={
-						<a
-							href="#help-faq"
-							className={buttonVariants({ variant: "link", size: "link-touch", className: "md:hidden" })}
-						>
+						<a href="#help-faq" className={buttonVariants({ variant: "link", size: "link-touch" })}>
 							<Trans context="help.navigation.faq">FAQ</Trans>
 						</a>
 					}

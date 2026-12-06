@@ -55,7 +55,7 @@ export const validateEmail: Validator = (value) => {
 };
 
 /** Accepts web addresses with or without https://, as the page links them either way. */
-const validateUrl: Validator = (value) => {
+export const validateUrl: Validator = (value) => {
 	const url = value.trim();
 	if (!url) return undefined;
 	try {
@@ -73,6 +73,7 @@ type TextFieldProps = Omit<ComponentProps<typeof Input>, "value" | "onChange"> &
 	onChange: (value: string) => void;
 	/** Checked after the field is first left, then as you type. */
 	validate?: Validator;
+	showValidation?: boolean;
 	hint?: ReactNode;
 	wide?: boolean | undefined;
 };
@@ -83,6 +84,7 @@ export function TextField({
 	value,
 	onChange,
 	validate,
+	showValidation,
 	hint,
 	wide,
 	className,
@@ -90,7 +92,7 @@ export function TextField({
 	...props
 }: TextFieldProps) {
 	const [touched, setTouched] = useState(false);
-	const error = touched ? validate?.(value) : undefined;
+	const error = touched || showValidation ? validate?.(value) : undefined;
 
 	return (
 		<FormItem hasError={Boolean(error)} className={cn("editor-panel-short-field min-w-0", wide && "col-span-full")}>

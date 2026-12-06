@@ -35,6 +35,7 @@ function Alert({
 		<AlertToneContext.Provider value={variant ?? "default"}>
 			<div
 				data-slot="alert"
+				data-style-part="status"
 				data-variant={variant}
 				role={variant === "error" ? "alert" : undefined}
 				className={cn(alertVariants({ variant }), className)}

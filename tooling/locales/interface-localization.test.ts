@@ -71,7 +71,7 @@ it("uses English source identities and complete English/Arabic interface catalog
 
 it("localizes audited labels while preserving product names and CSV separators", async () => {
 	const messages = Object.values(await catalog("ar-SA"));
-	for (const source of ["Edited text", "Your information", "Loading", "Template not found", "Markdown (.md)"])
+	for (const source of ["Edited text", "Your answer", "Loading", "Template not found", "Markdown (.md)"])
 		expect(messages.find((message) => message.message === source)?.translation, source).toMatch(/\p{Script=Arabic}/u);
 	expect(messages.find((message) => message.context?.startsWith("US Letter paper size"))?.translation).toBe(
 		"مقاس Letter الأمريكي",

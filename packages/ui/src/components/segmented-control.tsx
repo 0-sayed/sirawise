@@ -13,13 +13,58 @@ type SegmentedControlProps = RadioGroup.Props & {
 	/** `accent` fills the chosen segment with the accent color, for choices that drive a visible example. */
 	variant?: "default" | "accent";
 	"data-wrap"?: boolean;
+	fit?: "adaptive";
 };
 
-function SegmentedControl({ className, size = "default", variant = "default", ...props }: SegmentedControlProps) {
+const itemSelector = '[data-slot="segmented-control-item"]';
+const labelSelector = '[data-slot="segmented-control-label"]';
+
+function observeAdaptiveFit(element: HTMLDivElement) {
+	let items: HTMLElement[] = [];
+	let labels: HTMLElement[] = [];
+	const measure = () => {
+		const width = element.clientWidth;
+		const first = items[0];
+		if (!width || !first) return;
+		const group = getComputedStyle(element);
+		const item = getComputedStyle(first);
+		const inlinePadding = (style: CSSStyleDeclaration) =>
+			Number.parseFloat(style.paddingInlineStart) + Number.parseFloat(style.paddingInlineEnd);
+		const labelWidth = Math.max(...labels.map((label) => label.getBoundingClientRect().width));
+		const itemEdges =
+			inlinePadding(item) +
+			Number.parseFloat(item.borderInlineStartWidth) +
+			Number.parseFloat(item.borderInlineEndWidth);
+		const required = items.length * (labelWidth + itemEdges) + (items.length - 1) * Number.parseFloat(group.columnGap);
+		const layout = required <= width - inlinePadding(group) ? "segments" : "cards";
+		if (element.dataset.fitLayout !== layout) element.dataset.fitLayout = layout;
+	};
+	const resize = new ResizeObserver(measure);
+	const observe = () => {
+		items = [...element.querySelectorAll<HTMLElement>(itemSelector)];
+		labels = [...element.querySelectorAll<HTMLElement>(labelSelector)];
+		resize.disconnect();
+		resize.observe(element);
+		for (const label of labels) resize.observe(label);
+	};
+	const children = new MutationObserver(observe);
+	children.observe(element, { childList: true });
+	observe();
+	return () => {
+		resize.disconnect();
+		children.disconnect();
+		delete element.dataset.fitLayout;
+	};
+}
+
+function SegmentedControl({ className, size = "default", variant = "default", fit, ...props }: SegmentedControlProps) {
 	const ref = useRef<HTMLDivElement>(null);
 	useLayoutEffect(() => {
+		if (fit === "adaptive" && ref.current) return observeAdaptiveFit(ref.current);
+	}, [fit]);
+	useLayoutEffect(() => {
 		const element = ref.current;
-		if (!element) return;
+		if (!element || fit === "adaptive") return;
 		const measure = () => {
 			element.removeAttribute("data-icon-only");
 			const items = [...element.querySelectorAll<HTMLElement>('[data-slot="segmented-control-item"]')];
@@ -47,18 +92,22 @@ function SegmentedControl({ className, size = "default", variant = "default", ..
 		};
 		const observer = new ResizeObserver(measure);
 		observer.observe(element);
+		for (const label of element.querySelectorAll('[data-slot="segmented-control-label"]')) observer.observe(label);
 		measure();
 		void document.fonts?.ready.then(measure);
 		return () => observer.disconnect();
-	}, [props.children]);
+	}, [fit, props.children]);
 	return (
 		<RadioGroup
 			ref={ref}
 			data-slot="segmented-control"
+			data-style-part="control-height"
+			data-size={size}
 			data-variant={variant}
+			data-fit={fit}
 			className={cn(
-				"inline-grid min-h-9 max-w-full auto-cols-fr grid-flow-col items-stretch gap-0.5 rounded-md bg-sunken p-1 data-[wrap=true]:grid-flow-row pointer-coarse:min-h-12",
-				size === "toolbar" && "min-h-11",
+				"inline-grid min-h-(--control-height-sm) max-w-full auto-cols-fr grid-flow-col items-stretch gap-0.5 rounded-md bg-(--segment-track) p-1 inset-shadow-(--segment-track-line) data-[wrap=true]:grid-flow-row pointer-coarse:min-h-(--control-height-lg)",
+				size === "toolbar" && "min-h-(--control-height)",
 				className,
 			)}
 			{...props}
@@ -86,10 +135,11 @@ function SegmentedControlItem({
 				render={
 					<Radio.Root
 						data-slot="segmented-control-item"
+						data-style-part="segment"
 						aria-label={props["aria-label"] ?? (label || undefined)}
 						title={props.title ?? (label || undefined)}
 						className={cn(
-							"touch-target relative inline-flex min-h-[calc(1lh+var(--space-8))] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-sm px-3 type-label whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow] duration-quick not-data-checked:hover:text-ink pointer-coarse:min-h-0 pointer-coarse:min-w-0 data-checked:bg-raised data-checked:text-ink data-checked:shadow-e1 in-data-[variant=accent]:data-checked:bg-accent in-data-[variant=accent]:data-checked:text-on-accent data-disabled:pointer-events-none data-disabled:text-ink-3",
+							"touch-target relative inline-flex min-h-[calc(1lh+var(--space-8))] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-sm px-3 type-label whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow] duration-quick not-data-checked:hover:text-ink pointer-coarse:min-h-0 pointer-coarse:min-w-0 data-checked:bg-(--segment-selection-bg) data-checked:text-(--segment-selection-ink) data-checked:shadow-(--segment-selection-shadow) in-data-[variant=accent]:data-checked:bg-accent in-data-[variant=accent]:data-checked:text-on-accent data-disabled:pointer-events-none data-disabled:text-ink-3",
 							className,
 						)}
 						{...props}

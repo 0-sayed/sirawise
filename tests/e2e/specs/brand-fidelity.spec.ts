@@ -1,3 +1,4 @@
+import { expectInterfaceIcon } from "../fixtures/interface-icon";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
 
@@ -84,10 +85,10 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				).toBeVisible();
 			});
 
-			test("embedded password eye stays on the left and preserves its value", async ({ page }) => {
+			test("the password eye stays at the logical end and preserves its value", async ({ page }) => {
 				const label = page.locator('label[for="login-password"]');
-				await expect(label).toHaveCSS("font-size", locale === "ar-SA" ? "16px" : "14px");
-				await expect(label).toHaveCSS("line-height", locale === "ar-SA" ? "26px" : "22px");
+				await expect(label).toHaveCSS("font-size", "14px");
+				await expect(label).toHaveCSS("line-height", "22px");
 				await expect(label).toHaveCSS("font-weight", "600");
 				const input = page.locator('input[name="password"]');
 				const toggle = page.getByRole("button", { name: /(?:Show|Hide) password|(?:إظهار|إخفاء) كلمة المرور/ });
@@ -95,7 +96,8 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				const inputBox = await input.boundingBox();
 				const eyeBox = await toggle.boundingBox();
 				if (!inputBox || !eyeBox) throw new Error("Password control has no rendered box");
-				expect(eyeBox.x - inputBox.x).toBeLessThan(5);
+				if (locale === "ar-SA") expect(eyeBox.x + eyeBox.width).toBeLessThanOrEqual(inputBox.x + 1);
+				else expect(inputBox.x + inputBox.width).toBeLessThanOrEqual(eyeBox.x + 1);
 				expect(eyeBox.width).toBeCloseTo(44, 0);
 				await toggle.click();
 				await expect(input).toHaveAttribute("type", "text");
@@ -128,28 +130,37 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					expect(box.width).toBeCloseTo(52, 0);
 					await expect(control.locator("svg")).toBeHidden();
 				} else {
-					await expect(control.locator("svg")).toBeVisible();
-					const globe = await control.locator("svg").boundingBox();
+					const icon = await expectInterfaceIcon(control, "globe");
+					const globe = await icon.locator("svg").boundingBox();
 					expect(globe?.width).toBeCloseTo(18, 0);
 				}
 			});
 
 			if (width === 1440) {
-				test("story panel contains no brand logo", async ({ page }) => {
-					const story = page.locator("section").filter({ has: page.locator("h2") });
-					await expect(story).toBeVisible();
-					await expect(story.locator('img[src^="/master-cv/"]')).toHaveCount(0);
-					const storyBox = await story.boundingBox();
-					const formBox = await page.locator("main").boundingBox();
-					if (!storyBox || !formBox) throw new Error("Auth columns have no rendered boxes");
-					expect(storyBox.x < formBox.x).toBe(locale === "ar-SA");
-					if (locale === "en-US") await expect(story.locator("h2")).toHaveCSS("font-family", /Noto Serif/);
+				test("the single auth card is centered on the stage", async ({ page }) => {
+					const main = page.getByRole("main");
+					const card = main.locator("[data-auth-card]");
+					await expect(card).toBeVisible();
+					await expect(main.locator('img[src^="/master-cv/"]')).toHaveCount(0);
+					const [cardBox, stageBox] = await Promise.all([card.boundingBox(), main.boundingBox()]);
+					if (!cardBox || !stageBox) throw new Error("Auth card or stage has no rendered box");
+					expect(cardBox.x + cardBox.width / 2).toBeCloseTo(stageBox.x + stageBox.width / 2, 0);
+					expect(cardBox.y + cardBox.height / 2).toBeCloseTo(stageBox.y + stageBox.height / 2, 0);
+					await expect(card.getByRole("heading", { level: 1 })).toHaveCSS(
+						"font-family",
+						locale === "ar-SA" ? /^"IBM Plex Sans Arabic"/ : /^"IBM Plex Sans"/,
+					);
 				});
 			} else {
-				test("mobile top bar is a 64px bordered surface", async ({ page }) => {
-					const header = page.locator("header");
-					expect((await header.boundingBox())?.height).toBeCloseTo(64, 0);
+				test("the bordered mobile top bar stays above the auth card", async ({ page }) => {
+					const header = page.getByRole("banner");
+					const card = page.getByRole("main").locator("[data-auth-card]");
 					await expect(header).toHaveCSS("border-bottom-width", "1px");
+					const [headerBox, cardBox] = await Promise.all([header.boundingBox(), card.boundingBox()]);
+					if (!headerBox || !cardBox) throw new Error("Auth header or card has no rendered box");
+					expect(headerBox.y).toBe(0);
+					expect(headerBox.height).toBeCloseTo(57, 0);
+					expect(cardBox.y).toBeGreaterThan(headerBox.y + headerBox.height);
 				});
 			}
 		});

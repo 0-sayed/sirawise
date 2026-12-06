@@ -5,7 +5,15 @@ import { RichTextEditor } from "./rich-text-editor";
 import { useCurrentBuilderResumeSelector, useUpdateResumeData } from "@/features/resume/builder/draft";
 
 /** The summary: one rich text, with the guidance the spec gives. Improve joins it in M10. */
-export function SummaryEditor({ locked }: { locked: boolean }) {
+export function SummaryEditor({
+	locked,
+	showReview = true,
+	inlineToolbar = false,
+}: {
+	locked: boolean;
+	showReview?: boolean;
+	inlineToolbar?: boolean;
+}) {
 	const content = useCurrentBuilderResumeSelector((resume) => resume.data.summary.content);
 	const updateResumeData = useUpdateResumeData();
 
@@ -15,6 +23,8 @@ export function SummaryEditor({ locked }: { locked: boolean }) {
 				label={t`Summary`}
 				value={content}
 				disabled={locked}
+				allowImprove={showReview}
+				inlineToolbar={inlineToolbar}
 				hint={<Trans>2–3 sentences reads best</Trans>}
 				onChange={(html) =>
 					updateResumeData(
@@ -25,7 +35,7 @@ export function SummaryEditor({ locked }: { locked: boolean }) {
 					)
 				}
 			/>
-			<SummaryReview locked={locked} />
+			{(showReview || locked) && <SummaryReview locked={locked} />}
 		</>
 	);
 }

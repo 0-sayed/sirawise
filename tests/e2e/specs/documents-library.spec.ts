@@ -46,9 +46,10 @@ async function noOverflow(page: Page) {
 
 for (const locale of ["ar-SA", "en-US"] as const)
 	for (const width of [1440, 1920, 390]) {
-		test(`${locale} ${width} compact library preserves saved identity, All-only Type and request boundaries`, async ({
+		test(`${locale} ${width} workspace preview preserves saved identity, All-only Type and request boundaries`, async ({
 			authPage: page,
 		}, info) => {
+			test.setTimeout(75_000);
 			await seedLibrary(page);
 			const reads: string[] = [];
 			page.on("request", (request) => {
@@ -64,6 +65,16 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			await page.goto(`/dashboard?locale=${locale}&view=grid`);
 			const cards = page.locator('main [data-slot="document-card"]');
 			await expect(cards).toHaveCount(3);
+			const tabs = page.getByRole("tablist");
+			expect(await tabs.evaluate((list) => list.scrollWidth - list.clientWidth)).toBe(0);
+			if (width === 390) {
+				const selectedTab = tabs.getByRole("tab", { selected: true });
+				expect(await selectedTab.evaluate((tab) => getComputedStyle(tab, "::before").content)).toBe('""');
+			}
+			const featured = cards.and(page.locator('[data-layout="featured"]'));
+			const compact = cards.and(page.locator(':not([data-layout="featured"])'));
+			await expect(featured).toHaveCount(1);
+			await expect(featured.locator('[data-slot="resume-thumbnail"]')).toBeVisible({ timeout: 45_000 });
 			const cardGeometry = await cards.evaluateAll((elements) =>
 				elements.map((element) => {
 					const card = element.getBoundingClientRect();
@@ -91,9 +102,9 @@ for (const locale of ["ar-SA", "en-US"] as const)
 				await expect(timestamp).toHaveAttribute("aria-label", /\S/u);
 				await expect(timestamp).toHaveCSS("white-space", "normal");
 			}
-			await expect(cards.locator("img, canvas")).toHaveCount(0);
+			await expect(compact.locator("img, canvas")).toHaveCount(0);
 			await expect(
-				cards.locator('[data-slot="document-type"], [data-slot$="-thumbnail"], [data-slot="preview-placeholder"]'),
+				compact.locator('[data-slot="document-type"], [data-slot$="-thumbnail"], [data-slot="preview-placeholder"]'),
 			).toHaveCount(0);
 			await expect(cards.first().locator('[data-slot="document-template"]')).toHaveCount(0);
 			await expect(cards.first().locator('time[data-slot="document-meta"]')).toHaveAttribute(
@@ -114,8 +125,8 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			const columns = await grid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(" ").length);
 			expect(columns).toBe(width === 390 ? 1 : width >= 1600 ? 5 : 4);
 			await noOverflow(page);
-			// Exact zero PDF/raster calls belong to the component spies. These assertions cover network work.
 			await page.getByRole("radio", { name: locale === "ar-SA" ? "قائمة" : "List", exact: true }).click();
+			await expect(featured).toHaveCount(0);
 			for (const type of ["all", "resume", "letter"] as const) {
 				await page
 					.getByRole("tab")
@@ -142,10 +153,33 @@ for (const locale of ["ar-SA", "en-US"] as const)
 				.selectOption("name");
 			await page.getByRole("radio", { name: locale === "ar-SA" ? "الشبكة" : "Grid", exact: true }).click();
 			await cards.last().scrollIntoViewIfNeeded();
-			await expect(cards.locator("img, canvas")).toHaveCount(0);
-			expect(reads).toEqual([]);
+			await expect(compact.locator("img, canvas")).toHaveCount(0);
+			expect(reads).toContain("/api/rpc/resume/getById");
+			expect(reads.every((path) => path === "/api/rpc/resume/getById")).toBe(true);
+			expect(reads.length).toBeLessThanOrEqual(2);
 		});
 	}
+
+test("downloads the saved CV directly from the dashboard", async ({ authPage: page }) => {
+	test.setTimeout(60_000);
+	await seedLibrary(page, false);
+	await page.goto("/dashboard?locale=en-US");
+	const card = page.locator('[data-slot="document-card"][data-layout="featured"]');
+	const [download] = await Promise.all([
+		page.waitForEvent("download"),
+		card.getByRole("button", { name: "Download PDF", exact: true }).click(),
+	]);
+	expect(download.suggestedFilename()).toMatch(/\.pdf$/u);
+	expect(await download.failure()).toBeNull();
+	const stream = await download.createReadStream();
+	let header = Buffer.alloc(0);
+	for await (const chunk of stream) {
+		header = Buffer.concat([header, chunk]);
+		if (header.length >= 5) break;
+	}
+	expect(header.subarray(0, 5).toString()).toBe("%PDF-");
+	await expect(page).toHaveURL(/\/dashboard/u);
+});
 
 test.describe("touch controls", () => {
 	test.use({ hasTouch: true });
@@ -235,7 +269,7 @@ test("initial error, compact loading and empty letters retain distinct recovery 
 	await capture(page, info, "initial-error");
 	await restoreRead();
 	await page.getByRole("button", { name: "Try again", exact: true }).click();
-	await expect(page.getByRole("button", { name: "Create a new CV", exact: true })).toBeVisible();
+	await expect(page.locator("main").getByRole("link", { name: "Create a new CV", exact: true })).toBeVisible();
 	await expect(page.getByRole("button", { name: "Import PDF", exact: true })).toHaveCount(0);
 	await capture(page, info, "empty-account");
 	await page.goto("/dashboard?locale=en-US&type=letter");

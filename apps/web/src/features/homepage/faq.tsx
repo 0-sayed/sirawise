@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@reactive-resume/ui/components/accordion";
 import { buttonVariants } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
+import { SectionCard } from "@reactive-resume/ui/components/section-card";
 import { reveal } from "./reveal";
 import { SectionIntro } from "./section";
 import { useUiLocale } from "@/features/locale/provider";
@@ -22,25 +23,22 @@ export function FreeFaq() {
 						search={{ locale }}
 						className={buttonVariants({ variant: "link", size: "link-touch", className: "justify-self-start" })}
 					>
-						<Icon name="chat" size={18} />
+						<Icon name="chat" />
 						{copy("public.meta.help.title")}
 					</Link>
 				</SectionIntro>
-				<div {...reveal(1)}>
-					<Accordion
-						defaultValue={["ats"]}
-						className="rounded-2xl border border-line bg-surface px-5 shadow-e1 sm:px-6"
-					>
+				<SectionCard {...reveal(1)} className="shadow-e1">
+					<Accordion defaultValue={["ats"]}>
 						{questions.map((key) => (
 							<AccordionItem key={key} value={key}>
-								<AccordionTrigger className="py-4">{copy(`landing.faq.${key}.question`)}</AccordionTrigger>
-								<AccordionContent hiddenUntilFound className="pb-4">
+								<AccordionTrigger>{copy(`landing.faq.${key}.question`)}</AccordionTrigger>
+								<AccordionContent hiddenUntilFound>
 									<p>{copy(`landing.faq.${key}.answer`)}</p>
 								</AccordionContent>
 							</AccordionItem>
 						))}
 					</Accordion>
-				</div>
+				</SectionCard>
 			</div>
 		</section>
 	);

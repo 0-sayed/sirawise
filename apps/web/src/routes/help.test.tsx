@@ -10,6 +10,7 @@ const state = vi.hoisted(() => ({ session: null as null | { user: { id: string }
 vi.mock("@/features/public-session", () => ({ usePublicSession: () => ({ session: state.session, pending: false }) }));
 vi.mock("@tanstack/react-router", () => ({
 	createFileRoute: () => () => ({ useRouteContext: () => state }),
+	useLocation: () => "",
 	Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
 }));
 vi.mock("@/routes/dashboard/-components/app-shell", () => ({
@@ -34,10 +35,13 @@ function show() {
 	);
 }
 
-it("renders signed-out Help with home and sign-in navigation in the top header", () => {
+it("renders signed-out Help with home and sign-in navigation", () => {
 	show();
 	const header = within(screen.getByRole("banner"));
-	expect(header.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/");
+	expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: "Back to home" })).toHaveAttribute(
+		"href",
+		"/",
+	);
 	expect(header.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/auth/login");
 	expect(screen.queryByTestId("dashboard-shell")).toBeNull();
 	expect(screen.getByRole("form", { name: "Help contact form" })).toBeDefined();

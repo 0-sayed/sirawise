@@ -4,7 +4,7 @@ import { Trans } from "@lingui/react/macro";
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { Tabs, TabsList, TabsTrigger } from "@reactive-resume/ui/components/tabs";
-import { PageHeader } from "@/components/layout/page-header";
+import { DashboardBodyPanel, PageHeader } from "@/components/layout/page-header";
 
 export const Route = createFileRoute("/dashboard/career")({
 	component: CareerLayout,
@@ -46,10 +46,7 @@ function CareerLayout() {
 	return (
 		<div className="contents">
 			<PageHeader title={<Trans>Career</Trans>}>
-				<Tabs
-					value={current?.to ?? null}
-					className="-mx-4 max-w-[100vw] [scrollbar-width:none] overflow-x-auto px-4 sm:mx-0 sm:px-0"
-				>
+				<Tabs value={current?.to ?? null} className="max-w-full min-w-0 overflow-x-auto">
 					<TabsList size="toolbar" variant="line" aria-label={t`Career`}>
 						{places.map((place) => (
 							<TabsTrigger
@@ -65,7 +62,9 @@ function CareerLayout() {
 					</TabsList>
 				</Tabs>
 			</PageHeader>
-			<Outlet />
+			<DashboardBodyPanel aria-label={current?.label ?? t`Career`} className="lg:flex lg:flex-col">
+				<Outlet />
+			</DashboardBodyPanel>
 		</div>
 	);
 }

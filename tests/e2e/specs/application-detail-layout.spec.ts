@@ -4,9 +4,9 @@ import { expect, test } from "../fixtures/test";
 import { variantClient } from "../fixtures/variants";
 
 for (const locale of ["ar-SA", "en-US"]) {
-	for (const width of [1440, 390]) {
+	for (const width of [1440, 1366, 390]) {
 		test(`${locale} ${width}: record header and rail preserve shell geometry`, async ({ authPage: page }) => {
-			await page.setViewportSize({ width, height: 1024 });
+			await page.setViewportSize({ width, height: width === 390 ? 844 : width === 1440 ? 900 : 768 });
 			await page.goto("/dashboard/applications");
 			const role = "Senior engineer مهندس التطبيقات with a long operational title";
 			const id = await variantClient(page).applications.create({
@@ -14,7 +14,7 @@ for (const locale of ["ar-SA", "en-US"]) {
 				company: "Record Company",
 				salary: "27000–33000 SAR / شهر",
 				tags: ["عربي English"],
-				notes: "Legacy ملاحظة",
+				notes: "Legacy ملاحظة. ".repeat(160),
 			});
 			await variantClient(page).applications.addNote({ id, text: "Saved ملاحظة mixed content" });
 			await page.request.post("/api/auth/update-user", {
@@ -53,10 +53,23 @@ for (const locale of ["ar-SA", "en-US"]) {
 				};
 			});
 			expect(geometry.overflow).toBe(false);
-			expect(geometry.font).toContain("Noto Sans");
+			expect(geometry.font).toContain("IBM Plex Sans");
 			expect(geometry.aligned).toBe(true);
 			expect(geometry.menuTop).toBeLessThan(48);
 			if (width >= 1024) expect(geometry.rail).toBeCloseTo(320, 0);
+			if (width >= 1024) {
+				const panel = page.locator('[data-slot="dashboard-body-panel"]');
+				const header = page.locator(".record-header");
+				const beforeScroll = await header.boundingBox();
+				await panel.focus();
+				await page.keyboard.press("End");
+				await expect.poll(() => panel.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+				expect(await header.boundingBox()).toEqual(beforeScroll);
+				expect(await page.locator("#main-content").evaluate((element) => element.scrollTop)).toBe(0);
+			}
+			expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+				await page.evaluate(() => innerHeight),
+			);
 			const before = await variantClient(page).applications.getById({ id });
 			await page
 				.context()

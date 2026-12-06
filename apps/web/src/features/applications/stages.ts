@@ -33,7 +33,9 @@ export const getStageLabel = (status: ApplicationStatus) =>
 		closed: t`Closed`,
 	})[status];
 
-export const getStageColor = (status: ApplicationStatus) =>
+export const getStageColor = (status: ApplicationStatus) => `var(--stage-${status})`;
+
+export const getBaseStageColor = (status: ApplicationStatus) =>
 	STAGES.find((stage) => stage.value === status)?.color ?? "var(--ink-3)";
 
 export const getClosedReasonLabel = (reason: ApplicationClosedReason) =>

@@ -23,7 +23,10 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await page.context().addCookies([{ name: "locale", value: locale, url: baseURL }]);
 			await page.goto("/dashboard");
 			await settleScreen(page);
-			const card = page.locator(`a[href="/builder/${resumeId}"]`).first();
+			const card = page
+				.locator('[data-slot="document-card"][data-layout="featured"]')
+				.getByRole("link", { name: locale === "ar-SA" ? "تحرير السيرة" : "Edit CV", exact: true });
+			await expect(card).toHaveAttribute("href", `/builder/${resumeId}`);
 			await expect(card).toBeVisible();
 			let release = () => {};
 			const editorGate = new Promise<void>((resolve) => {
@@ -65,6 +68,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			} finally {
 				release();
 			}
+			await expect(page.locator(".dashboard-shell")).toHaveCount(0);
 			await expect(page.getByRole("button", { name: /^(Download PDF|تنزيل PDF)$/u })).toBeVisible();
 			const frames = await page.evaluate(() => {
 				const audit = globalThis as CanvasWindow;

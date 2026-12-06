@@ -1,14 +1,17 @@
 import type { DashboardWidth } from "./dashboard-width";
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@reactive-resume/utils/style";
 
 type DashboardPageProps = {
+	density?: "default" | "compact";
 	children: ReactNode;
 	/** Phone application workspaces start at their own header, without a shell bar. */
 	fullScreenOnMobile?: boolean;
 	width?: DashboardWidth;
 	/** Pages without a sidebar centre their column instead of aligning it with the shell start edge. */
 	centered?: boolean;
+	/** Desktop pages with fixed controls give their body the remaining viewport height. */
+	bounded?: boolean;
 };
 
 /** Shell controls share the centered dashboard canvas. */
@@ -25,20 +28,22 @@ export function DashboardHeader({
 }) {
 	return (
 		<header
+			data-style-part="header"
 			data-width={width}
-			className="shell-toolbar relative z-20 shrink-0 [scrollbar-gutter:stable_both-edges] overflow-hidden border-b border-line bg-surface dashboard-inline [view-transition-name:app-header] dashboard-canvas max-lg:[scrollbar-width:none]"
+			className="shell-toolbar relative z-20 shrink-0 [scrollbar-gutter:stable_both-edges] overflow-hidden border-b border-line dashboard-inline [view-transition-name:app-header] dashboard-canvas max-lg:[scrollbar-width:none]"
 		>
 			<div
 				data-slot="dashboard-header-content"
+				data-style-part="page-width"
 				className="dashboard-band dashboard-header-layout h-full w-full items-center"
 			>
 				<div data-slot="dashboard-header-start" className="min-w-0 max-sm:me-auto">
 					{start}
 				</div>
-				<div data-slot="dashboard-header-search" className="min-w-0">
+				<div data-slot="dashboard-header-search" className="min-w-0 max-sm:shrink-0">
 					{search}
 				</div>
-				<div data-slot="dashboard-header-controls" className="flex items-center justify-end gap-1.5">
+				<div data-slot="dashboard-header-controls" className="flex items-center justify-end gap-1.5 max-sm:shrink-0">
 					{children}
 				</div>
 			</div>
@@ -47,20 +52,35 @@ export function DashboardHeader({
 }
 
 /** Center one canvas in the shell; narrower content stays at its inline start. */
-export function DashboardPage({ centered, children, fullScreenOnMobile, width = "default" }: DashboardPageProps) {
+export function DashboardPage({
+	bounded,
+	centered,
+	children,
+	density = "default",
+	fullScreenOnMobile,
+	width = "default",
+}: DashboardPageProps) {
 	return (
 		<div
 			data-slot="dashboard-page"
 			data-width={width}
-			className="dashboard-width w-full dashboard-inline type-body [view-transition-name:dashboard-body] dashboard-canvas"
+			className={cn(
+				"dashboard-width w-full dashboard-inline type-body [view-transition-name:dashboard-body] dashboard-canvas",
+				bounded && "lg:min-h-0 lg:flex-1",
+			)}
 		>
 			<div
 				data-slot="dashboard-content"
+				data-style-part="page-width"
 				data-width={width}
 				data-align={centered ? "center" : undefined}
 				className={cn(
-					"dashboard-content grid w-full content-start gap-6 py-8 max-sm:gap-4 max-sm:py-5",
+					"dashboard-content grid w-full content-start",
+					density === "compact"
+						? "gap-4 py-5 sm:gap-5 sm:py-6 short-desktop:py-4"
+						: "gap-6 py-8 max-sm:gap-4 max-sm:py-5",
 					fullScreenOnMobile && "max-sm:pt-0",
+					bounded && "lg:flex lg:h-full lg:min-h-0 lg:flex-col",
 				)}
 			>
 				{children}
@@ -69,8 +89,21 @@ export function DashboardPage({ centered, children, fullScreenOnMobile, width = 
 	);
 }
 
+/** A keyboard-scrollable body within the shared dashboard canvas on desktop. */
+export function DashboardBodyPanel({ className, ...props }: ComponentProps<"div">) {
+	return (
+		<div
+			role="region"
+			data-slot="dashboard-body-panel"
+			tabIndex={-1}
+			className={cn("min-w-0 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain", className)}
+			{...props}
+		/>
+	);
+}
+
 type PageHeaderProps = {
-	layout?: "default" | "record";
+	layout?: "default" | "record" | "workspace";
 	titleVariant?: "display" | "functional";
 	/** Empty collections put their actions in the empty state, without an idle toolbar. */
 	collectionState?: "empty" | "populated";
@@ -85,8 +118,6 @@ type PageHeaderProps = {
 	actions?: ReactNode;
 	/** Give a group of record actions its own row on phones. */
 	actionsFullWidthOnMobile?: boolean;
-	/** The mobile shell already displays this page's title. */
-	mobileTitleInShell?: boolean;
 	/** The toolbar row under the title: navigation or view tabs first, then search, filters and sort. */
 	children?: ReactNode;
 };
@@ -103,7 +134,6 @@ export function PageHeader({
 	actions,
 	actionsFullWidthOnMobile,
 	children,
-	mobileTitleInShell,
 }: PageHeaderProps) {
 	return (
 		<>
@@ -111,32 +141,29 @@ export function PageHeader({
 				className={
 					layout === "record"
 						? "record-header grid items-start gap-3"
-						: "flex flex-wrap items-center justify-between gap-3"
+						: cn("flex flex-wrap items-center justify-between gap-3", layout === "workspace" && "items-start")
 				}
 			>
 				{layout === "record" && back && (
 					<div className={cn("col-span-full", backOnlyOnMobile && "sm:hidden")}>{back}</div>
 				)}
-				<div className={mobileTitleInShell ? "grid min-w-0 gap-1 max-sm:sr-only" : "grid min-w-0 gap-1"}>
+				<div className="grid min-w-0 gap-1">
 					{layout !== "record" && back && <div className={cn("mb-2", backOnlyOnMobile && "sm:hidden")}>{back}</div>}
 					<h1
 						className={cn(
 							titleVariant === "functional" ? "type-title-functional max-sm:type-title-functional-s" : "type-title",
+							layout === "workspace" && "max-sm:type-title-s",
 							"wrap-anywhere",
 						)}
 					>
 						{title}
 					</h1>
-					{description && <p className="type-body text-ink-2">{description}</p>}
+					{description && (
+						<p className={cn("text-ink-2", layout === "workspace" ? "type-metadata" : "type-body")}>{description}</p>
+					)}
 				</div>
 				{collectionState !== "empty" && actions && (
-					<div
-						className={cn(
-							"flex items-center gap-2",
-							mobileTitleInShell && "max-sm:w-full",
-							actionsFullWidthOnMobile && "max-sm:col-span-full",
-						)}
-					>
+					<div className={cn("flex items-center gap-2", actionsFullWidthOnMobile && "max-sm:col-span-full")}>
 						{actions}
 					</div>
 				)}

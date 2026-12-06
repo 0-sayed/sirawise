@@ -10,6 +10,7 @@ import { Icon } from "@reactive-resume/ui/components/icon";
 import { SectionCard, SectionCardHeader } from "@reactive-resume/ui/components/section-card";
 import { Skeleton, useSkeletonLoading } from "@reactive-resume/ui/components/skeleton";
 import { SuccessTick } from "@reactive-resume/ui/components/success-tick";
+import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
 import { cn } from "@reactive-resume/utils/style";
 import { useCareerCopy } from "../copy.generated";
 import { useSessionDraft } from "../hooks";
@@ -45,6 +46,7 @@ const emptyCareerMaster: CareerMaster = {
 };
 export function CareerInformationPage() {
 	const copy = useCareerCopy();
+	const mobile = useBreakpoint() === "mobile";
 	const query = useQuery(orpc.career.master.read.queryOptions({ input: {} }));
 	const openEntry = useSessionDraft<z.infer<typeof openEntrySchema>>("master:open-entry", null, (value) => {
 		const parsed = openEntrySchema.safeParse(value);
@@ -90,7 +92,7 @@ export function CareerInformationPage() {
 		<>
 			<CareerCompleteness master={data} />
 			{query.isError && <CareerLoadError retrying={query.isFetching} onRetry={() => void query.refetch()} />}
-			<div className="flex min-w-0 flex-col gap-6 lg:flex-row">
+			<div className="flex min-w-0 flex-col gap-6 [--career-index-offset:var(--app-toolbar-height)] lg:flex-row">
 				<CareerSectionIndex sections={groups.map(({ section, entries }) => ({ section, total: entries.length }))} />
 				<div className="min-w-0 flex-1 space-y-6">
 					<CareerProfileDetails master={data} />
@@ -109,22 +111,13 @@ export function CareerInformationPage() {
 							<SectionCard key={section} id={`career-section-${section}`} aria-labelledby={`career-heading-${section}`}>
 								<SectionCardHeader className="flex-wrap justify-between border-b border-line pb-3">
 									<div className="flex min-w-0 items-center gap-2">
-										<span
-											className={cn(
-												"grid size-9 shrink-0 place-items-center rounded-full",
-												section === "education" || section === "certifications"
-													? "bg-career-gold-soft text-career-gold"
-													: section === "skills"
-														? "bg-career-teal-soft text-career-teal"
-														: "bg-accent-soft text-accent-text",
-											)}
-										>
+										<span className="grid size-9 shrink-0 place-items-center rounded-md bg-accent-soft text-accent-text">
 											<Icon name={icons[section]} />
 										</span>
 										<h2
 											id={`career-heading-${section}`}
 											tabIndex={-1}
-											className="scroll-mt-(--app-toolbar-height) type-section lg:scroll-mt-4"
+											className="scroll-mt-(--career-index-offset) type-section lg:scroll-mt-4"
 										>
 											{title}
 										</h2>
@@ -249,13 +242,12 @@ export function CareerInformationPage() {
 	return (
 		<div className="contents">
 			<PageHeader
-				mobileTitleInShell
 				title={
 					<span className="flex items-center gap-2">
-						{copy("editor.navigation.career")}
-						<span className="max-sm:hidden">
-							<CareerApprovalPromise />
+						<span data-slot="dashboard-header-label" className="min-w-0">
+							{copy(mobile ? "editor.career.title" : "editor.navigation.career")}
 						</span>
+						<CareerApprovalPromise />
 					</span>
 				}
 			/>

@@ -9,8 +9,16 @@ describe("Button", () => {
 		expect(buttonVariants({ variant }).split(" ")).toContain("border-transparent");
 	});
 
-	it("keeps an explicit boundary for secondary actions", () => {
-		expect(buttonVariants({ variant: "secondary" }).split(" ")).toContain("border-line-2");
+	it("keeps secondary actions neutral", () => {
+		expect(buttonVariants({ variant: "secondary" }).split(" ")).toEqual(
+			expect.arrayContaining(["border-line", "bg-surface", "text-ink"]),
+		);
+	});
+
+	it("uses the subtle border and selection tint for an emphasized secondary action", () => {
+		expect(buttonVariants({ variant: "secondary-accent" }).split(" ")).toEqual(
+			expect.arrayContaining(["border-line-1", "bg-accent-soft", "text-accent-text", "hover:bg-secondary-hover"]),
+		);
 	});
 
 	it("shows a spinner, sets aria-busy and ignores clicks while loading", async () => {

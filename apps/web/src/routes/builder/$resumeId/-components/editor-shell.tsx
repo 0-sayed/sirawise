@@ -2,8 +2,8 @@ import type { EditorMode, MobileView } from "@/features/resume/editor/store";
 import type { IconName } from "@reactive-resume/ui/components/icon";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { getRouteApi, Outlet } from "@tanstack/react-router";
-import { useEffect, useLayoutEffect } from "react";
+import { getRouteApi, useLocation } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { Button } from "@reactive-resume/ui/components/button";
 import { EditorPanelLayout } from "@reactive-resume/ui/components/editor-panel";
 import { Icon } from "@reactive-resume/ui/components/icon";
@@ -12,14 +12,13 @@ import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
 import { DesignSheet } from "./design-panel";
 import { EditorBar } from "./editor-bar";
 import { ModePanel } from "./mode-panels";
+import { PageCanvas } from "./page-canvas";
 import { ShareSheet, SharePanel } from "./share-sheet";
 import { useEditorHotkeys } from "./use-editor-hotkeys";
 import { MobileTabIndicator } from "@/components/layout/mobile-tab-indicator";
 import { useResumeStore, usePreviewPausedStore } from "@/features/resume/builder/draft";
-import { clearCheckCache } from "@/features/resume/editor/check/check-cache";
 import { CheckPanel } from "@/features/resume/editor/check/check-panel";
 import { ReviewWorkspace } from "@/features/resume/editor/check/review-workspace";
-import { useReadinessLifecycle } from "@/features/resume/editor/check/use-readiness";
 import { useIsLandscape } from "@/features/resume/editor/chrome";
 import { TemplateThumbnailVisibility } from "@/features/resume/editor/design/thumbnail-visibility";
 import { useEditorStore } from "@/features/resume/editor/store";
@@ -34,46 +33,16 @@ import { resolveSourceSelection } from "@/features/resume/variants/source-naviga
  * Write · Page · Design · Check tabs.
  */
 export function EditorShell() {
-	useReadinessLifecycle();
 	const [mode, setMode] = useEditorMode();
 	const breakpoint = useBreakpoint();
 	const layout = breakpoint === "mobile" ? "mobile" : breakpoint === "tablet" ? "tablet" : "desktop";
 	const landscape = useIsLandscape();
 	const pinnable = layout === "tablet" && landscape;
 	const pinned = useEditorStore((state) => state.drawerPinned) && pinnable;
-	const resetEditor = useEditorStore((state) => state.reset);
 
-	useLayoutEffect(() => {
-		const sync = () => {
-			const state = useResumeStore.getState();
-			const identity =
-				state.ownerId && state.resumeId && state.acknowledgedUpdatedAt
-					? {
-							ownerId: state.ownerId,
-							resumeId: state.resumeId,
-							baseRevision: state.acknowledgedUpdatedAt.toISOString(),
-							editGeneration: state.editGeneration,
-						}
-					: null;
-			useEditorStore.getState().setIdentity(identity);
-			if (state.saveStatus === "conflict" || state.recoveryDraft) {
-				useEditorStore.getState().setDrawerOpen(true);
-				useEditorStore.getState().setMobileView("write");
-			}
-		};
-		sync();
-		return useResumeStore.subscribe(sync);
-	}, []);
-	// Selection, zoom and open sheets belong to one document.
-	useEffect(
-		() => () => {
-			clearCheckCache();
-			resetEditor();
-		},
-		[resetEditor],
-	);
 	useOpenVersionFromUrl();
 	useOpenSourceFromUrl();
+	useOpenGuidedSection();
 
 	useResumeWebMcpTools(routeApi.useParams().resumeId);
 
@@ -107,6 +76,18 @@ export function EditorShell() {
 
 const routeApi = getRouteApi("/builder/$resumeId");
 
+function useOpenGuidedSection() {
+	const hash = useLocation({ select: (location) => location.hash });
+	const { guidedStep } = routeApi.useSearch();
+	useEffect(() => {
+		if (!guidedStep || hash !== `sidebar-${guidedStep}`) return;
+		const editor = useEditorStore.getState();
+		editor.setMobileView("write");
+		editor.setDrawerOpen(true);
+		revealSelectionInPanel({ kind: "section", sectionId: guidedStep });
+	}, [guidedStep, hash]);
+}
+
 /** `?version=` opens History on that version (the page shows it read-only), then leaves the URL. */
 function useOpenVersionFromUrl() {
 	const { version } = routeApi.useSearch();
@@ -118,7 +99,8 @@ function useOpenVersionFromUrl() {
 		editor.setShareTab("history");
 		editor.setHistoryVersion(version);
 		void navigate({
-			to: ".",
+			to: "/builder/$resumeId",
+			params: true,
 			resetScroll: false,
 			search: (current: ReturnType<typeof routeApi.useSearch>) => ({ ...current, version: undefined }),
 			replace: true,
@@ -189,14 +171,16 @@ function EditorBody({
 					drawerOpen={drawerOpen || recovery}
 					panel={
 						recovery ? (
-							<ModePanel mode={mode} onFinish={finish} />
+							<div className="h-full overflow-y-auto overscroll-contain p-4">
+								<ModePanel mode={mode} onFinish={finish} />
+							</div>
 						) : (
 							<>
 								<div hidden={exportOpen && layout === "desktop"} className="h-full">
-									<TabsContent value="write" keepMounted className="h-full overflow-y-auto">
+									<TabsContent value="write" keepMounted className="h-full overflow-y-auto overscroll-contain">
 										<ModePanel mode="write" onFinish={finish} />
 									</TabsContent>
-									<TabsContent value="design" keepMounted className="h-full overflow-y-auto">
+									<TabsContent value="design" keepMounted className="h-full overflow-y-auto overscroll-contain">
 										<TemplateThumbnailVisibility
 											value={
 												mode === "design" && !phone && !exportOpen && (layout === "desktop" || pinned || drawerOpen)
@@ -215,7 +199,7 @@ function EditorBody({
 					}
 					preview={
 						<>
-							<Outlet />
+							<PageCanvas />
 							{exportPreview && (
 								<div className="absolute inset-x-3 top-3 z-20">
 									<Button

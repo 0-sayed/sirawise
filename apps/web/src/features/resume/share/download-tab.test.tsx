@@ -43,8 +43,13 @@ vi.mock("@reactive-resume/ui/components/toast", () => ({ toast: { add: mocks.toa
 vi.mock("@reactive-resume/utils/file", () => ({ downloadWithAnchor: mocks.download }));
 vi.mock("@/features/resume/export/use-resume-export", async (importOriginal) => ({
 	...(await importOriginal<typeof import("@/features/resume/export/use-resume-export")>()),
-	createExportFile: mocks.generate,
-	downloadWordExport: mocks.word,
+	downloadResumeFile: async (resume: unknown, format: "pdf" | "docx", filename: string, isActive: () => boolean) => {
+		if (format === "docx") return mocks.word(resume, filename, isActive);
+		const blob = await mocks.generate();
+		if (!isActive()) return false;
+		mocks.download(blob, filename);
+		return true;
+	},
 	getDefaultFileName: () => "resume",
 	sanitizeFileName: (v: string) => v,
 }));

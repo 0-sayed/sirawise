@@ -102,7 +102,7 @@ export function BasicsCard({ locked }: { locked: boolean }) {
 							validate={validateEmail}
 							{...text("email")}
 						/>
-						<TextField label={<Trans>Phone</Trans>} type="tel" autoComplete="tel" {...text("phone")} />
+						<TextField label={<Trans>Phone</Trans>} type="tel" wide autoComplete="tel" {...text("phone")} />
 						<TextField label={<Trans>Location</Trans>} wide {...text("location")} />
 						<WebsiteField
 							label={<Trans>Website</Trans>}

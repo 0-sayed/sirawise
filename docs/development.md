@@ -180,7 +180,7 @@ automation require explicit repository-variable gates. No production integration
 The original publishing workflow's tested scripts are preserved behind manual dispatch, product-repository,
 main-branch and `MASTER_CV_ENABLE_IMAGE_PUBLISH` checks. Deployment and native publication have further gates;
 their inherited deployment/Expo configuration still needs owner review before opt-in.
-PR title/assignment automation operates on GitHub metadata only and never checks out PR code.
+`pr-metadata.yml` runs on `pull_request` events and uses only GitHub metadata. It never checks out PR code and skips author assignment on fork PRs.
 
 Candidate protection checks are `Static validation`, `Unit integration and browser`, `Secret scan`,
 `Dependency audit and licenses`, `Container build`, and `Conventional PR title`. Add required checks only after real GitHub runs.

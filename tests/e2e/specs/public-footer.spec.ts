@@ -49,7 +49,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			expect(destination).toBeDefined();
 			await page.goto(destination ?? "");
 			await settleScreen(page);
-			await expect(page.locator(suffix)).toBeAttached();
+			await expect(page.locator(suffix)).toBeFocused();
 		}
 		for (const tab of ["privacy", "terms"]) {
 			const destination = links.find((link) => new URL(link).searchParams.get("tab") === tab);
@@ -133,7 +133,7 @@ test("preference pending, failure and retry preserve facts and saved revisions",
 	expect(await client.resume.getById({ id })).toEqual(saved);
 });
 
-test("root session delays and errors never expose guest-only closing actions", async ({ page }) => {
+test("root session delays and errors never expose guest-only navigation actions", async ({ page }) => {
 	await page.goto("/auth/login?locale=en-US");
 	await expect(page.getByRole("textbox", { name: "Email address", exact: true })).toBeVisible();
 	let release: () => void = () => {};
@@ -156,18 +156,23 @@ test("root session delays and errors never expose guest-only closing actions", a
 		).__TSR_ROUTER__;
 		void router.navigate({ to: "/", search: { locale: "en-US" } });
 	});
-	// The root recovery boundary owns unresolved identity, including a delayed first lookup.
-	await expect(page.locator('section[aria-labelledby="cta-title"] a')).toHaveCount(0);
+	// Root recovery keeps identity-dependent actions hidden while the session is unresolved.
+	const signIn = page.getByRole("banner").getByRole("link", { name: "Sign in", exact: true });
+	const closing = page.locator('section[aria-labelledby="cta-title"] a');
+	await expect(signIn).toHaveCount(0);
+	await expect(closing).toHaveCount(0);
 	const failedResponse = page.waitForResponse(
 		(response) => response.url().includes("/api/auth/get-session") && response.status() === 503,
 	);
 	release();
 	await failedResponse;
-	await expect(page.locator('section[aria-labelledby="cta-title"] a')).toHaveCount(0);
+	await expect(signIn).toHaveCount(0);
+	await expect(closing).toHaveCount(0);
 	await page.unroute("**/api/auth/get-session**");
 	await page.reload();
 	await settleScreen(page);
-	await expect(page.locator('section[aria-labelledby="cta-title"] a')).toHaveCount(1);
+	await expect(signIn).toHaveCount(1);
+	await expect(closing).toHaveCount(1);
 });
 
 for (const locale of ["ar-SA", "en-US"] as const)
@@ -225,7 +230,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			});
 		}
 
-test("synthetic demo workspace actions agree without changing saved facts", async ({ page, demoLock }, info) => {
+test("synthetic demo workspace navigation preserves saved facts", async ({ page, demoLock }, info) => {
 	test.setTimeout(300_000);
 	await demoLock();
 	// Seed only the disposable database created by the isolated runner, never an owner's runtime.
@@ -246,11 +251,10 @@ test("synthetic demo workspace actions agree without changing saved facts", asyn
 			await page.goto(`/?locale=${locale}`);
 			await settleScreen(page);
 			const name = locale === "ar-SA" ? "افتح مساحة عملي" : "Open my workspace";
-			const closing = page
-				.getByRole("region", { name: locale === "ar-SA" ? "يلا، نرتّب سيرتك الحين؟" : "Ready to put your CV in order?" })
-				.getByRole("link", { name });
 			const header = page.getByRole("banner").getByRole("link", { name }).filter({ visible: true });
-			expect(await closing.getAttribute("href")).toBe(await header.getAttribute("href"));
+			await expect(header).toHaveAttribute("href", /^\/dashboard(?:\?|$)/);
+			const closing = page.locator('section[aria-labelledby="cta-title"]').getByRole("link", { name });
+			await expect(closing).toHaveAttribute("href", (await header.getAttribute("href")) ?? "");
 			await closing.scrollIntoViewIfNeeded();
 			await page.screenshot({ path: info.outputPath(`footer-workspace-${locale}-${width}.png`) });
 			await page
@@ -260,7 +264,10 @@ test("synthetic demo workspace actions agree without changing saved facts", asyn
 			await expect(page.locator("html")).toHaveAttribute("lang", locale === "ar-SA" ? "en-US" : "ar-SA");
 			expect(masterSnapshot(await client.career.master.read({}))).toEqual(before);
 			expect(await Promise.all(ids.map((id) => client.resume.getById({ id })))).toEqual(saved);
-			await page.locator('section[aria-labelledby="cta-title"] a').click();
+			const switched = page.getByRole("banner").getByRole("link", {
+				name: locale === "ar-SA" ? "Open my workspace" : "افتح مساحة عملي",
+			});
+			await switched.click();
 			await expect(page).toHaveURL(/\/dashboard/);
 			await settleScreen(page);
 			const destinations = await page
@@ -289,4 +296,6 @@ test("an authenticated empty workspace still receives workspace actions", async 
 		page.getByRole("banner").getByRole("link", { name: "Open my workspace" }).filter({ visible: true }),
 	).toHaveCount(1);
 	await expect(page.locator('section[aria-labelledby="cta-title"] a')).toHaveText("Open my workspace");
+	await page.getByRole("banner").getByRole("link", { name: "Open my workspace" }).click();
+	await expect(page).toHaveURL(/\/dashboard/);
 });

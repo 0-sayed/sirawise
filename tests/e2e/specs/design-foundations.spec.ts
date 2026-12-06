@@ -10,7 +10,28 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				await document.fonts.ready;
 				const styles = getComputedStyle(document.documentElement);
 				return Object.fromEntries(
-					["bg", "surface", "line-2", "paper", "paper-ink"].map((name) => {
+					[
+						"bg",
+						"surface",
+						"stage",
+						"chrome",
+						"line",
+						"line-1",
+						"line-2",
+						"ink",
+						"ink-2",
+						"ink-3",
+						"accent",
+						"accent-hover",
+						"on-accent",
+						"accent-soft",
+						"secondary-hover",
+						"accent-text",
+						"danger",
+						"danger-text",
+						"paper",
+						"paper-ink",
+					].map((name) => {
 						const value = styles.getPropertyValue(`--${name}`).trim().toUpperCase();
 						return [
 							name,
@@ -27,18 +48,60 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			}, dark);
 			expect(tokens).toEqual(
 				dark
-					? { bg: "#100F0C", surface: "#1A1915", "line-2": "#848279", paper: "#FFFFFF", "paper-ink": "#20231F" }
-					: { bg: "#F1F0EB", surface: "#FAF9F6", "line-2": "#8A8982", paper: "#FFFFFF", "paper-ink": "#20231F" },
+					? {
+							bg: "#100F0C",
+							surface: "#1A1915",
+							stage: "#21241E",
+							chrome: "#191B16",
+							line: "#33322C",
+							"line-1": "#393B32",
+							ink: "#EFEEEB",
+							"ink-2": "#BCBAB5",
+							"ink-3": "#A9ACA0",
+							accent: "#6FC082",
+							"accent-hover": "#83D494",
+							"on-accent": "#07150A",
+							"accent-soft": "#1A3520",
+							"secondary-hover": "#25442B",
+							"accent-text": "#8FD89E",
+							danger: "#D9544B",
+							"danger-text": "#FDA297",
+							"line-2": "#848279",
+							paper: "#FFFFFF",
+							"paper-ink": "#20231F",
+						}
+					: {
+							bg: "#F1F0EB",
+							surface: "#FFFFFF",
+							stage: "#E9ECE4",
+							chrome: "#FAF9F5",
+							line: "#D9DBD2",
+							"line-1": "#E6E4DE",
+							ink: "#20231D",
+							"ink-2": "#62665B",
+							"ink-3": "#6A6C63",
+							accent: "#2E6B46",
+							"accent-hover": "#2C6140",
+							"on-accent": "#F7FEF8",
+							"accent-soft": "#E4F0E4",
+							"secondary-hover": "#DCEDE0",
+							"accent-text": "#1D5A2E",
+							danger: "#BA3630",
+							"danger-text": "#A62D32",
+							"line-2": "#8A8982",
+							paper: "#FFFFFF",
+							"paper-ink": "#20231F",
+						},
 			);
-			const family = locale === "ar-SA" ? "Noto Sans Arabic" : "Noto Sans";
-			for (const weight of [400, 500, 600]) {
+			const family = locale === "ar-SA" ? "IBM Plex Sans Arabic" : "IBM Plex Sans";
+			for (const weight of [400, 500, 600, 700]) {
 				expect(
 					await page.evaluate(
 						async ({ family, weight }) =>
 							(
 								await document.fonts.load(
 									`${weight} 16px "${family}"`,
-									family === "Noto Sans Arabic" ? "سيرة" : "Resume",
+									family === "IBM Plex Sans Arabic" ? "سيرة" : "Resume",
 								)
 							).length,
 						{ family, weight },
@@ -46,9 +109,10 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				).toBeGreaterThan(0);
 			}
 			expect(
-				await page.evaluate(async () => (await document.fonts.load('500 24px "Noto Serif"')).length),
-			).toBeGreaterThan(0);
-			expect(await page.locator("body").evaluate((element) => getComputedStyle(element).fontFamily)).toContain(family);
+				await page
+					.locator("body")
+					.evaluate((element) => getComputedStyle(element).fontFamily.split(",")[0]?.replaceAll('"', "")),
+			).toBe(family);
 			const contrast = await page.evaluate(() => {
 				const style = getComputedStyle(document.documentElement);
 				const luminance = (name: string) => {
@@ -71,6 +135,12 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					["ink-2", "surface", 4.5],
 					["ink-3", "surface", 4.5],
 					["on-accent", "accent", 4.5],
+					["on-accent", "accent-hover", 4.5],
+					["accent-text", "accent-soft", 4.5],
+					["accent-text", "secondary-hover", 4.5],
+					["danger-text", "surface", 4.5],
+					["accent", "chrome", 3],
+					["accent", "stage", 3],
 					["on-danger", "danger", 4.5],
 					["line-2", "raised", 3],
 					["line-2", "bg", 3],
@@ -89,7 +159,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 }
 
 test("a failed Arabic font stays operable and cannot qualify as a loaded required face", async ({ page }) => {
-	await page.route("**/fonts/noto-sans-arabic/**", (route) => route.abort());
+	await page.route(/ibm-plex-sans-arabic-arabic-400-normal[^/]*\.woff2?$/u, (route) => route.abort());
 	await page.goto("/auth/login?locale=ar-SA");
 	await expect(page.locator("html")).toHaveAttribute("lang", "ar-SA");
 	const input = page.getByRole("textbox").first();
@@ -97,7 +167,7 @@ test("a failed Arabic font stays operable and cannot qualify as a loaded require
 	await expect(input).toHaveValue("synthetic@example.test");
 	const requiredFace = await page.evaluate(async () => {
 		try {
-			return (await document.fonts.load('400 16px "Noto Sans Arabic"', "سيرة")).length > 0;
+			return (await document.fonts.load('400 16px "IBM Plex Sans Arabic"', "سيرة")).length > 0;
 		} catch {
 			return false;
 		}

@@ -32,7 +32,14 @@ const indexHtmlPath = `${staticRoot}/index.html`;
 // beside dist/ so they're never served at an address of their own.
 const prerenderRoot = `${staticRoot}-prerender`;
 const noindexShellPrefixes = ["/auth", "/dashboard", "/builder", "/agent", "/templates"];
-const accountShellPaths = new Set(["/help", "/deletion-requested", "/email-change", "/privacy-and-terms"]);
+const accountShellPaths = new Set([
+	"/cv/start",
+	"/cv/start/",
+	"/help",
+	"/deletion-requested",
+	"/email-change",
+	"/privacy-and-terms",
+]);
 /**
  * Marketing pages the SPA owns that search engines should index.
  *
@@ -70,6 +77,7 @@ function isNoindexShellPath(pathname: string): boolean {
 }
 
 function isPublicResumePath(pathname: string): boolean {
+	if (pathname === "/cv/start" || pathname === "/cv/start/") return false;
 	const segments = getPathSegments(pathname);
 	const [firstSegment] = segments;
 

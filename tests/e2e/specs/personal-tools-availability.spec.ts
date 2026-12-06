@@ -1,8 +1,8 @@
 import { expect, test } from "../fixtures/test";
 
-for (const width of [1440, 390]) {
+for (const width of [1440, 1366, 390]) {
 	test(`unapproved personal tools stay unreachable at ${width}px`, async ({ authPage: page }) => {
-		await page.setViewportSize({ width, height: 900 });
+		await page.setViewportSize({ width, height: width === 390 ? 844 : width === 1440 ? 900 : 768 });
 		const toolRequests: string[] = [];
 		page.on("request", (request) => {
 			if (/\/api\/rpc\/(applications|coverLetters)\//u.test(new URL(request.url()).pathname)) {

@@ -318,7 +318,7 @@ export function CareerEntryDialog({ section, entityId, facts, profileRevision, o
 										onChange={(value) => change(field, value)}
 									/>
 								) : (
-									<label key={field} className="grid gap-2 font-medium">
+									<label key={field} className="grid gap-2 type-label">
 										{fieldLabel(field)}
 										{field === "description" ? (
 											<Textarea
@@ -346,8 +346,10 @@ export function CareerEntryDialog({ section, entityId, facts, profileRevision, o
 								<>
 									<div className="grid grid-cols-2 gap-3">
 										{["start", "end"].map((field) => (
-											<div key={field} className="grid gap-2 type-body">
-												<label htmlFor={`career-${field}`}>{fieldLabel(field)}</label>
+											<div key={field} className="grid gap-2">
+												<label className="type-label" htmlFor={`career-${field}`}>
+													{fieldLabel(field)}
+												</label>
 												<MonthYearInput
 													key={field === "end" ? values.present : field}
 													id={`career-${field}`}
@@ -363,7 +365,7 @@ export function CareerEntryDialog({ section, entityId, facts, profileRevision, o
 											</div>
 										))}
 									</div>
-									<label className="flex min-h-11 items-center gap-2">
+									<label className="flex min-h-11 items-center gap-2 type-label">
 										<input
 											type="checkbox"
 											checked={values.present === "true"}

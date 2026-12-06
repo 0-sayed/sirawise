@@ -7,12 +7,12 @@ import { expect, test } from "../fixtures/test";
 
 async function capture(page: Page, info: TestInfo, name: string) {
 	await expect(
-		page.locator('main h1, [data-slot="alert"][data-variant="info"] [data-slot="alert-title"]'),
+		page.locator('main h1, [data-slot="alert"][data-variant="info"] [data-slot="alert-title"]').first(),
 	).toBeAttached();
 	await page.evaluate(async () => {
 		await Promise.all([
-			document.fonts.load('400 16px "Noto Sans"', "Master CV"),
-			document.fonts.load('400 16px "Noto Sans Arabic"', "العربية"),
+			document.fonts.load('400 16px "IBM Plex Sans"', "Master CV"),
+			document.fonts.load('400 16px "IBM Plex Sans Arabic"', "العربية"),
 		]);
 		await document.fonts.ready;
 	});
@@ -22,7 +22,7 @@ async function capture(page: Page, info: TestInfo, name: string) {
 		fonts: [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family),
 	}));
 	expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.width);
-	expect(metrics.fonts.some((f) => f.includes("Noto"))).toBe(true);
+	expect(metrics.fonts.some((f) => f.includes("IBM Plex Sans"))).toBe(true);
 	await writeFile(info.outputPath(`${name}.json`), JSON.stringify(metrics));
 	await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true, animations: "disabled" });
 	const scroller = (await page.getByRole("dialog").count())
@@ -72,22 +72,30 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await page.goto("/dashboard");
 			const empty = page.locator('[data-slot="empty-state"]');
 			await expect(empty).toBeVisible();
-			await expect(empty.getByRole("button")).toHaveCount(0);
-			const create = page.locator("main").getByRole("button", {
-				name: locale === "ar-SA" ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV",
+			const improve = empty.getByRole("button", {
+				name: locale === "ar-SA" ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV",
 				exact: true,
 			});
-			await expect(create).toBeVisible();
+			await expect(improve).toBeVisible();
+			const createLabel = locale === "ar-SA" ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV";
+			const create = page.locator("main").getByRole("link", { name: createLabel, exact: true });
+			await expect(create).toHaveAttribute("href", /\/cv\/start\?.*cvIntent=create/u);
 			await expect(empty.locator('[data-slot="icon"]').first()).toHaveAttribute("aria-hidden", "true");
 			await expect(page.locator("html")).toHaveAttribute("dir", locale === "en-US" ? "ltr" : "rtl");
 			await shot("documents-first-use");
 			await create.click();
+			await expect(page).toHaveURL(/\/cv\/start(?:\?|$)/u);
+			await expect(page.getByRole("button", { name: createLabel, exact: true })).toBeVisible();
+			await page
+				.getByRole("link", { name: locale === "ar-SA" ? "افتح مساحة عملي" : "Open my workspace", exact: true })
+				.click();
+			await expect(page).toHaveURL(/\/dashboard(?:\?|$)/u);
+			await improve.click();
 			await expect(page.getByRole("dialog")).toBeVisible();
 			await page
 				.getByRole("dialog")
 				.getByRole("button", { name: /^(Cancel|إلغاء)$/u })
 				.click();
-			await expect(page.getByRole("dialog")).toHaveCount(0);
 			for (const [path, name] of [
 				["/dashboard/trash", "trash-empty"],
 				["/dashboard/career/information", "career-empty"],

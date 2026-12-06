@@ -13,7 +13,7 @@ test("registration navigation keeps readable text and a touch target", async ({ 
 test("native selects match the standard text field height", async ({ page: login, authPage: page }, testInfo) => {
 	await login.goto("/auth/login");
 	const authHeight = (await login.getByLabel(/^Email address$/i).boundingBox())?.height;
-	expect(authHeight).toBe(48);
+	expect(authHeight).toBe(44);
 	const height = 44;
 	await createSampleResumeFromDashboard(page, testInfo);
 	await page.goto("/dashboard");

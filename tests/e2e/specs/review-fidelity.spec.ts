@@ -1,5 +1,5 @@
 import type { Locator } from "@playwright/test";
-import phosphor from "../fixtures/phosphor-regular.json";
+import { expectInterfaceIcon } from "../fixtures/interface-icon";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
 
@@ -14,15 +14,11 @@ async function expectMarkBeforeWordmark(container: Locator, locale: string) {
 	expect(markBox.x + markBox.width).toBeLessThanOrEqual(wordBox.x);
 }
 
-async function expectGlyph(svg: Locator, name: keyof typeof phosphor.paths) {
-	await expect(svg).toBeVisible();
-	expect(await svg.locator("path").evaluateAll((paths) => paths.map((path) => path.getAttribute("d")))).toEqual(
-		phosphor.paths[name],
-	);
-}
-
 for (const locale of ["ar-SA", "en-US"] as const) {
-	test(`career section and shell glyphs match the regular master in ${locale}`, async ({ authPage: page, baseURL }) => {
+	test(`career section and shell use the expected interface icons in ${locale}`, async ({
+		authPage: page,
+		baseURL,
+	}) => {
 		await page.context().addCookies([{ name: "locale", value: locale, url: baseURL ?? "http://localhost:3000" }]);
 		await page.setViewportSize({ width: 1440, height: 1024 });
 		await page.goto("/dashboard/career/information");
@@ -32,14 +28,17 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				: ["Experience", "Education", "Skills", "Languages", "Certificates"];
 		const glyphs = ["briefcase", "graduation-cap", "star", "translate", "certificate"] as const;
 		for (const [index, name] of names.entries()) {
-			const svg = page.getByRole("heading", { name, exact: true }).locator("..").locator("svg");
+			const heading = page.getByRole("heading", { name, exact: true }).locator("..");
 			const glyph = glyphs[index];
 			if (!glyph) throw new Error(`Missing glyph expectation for ${name}`);
-			await expectGlyph(svg, glyph);
+			await expectInterfaceIcon(heading, glyph);
 		}
 	});
 
-	test(`sidebar and mobile navigation use regular master glyphs in ${locale}`, async ({ authPage: page, baseURL }) => {
+	test(`sidebar and mobile navigation use the expected interface icons in ${locale}`, async ({
+		authPage: page,
+		baseURL,
+	}) => {
 		await page.context().addCookies([{ name: "locale", value: locale, url: baseURL ?? "http://localhost:3000" }]);
 		await page.setViewportSize({ width: 1440, height: 1024 });
 		for (const path of ["/dashboard", "/dashboard/career/information"]) {
@@ -55,11 +54,11 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					const ring = sidebar.locator(`a[href="${href}"]`).getByRole("progressbar");
 					await expect(ring).toHaveAttribute("aria-valuenow", "0");
 					await expect(ring.locator("svg circle")).toHaveCount(2);
-				} else await expectGlyph(sidebar.locator(`a[href="${href}"] svg`), name);
+				} else await expectInterfaceIcon(sidebar.locator(`a[href="${href}"]`), name);
 			}
 			await page.locator('header [data-slot="header-account"]').click();
-			await expectGlyph(
-				page.getByRole("menuitem", { name: locale === "ar-SA" ? "الإعدادات" : "Settings", exact: true }).locator("svg"),
+			await expectInterfaceIcon(
+				page.getByRole("menuitem", { name: locale === "ar-SA" ? "الإعدادات" : "Settings", exact: true }),
 				"gear-six",
 			);
 			await page.keyboard.press("Escape");
@@ -76,14 +75,14 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			if (href === "/dashboard/career/information") {
 				await expect(item.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
 				await expect(item.locator("svg circle")).toHaveCount(2);
-			} else await expectGlyph(item.locator("svg"), name);
+			} else await expectInterfaceIcon(item, name);
 		}
 		await page
 			.getByRole("banner")
 			.getByRole("button", { name: locale === "ar-SA" ? "الحساب" : "Account", exact: true })
 			.click();
-		await expectGlyph(
-			page.getByRole("menuitem", { name: locale === "ar-SA" ? "الإعدادات" : "Settings", exact: true }).locator("svg"),
+		await expectInterfaceIcon(
+			page.getByRole("menuitem", { name: locale === "ar-SA" ? "الإعدادات" : "Settings", exact: true }),
 			"gear-six",
 		);
 	});
@@ -108,11 +107,14 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 
 	test(`document titles truncate in their own direction in ${locale}`, async ({ authPage: page, baseURL }) => {
 		const ar = locale === "ar-SA";
-		const title = (
-			ar
-				? "Software engineer — Example 3 — long synthetic document title for independent content direction"
-				: "مهندسة برمجيات — مثال تجريبي طويل لاختبار اتجاه عنوان المستند بصورة مستقلة عن لغة الواجهة"
-		).padEnd(100, ar ? "x" : "م");
+		const title = ar
+			? "Software engineer — Example 3 — long synthetic document title for independent content direction".padEnd(
+					100,
+					"x",
+				)
+			: "مسؤولة تطوير مشروعات وشبكات دولية للشؤون والتوثيق والابتكار والتواصل والتخطيط وتحليل المؤشرات "
+					.repeat(2)
+					.trim();
 		const created = await page.request.post("/api/openapi/resumes", {
 			data: { name: title, tags: [], withSampleData: false },
 		});

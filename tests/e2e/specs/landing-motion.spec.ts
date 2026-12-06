@@ -114,6 +114,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const)
 		);
 		await page.getByRole("banner").getByRole("link", { name: "Pricing", exact: true }).click();
 		await expect(page.locator("#pricing-title")).toBeInViewport();
+		await expect(page.locator("#pricing")).toBeFocused();
 		const headerBottom = await page.getByRole("banner").evaluate((element) => element.getBoundingClientRect().bottom);
 		await expect
 			.poll(() => page.locator("#pricing").evaluate((element) => element.getBoundingClientRect().top))

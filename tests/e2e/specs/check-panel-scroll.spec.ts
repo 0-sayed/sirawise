@@ -3,11 +3,11 @@ import { openReview } from "../fixtures/reviewable-ai";
 import { expect, test } from "../fixtures/test";
 
 for (const locale of ["en-US", "ar-SA"] as const)
-	for (const width of [1440, 390])
+	for (const width of [1440, 1366, 390])
 		test(`Check retains lower finding ${locale} ${width}`, async ({ authPage: page }, testInfo) => {
 			test.setTimeout(120_000);
 			const ar = locale === "ar-SA";
-			await page.setViewportSize({ width, height: 900 });
+			await page.setViewportSize({ width, height: width === 1366 ? 768 : width === 390 ? 844 : 900 });
 			await page.request.post("/api/auth/update-user", {
 				data: { uiLocale: locale },
 				headers: { origin: String(testInfo.project.use.baseURL) },

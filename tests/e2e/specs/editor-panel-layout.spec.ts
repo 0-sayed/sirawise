@@ -23,11 +23,23 @@ async function expectCenteredGrip(page: Page) {
 for (const locale of ["ar-SA", "en-US"]) {
 	test(`editor grip stays centered before and after a drag in ${locale}`, async ({ authPage: page, baseURL }, info) => {
 		if (!baseURL) throw new Error("The browser base URL is missing");
-		await page.setViewportSize({ width: 1440, height: 1024 });
+		await page.setViewportSize({ width: 1366, height: 768 });
 		await createSampleResumeFromDashboard(page, info);
 		const path = new URL(page.url()).pathname;
 		await page.request.post("/api/auth/update-user", { headers: { origin: baseURL }, data: { uiLocale: locale } });
 		await page.goto(`${path}?locale=${locale}`);
+		const steps = page.locator('[data-slot="write-stepper"]');
+		await expect(steps.getByRole("button")).toHaveCount(6);
+		const stepLayout = await steps.evaluate((element) => {
+			const buttons = Array.from(element.querySelectorAll("button"));
+			return {
+				rows: new Set(buttons.map((button) => button.offsetTop)).size,
+				fits: element.scrollWidth <= element.clientWidth,
+				multiline: buttons.some((button) => getComputedStyle(button).whiteSpace !== "nowrap"),
+			};
+		});
+		expect(stepLayout).toEqual({ rows: 1, fits: true, multiline: false });
+		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(768);
 		const handle = page.locator(".editor-panel-resizer");
 		await handle.dblclick();
 		await expectCenteredGrip(page);

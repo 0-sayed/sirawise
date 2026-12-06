@@ -1,6 +1,6 @@
 import type { ApplicationStatus } from "@reactive-resume/schema/applications/data";
 import { formatUiTimestamp } from "@reactive-resume/utils/ui-format";
-import { getStageColor } from "./stages";
+import { getBaseStageColor } from "./stages";
 
 type FunnelExport = {
 	rows: readonly { status: ApplicationStatus; label: string; count: number; percentage: number }[];
@@ -38,6 +38,9 @@ async function uiFontFaces(families: string[]): Promise<string> {
 			const style = (rule as CSSFontFaceRule).style;
 			const family = style.getPropertyValue("font-family").replace(/["']/g, "").trim();
 			if (!families.includes(family) || (style.getPropertyValue("font-style") || "normal") !== "normal") continue;
+			const weight = style.getPropertyValue("font-weight") || "400";
+			const [min, max = min] = weight.split(/\s+/).map(Number);
+			if (min === undefined || max === undefined || !(min <= 400 && 400 <= max)) continue;
 			const source = style.getPropertyValue("src").match(/url\(["']?([^"')]+\.(woff2|ttf)(?:\?[^"')]*)?)["']?\)/);
 			const url = source?.[1];
 			const extension = source?.[2];
@@ -48,7 +51,7 @@ async function uiFontFaces(families: string[]): Promise<string> {
 			const bytes = await response.arrayBuffer();
 			if (!bytes.byteLength) throw new Error("Empty export font");
 			faces.push(
-				`@font-face{font-family:"${family}";font-style:normal;font-weight:${style.getPropertyValue("font-weight") || "400"};src:url(data:font/${extension};base64,${toBase64(bytes)}) format("${format}");unicode-range:${style.getPropertyValue("unicode-range") || "U+0-10FFFF"};}`,
+				`@font-face{font-family:"${family}";font-style:normal;font-weight:${weight};src:url(data:font/${extension};base64,${toBase64(bytes)}) format("${format}");unicode-range:${style.getPropertyValue("unicode-range") || "U+0-10FFFF"};}`,
 			);
 			found.add(family);
 		}
@@ -66,8 +69,9 @@ export async function exportFunnelPng(input: FunnelExport): Promise<void> {
 	const families = familyList
 		.split(",")
 		.map((value) => value.trim().replace(/["']/g, ""))
-		.filter((value) => value.startsWith("Noto "));
-	if (!families.includes("Noto Sans") || !families.includes("Noto Sans Arabic")) throw new Error("Missing UI fonts");
+		.filter((value) => value && value !== "system-ui" && value !== "sans-serif");
+	if (!families.includes("IBM Plex Sans") || !families.includes("IBM Plex Sans Arabic"))
+		throw new Error("Missing UI fonts");
 	for (const family of families) {
 		const loaded = await document.fonts.load(
 			`400 16px "${family}"`,
@@ -88,7 +92,7 @@ export async function exportFunnelPng(input: FunnelExport): Promise<void> {
 	const surface = paint("--surface");
 	const ink = paint("--ink");
 	const muted = paint("--ink-3");
-	const track = paint("--raised");
+	const track = paint("--sunken");
 	const canvas = document.createElement("canvas");
 	const context = canvas.getContext("2d");
 	if (!context) throw new Error("PNG canvas is unavailable");
@@ -114,7 +118,7 @@ export async function exportFunnelPng(input: FunnelExport): Promise<void> {
 				)
 				.join("");
 			y += lines.length * 26;
-			const bar = `<text x="40" y="${y}" fill="${muted}" direction="ltr" unicode-bidi="isolate">${row.count} / ${input.sent} · ${Math.round(row.percentage)}%</text><rect x="40" y="${y + 14}" width="560" height="8" rx="4" fill="${track}"/><rect x="${rtl ? 600 - 560 * (input.sent ? row.count / input.sent : 0) : 40}" y="${y + 14}" width="${560 * (input.sent ? row.count / input.sent : 0)}" height="8" rx="4" fill="${escapeXml(getStageColor(row.status))}"/>`;
+			const bar = `<text x="40" y="${y}" fill="${muted}" direction="ltr" unicode-bidi="isolate">${row.count} / ${input.sent} · ${Math.round(row.percentage)}%</text><rect x="40" y="${y + 14}" width="560" height="8" rx="4" fill="${track}"/><rect x="${rtl ? 600 - 560 * (input.sent ? row.count / input.sent : 0) : 40}" y="${y + 14}" width="${560 * (input.sent ? row.count / input.sent : 0)}" height="8" rx="4" fill="${escapeXml(getBaseStageColor(row.status))}"/>`;
 			y += 64;
 			return text + bar;
 		})

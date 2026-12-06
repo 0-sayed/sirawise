@@ -10,14 +10,55 @@ import { blockText, getProposalState } from "@reactive-resume/resume/proposals";
 import { ActionGroup } from "@reactive-resume/ui/components/action-group";
 import { Badge } from "@reactive-resume/ui/components/badge";
 import { Button } from "@reactive-resume/ui/components/button";
+import { EditorPanelBody } from "@reactive-resume/ui/components/editor-panel";
 import { SegmentedControl, SegmentedControlItem } from "@reactive-resume/ui/components/segmented-control";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@reactive-resume/ui/components/sheet";
 import { SuccessStatus } from "@reactive-resume/ui/components/success-celebration";
+import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
 import { escapeHtml } from "@reactive-resume/utils/string";
 import { useEditorStore } from "../store";
 import { acceptResumeProposals } from "./proposals";
 import { WordingDiff } from "./wording-diff";
 import { useAssistantCopy } from "@/features/assistant/copy.generated";
 import { useIsResumeLocked } from "@/features/resume/builder/draft";
+
+export function ProposalReviewSheet({
+	title,
+	open,
+	onOpenChange,
+	children,
+}: {
+	title: ReactNode;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+	children: ReactNode;
+}) {
+	const { i18n } = useLingui();
+	const phone = useBreakpoint() === "mobile";
+	return (
+		<Sheet open={open} onOpenChange={onOpenChange}>
+			<div className="grid min-w-0 gap-2">
+				<SheetTrigger render={<Button variant="secondary" className="justify-self-start" />}>
+					<Trans>Open review</Trans>
+				</SheetTrigger>
+				{open ? (
+					<SheetContent
+						side={phone ? "bottom" : i18n.locale === "ar-SA" ? "left" : "right"}
+						size="editor"
+						presentation={phone ? "screen" : "default"}
+					>
+						<SheetHeader>
+							<SheetTitle>{title}</SheetTitle>
+						</SheetHeader>
+						<EditorPanelBody tabIndex={-1}>{children}</EditorPanelBody>
+					</SheetContent>
+				) : (
+					children
+				)}
+			</div>
+		</Sheet>
+	);
+}
 
 type ProposalListProps = {
 	proposals: readonly Proposal[];
@@ -127,8 +168,8 @@ export function ChangeSet({
 	};
 
 	return (
-		<section aria-labelledby={headingId} className="overflow-hidden rounded-xl border border-line">
-			<header className="flex min-h-11 flex-wrap items-center justify-between gap-2 border-b border-line bg-bg px-3 py-2">
+		<section aria-labelledby={headingId} className="min-w-0 overflow-hidden rounded-xl border border-line bg-surface">
+			<header className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-chrome px-3 py-2">
 				<h3 id={headingId} className="type-label">
 					{title ?? <Plural value={proposals.length} one="# proposed edit" other="# proposed edits" />}
 				</h3>
@@ -220,17 +261,11 @@ function ProposalItem(props: ProposalItemProps) {
 			className="grid min-w-0 gap-2 p-3 outline-none focus-visible:bg-hover"
 		>
 			<header className="flex flex-wrap items-center gap-2">
-				<span
-					aria-hidden="true"
-					className="grid size-5 shrink-0 place-items-center rounded-full bg-accent text-[11px] font-bold text-on-accent"
-				>
-					{number}
-				</span>
-				<span id={labelId} className="min-w-0 text-[11px] break-words text-ink-3">
+				<span id={labelId} className="min-w-0 type-label wrap-anywhere">
 					<span className="sr-only">
 						<Trans>Edit {number}:</Trans>{" "}
 					</span>
-					{proposal.location}
+					<bdi dir="auto">{proposal.location}</bdi>
 				</span>
 				<SuccessStatus
 					complete={state === "accepted"}

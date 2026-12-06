@@ -68,7 +68,7 @@ export function OAuthConsentPage({ oauthQuery, email }: OAuthConsentPageProps) {
 	const skeletonWait1 = useSkeletonLoading(isPending);
 	return (
 		<>
-			<div className="space-y-2 text-center">
+			<div className="grid gap-2 text-center">
 				<AuthHeading>
 					<Trans>Connect an application</Trans>
 				</AuthHeading>
@@ -95,7 +95,7 @@ export function OAuthConsentPage({ oauthQuery, email }: OAuthConsentPageProps) {
 					<p className="type-body">
 						<Trans>Only allow applications you trust. This application will be able to:</Trans>
 					</p>
-					<ul className="list-disc space-y-2 pl-5 type-body">
+					<ul className="list-disc space-y-2 ps-5 type-body">
 						{["api:read", "api:write", "api:delete"].some((scope) => scopes.has(scope)) ? (
 							<>
 								{scopes.has("api:read") && (
@@ -143,7 +143,7 @@ export function OAuthConsentPage({ oauthQuery, email }: OAuthConsentPageProps) {
 							{error}
 						</p>
 					)}
-					<div className="flex gap-2">
+					<div className="flex flex-wrap gap-2">
 						<Button className="flex-1" variant="secondary" disabled={pending} onClick={() => void submit(false)}>
 							<Trans>Deny</Trans>
 						</Button>

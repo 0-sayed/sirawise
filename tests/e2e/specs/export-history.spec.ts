@@ -48,7 +48,11 @@ test("both desktop entry points preserve the panel slot and export the visible P
 	await expect(filename).toHaveValue("سيرة-Synthetic");
 	await expect(panel.getByText("سيرة-Synthetic.pdf", { exact: true })).toBeVisible();
 	await expect(panel.getByRole("radio", { name: /^PDF/ })).toHaveAttribute("aria-checked", "true");
-	await expect(panel.getByRole("radio", { name: /Word.*Not available yet/ })).toHaveAttribute("aria-disabled", "true");
+	if (process.env.FLAG_ENABLE_DOCX_EXPORT !== "true")
+		await expect(panel.getByRole("radio", { name: /Word.*Not available yet/ })).toHaveAttribute(
+			"aria-disabled",
+			"true",
+		);
 	const event = page.waitForEvent("download");
 	await panel.getByRole("button", { name: "Download PDF", exact: true }).click();
 	const download = await event;

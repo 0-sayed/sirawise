@@ -191,7 +191,12 @@ function Column({ stage, applications, onOpen }: ColumnProps) {
 			)}
 		>
 			<h2 className="flex items-center gap-2 px-3 py-2.5 text-sm font-semibold">
-				<span aria-hidden="true" className="size-2 rounded-full" style={{ background: getStageColor(stage) }} />
+				<span
+					aria-hidden="true"
+					data-style-part="status"
+					className="size-2 rounded-full"
+					style={{ background: getStageColor(stage) }}
+				/>
 				{getStageLabel(stage)}
 				<span className="font-mono text-xs font-normal text-ink-3">{applications.length}</span>
 			</h2>

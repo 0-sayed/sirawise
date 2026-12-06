@@ -14,9 +14,9 @@ export function safeCallbackURL(value: unknown, locale?: UiLocale): string | und
 		if (pathname.startsWith("//") || unsafeCallbackCharacters.test(pathname)) return;
 		const url = new URL(value, "https://callback.invalid");
 		if (url.origin !== "https://callback.invalid") return;
-		if (url.searchParams.has("cvIntent") && (url.pathname === "/dashboard" || url.pathname === "/dashboard/")) {
+		if (url.searchParams.has("cvIntent") && ["/dashboard", "/cv/start"].includes(url.pathname.replace(/\/$/, ""))) {
 			const choice = readCvIntentCallback(url);
-			return choice ? cvIntentCallback(choice.intent, locale ?? choice.locale) : undefined;
+			return choice ? cvIntentCallback(choice.intent, locale ?? choice.locale, choice.path) : undefined;
 		}
 		return value;
 	} catch {

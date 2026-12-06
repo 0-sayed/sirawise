@@ -29,12 +29,13 @@ function InputGroup({
 		<fieldset
 			{...props}
 			data-slot="input-group"
+			data-style-part="field control-height shadow"
 			data-size={size}
 			id={fieldsetId}
 			aria-describedby={fieldsetDescribedBy}
 			aria-invalid={fieldsetInvalid}
 			className={cn(
-				"group/input-group relative flex w-full min-w-0 items-center rounded-md border border-line-2 bg-raised text-ink transition-[border-color,box-shadow] duration-quick outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:shadow-none has-disabled:bg-sunken has-disabled:text-ink-3 has-[[data-slot=input-group-control]:focus]:border-accent has-[[data-slot=input-group-control]:focus]:shadow-[0_0_0_3px_var(--accent-soft)] has-[[data-slot][aria-invalid=true]]:border-danger has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
+				"group/input-group relative flex w-full min-w-0 items-center rounded-md border border-line-2 bg-raised text-ink shadow-e1 transition-colors duration-quick in-data-[slot=combobox-content]:focus-within:border-inherit has-disabled:bg-sunken has-disabled:text-ink-3 has-[[data-slot=input-group-control]:focus]:border-accent has-[[data-slot=input-group-control]:focus-visible]:focus-outline has-[[data-slot][aria-invalid=true]]:border-danger has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pe-1.5 has-[>[data-align=inline-start]]:[&>input]:ps-1.5",
 				controlHeights[size],
 				className,
 			)}

@@ -12,6 +12,11 @@ test("keeps a guest's resume after creating an account", async ({ page, account 
 
 	const resumeName = await createSampleResumeFromDashboard(page, testInfo);
 
+	await page.goto("/dashboard");
+	await page.getByRole("link", { name: "New CV", exact: true }).first().click();
+	await expect(page).toHaveURL(/\/auth\/register\?/u);
+	expect(new URL(page.url()).searchParams.get("callbackURL")).toBe("/cv/start");
+
 	await registerViaUi(page, account);
 	await expect(page.getByText(resumeName)).toBeVisible();
 	await expect(page.getByText("You're using a guest account")).toBeHidden();

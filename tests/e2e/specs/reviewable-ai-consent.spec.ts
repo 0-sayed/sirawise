@@ -2,7 +2,7 @@ import { captureReviewDirection, openWriting, seedReview } from "../fixtures/rev
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
 
-for (const width of [1440, 390]) {
+for (const width of [1440, 1366, 390]) {
 	test.describe(`AI details at ${width}px`, () => {
 		test.use({ hasTouch: width === 390 });
 		for (const locale of ["en-US", "ar-SA"] as const)
@@ -10,7 +10,7 @@ for (const width of [1440, 390]) {
 				authPage: page,
 			}, info) => {
 				test.setTimeout(90000);
-				await page.setViewportSize({ width, height: 900 });
+				await page.setViewportSize({ width, height: width === 1366 ? 768 : width === 390 ? 844 : 900 });
 				const id = await seedReview(page, info, locale);
 				const ar = locale === "ar-SA";
 				await openWriting(page, width);
@@ -53,14 +53,23 @@ for (const width of [1440, 390]) {
 				await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
 				expect(
 					await page.evaluate(
-						(family) => document.fonts.check(`14px "${family}"`),
-						ar ? "Noto Sans Arabic" : "Noto Sans",
+						(family) =>
+							document.fonts.check(`14px "${family}"`, family === "IBM Plex Sans Arabic" ? "العربية" : "Resume"),
+						ar ? "IBM Plex Sans Arabic" : "IBM Plex Sans",
 					),
 				).toBe(true);
 				await captureReviewDirection(page, info, "first-consent");
 				await dialog.getByRole("button", { name: /^(Start review|بدء المراجعة)$/u, exact: true }).click();
 				await expect(page.getByTestId("durable-review")).toBeVisible({ timeout: 25000 });
 				await expect(page.getByRole("button", { name: /^(Accept|قبول)$/u }).first()).toBeVisible({ timeout: 25000 });
+
+				const openReview = page.getByRole("button", { name: /^(Open review|افتح المراجعة)$/u });
+				await openReview.click();
+				await expect(dialog.getByTestId("durable-review")).toBeVisible();
+				await expect(dialog).toHaveAttribute("data-side", width === 390 ? "bottom" : ar ? "left" : "right");
+				await page.keyboard.press("Escape");
+				await expect(dialog).toHaveCount(0);
+				await expect(openReview).toBeFocused();
 
 				await page.goto(`/dashboard/resumes/${id}/job`);
 				await page.getByLabel(/^(Job title|المسمى الوظيفي)$/u).fill("Engineer");

@@ -18,6 +18,7 @@ export type SkeletonShape =
 	| "conversation"
 	| "sections"
 	| "document-groups"
+	| "workspace-documents"
 	| "documents"
 	| "document-rows"
 	| "board"
@@ -79,14 +80,35 @@ export function SkeletonContent({
 	const count = requestedCount ?? (shape === "settings" ? 1 : 3);
 	if (shape === "badge") return <Skeleton as="span" className="inline-block h-6 w-6 rounded-full align-middle" />;
 	if (shape === "control") return <Skeleton className="h-11 w-full" />;
-	if (shape === "document-groups")
+	if (shape === "document-groups" || shape === "workspace-documents")
 		return (
 			<div className={documentCardLayout.sections}>
 				<section className={documentCardLayout.section}>
 					<div className={documentCardLayout.sectionHeading}>
 						<Skeleton className="h-lh w-24" />
 					</div>
-					<SkeletonContent shape="documents" count={count} />
+					{shape === "workspace-documents" && (
+						<div data-slot="document-skeleton" data-layout="featured" className={documentCardLayout.featuredSurface}>
+							<div className={documentCardLayout.featuredPreview}>
+								<Skeleton className={documentCardLayout.featuredPaper} />
+							</div>
+							<div className={documentCardLayout.featuredDetails}>
+								<div className={documentCardLayout.featuredHeading}>
+									<Skeleton className="h-lh w-1/2 type-title-s" />
+									<Skeleton className={buttonVariants({ size: "icon-lg", variant: "ghost" })} />
+								</div>
+								<Skeleton className={badgeVariants()} />
+								<Skeleton className="h-lh w-24 type-metadata" />
+							</div>
+							<div className={documentCardLayout.featuredActionRow}>
+								<div className={documentCardLayout.featuredActions}>
+									<Skeleton className={buttonVariants({ size: "toolbar" })} />
+									<Skeleton className={buttonVariants({ size: "toolbar", variant: "control" })} />
+								</div>
+							</div>
+						</div>
+					)}
+					<SkeletonContent shape="documents" count={shape === "workspace-documents" ? count - 1 : count} />
 				</section>
 			</div>
 		);

@@ -1,3 +1,4 @@
+import { expectInterfaceIcon } from "../fixtures/interface-icon";
 import { createSampleResumeFromDashboard } from "../fixtures/resume";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
@@ -22,10 +23,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await expect(keys).toHaveText(platform === "MacIntel" ? "⌥ + ↑/↓" : "Alt + ↑/↓");
 			await expect(keys).toHaveAttribute("dir", "ltr");
 			await expect(keys).toHaveCSS("unicode-bidi", "isolate");
-			if (locale === "ar-SA")
-				expect(await hint.evaluate((el) => Number.parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(
-					14,
-				);
+			await expect(hint).toHaveCSS("font-size", "13px");
 			const rows = page.locator('[id^="sidebar-"][data-section-id]');
 			const before = await rows.evaluateAll((elements) => elements.map((el) => el.getAttribute("data-section-id")));
 			expect(before.length).toBeGreaterThan(1);
@@ -35,6 +33,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				.filter({ has: page.locator("button[aria-expanded]") })
 				.and(page.locator(`[data-section-id="${originalId}"]`));
 			const title = first.locator("button[aria-expanded]").first();
+			await expectInterfaceIcon(first, "dots-six-vertical");
 			await title.focus();
 			await page.keyboard.press("Alt+ArrowDown");
 			await expect(rows.nth(1)).toHaveAttribute("data-section-id", before[0] ?? "");

@@ -172,6 +172,12 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await expect(page).toHaveTitle(
 			`${locale === "ar-SA" ? "دليل المراجعة" : "Review guide"} — ${locale === "ar-SA" ? "سيراوايز" : "Sirawise"}`,
 		);
+		await page.goto(`/email-change?status=expired&locale=${locale}`);
+		await expect(page).toHaveTitle(
+			`${locale === "ar-SA" ? "تغيير البريد الإلكتروني — سيراوايز" : "Email change — Sirawise"}`,
+		);
+		await page.goto(`/deletion-requested?locale=${locale}`);
+		await expect(page).toHaveTitle(/.+ — (Sirawise|سيراوايز)/u);
 		await page.goto(`/templates/azurill.pdf?locale=${locale}`);
 		await expect(page).toHaveTitle(
 			`${locale === "ar-SA" ? "القالب" : "Template"} — ${locale === "ar-SA" ? "سيراوايز" : "Sirawise"}`,

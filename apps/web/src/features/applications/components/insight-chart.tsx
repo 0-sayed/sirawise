@@ -25,7 +25,7 @@ export function InsightBar({
 	const percentage = denominator ? `${Math.round((count / denominator) * 100)}%` : "—";
 	return (
 		<li className="grid min-w-0 gap-2">
-			<div className="flex items-start justify-between gap-3 type-body">
+			<div data-slot="insight-bar-label" className="flex items-start justify-between gap-3 type-body">
 				<TooltipProvider>
 					<Tooltip>
 						<TooltipTrigger className={cn("min-w-0 text-start type-body", highlight && "text-accent-text")}>

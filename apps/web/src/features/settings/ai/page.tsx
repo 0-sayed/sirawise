@@ -11,10 +11,14 @@ export function AiDeveloperSettings() {
 	return (
 		<>
 			<ProvidersSection />
-			<WebAccessSection />
-			<ApiKeysSection />
-			<ConnectedAppsSection />
-			<McpSection />
+			{isFeatureAvailable("integrations") && <WebAccessSection />}
+			{isFeatureAvailable("userApi") && (
+				<>
+					<ApiKeysSection />
+					<ConnectedAppsSection />
+					<McpSection />
+				</>
+			)}
 		</>
 	);
 }

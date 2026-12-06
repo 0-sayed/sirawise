@@ -4,6 +4,7 @@ import type { CSSProperties, Dispatch, SetStateAction } from "react";
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
+import { ORPCError } from "@orpc/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
@@ -30,6 +31,7 @@ import { useDialogStore } from "@/dialogs/store";
 import { ApplicationPicker, applicationCompany } from "@/features/applications/components/application-picker";
 import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { usePersonalToolAvailable } from "@/features/personal-tools/availability";
+import { firstGuidedStep } from "@/features/resume/guided/step-model";
 import { ImportFileRow } from "@/features/resume/import/file-row";
 import {
 	detectImportKind,
@@ -451,6 +453,8 @@ export function useStartDocument(applicationId?: string) {
 	const lettersEnabled = usePersonalToolAvailable("coverLetters");
 	const [baseCvLimit, setBaseCvLimit] = useState<unknown>(null);
 	const navigate = useNavigate();
+	const { i18n } = useLingui();
+	const locale = i18n.locale === "ar-SA" ? "ar-SA" : "en-US";
 	const queryClient = useQueryClient();
 	const closeDialog = useDialogStore((state) => state.closeDialog);
 	const markNew = useNewDocumentsStore((state) => state.markNew);
@@ -458,6 +462,9 @@ export function useStartDocument(applicationId?: string) {
 	const { mutateAsync: createLetter, isPending: creatingLetter } = useMutation(
 		orpc.coverLetters.create.mutationOptions(),
 	);
+	const blankAttempt = useRef(false);
+	const [blankPending, setBlankPending] = useState(false);
+	const [createUncertain, setCreateUncertain] = useState(false);
 
 	const created = async (id: string, type: "resume" | "letter") => {
 		if (applicationId) await client.documents.linkApplication({ type, id, applicationId });
@@ -483,8 +490,13 @@ export function useStartDocument(applicationId?: string) {
 
 	return {
 		baseCvLimit,
-		creating: creating || creatingLetter,
-		startBlank: async () => {
+		createUncertain,
+		creating: creating || creatingLetter || blankPending,
+		startBlank: async (destination: "editor" | "guided" = "editor") => {
+			if (blankAttempt.current) return;
+			blankAttempt.current = true;
+			setBlankPending(true);
+			const guided = destination === "guided";
 			const celebrateCreated = prepareFirstCvCelebration(queryClient);
 			try {
 				const resumeId = await createResume({
@@ -492,12 +504,32 @@ export function useStartDocument(applicationId?: string) {
 					tags: [],
 					autoName: true,
 					withSampleData: false,
+					...(guided ? { locale, empty: true } : {}),
 				});
 				celebrateCreated();
 				await created(resumeId, "resume");
-				void navigate({ to: "/builder/$resumeId", params: { resumeId } });
+				if (guided)
+					await navigate({
+						to: "/builder/$resumeId/guided/$step",
+						params: { resumeId, step: firstGuidedStep },
+						search: { locale },
+					});
+				else await navigate({ to: "/builder/$resumeId", params: { resumeId } });
 			} catch (error) {
-				failed(error);
+				// A dropped response can hide a successful create. Refresh the library before the user decides to retry.
+				if (
+					guided &&
+					!(error instanceof ORPCError && error.status >= 400 && error.status < 500 && error.status !== 408)
+				) {
+					await queryClient.invalidateQueries({ queryKey: orpc.documents.key(), refetchType: "all" });
+					await queryClient.fetchQuery(orpc.documents.list.queryOptions({ input: { trashed: false } })).catch(() => {});
+					setCreateUncertain(true);
+				} else {
+					blankAttempt.current = false;
+					failed(error);
+				}
+			} finally {
+				setBlankPending(false);
 			}
 		},
 		trySample: async () => {

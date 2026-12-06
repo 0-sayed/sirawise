@@ -38,28 +38,39 @@ const PAGE_WIDTH = { a4: 595.28, letter: 612, "free-form": 595.28 } as const;
 // Horizontal room the canvas keeps around the page: 40px each side, 16px on phones.
 const CANVAS_GUTTER = { wide: 80, narrow: 32 } as const;
 
-function useCanvasWidth() {
+function useCanvasSize() {
 	const ref = useRef<HTMLDivElement>(null);
-	const [width, setWidth] = useState(0);
+	const [size, setSize] = useState<{ width: number; height: number }>();
 
 	useEffect(() => {
 		const element = ref.current;
 		if (!element) return;
-		const observer = new ResizeObserver(([entry]) => setWidth(entry?.contentRect.width ?? 0));
+		const observer = new ResizeObserver(([entry]) => {
+			if (!entry) return;
+			const { width, height } = entry.contentRect;
+			setSize((previous) => (previous?.width === width && previous.height === height ? previous : { width, height }));
+		});
 		observer.observe(element);
 		return () => observer.disconnect();
 	}, []);
 
-	return [ref, width] as const;
+	return [ref, size] as const;
 }
 
 /** The canvas ref, the fit scale for the page format, and the scale the page is drawn at (zoom, or fit). */
-export function usePageScale(format: keyof typeof PAGE_WIDTH) {
+export function usePageScale(format: keyof typeof PAGE_WIDTH, { fitHeight = false } = {}) {
 	const zoom = useEditorStore((state) => state.zoom);
 	const isPhone = useBreakpoint() === "mobile";
-	const [canvasRef, canvasWidth] = useCanvasWidth();
+	const [canvasRef, canvas] = useCanvasSize();
 	const gutter = isPhone ? CANVAS_GUTTER.narrow : CANVAS_GUTTER.wide;
-	const fitScale = canvasWidth > 0 ? Math.min(ZOOM_MAX, (canvasWidth - gutter) / PAGE_WIDTH[format]) : 1;
+	const pageHeight = format === "a4" ? 841.89 : format === "letter" ? 792 : undefined;
+	const fitScale = canvas?.width
+		? Math.min(
+				ZOOM_MAX,
+				(canvas.width - gutter) / PAGE_WIDTH[format],
+				fitHeight && pageHeight ? Math.floor(canvas.height) / pageHeight : Infinity,
+			)
+		: 1;
 	const pageScale = zoom === "fit" ? Math.max(0.25, fitScale) : zoom;
 
 	return { canvasRef, fitScale, pageScale };
@@ -70,7 +81,10 @@ type CanvasStatusPillProps = { icon: IconName; children: ReactNode };
 /** The dark pill above the first page while a version or template is previewed instead of the live document. */
 export function CanvasStatusPill({ icon, children }: CanvasStatusPillProps) {
 	return (
-		<span role="status" className="flex h-8 items-center gap-2 rounded-lg bg-ink px-3 text-[13px] text-bg">
+		<span
+			role="status"
+			className="flex items-center gap-2 rounded-lg border border-line bg-chrome px-3 py-1 type-metadata text-ink"
+		>
 			<Icon name={icon} size={18} />
 			{children}
 		</span>
@@ -166,7 +180,7 @@ export function ZoomBar({ fitScale, pageCount }: ZoomBarProps) {
 	useHotkey("Mod+0", () => setZoom("fit"));
 
 	return (
-		<div className="absolute bottom-[18px] left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border border-line bg-raised p-1 shadow-e2">
+		<div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-0.5 rounded-lg border border-line bg-chrome p-1">
 			<IconButton
 				type="button"
 				label={t`Zoom out`}

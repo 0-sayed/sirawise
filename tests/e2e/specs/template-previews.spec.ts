@@ -1,3 +1,4 @@
+import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
 
 for (const locale of ["ar-SA", "en-US"] as const) {
@@ -50,4 +51,20 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await page.screenshot({ path: info.outputPath(`picker-${locale}-${width}.png`) });
 		});
 	}
+}
+
+for (const locale of ["ar-SA", "en-US"] as const) {
+	test(`public template renders a localized synthetic sample in its own panel ${locale}`, async ({ page }) => {
+		await page.setViewportSize({ width: 1366, height: 768 });
+		await page.goto(`/templates/lapras.pdf?locale=${locale}`);
+		await settleScreen(page);
+		await expect(page.locator(".pdfViewer canvas").first()).toBeVisible();
+		await expect(page.locator("html")).toHaveAttribute("lang", locale);
+		await expect(page.getByRole("main")).toBeVisible();
+		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(768);
+		await page.goto(`/templates/invalid-template.pdf?locale=${locale}`);
+		await expect(page.getByRole("main").getByRole("heading")).toHaveText(
+			locale === "ar-SA" ? "لم يُعثر على القالب" : "Template not found",
+		);
+	});
 }

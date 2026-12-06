@@ -8,6 +8,8 @@ test("form controls keep long labels visible at 320px and use mobile-sized targe
 		element.textContent = "تأكيد الدخول ومتابعة تحرير السيرة الذاتية بأمان";
 	});
 	const button = page.locator("[data-control-stress]");
+	await expect(button).toHaveCSS("font-size", "16px");
+	await expect(button).toHaveCSS("font-weight", "600");
 	const box = await button.boundingBox();
 	expect(box?.height).toBeGreaterThanOrEqual(44);
 	const labelFits = await button.evaluate(
@@ -23,11 +25,14 @@ test("form controls keep long labels visible at 320px and use mobile-sized targe
 test("a portalled document sheet traps focus, closes on Escape and restores its trigger", async ({
 	authPage: page,
 }) => {
-	await page.goto("/dashboard");
-	const trigger = page.getByRole("button", { name: /^(New CV|New)$/, exact: true }).first();
+	// D36 (P4): Upload on Start opens the same shared document overlay.
+	await page.goto("/cv/start?locale=en-US");
+	const trigger = page.getByRole("button", { name: "Upload CV", exact: true });
 	await trigger.click();
 	const dialog = page.getByRole("dialog");
 	await expect(dialog).toBeVisible();
+	await expect(dialog).toHaveCSS("border-radius", "14px");
+	await expect(dialog).toHaveCSS("box-shadow", "none");
 	for (let index = 0; index < 18; index++) {
 		await page.keyboard.press("Tab");
 		await expect.poll(() => dialog.evaluate((element) => element.contains(document.activeElement))).toBe(true);

@@ -4,6 +4,20 @@ import { openPdfReview } from "../fixtures/import-review";
 import { rpcRequestPaths } from "../fixtures/rpc-failure";
 import { expect, test } from "../fixtures/test";
 
+for (const locale of ["en-US", "ar-SA"] as const) {
+	test(`missing import review opens the file chooser in ${locale}`, async ({ authPage: page, baseURL }) => {
+		if (!baseURL) throw new Error("Missing browser base URL");
+		await page.context().addCookies([{ name: "locale", value: locale, url: baseURL }]);
+		await page.setViewportSize({ width: 1366, height: 768 });
+		await page.goto(`/dashboard/import/unavailable?locale=${locale}`);
+		const recovery = page.locator('[data-slot="alert"]');
+		await recovery.getByRole("link", { name: locale === "ar-SA" ? "اختر ملفًا آخر" : "Choose another file" }).click();
+		const dialog = page.getByRole("dialog");
+		await expect(dialog).toBeVisible();
+		await expect(dialog.locator('input[type="file"]')).toHaveCount(1);
+	});
+}
+
 for (const locale of ["en-US", "ar-SA"] as const)
 	for (const width of [1440, 390])
 		test(`collapsed PDF description keeps its paragraphs ${locale} ${width}`, async ({
@@ -300,23 +314,19 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			);
 		});
 
-test("manual creates an empty CV in the chosen document language directly in Write", async ({ authPage: page }) => {
-	await page.goto("/dashboard");
+test("manual creates an empty guided CV in the chosen document language", async ({ authPage: page }) => {
+	await page.goto("/cv/start?locale=ar-SA");
 	const master = await (await page.request.get("/api/openapi/career/master")).json();
-	await page.getByRole("button", { name: "Create a new CV", exact: true }).click();
-	await page.getByRole("radio", { name: "Arabic", exact: true }).click();
-	await page.getByRole("button", { name: "Create CV", exact: true }).click();
-	await expect(page).toHaveURL(/\/builder\/[^/?]+/);
-	expect(new URL(page.url()).searchParams.get("mode")).toBe("write");
-	await expect(page.locator('[data-slot="dialog-content"]')).not.toBeVisible();
-	await expect(page.getByRole("heading", { name: "Review imported information", exact: true })).toHaveCount(0);
-	const id = new URL(page.url()).pathname.split("/").at(-1);
+	await page.getByRole("button", { name: "أنشئ سيرة ذاتية جديدة", exact: true }).click();
+	await expect(page).toHaveURL(/\/guided\/job-title/);
+	const id = new URL(page.url()).pathname.split("/")[2];
 	const cv = await (await page.request.get(`/api/openapi/resumes/${id}`)).json();
 	expect(cv.data.metadata.page.locale).toBe("ar-SA");
 	expect(cv.data.basics.name).toBe("");
 	expect(cv.data.sections.experience.items).toEqual([]);
 	expect(await (await page.request.get("/api/openapi/career/master")).json()).toEqual(master);
-	await expect(page.getByRole("button", { name: "Use confirmed career information", exact: true })).toBeVisible();
+	await page.getByRole("link", { name: "المحرر الكامل", exact: true }).click();
+	await expect(page.locator("#sidebar-basics")).toBeVisible();
 });
 
 test("section review survives refresh; Cancel removes the local draft without creating a CV", async ({

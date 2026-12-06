@@ -36,7 +36,7 @@ export function CareerProfileDetails({ master }: { master: CareerMaster }) {
 	return (
 		<SectionCard>
 			<SectionCardHeader className="justify-between">
-				<h2 id="career-heading-contact" className="scroll-mt-(--app-toolbar-height) type-section">
+				<h2 id="career-heading-contact" className="scroll-mt-(--career-index-offset) type-section">
 					<Trans>Contact details</Trans>
 				</h2>
 				<Button
@@ -75,7 +75,7 @@ export function CareerProfileDetails({ master }: { master: CareerMaster }) {
 							</label>
 						))}
 						<label htmlFor={`${formId}-summary`} className="grid gap-1 type-label">
-							<span id="career-heading-summary">
+							<span id="career-heading-summary" className="scroll-mt-(--career-index-offset)">
 								<Trans>Summary</Trans>
 							</span>
 							<Textarea
@@ -108,7 +108,7 @@ export function CareerProfileDetails({ master }: { master: CareerMaster }) {
 							.filter(Boolean)
 							.join(" · ") || t`Add contact details`}
 					</p>
-					<h3 id="career-heading-summary" className="scroll-mt-(--app-toolbar-height) type-label">
+					<h3 id="career-heading-summary" className="scroll-mt-(--career-index-offset) type-label">
 						<Trans>Summary</Trans>
 					</h3>
 					<p dir="auto" className="type-body whitespace-pre-line text-ink-2">

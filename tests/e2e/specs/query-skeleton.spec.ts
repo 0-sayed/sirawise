@@ -69,9 +69,10 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 							}),
 						);
 					const pendingSections = path === "/dashboard/career/information" ? await sectionBoxes() : [];
+					// D36 (P3): The dashboard now leads with a full-width featured CV.
 					const cardSelector =
 						path === "/dashboard"
-							? 'main [data-slot="collection-grid"] > :first-child'
+							? 'main [data-layout="featured"]'
 							: path === "/dashboard?view=list"
 								? "main table tbody tr:first-child"
 								: null;
@@ -152,7 +153,10 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 						expect(Math.abs(readyCard.width - pendingCard.width)).toBeLessThanOrEqual(1);
 						if (path === "/dashboard") {
 							await expect(page.locator('main [data-slot="document-card"]')).toHaveCount(1);
-							await expect(page.locator("main article img, main article canvas, main .aspect-page")).toHaveCount(0);
+							await expect(
+								page.locator(cardSelector).getByRole("heading", { name: "Skeleton geometry" }),
+							).toBeVisible();
+							await expect(page.locator(cardSelector).locator('[aria-hidden="true"] > div').first()).toBeVisible();
 						}
 						expect(
 							Math.abs(readyCard.height - pendingCard.height),

@@ -1,3 +1,4 @@
+import { useLingui } from "@lingui/react/macro";
 import { createFileRoute, Outlet, redirect, notFound } from "@tanstack/react-router";
 import { deferredRoute, isFeatureAvailable } from "@reactive-resume/schema/personal-tools";
 import { AppShell } from "./-components/app-shell";
@@ -30,8 +31,9 @@ export const Route = createFileRoute("/dashboard")({
 });
 
 function RouteComponent() {
+	const { t } = useLingui();
 	return (
-		<AppShell>
+		<AppShell contentLabel={t`Workspace content`}>
 			<Outlet />
 		</AppShell>
 	);

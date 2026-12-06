@@ -1,7 +1,7 @@
 # T013 — Qualify the free beta
 
 **Task:** T013 · **PR size:** L · **Branch:** `test/t013-integrated-release-qualification`
-**Depends on:** T007, T009, T010, T011 · **Priority:** 130
+**Depends on:** T007, T009, T010, T011, T018 · **Priority:** 130
 **Status:** Proposed implementation plan, 2026-11-03; owner review required. No release approval is asserted.
 **Scheduling:** [Task Graph](../tasks.md#task-graph) is the only completion authority; keep [ ] until merged.
 

@@ -1,3 +1,4 @@
+import type { EditorIdentity } from "../editor/store";
 import type { PublicResumePdfOptions } from "@/features/resume/public/public-pdf";
 import type { ResumeExportTarget } from "@reactive-resume/resume/export-sections";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
@@ -16,6 +17,7 @@ import { useEditorStore, sameEditorIdentity } from "../editor/store";
 import { getPdfArtifact } from "./pdf-artifact";
 import { createResumePdfBlob } from "./pdf-document";
 import { resolvePublicResumePdfBlob } from "@/features/resume/public/public-pdf";
+import { runPersonalRequest } from "@/libs/browser-storage";
 import { getLostCharactersMessage, getReadableErrorMessage } from "@/libs/error-message";
 import { client } from "@/libs/orpc/client";
 import { createSectionTitleResolverForLocale } from "@/libs/resume/section-title-locale";
@@ -86,7 +88,9 @@ export function normalizeExportFileNameStem(value: string, fallback: string): st
 	return clean(value) || clean(fallback) || "Resume";
 }
 
-/** Pack the acknowledged, active CV and hand off the file only while it still belongs to that revision. */
+const DOCX_MEDIA_TYPE = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+/** Request the acknowledged CV from the owner-scoped export service. */
 export async function downloadWordExport(
 	resume: ExportableResume,
 	filename: string,
@@ -96,7 +100,12 @@ export async function downloadWordExport(
 	const { ownerId, resumeId } = initial;
 	if (!ownerId || !resumeId || resumeId !== resume.id || !initial.resume || !isResumeDocxEligible(initial.resume.data))
 		throw new Error(t`Word export is not available.`);
-	if (initial.saveStatus === "conflict" || !(await savePendingChanges(resumeId)))
+	if (
+		!isEqual(initial.resume.data, resume.data) ||
+		initial.recoveryDraft ||
+		initial.saveStatus === "conflict" ||
+		!(await savePendingChanges(resumeId))
+	)
 		throw new Error(t`The document changed. Try again.`);
 
 	const active = useResumeStore.getState();
@@ -105,7 +114,8 @@ export async function downloadWordExport(
 		active.ownerId !== ownerId ||
 		active.resume?.id !== resumeId ||
 		!acknowledgedUpdatedAt ||
-		!isResumeDocxEligible(active.resume.data)
+		editGeneration !== initial.editGeneration ||
+		!isEqual(active.resume.data, resume.data)
 	)
 		throw new Error(t`The document changed. Try again.`);
 
@@ -126,16 +136,22 @@ export async function downloadWordExport(
 	if ((await client.flags.get()).resumeDocxAvailable !== true) throw new Error(t`Word export is not available.`);
 	requireCurrentRevision();
 	if (!isActive()) return false;
-	const data = getResumeExportData(active.resume.data, "resume");
-	const [{ buildDocx }, resolveTitle] = await Promise.all([
-		import("@reactive-resume/docx"),
-		createSectionTitleResolver(data),
-	]);
-	requireCurrentRevision();
+	const query = new URLSearchParams({ revision: identity.baseRevision });
+	const blob = await runPersonalRequest(async (signal) => {
+		const response = await fetch(`/api/openapi/resumes/${encodeURIComponent(resumeId)}/exports/docx?${query}`, {
+			credentials: "same-origin",
+			signal,
+		});
+		if (response.status === 403) throw new Error(t`Word export is not available.`);
+		if (response.status === 409) throw new Error(t`The document changed. Try again.`);
+		if (!response.ok) throw new Error(t`Could not generate the DOCX. Please try again.`);
+		const file = await response.blob();
+		if (file.type !== DOCX_MEDIA_TYPE || file.size < 4)
+			throw new Error(t`Could not generate the DOCX. Please try again.`);
+		return file;
+	});
 	if (!isActive()) return false;
-	const blob = await buildDocx(data, resolveTitle, { profile: "a05" });
 	requireCurrentRevision();
-	if (!isActive()) return false;
 	downloadWithAnchor(blob, filename);
 	return true;
 }
@@ -162,6 +178,7 @@ export async function createExportFile(
 	format: ExportFormat,
 	target: ResumeExportTarget = "resume",
 	options?: DownloadPdfOptions,
+	expectedIdentity?: EditorIdentity,
 ): Promise<Blob> {
 	if (format === "json") {
 		return new Blob([JSON.stringify(resume.data, null, 2)], { type: "application/json" });
@@ -171,7 +188,11 @@ export async function createExportFile(
 	const data = getResumeExportData(resume.data, target);
 	if (format === "pdf") {
 		const active = useResumeStore.getState();
-		if (target === "resume" && active.resumeId === resume.id && active.saveStatus === "conflict")
+		if (
+			target === "resume" &&
+			((active.resumeId === resume.id && (active.saveStatus === "conflict" || active.recoveryDraft)) ||
+				(expectedIdentity && !sameEditorIdentity(expectedIdentity, useEditorStore.getState().identity)))
+		)
 			throw new Error(t`The document changed. Try again.`);
 		if (target === "resume" && active.ownerId && active.resumeId && active.resumeId === resume.id) {
 			if (!active.acknowledgedUpdatedAt || !isEqual(active.resume?.data, resume.data))
@@ -185,7 +206,8 @@ export async function createExportFile(
 			const artifact = await getPdfArtifact({ identity, data: resume.data });
 			if (
 				!sameEditorIdentity(identity, useEditorStore.getState().identity) ||
-				useResumeStore.getState().saveStatus === "conflict"
+				useResumeStore.getState().saveStatus === "conflict" ||
+				useResumeStore.getState().recoveryDraft
 			)
 				throw new Error(t`The document changed. Try again.`);
 			if (artifact.lostCharacters) warnLostCharacters(artifact.lostCharacters);
@@ -200,6 +222,25 @@ export async function createExportFile(
 	if (format === "md") return new Blob([buildMarkdown(data, resolveTitle)], { type: "text/markdown" });
 	if (format === "odt") return buildOdt(data, resolveTitle);
 	throw new Error(t`Word export is not available.`);
+}
+
+/** Hand off one download only while its caller and selected document are current. */
+export async function downloadResumeFile(
+	resume: ExportableResume,
+	format: "pdf" | "docx",
+	filename: string,
+	isActive: () => boolean,
+	identity?: EditorIdentity,
+): Promise<boolean> {
+	if (identity && !sameEditorIdentity(identity, useEditorStore.getState().identity))
+		throw new Error(t`The document changed. Try again.`);
+	if (format === "docx") return downloadWordExport(resume, filename, isActive);
+	const blob = await createExportFile(resume, "pdf", "resume", undefined, identity);
+	if (!isActive()) return false;
+	if (identity && !sameEditorIdentity(identity, useEditorStore.getState().identity))
+		throw new Error(t`The document changed. Try again.`);
+	downloadWithAnchor(blob, filename);
+	return true;
 }
 
 /** Prints a PDF blob through a hidden iframe; if the browser blocks that, opens it in a new tab instead. */
@@ -263,8 +304,8 @@ export function useResumeExport(resume: ExportableResume | undefined, exportOpti
 		setExportState("generating");
 		try {
 			const name = normalizeExportFileNameStem(getDefaultFileName(resume), "Resume");
-			await downloadWordExport(resume, `${name}.docx`);
-			setExportState("ready");
+			const downloaded = await downloadWordExport(resume, `${name}.docx`);
+			setExportState(downloaded ? "ready" : "idle");
 		} catch (error) {
 			setExportState("failed");
 			toast.add({

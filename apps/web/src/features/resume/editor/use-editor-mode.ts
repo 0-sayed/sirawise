@@ -18,7 +18,8 @@ export function useEditorMode() {
 		(next: EditorMode) => {
 			useEditorStore.setState({ pendingMode: next });
 			void navigate({
-				to: ".",
+				to: "/builder/$resumeId",
+				params: true,
 				resetScroll: false,
 				search: (current: ReturnType<typeof routeApi.useSearch>) => ({
 					...current,

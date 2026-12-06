@@ -7,7 +7,8 @@ import { productBrand } from "@reactive-resume/utils/brand";
 import { findWorkspaceRoot } from "@reactive-resume/utils/monorepo.node";
 import { deploymentEnvironment } from "./deployment";
 
-const workspaceRoot = process.env.CLOUDFLARE === "1" ? null : findWorkspaceRoot();
+const workspaceRoot =
+	process.env.CLOUDFLARE === "1" || process.env.TEST_INFERENCE_ISOLATION === "true" ? null : findWorkspaceRoot();
 
 if (workspaceRoot) {
 	try {

@@ -26,18 +26,18 @@ export function TrashDocumentRow({ document, selected, onSelectedChange, disable
 		}
 	};
 	return (
-		<tr className={documentCardLayout.trashRow} aria-label={document.name}>
+		<li className={documentCardLayout.trashRow} aria-label={document.name}>
 			{onSelectedChange && (
-				<td className={documentCardLayout.trashSelection}>
+				<div className={documentCardLayout.trashSelection}>
 					<Checkbox
 						checked={selected}
 						disabled={!!pending || disabled}
 						onCheckedChange={onSelectedChange}
 						aria-label={t`Select ${document.name}`}
 					/>
-				</td>
+				</div>
 			)}
-			<td className={documentCardLayout.trashName}>
+			<div className={documentCardLayout.trashName}>
 				<div className={documentCardLayout.trashIdentity}>
 					<Icon name={document.type === "resume" ? "file-text" : "envelope-simple"} className="shrink-0 text-ink-2" />
 					<div className="grid min-w-0 gap-0.5">
@@ -54,15 +54,15 @@ export function TrashDocumentRow({ document, selected, onSelectedChange, disable
 						)}
 					</div>
 				</div>
-			</td>
-			<td className={documentCardLayout.trashRetention}>
+			</div>
+			<div className={documentCardLayout.trashRetention}>
 				<span
 					className={cn("type-body whitespace-nowrap", days <= 3 ? "font-semibold text-danger-text" : "text-ink-2")}
 				>
 					<Plural value={days} one="Deletes in # day" other="Deletes in # days" context="trash.retention.remaining" />
 				</span>
-			</td>
-			<td className={documentCardLayout.trashActions}>
+			</div>
+			<div className={documentCardLayout.trashActions}>
 				<ActionGroup responsive="stack">
 					<Button
 						variant="secondary"
@@ -83,7 +83,7 @@ export function TrashDocumentRow({ document, selected, onSelectedChange, disable
 						<Trans context="trash.actions.purge">Delete forever</Trans>
 					</Button>
 				</ActionGroup>
-			</td>
-		</tr>
+			</div>
+		</li>
 	);
 }

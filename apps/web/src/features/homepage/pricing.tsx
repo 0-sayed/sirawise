@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Badge } from "@reactive-resume/ui/components/badge";
-import { buttonVariants } from "@reactive-resume/ui/components/button";
+import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
+import { SectionCard, SectionCardBody } from "@reactive-resume/ui/components/section-card";
 import { cn } from "@reactive-resume/utils/style";
 import { reveal } from "./reveal";
 import { SectionIntro } from "./section";
@@ -41,14 +42,10 @@ export function Pricing() {
 						headline={copy("landing.pricing.free.name")}
 						note={copy("landing.pricing.free.note")}
 						action={
-							<Link
-								to="/auth/register"
-								search={{ locale, callbackURL: "/dashboard" }}
-								className={buttonVariants({ size: "lg" })}
-							>
+							<Button size="lg" nativeButton={false} render={<Link role="link" to="/cv/start" search={{ locale }} />}>
 								{copy("landing.hero.cta")}
-								<Icon name="arrow-right" size={18} />
-							</Link>
+								<Icon name="arrow-right" />
+							</Button>
 						}
 						items={free.map((key) => ({ key, text: copy(key) }))}
 						icon="check-circle"
@@ -84,34 +81,30 @@ type PlanProps = {
 function Plan({ reveal: index, tone, name, badge, headline, note, action, items, icon }: PlanProps) {
 	const current = tone === "current";
 	return (
-		<article
+		<SectionCard
+			as="article"
+			variant="flush"
+			tone={current ? "highlight" : "default"}
 			{...reveal(index)}
-			className={cn(
-				"grid grid-rows-[auto_1fr] overflow-hidden rounded-3xl border",
-				current ? "border-accent bg-raised shadow-e3" : "border-dashed border-line-2 bg-surface",
-			)}
+			className={cn("grid-rows-[auto_1fr] overflow-hidden", current ? "shadow-e3" : "border-dashed border-line-2")}
 		>
-			<div className={cn("grid content-start gap-3 p-6 lg:p-8", current && "bg-accent-soft/40")}>
-				<div className="flex items-center justify-between gap-3">
+			<SectionCardBody className="content-start">
+				<div className="flex flex-wrap items-center justify-between gap-3">
 					<h3 className="type-label text-ink-2">{name}</h3>
 					{badge}
 				</div>
 				<p className={cn("type-title", current ? "text-ink" : "text-ink-3")}>{headline}</p>
 				<p className="type-body text-ink-2">{note}</p>
 				{action}
-			</div>
-			<ul className="grid content-start gap-3 border-t border-line p-6 lg:p-8">
+			</SectionCardBody>
+			<ul className="grid content-start gap-3 bg-surface p-4">
 				{items.map((item) => (
 					<li key={item.key} className={cn("flex items-start gap-3 type-body", current ? "text-ink" : "text-ink-2")}>
-						<Icon
-							name={icon}
-							size={20}
-							className={cn("mt-0.5 shrink-0", current ? "text-accent-text" : "text-ink-3")}
-						/>
+						<Icon name={icon} className={cn("mt-0.5 shrink-0", current ? "text-accent-text" : "text-ink-3")} />
 						{item.text}
 					</li>
 				))}
 			</ul>
-		</article>
+		</SectionCard>
 	);
 }

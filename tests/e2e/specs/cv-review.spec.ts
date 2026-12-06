@@ -3,12 +3,12 @@ import { seedReview, openReview } from "../fixtures/reviewable-ai";
 import { expect, test } from "../fixtures/test";
 
 for (const locale of ["en-US", "ar-SA"] as const)
-	for (const width of [1440, 390])
+	for (const width of [1440, 1366, 390])
 		test(`review preserves saved content and separates destinations ${locale} ${width}`, async ({
 			authPage: page,
 		}, testInfo) => {
 			const ar = locale === "ar-SA";
-			await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
+			await page.setViewportSize({ width, height: width === 1366 ? 768 : width === 390 ? 844 : 900 });
 			const id = await seedReview(page, testInfo, locale);
 			const read = async () =>
 				(await (await page.request.get(`/api/openapi/resumes/${id}`)).json()) as {

@@ -1,4 +1,4 @@
-import { LandingPrimaryAction } from "./header";
+import { LandingClosingAction } from "./header";
 import { usePublicCopy } from "@/features/public-copy";
 
 /** One final invitation follows the complete FAQ and leads into the footer. */
@@ -11,7 +11,7 @@ export function ClosingCta() {
 					{copy("landing.cta.title")}
 				</h2>
 				<div className="shrink-0">
-					<LandingPrimaryAction placement="closing" />
+					<LandingClosingAction />
 				</div>
 			</div>
 		</section>

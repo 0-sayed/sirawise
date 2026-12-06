@@ -1,4 +1,5 @@
 import type { IconName } from "@reactive-resume/ui/components/icon";
+import type { ReactNode } from "react";
 import { Accordion as AccordionPrimitive } from "@base-ui/react/accordion";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { cn } from "@reactive-resume/utils/style";
@@ -17,8 +18,15 @@ function AccordionItem({ className, ...props }: AccordionPrimitive.Item.Props) {
 	);
 }
 
-type AccordionTriggerProps = AccordionPrimitive.Trigger.Props & { icon?: IconName };
-function AccordionTrigger({ className, children, icon, ...props }: AccordionTriggerProps) {
+type AccordionTriggerProps = AccordionPrimitive.Trigger.Props & { icon?: IconName; trailing?: ReactNode };
+function AccordionTrigger({ className, children, icon, trailing, ...props }: AccordionTriggerProps) {
+	const chevron = (
+		<Icon
+			name="caret-down"
+			data-slot="accordion-trigger-icon"
+			className="pointer-events-none shrink-0 transition-transform duration-standard ease-enter group-aria-expanded/accordion-trigger:rotate-180"
+		/>
+	);
 	return (
 		<AccordionPrimitive.Header className="flex">
 			<AccordionPrimitive.Trigger
@@ -31,11 +39,14 @@ function AccordionTrigger({ className, children, icon, ...props }: AccordionTrig
 			>
 				{icon && <Icon name={icon} className="shrink-0 text-ink-2" />}
 				<span className="min-w-0 flex-1">{children}</span>
-				<Icon
-					name="caret-down"
-					data-slot="accordion-trigger-icon"
-					className="pointer-events-none transition-transform duration-standard ease-enter group-aria-expanded/accordion-trigger:rotate-180"
-				/>
+				{trailing == null ? (
+					chevron
+				) : (
+					<span data-slot="accordion-trigger-trailing" className="flex shrink-0 items-center gap-2">
+						{trailing}
+						{chevron}
+					</span>
+				)}
 			</AccordionPrimitive.Trigger>
 		</AccordionPrimitive.Header>
 	);

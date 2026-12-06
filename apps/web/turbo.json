@@ -3,6 +3,7 @@
 	"tags": ["app:web"],
 	"tasks": {
 		"build": {
+			"env": ["$TURBO_EXTENDS$", "VITE_ENABLE_STYLE_LAB"],
 			"outputs": ["$TURBO_EXTENDS$", "dist-prerender/**"]
 		}
 	}

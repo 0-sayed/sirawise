@@ -32,6 +32,7 @@ export function SettingsSection({
 	return (
 		<section
 			id={id}
+			tabIndex={id ? -1 : undefined}
 			aria-labelledby={titleId}
 			className={cn(
 				"grid min-w-0 content-start gap-3",

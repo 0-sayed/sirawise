@@ -29,6 +29,7 @@ import {
 } from "@reactive-resume/ui/components/dropdown-menu";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { toast } from "@reactive-resume/ui/components/toast";
+import { downloadWithAnchor } from "@reactive-resume/utils/file";
 import { documentTagKey, documentTagMaxLength, normalizeDocumentTag } from "@reactive-resume/utils/ui-format";
 import { publicResumeUrl } from "./filter";
 import { useNewDocumentsStore } from "./new-documents";
@@ -50,8 +51,9 @@ import { getAllowanceReason } from "@/features/usage/allowance-limit";
 import { useClosingValue } from "@/hooks/use-closing-value";
 import { useConfirm } from "@/hooks/use-confirm";
 import { useCurrentSession } from "@/hooks/use-current-session";
-import { getOrpcErrorMessage } from "@/libs/error-message";
-import { orpc } from "@/libs/orpc/client";
+import { runPersonalRequest } from "@/libs/browser-storage";
+import { getOrpcErrorMessage, getReadableErrorMessage } from "@/libs/error-message";
+import { client, orpc } from "@/libs/orpc/client";
 
 type Ref = { type: DocumentSummary["type"]; id: string };
 const ref = (document: DocumentSummary): Ref => ({ type: document.type, id: document.id });
@@ -313,6 +315,27 @@ export function useBatchActions() {
 }
 
 type MenuEntry = { icon: IconName; label: string; onSelect: () => void; disabled?: boolean; danger?: boolean };
+
+/** Export the saved CV through the existing private read and PDF renderer. */
+export function useDocumentPdfDownload(id: string) {
+	return useMutation({
+		mutationFn: () =>
+			runPersonalRequest(async (signal) => {
+				const resume = await client.resume.getById({ id }, { signal });
+				const { createExportFile, getDefaultFileName } = await import("@/features/resume/export/use-resume-export");
+				const blob = await createExportFile(resume, "pdf");
+				signal.throwIfAborted();
+				downloadWithAnchor(blob, `${getDefaultFileName(resume)}.pdf`);
+			}),
+		onError: (error) => {
+			if (error instanceof DOMException && error.name === "AbortError") return;
+			toast.add({
+				type: "error",
+				description: getReadableErrorMessage(error, t`Could not generate the PDF. Please try again.`),
+			});
+		},
+	});
+}
 
 type DocumentMenuProps = {
 	document: DocumentSummary;

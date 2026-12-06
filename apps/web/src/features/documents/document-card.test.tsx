@@ -4,21 +4,32 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
-import { DocumentCard, DocumentRow } from "./document-card";
+import { DocumentCard, DocumentRow, WorkspaceDocumentCard } from "./document-card";
+import { TrashDocumentRow } from "./trash-row";
 import { getUiLocaleMessages } from "@/libs/locale";
-const actions = vi.hoisted(() => ({ restore: vi.fn(), purge: vi.fn() }));
+const actions = vi.hoisted(() => ({ restore: vi.fn(), purge: vi.fn(), download: vi.fn(), read: vi.fn() }));
 const rendering = vi.hoisted(() => ({
-	pdf: vi.fn(() => {
-		throw new Error("Library PDF rendering forbidden");
-	}),
-	raster: vi.fn(() => {
-		throw new Error("Library rasterization forbidden");
-	}),
+	pdf: vi.fn<(data: unknown) => Promise<Blob>>(),
+	raster: vi.fn<(pdf: Blob) => Promise<string>>(),
+	inView: false,
 }));
 vi.mock("@/features/resume/export/pdf-document", () => ({ createResumePdfBlob: rendering.pdf }));
-vi.mock("@/features/resume/preview/pdf-thumbnail", () => ({ createPdfFirstPageImageUrl: rendering.raster }));
-vi.mock("./document-actions", () => ({ useDocumentActions: () => actions, DocumentMenuContent: () => null }));
+vi.mock("@/features/resume/preview/pdf-thumbnail", () => ({
+	createPdfFirstPageImageUrl: rendering.raster,
+	releaseThumbnailUrls: vi.fn(),
+}));
+vi.mock("@/libs/orpc/client", () => ({ client: { resume: { getById: actions.read } } }));
+vi.mock("motion/react", async (importOriginal) => ({
+	...(await importOriginal<typeof import("motion/react")>()),
+	useInView: () => rendering.inView,
+}));
+vi.mock("./document-actions", () => ({
+	useDocumentActions: () => actions,
+	useDocumentPdfDownload: () => ({ isPending: false, mutate: actions.download }),
+	DocumentMenuContent: () => null,
+}));
 vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => vi.fn(),
 	Link: ({
@@ -35,6 +46,7 @@ vi.mock("@tanstack/react-router", () => ({
 afterEach(() => {
 	cleanup();
 	vi.clearAllMocks();
+	rendering.inView = false;
 });
 const item: DocumentSummary = {
 	id: "cv",
@@ -55,15 +67,21 @@ function show(days = 30, trashed = true) {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	render(
 		<I18nProvider i18n={i18n}>
-			<table>
-				<tbody>
-					<DocumentRow
-						document={{ ...item, trashedAt: trashed ? new Date(Date.now() - (30 - days) * 86400000) : null }}
+			{trashed ? (
+				<ul>
+					<TrashDocumentRow
+						document={{ ...item, trashedAt: new Date(Date.now() - (30 - days) * 86400000) }}
 						onTags={vi.fn()}
 						onLink={vi.fn()}
 					/>
-				</tbody>
-			</table>
+				</ul>
+			) : (
+				<table>
+					<tbody>
+						<DocumentRow document={{ ...item, trashedAt: null }} onTags={vi.fn()} onLink={vi.fn()} />
+					</tbody>
+				</table>
+			)}
 		</I18nProvider>,
 	);
 }
@@ -210,4 +228,51 @@ it.each([true, false])("shows the Type cell only when requested (%s) and preserv
 	expect(screen.getByText("Sent")).toBeInTheDocument();
 	expect(screen.getAllByText("Engineer · شركة").length).toBeGreaterThan(0);
 	expect(screen.getAllByText("Interview").length).toBeGreaterThan(0);
+});
+
+it.each([false, true])("uses the saved CV and loads its preview only in view (%s)", async (inView) => {
+	i18n.loadAndActivate(await getUiLocaleMessages("en-US"));
+	rendering.inView = inView;
+	const updatedAt = new Date("2026-11-30T12:00:00.000Z");
+	const data = { ...defaultResumeData, basics: { ...defaultResumeData.basics, name: "Synthetic Candidate" } };
+	const pdf = new Blob(["synthetic PDF"], { type: "application/pdf" });
+	actions.read.mockResolvedValue({ data });
+	rendering.pdf.mockResolvedValue(pdf);
+	rendering.raster.mockResolvedValue("blob:synthetic-cv");
+	const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+	const view = render(
+		<I18nProvider i18n={i18n}>
+			<QueryClientProvider client={queryClient}>
+				<WorkspaceDocumentCard document={{ ...item, updatedAt, trashedAt: null }} onTags={vi.fn()} onLink={vi.fn()} />
+			</QueryClientProvider>
+		</I18nProvider>,
+	);
+	expect(screen.getByRole("heading", { name: item.name })).toBeVisible();
+	expect(screen.getByRole("link", { name: "Edit CV" })).toHaveAttribute("href", "/builder/$resumeId");
+	expect(screen.getByText(/Last edited/)).toHaveAttribute("datetime", updatedAt.toISOString());
+	expect(screen.queryByRole("progressbar")).toBeNull();
+	if (inView) {
+		expect(await screen.findByText("Synthetic Candidate")).toHaveAttribute("dir", "auto");
+		await waitFor(() => expect(view.container.querySelector("img")).toHaveAttribute("src", "blob:synthetic-cv"));
+		expect(actions.read).toHaveBeenCalledOnce();
+		expect(rendering.pdf).toHaveBeenCalledWith(
+			data,
+			undefined,
+			undefined,
+			expect.objectContaining({ priority: "thumbnail" }),
+		);
+		expect(rendering.raster).toHaveBeenCalledWith(
+			pdf,
+			expect.objectContaining({ width: expect.any(Number), height: expect.any(Number) }),
+			expect.any(AbortSignal),
+		);
+	} else {
+		expect(actions.read).not.toHaveBeenCalled();
+		expect(rendering.pdf).not.toHaveBeenCalled();
+	}
+	fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
+	expect(actions.download).toHaveBeenCalledOnce();
+	expect(screen.getByRole("button", { name: "More actions" })).toBeVisible();
+	view.unmount();
+	queryClient.clear();
 });

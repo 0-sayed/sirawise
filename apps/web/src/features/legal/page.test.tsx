@@ -15,6 +15,7 @@ vi.mock("@/features/homepage/header", () => ({ LandingHeader: () => null }));
 vi.mock("@tanstack/react-router", () => ({
 	Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
 	useNavigate: () => vi.fn(),
+	useLocation: () => "",
 }));
 
 afterEach(() => {

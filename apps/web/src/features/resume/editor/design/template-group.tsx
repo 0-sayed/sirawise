@@ -140,6 +140,42 @@ export function TemplateGroup({ layout = "grid" }: TemplateGroupProps) {
 	);
 }
 
+/** The guided review applies a choice immediately. Its file preview always shows the selected template. */
+export function ReviewTemplateChoices({ disabled }: { disabled: boolean }) {
+	const data = useResumeData();
+	const { i18n } = useLingui();
+	if (!data) return null;
+	const current = data.metadata.template;
+	const recommended: Template[] = ["onyx", "lapras", "persian"];
+	const options = recommended.includes(current) ? recommended : [...recommended.slice(0, 2), current];
+	return (
+		<fieldset disabled={disabled} className="grid min-w-0 gap-2">
+			<legend className="mb-2 type-label">
+				<Trans>CV template</Trans>
+			</legend>
+			<div className="grid grid-cols-3 gap-2">
+				{options.map((id) => (
+					<button
+						key={id}
+						type="button"
+						aria-pressed={current === id}
+						onClick={() => applyTemplate(id)}
+						className="grid min-w-0 justify-items-center gap-2 rounded-lg border border-line bg-chrome p-2 text-center type-metadata hover:border-accent disabled:opacity-60 aria-pressed:border-accent aria-pressed:bg-accent-soft"
+					>
+						<span className="block w-12">
+							<TemplateThumbnail
+								src={getTemplateImageUrl(id, i18n.locale)}
+								alternateSrc={getTemplateImageUrl(id, i18n.locale.startsWith("ar") ? "en-US" : "ar-SA")}
+							/>
+						</span>
+						<bdi>{templates[id].name}</bdi>
+					</button>
+				))}
+			</div>
+		</fieldset>
+	);
+}
+
 type TemplateCardProps = { id: Template; data: ResumeData; selected: boolean; onPreview: () => void };
 
 function TemplateCard({ id, data, selected, onPreview }: TemplateCardProps) {

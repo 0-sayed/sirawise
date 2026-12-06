@@ -71,7 +71,7 @@ function ComboboxContent({
 					data-slot="combobox-content"
 					data-chips={!!anchor}
 					className={cn(
-						"group/combobox-content relative max-h-(--available-height) w-fit max-w-(--available-width) min-w-[min(calc(var(--anchor-width)+--spacing(7)),var(--available-width))] origin-(--transform-origin) overflow-hidden rounded-xl bg-raised text-ink shadow-e2 transition-[opacity,scale,translate] duration-standard ease-enter data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--d2)*0.7)] data-starting-style:scale-[0.98] data-starting-style:opacity-0 data-[chips=true]:min-w-[min(var(--anchor-width),var(--available-width))] *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-11 *:data-[slot=input-group]:bg-bg *:data-[slot=input-group]:shadow-none pointer-coarse:*:data-[slot=input-group]:h-12",
+						"group/combobox-content relative max-h-(--available-height) w-fit max-w-(--available-width) min-w-[min(calc(var(--anchor-width)+--spacing(7)),var(--available-width))] origin-(--transform-origin) overflow-hidden rounded-md border border-line-1 bg-raised text-ink shadow-e2 transition-[opacity,scale,translate] duration-standard ease-enter data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--d2)*0.7)] data-starting-style:scale-[0.98] data-starting-style:opacity-0 data-[chips=true]:min-w-[min(var(--anchor-width),var(--available-width))] *:data-[slot=input-group]:m-1 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-11 *:data-[slot=input-group]:bg-bg *:data-[slot=input-group]:shadow-none pointer-coarse:*:data-[slot=input-group]:h-12",
 						popupSlideClassName,
 						className,
 					)}

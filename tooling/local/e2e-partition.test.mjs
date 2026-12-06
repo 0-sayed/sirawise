@@ -1,6 +1,8 @@
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, it } from "vite-plus/test";
 import { discoverTests, partitionTests, runtimeCommands, testList } from "./e2e-partition.mjs";
 
@@ -11,6 +13,7 @@ it("assigns every discovered test exactly once, including through Playwright's t
 	const directory = mkdtempSync(join(tmpdir(), "e2e-partition-"));
 	try {
 		const selected = bins.flatMap((bin, index) => {
+			if (!bin.tests.length) return [];
 			const path = join(directory, `${index}.txt`);
 			writeFileSync(path, testList(bin));
 			const actual = discoverTests(["--test-list", path]);
@@ -26,7 +29,7 @@ it("assigns every discovered test exactly once, including through Playwright's t
 			expect(new Set(accountTests.map((test) => test.titlePath[0])).size).toBe(1);
 			expect(accountTests).toHaveLength(5);
 		}
-		const estimates = bins.map((bin) => bin.seconds);
+		const estimates = bins.filter((bin) => bin.tests.length).map((bin) => bin.seconds);
 		expect(Math.max(...estimates) - Math.min(...estimates)).toBeLessThan(15);
 		const motionBins = bins.filter((bin) => bin.tests.some((test) => test.file === "cross-shell-motion.spec.ts"));
 		expect(motionBins).toHaveLength(2);
@@ -37,6 +40,17 @@ it("assigns every discovered test exactly once, including through Playwright's t
 		rmSync(directory, { recursive: true, force: true });
 	}
 }, 30_000);
+
+it("runs only the three synthetic suites when listing the runtime-only partition", () => {
+	const script = fileURLToPath(new URL("./e2e-partition.mjs", import.meta.url));
+	const listing = execFileSync(process.execPath, [script, "6", "10", "--list", "--reporter=list"], {
+		encoding: "utf8",
+	});
+	expect(listing.match(/^Total: \d+ tests? in \d+ files?$/gmu)).toHaveLength(3);
+	expect(listing).toContain("t005-runtime-real.spec.ts");
+	expect(listing).toContain("reviewable-ai-consent.spec.ts");
+	expect(listing).toContain("personal-tools-availability.spec.ts");
+});
 
 it("includes unknown specs using the default weight and keeps four partitions available", () => {
 	const tests = Array.from({ length: 9 }, (_, index) => ({

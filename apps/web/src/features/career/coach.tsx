@@ -370,7 +370,7 @@ export function CoachPage({ conversationId, offerIds: routeOfferIds }: CoachPage
 
 	return (
 		// The card fills what's left of the page height and scrolls inside.
-		<div className="relative min-h-[560px] flex-1">
+		<div className="relative min-h-[560px] flex-1 lg:min-h-0">
 			<div className="absolute inset-0 grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
 				{wide ? (
 					rail
@@ -387,7 +387,7 @@ export function CoachPage({ conversationId, offerIds: routeOfferIds }: CoachPage
 
 				<section
 					aria-label={t`Coach`}
-					className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface"
+					className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-lg border border-line bg-surface"
 				>
 					{notSetUp ? (
 						<>

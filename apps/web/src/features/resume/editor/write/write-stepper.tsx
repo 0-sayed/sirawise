@@ -31,18 +31,19 @@ export function WriteStepper({ locked, onFinish }: { locked: boolean; onFinish: 
 	};
 
 	return (
-		<div className="@container grid gap-2">
+		<div className="grid min-w-0 gap-2">
 			<nav
 				aria-label={t({ context: "editor.write.steps.navigation", message: "CV writing steps" })}
+				className="min-w-0 overflow-x-auto rounded-lg bg-chrome p-1"
 				data-slot="write-stepper"
 			>
-				<ol className="grid grid-cols-3 gap-1 @md:grid-cols-6">
+				<ol className="flex w-max min-w-full gap-1">
 					{(["contact", ...guidedSections, "finish"] as const).map((step) => (
-						<li key={step} className="grid min-w-0">
+						<li key={step} className="grid flex-auto">
 							<Button
-								size="row"
+								size="editor-step"
 								variant={current === step ? "control" : "quiet"}
-								className="w-full min-w-0 text-balance aria-[current=step]:bg-accent-soft aria-[current=step]:text-accent-text"
+								className="aria-[current=step]:border-accent aria-[current=step]:bg-accent-soft aria-[current=step]:text-accent-text"
 								aria-current={current === step ? "step" : undefined}
 								disabled={locked && step !== "contact" && step !== "finish" && !sections.includes(step)}
 								onClick={() => {

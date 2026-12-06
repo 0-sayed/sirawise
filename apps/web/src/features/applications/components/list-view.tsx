@@ -157,7 +157,7 @@ export function ApplicationList({ applications, showClosed, onOpen, groupBy = "s
 
 	return (
 		<div className="grid min-w-0 content-start gap-3">
-			<DataTable columns={visibleColumns} className="application-list">
+			<DataTable columns={visibleColumns} className="application-list" data-style-part="table application-table">
 				{!phone && groups.length > 0 && (
 					<thead>
 						<tr className="border-b border-line type-body text-ink-2">
@@ -214,11 +214,14 @@ export function ApplicationList({ applications, showClosed, onOpen, groupBy = "s
 											<Icon name={open ? "caret-down" : "caret-right"} size={18} className="text-ink-3" />
 											<span
 												aria-hidden="true"
+												data-style-part="status"
 												className="size-2 rounded-full"
 												style={{ background: getStageColor(status) }}
 											/>
 											{getStageLabel(status)}
-											<span className="type-metadata font-mono font-normal text-ink-3">{rows.length}</span>
+											<span data-slot="table-group-count" className="type-metadata font-mono font-normal text-ink-3">
+												{rows.length}
+											</span>
 										</>
 									}
 								>
@@ -301,9 +304,12 @@ function ApplicationRow({
 	onOpen,
 }: ApplicationRowProps) {
 	const { i18n } = useLingui();
-	const next = describeNextStep(getNextStep(application), application, i18n.locale);
+	const step = getNextStep(application);
+	const next = describeNextStep(step, application, i18n.locale);
+	const overdue = step.kind === "follow-up" && step.overdue;
 	const sent = application.status !== "saved";
-	const tone = next.tone === "warn" ? "text-warn-text" : next.tone === "muted" ? "text-ink-3" : "text-ink-2";
+	const tone =
+		next.tone === "warn" ? "application-table-attention" : next.tone === "muted" ? "text-ink-3" : "text-ink-2";
 
 	const openButton = (
 		<button type="button" onClick={onOpen} className="grid min-w-0 flex-1 text-start after:absolute after:inset-0">
@@ -358,11 +364,20 @@ function ApplicationRow({
 				<div className="flex min-w-0 items-center gap-3">{openButton}</div>
 			</td>
 			<td className="px-2">
-				<span className={cn("flex items-center gap-1.5", tone)}>
+				<span
+					data-slot="application-next-step"
+					data-overdue={overdue || undefined}
+					className={cn("flex items-center gap-1.5", tone)}
+				>
 					<Icon name={next.icon} size={16} className="shrink-0" />
 					<ApplicationText title={next.title} className="truncate">
 						{next.title}
 					</ApplicationText>
+					{overdue && (
+						<time dateTime={step.at.toISOString()} className="hidden type-metadata">
+							{formatInterfaceDate(step.at, i18n.locale, { day: "numeric", month: "short" })}
+						</time>
+					)}
 				</span>
 			</td>
 			{showStage && (
@@ -370,6 +385,7 @@ function ApplicationRow({
 					<span className="flex items-center gap-1.5 text-ink-2">
 						<span
 							aria-hidden="true"
+							data-style-part="status"
 							className="size-2 rounded-full"
 							style={{ background: getStageColor(application.status) }}
 						/>
@@ -420,7 +436,7 @@ function ApplicationRow({
 						)}
 					</div>
 				) : (
-					<span className={cn("type-metadata", sent ? "text-warn-text" : "text-ink-3")}>
+					<span className={cn("type-metadata", sent ? "application-table-attention" : "text-ink-3")}>
 						<Trans>None</Trans>
 					</span>
 				)}

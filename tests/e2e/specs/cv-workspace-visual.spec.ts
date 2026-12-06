@@ -56,12 +56,12 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 			await page.getByRole("button", { name: ar ? "إلغاء" : "Cancel", exact: true }).click();
 			await expect(page).toHaveURL(/\/dashboard(?:\?|$)/);
-			await page
-				.locator("#main-content")
-				.getByRole("button", { name: ar ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV", exact: true })
-				.click();
-			await page.getByRole("button", { name: ar ? "إنشاء السيرة الذاتية" : "Create CV", exact: true }).click();
-			await expect(page).toHaveURL(/\/builder\//);
+			const create = ar ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV";
+			await page.locator("#main-content").getByRole("link", { name: create, exact: true }).click();
+			await page.getByRole("button", { name: create, exact: true }).click();
+			await expect(page).toHaveURL(/\/guided\/job-title/u);
+			await page.getByRole("link", { name: ar ? "المحرر الكامل" : "Full editor", exact: true }).click();
+			await expect(page).toHaveURL(/\/builder\/[^/?]+\?/u);
 			await expect(
 				page.getByRole("dialog").and(page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]')),
 			).not.toBeVisible();

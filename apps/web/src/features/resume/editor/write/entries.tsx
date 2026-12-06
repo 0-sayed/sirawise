@@ -22,7 +22,7 @@ import { LanguageField, ProficiencyField } from "@/features/career/information/e
 
 export type PageSettings = { locale: string; dateFormat?: DateFormat | undefined };
 
-type FieldSetProps = { entry: Entry; write: EntryWriter; page: PageSettings };
+type FieldSetProps = { entry: Entry; write: EntryWriter; page: PageSettings; locked?: boolean };
 
 type Values = Record<string, unknown> & {
 	website?: Website & { inlineLink?: boolean };
@@ -48,6 +48,7 @@ function Text({
 		<TextField
 			label={label}
 			name={field}
+			dir="auto"
 			value={str(valuesOf(entry)[field])}
 			wide={wide}
 			autoFocus={autoFocus}
@@ -96,14 +97,19 @@ function Link({ entry, write }: FieldSetProps) {
 function Description({
 	entry,
 	write,
+	locked,
 	field = "description",
 	label,
-}: FieldSetProps & { field?: string; label?: string }) {
+	guided = false,
+}: FieldSetProps & { field?: string; label?: string | undefined; guided?: boolean }) {
 	return (
 		<div className="col-span-full grid gap-1.5" data-entry-field={field}>
 			<span className="text-[13px] leading-4 font-medium">{label ?? t`Description`}</span>
 			<RichTextEditor
 				label={label ?? t`Description`}
+				disabled={locked ?? false}
+				inlineToolbar={guided}
+				allowImprove={!guided}
 				value={str(valuesOf(entry)[field])}
 				onChange={(html) =>
 					write(field, (target) => {
@@ -305,19 +311,20 @@ function Roles({ entry, write, page }: FieldSetProps) {
 export function EntryFields({
 	type,
 	autoFocus,
+	guided = false,
 	...props
-}: FieldSetProps & { type: CustomSectionType; autoFocus?: boolean | undefined }) {
+}: FieldSetProps & { type: CustomSectionType; autoFocus?: boolean | undefined; guided?: boolean }) {
 	switch (type) {
 		case "experience":
 			return (
 				<>
 					<Text {...props} field="position" label={<Trans>Position</Trans>} autoFocus={autoFocus} />
 					<Text {...props} field="company" label={<Trans>Company</Trans>} />
-					<Text {...props} field="location" label={<Trans context="workplace">Location</Trans>} wide />
+					{!guided && <Text {...props} field="location" label={<Trans context="workplace">Location</Trans>} wide />}
 					<Dates {...props} />
-					<Link {...props} />
-					<Description {...props} />
-					<Roles {...props} />
+					{!guided && <Link {...props} />}
+					<Description {...props} guided={guided} />
+					{!guided && <Roles {...props} />}
 				</>
 			);
 		case "education":
@@ -326,20 +333,30 @@ export function EntryFields({
 					<Text {...props} field="school" label={<Trans>School</Trans>} wide autoFocus={autoFocus} />
 					<Text {...props} field="degree" label={<Trans>Degree</Trans>} />
 					<Text {...props} field="area" label={<Trans>Area of study</Trans>} />
-					<Text {...props} field="grade" label={<Trans>Grade</Trans>} />
-					<Text {...props} field="location" label={<Trans>Location</Trans>} />
+					{!guided && (
+						<>
+							<Text {...props} field="grade" label={<Trans>Grade</Trans>} />
+							<Text {...props} field="location" label={<Trans>Location</Trans>} />
+						</>
+					)}
 					<Dates {...props} />
-					<Link {...props} />
-					<Description {...props} />
+					{!guided && <Link {...props} />}
+					{!guided && <Description {...props} />}
 				</>
 			);
 		case "projects":
 			return (
 				<>
-					<Text {...props} field="name" label={<Trans>Name</Trans>} wide autoFocus={autoFocus} />
+					<Text
+						{...props}
+						field="name"
+						label={guided ? <Trans>Project name</Trans> : <Trans>Name</Trans>}
+						wide
+						autoFocus={autoFocus}
+					/>
 					<Dates {...props} />
-					<Link {...props} />
-					<Description {...props} />
+					{!guided && <Link {...props} />}
+					<Description {...props} guided={guided} label={guided ? t`Project description` : undefined} />
 				</>
 			);
 		case "skills":

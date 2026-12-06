@@ -45,7 +45,7 @@ import { ApplicationProperties } from "./detail/properties";
 import { SentDocuments } from "./detail/sent-documents";
 import { InterviewDialog } from "./interview-dialog";
 import { CalendarDateInput } from "@/components/input/calendar-date-input";
-import { PageHeader } from "@/components/layout/page-header";
+import { DashboardBodyPanel, PageHeader } from "@/components/layout/page-header";
 import { RecordLayout } from "@/components/layout/record-layout";
 import { QuerySkeleton } from "@/components/query-skeleton";
 import { defaultWorkspaceTab } from "@/features/career/workspace/shell";
@@ -183,104 +183,106 @@ function Detail({ application, onEditDetails, onDeleted }: DetailProps) {
 					</DropdownMenu>
 				}
 			/>
-			<div className="flex flex-wrap items-center gap-3">
-				{closed ? (
-					<>
-						<strong className="type-label">
-							<Trans>Closed</Trans>
-						</strong>
-						<span className="type-body text-ink-2">
-							{application.closedReason ? (
-								getClosedReasonLabel(application.closedReason)
-							) : (
-								<Trans>Reason not recorded</Trans>
-							)}
-						</span>
-					</>
-				) : (
-					<>
-						<NativeSelect
-							fit="content"
-							aria-label={t`Application stage`}
-							disabled={update.isPending || remove.isPending}
-							value={application.status}
-							onChange={(event) => {
-								const stage = event.target.value as (typeof PIPELINE)[number];
-								if (stage === application.status) return;
-								if (application.status === "saved" && stage === "applied") setApplying(true);
-								else moveTo(application, stage);
-							}}
-						>
-							{PIPELINE.map((stage) => (
-								<option key={stage} value={stage}>
-									{getStageLabel(stage)}
-								</option>
-							))}
-						</NativeSelect>
-						<span className="type-metadata text-ink-2">
-							<Trans context="application.status.active">Active</Trans>
-						</span>
-					</>
-				)}
-			</div>
-			<NextStepCard
-				application={application}
-				onReopen={() => moveTo(application, "applied")}
-				onScheduleInterview={(entry) => setInterview({ open: true, entry })}
-			/>
-			<nav aria-label={t`On this page`} className="flex flex-wrap gap-4 type-label">
-				<a href="#application-activity" onClick={() => document.getElementById("application-activity")?.focus()}>
-					<Trans>Jump to Activity</Trans>
-				</a>
-				<a href="#application-sent" onClick={() => document.getElementById("application-sent")?.focus()}>
-					<Trans>Jump to Documents</Trans>
-				</a>
-			</nav>
-			<RecordLayout
-				main={
-					<>
-						<SectionCard aria-labelledby="application-summary">
-							<Collapsible>
-								<CollapsibleTrigger variant="heading">
-									<SectionCardTitle as="h2" id="application-summary">
-										<Trans>Job summary</Trans>
-									</SectionCardTitle>
-									<Icon name="caret-down" />
-								</CollapsibleTrigger>
-								<CollapsibleContent className="grid gap-3 pt-3">
-									{application.jobDescription ? (
-										<p dir="auto" className="type-body whitespace-pre-wrap text-ink-2">
-											{application.jobDescription}
-										</p>
-									) : (
-										<p className="type-body text-ink-3">
-											<Trans>No job description saved.</Trans>
-										</p>
-									)}
-									<Button
-										variant="secondary"
-										onClick={() =>
-											application.jobDescription || application.sourceUrl
-												? setPostingOpen(true)
-												: onEditDetails(application)
-										}
-									>
-										{application.jobDescription || application.sourceUrl ? (
-											<Trans>View full posting</Trans>
+			<DashboardBodyPanel aria-label={t`Application details`} className="grid content-start gap-6 max-sm:gap-4">
+				<div className="flex flex-wrap items-center gap-3">
+					{closed ? (
+						<>
+							<strong className="type-label">
+								<Trans>Closed</Trans>
+							</strong>
+							<span className="type-body text-ink-2">
+								{application.closedReason ? (
+									getClosedReasonLabel(application.closedReason)
+								) : (
+									<Trans>Reason not recorded</Trans>
+								)}
+							</span>
+						</>
+					) : (
+						<>
+							<NativeSelect
+								fit="content"
+								aria-label={t`Application stage`}
+								disabled={update.isPending || remove.isPending}
+								value={application.status}
+								onChange={(event) => {
+									const stage = event.target.value as (typeof PIPELINE)[number];
+									if (stage === application.status) return;
+									if (application.status === "saved" && stage === "applied") setApplying(true);
+									else moveTo(application, stage);
+								}}
+							>
+								{PIPELINE.map((stage) => (
+									<option key={stage} value={stage}>
+										{getStageLabel(stage)}
+									</option>
+								))}
+							</NativeSelect>
+							<span className="type-metadata text-ink-2">
+								<Trans context="application.status.active">Active</Trans>
+							</span>
+						</>
+					)}
+				</div>
+				<NextStepCard
+					application={application}
+					onReopen={() => moveTo(application, "applied")}
+					onScheduleInterview={(entry) => setInterview({ open: true, entry })}
+				/>
+				<nav aria-label={t`On this page`} className="flex flex-wrap gap-4 type-label">
+					<a href="#application-activity" onClick={() => document.getElementById("application-activity")?.focus()}>
+						<Trans>Jump to Activity</Trans>
+					</a>
+					<a href="#application-sent" onClick={() => document.getElementById("application-sent")?.focus()}>
+						<Trans>Jump to Documents</Trans>
+					</a>
+				</nav>
+				<RecordLayout
+					main={
+						<>
+							<SectionCard aria-labelledby="application-summary">
+								<Collapsible>
+									<CollapsibleTrigger variant="heading">
+										<SectionCardTitle as="h2" id="application-summary">
+											<Trans>Job summary</Trans>
+										</SectionCardTitle>
+										<Icon name="caret-down" />
+									</CollapsibleTrigger>
+									<CollapsibleContent className="grid gap-3 pt-3">
+										{application.jobDescription ? (
+											<p dir="auto" className="type-body whitespace-pre-wrap text-ink-2">
+												{application.jobDescription}
+											</p>
 										) : (
-											<Trans>Edit details…</Trans>
+											<p className="type-body text-ink-3">
+												<Trans>No job description saved.</Trans>
+											</p>
 										)}
-									</Button>
-								</CollapsibleContent>
-							</Collapsible>
-						</SectionCard>
-						<Activity application={application} onOpenInterview={(entry) => setInterview({ open: true, entry })} />
-					</>
-				}
-				properties={<ApplicationProperties application={application} />}
-				documents={<SentDocuments application={application} disabled={remove.isPending} />}
-				preparation={isFeatureAvailable("interviews") ? <OpenWorkspaceButton application={application} /> : undefined}
-			/>
+										<Button
+											variant="secondary"
+											onClick={() =>
+												application.jobDescription || application.sourceUrl
+													? setPostingOpen(true)
+													: onEditDetails(application)
+											}
+										>
+											{application.jobDescription || application.sourceUrl ? (
+												<Trans>View full posting</Trans>
+											) : (
+												<Trans>Edit details…</Trans>
+											)}
+										</Button>
+									</CollapsibleContent>
+								</Collapsible>
+							</SectionCard>
+							<Activity application={application} onOpenInterview={(entry) => setInterview({ open: true, entry })} />
+						</>
+					}
+					properties={<ApplicationProperties application={application} />}
+					documents={<SentDocuments application={application} disabled={remove.isPending} />}
+					preparation={isFeatureAvailable("interviews") ? <OpenWorkspaceButton application={application} /> : undefined}
+				/>
+			</DashboardBodyPanel>
 
 			<CloseDialog
 				open={closing}
