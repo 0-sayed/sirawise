@@ -184,7 +184,8 @@ test("saves experience, projects, education, selected skills and summary across 
 	await page.getByRole("textbox", { name: "Area of study", exact: true }).fill("Accounting");
 	await page.getByRole("textbox", { name: "End", exact: true }).fill("2019");
 	await editorRoundTrip(page, "education");
-	await expect(page.getByText("Example College", { exact: true })).toBeVisible();
+	const educationForm = page.getByRole("form", { name: "Education", exact: true });
+	await expect(educationForm.getByText("Example College", { exact: true })).toBeVisible();
 	expect((await savedCv(page, id)).data.sections.education.items).toEqual([
 		expect.objectContaining({
 			school: "Example College",
