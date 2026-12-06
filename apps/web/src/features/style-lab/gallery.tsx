@@ -13,10 +13,10 @@ import { Input } from "@reactive-resume/ui/components/input";
 import { ProgressRing } from "@reactive-resume/ui/components/progress-ring";
 import { ScrollArea } from "@reactive-resume/ui/components/scroll-area";
 import { SectionCard, SectionCardTitle } from "@reactive-resume/ui/components/section-card";
-import { Spinner } from "@reactive-resume/ui/components/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@reactive-resume/ui/components/tabs";
 import { DashboardHeader, DashboardPage, PageHeader } from "@/components/layout/page-header";
 import { SidebarFrame, SidebarLabel, sidebarItemProps } from "@/components/layout/sidebar";
+import { QuerySkeleton } from "@/components/query-skeleton";
 import { BrandIcon } from "@/components/ui/brand-icon";
 import { CalendarEvent } from "@/features/applications/components/calendar-event";
 import { InsightBar } from "@/features/applications/components/insight-chart";
@@ -71,10 +71,10 @@ export function ComponentGallery({ pageName, onBack }: GalleryProps) {
 }
 
 const GallerySpecimens = memo(function GallerySpecimens({ title }: { title: string }) {
-	const { i18n } = useLingui();
+	const { i18n, t } = useLingui();
 	const ar = i18n.locale === "ar-SA";
 	const documents = ar ? "المستندات" : "Documents";
-	const applications = ar ? "طلبات التوظيف" : "Applications";
+	const applications = t({ message: "Applications", context: "styleLab.preview" });
 	const interview = ar ? "مقابلة" : "Interview";
 	const draft = ar ? "مسودة" : "Draft";
 	const role = ar ? "مصمم منتجات" : "Product designer";
@@ -234,10 +234,7 @@ const GallerySpecimens = memo(function GallerySpecimens({ title }: { title: stri
 							<SectionCardTitle>{ar ? "الحالات" : "Empty and loading states"}</SectionCardTitle>
 							<EmptyState icon="file-text" title={ar ? "لا توجد مستندات" : "No documents yet"} />
 							<ScrollArea data-style-gallery-scroll className="rounded-md border border-line">
-								<div className="flex items-center gap-2 p-3 type-label">
-									<Spinner label={ar ? "جارٍ التحميل" : "Loading"} />
-									{ar ? "جارٍ التحميل" : "Loading"}
-								</div>
+								<QuerySkeleton count={1} />
 								<div className="flex items-center gap-2 p-3 type-label">
 									<Icon name="file-text" />
 									{example}

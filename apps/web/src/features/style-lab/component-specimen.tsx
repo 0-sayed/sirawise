@@ -9,7 +9,6 @@ import { Icon } from "@reactive-resume/ui/components/icon";
 import { ProgressRing } from "@reactive-resume/ui/components/progress-ring";
 import { ScrollArea } from "@reactive-resume/ui/components/scroll-area";
 import { Slider } from "@reactive-resume/ui/components/slider";
-import { Spinner } from "@reactive-resume/ui/components/spinner";
 import { Switch } from "@reactive-resume/ui/components/switch";
 
 export const componentSpecimens = new Set<LabSetting>([
@@ -134,8 +133,6 @@ export function ComponentSpecimen({ name }: { name: LabSetting }) {
 		case "border":
 		case "borderStrength":
 			return <Checkbox aria-label={ready} />;
-		case "motion":
-			return <Spinner label={ready} />;
 		case "appearance":
 			return <Switch defaultChecked aria-label={ready} />;
 		default:

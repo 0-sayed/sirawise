@@ -564,10 +564,19 @@ msgctxt "atsGuide.count"
 msgid "{count} matching checks"
 msgstr "{count} فحصًا مطابقًا"
 
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "{count} of {total}"
+msgstr "{count} من {total}"
+
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "review.summary.selectedFacts"
 msgid "{count} of {total} facts selected"
 msgstr "تم اختيار {count} من أصل {total} معلومة"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "{count} of {total} sections complete"
+msgstr "{count} من {total} أقسام مكتملة"
 
 #: src/features/applications/insights-copy.ts
 msgctxt "applications.insights.interviewed"
@@ -763,6 +772,10 @@ msgstr "{points} نقطة من الفئة"
 msgid "{proposed, plural, one {# proposed} other {# proposed}}"
 msgstr "{proposed, plural, zero {لا مقترحات} one {مقترح واحد} two {مقترحان} few {# مقترحات} many {# مقترحًا} other {# مقترح}}"
 
+#: src/features/usage/start-plan-usage.tsx
+msgid "{remaining} AI operations left"
+msgstr "عمليات الذكاء الاصطناعي المتبقية: {remaining}"
+
 #: src/features/usage/allowance-limit.tsx
 msgctxt "allowance.concurrent.usage"
 msgid "{reserved} of {limit} simultaneous AI operations in progress."
@@ -842,6 +855,10 @@ msgstr "{type} · عدد الأيام المتبقية: {0}"
 msgctxt "allowance.ai.usage"
 msgid "{used} of {limit} AI uses used. {reserved} reserved for operations in progress."
 msgstr "الاستخدامات المستهلكة: {used} من {limit}. الاستخدامات المحجوزة للعمليات الجارية: {reserved}."
+
+#: src/features/usage/start-plan-usage.tsx
+msgid "{used} of {limit} base CVs used"
+msgstr "استُخدمت {used} من {limit} سير ذاتية أساسية"
 
 #: src/features/usage/allowance-limit.tsx
 msgctxt "allowance.base.usage"
@@ -1116,6 +1133,11 @@ msgstr "سيرة تقرأها أنظمة الفرز"
 msgid "A damaged embedded font can hide words."
 msgstr "قد يتعذّر استخراج الكلمات من خط مضمّن تالف."
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "A dark green sidebar and underlined tabs."
+msgstr "شريط جانبي أخضر داكن وتبويبات محددة بخط سفلي."
+
 #: src/features/ats-guide/examples.ts
 msgid "A decorative icon before every point"
 msgstr "أيقونة زخرفية قبل كل نقطة"
@@ -1186,6 +1208,11 @@ msgstr "يساعدك الاسم على التمييز بين مفاتيح الم
 msgctxt "review.translation.factNumber"
 msgid "A number changed."
 msgstr "تغيّر أحد الأرقام."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "A pale green sidebar and the largest text."
+msgstr "شريط جانبي أخضر فاتح وأكبر حجم للنص."
 
 #: src/features/ats-guide/examples.ts
 msgid "A PDF collection containing the CV"
@@ -1321,6 +1348,11 @@ msgstr "A4 أو US Letter"
 msgid "About 90 seconds when spoken"
 msgstr "نحو 90 ثانية عند قوله بصوت عالٍ"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Accent color"
+msgstr "لون التمييز"
+
 #: src/features/resume/editor/design/style-groups.tsx
 msgid "Accent colour"
 msgstr "لون مميز"
@@ -1328,6 +1360,11 @@ msgstr "لون مميز"
 #: src/features/resume/editor/design/style-groups.tsx
 msgid "Accent is used for headings, icons and the header band. Body text stays near-black for print and ATS."
 msgstr "يُستخدم اللون المميز للعناوين والأيقونات وشريط الترويسة. يظل النص الأساسي قريبًا من الأسود للطباعة وأنظمة ATS."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Accent outline"
+msgstr "إطار بلون الهوية"
 
 #: src/features/career/workspace/apply.tsx
 #: src/features/resume/editor/proposals/proposal-list.tsx
@@ -1421,6 +1458,7 @@ msgstr "الوصول إلى حسابك عبر واجهة برمجة التطبي
 msgid "Accomplishment"
 msgstr "إنجاز"
 
+#: src/features/auth/layout.tsx
 #: src/features/command-palette/pages/navigation.tsx
 #: src/features/homepage/header.tsx
 #: src/features/settings/root.tsx
@@ -1435,6 +1473,16 @@ msgstr "الحساب"
 msgid "Account methods are unavailable"
 msgstr "طرق تأكيد الحساب غير متاحة"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Account photo frame"
+msgstr "إطار صورة الحساب"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Account photo size"
+msgstr "حجم صورة الحساب"
+
 #: src/features/career/knowledge/stories.tsx
 msgid "Action"
 msgstr "الإجراء"
@@ -1443,10 +1491,10 @@ msgstr "الإجراء"
 msgid "Actions"
 msgstr "الإجراءات"
 
-#: src/features/documents/trash-page.tsx
-msgctxt "trash.actions.heading"
-msgid "Actions"
-msgstr "الإجراءات"
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Actions and navigation"
+msgstr "الإجراءات والتنقل"
 
 #: src/features/settings/ai/web-access.tsx
 msgid "Active"
@@ -1863,6 +1911,11 @@ msgctxt "editor.skills.add"
 msgid "Add skill"
 msgstr "إضافة مهارة"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Add soft tints"
+msgstr "إضافة درجات خفيفة"
+
 #: src/features/applications/components/detail/properties.tsx
 msgid "Add source"
 msgstr "إضافة مصدر"
@@ -1998,8 +2051,23 @@ msgstr "عنوان"
 msgid "Adds a reminder to Today if you haven't heard back by then."
 msgstr "يضيف تذكيرًا إلى اليوم إذا لم يصلك رد بحلول ذلك الوقت."
 
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Adds lines, stripes, or separate cards to application rows."
+msgstr "تضيف فواصل أو تظليلًا متناوبًا أو بطاقات منفصلة لصفوف الطلبات."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Adds space between lines of Arabic interface text."
+msgstr "تزيد المسافة بين سطور النص العربي في الواجهة."
+
 #: src/features/career/information/entry-fields.tsx
 #: src/routes/builder/$resumeId/-components/design-panel.tsx
+msgid "Advanced"
+msgstr "متقدم"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
 msgid "Advanced"
 msgstr "متقدم"
 
@@ -2159,6 +2227,11 @@ msgstr "حاول ألا تتجاوز كل نقطة سطرين تقريبًا، �
 msgid "Albanian"
 msgstr "الألبانية"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Alexandria"
+msgstr "الإسكندرية"
+
 #: src/features/resume/editor/write/rich-text-editor.tsx
 msgid "Align centre"
 msgstr "توسيط"
@@ -2223,6 +2296,11 @@ msgstr "تم تأكيد كل الأسماء."
 msgid "All sections run together"
 msgstr "كل الأقسام متلاصقة"
 
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "All settings reset."
+msgstr "تمت إعادة ضبط كل الإعدادات."
+
 #: src/features/ats-guide/copy.ts
 msgctxt "atsGuide.all"
 msgid "All types"
@@ -2231,6 +2309,11 @@ msgstr "كل الأنواع"
 #: src/features/auth/pages/consent.tsx
 msgid "Allow access"
 msgstr "السماح بالوصول"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Almarai"
+msgstr "المراعي"
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Already applied"
@@ -2257,6 +2340,21 @@ msgstr "أرسل بريدًا إلكترونيًا أيضًا إلى {0}"
 #: src/features/resume/editor/design/style-groups.tsx
 msgid "Also shows the icons on skills, profiles and interests."
 msgstr "يعرض أيضًا أيقونات المهارات والملفات الشخصية والاهتمامات."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Alternating"
+msgstr "متناوبة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Alternating"
+msgstr "متناوب"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "AlUla Sandstone"
+msgstr "رمال العلا"
 
 #: src/libs/locale.ts
 msgid "Amharic"
@@ -2445,6 +2543,11 @@ msgctxt "account.theme.label"
 msgid "Appearance"
 msgstr "المظهر"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Appearance"
+msgstr "المظهر"
+
 #: src/features/resume/editor/write/entry-card.tsx
 msgid "Appears on the page once it has a company."
 msgstr "يظهر في الصفحة بعد إدخال اسم الشركة."
@@ -2508,6 +2611,7 @@ msgstr "تاريخ التقديم إلى"
 msgid "Application deleted"
 msgstr "تم حذف طلب الوظيفة"
 
+#: src/features/applications/components/application-detail-page.tsx
 #: src/features/career/workspace/shell.tsx
 msgid "Application details"
 msgstr "تفاصيل الطلب"
@@ -2532,6 +2636,16 @@ msgstr "خيارات طلب التقديم"
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Application preview"
 msgstr "معاينة الطلبات"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Application row spacing"
+msgstr "تباعد صفوف الطلبات"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Application row style"
+msgstr "شكل صفوف الطلبات"
 
 #: src/features/applications/components/application-detail-page.tsx
 msgid "Application stage"
@@ -2562,6 +2676,12 @@ msgstr "طلبات التقديم"
 #: src/features/navigation.ts
 #: src/libs/route-titles.ts
 msgctxt "editor.navigation.applications"
+msgid "Applications"
+msgstr "طلبات التقديم"
+
+#: src/features/style-lab/component-specimen.tsx
+#: src/features/style-lab/gallery.tsx
+msgctxt "styleLab.preview"
 msgid "Applications"
 msgstr "طلبات التقديم"
 
@@ -2617,6 +2737,11 @@ msgstr "تم التطبيق. حُدِّدت المتابعة في {0}."
 msgid "Applied. The application is updated."
 msgstr "تم التطبيق. تم تحديث الطلب."
 
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Applies a complete look to the interface."
+msgstr "يطبّق مظهرًا كاملًا على الواجهة."
+
 #: src/features/resume/editor/check/review-findings.tsx
 msgid "Applies to the whole document"
 msgstr "ينطبق على المستند بالكامل"
@@ -2624,6 +2749,11 @@ msgstr "ينطبق على المستند بالكامل"
 #: src/features/career/shared.tsx
 msgid "Apply"
 msgstr "التقديم"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Apply"
+msgstr "تطبيق"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.approvalDisabledHint"
@@ -2737,6 +2867,11 @@ msgstr "العربية · السيرة الأصلية"
 msgctxt "landing.hero.eyebrow"
 msgid "Arabic first, ready in English"
 msgstr "سيرتك بالعربي أولًا، والإنجليزي على كيفك"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Arabic line spacing"
+msgstr "تباعد السطور العربية"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.term.arabicLabel"
@@ -2923,11 +3058,6 @@ msgstr "رمز تطبيق المصادقة، إن كان مفعّلًا"
 msgid "Auto-fill failed."
 msgstr "فشلت التعبئة التلقائية."
 
-#: src/features/documents/trash-page.tsx
-msgctxt "trash.retention.heading"
-msgid "Automatic deletion"
-msgstr "الحذف التلقائي"
-
 #: src/features/career/knowledge/facts.tsx
 msgid "Automatically"
 msgstr "تلقائيًا"
@@ -2955,6 +3085,11 @@ msgstr "متاح الحين"
 msgctxt "privacy.dataExport.expiry"
 msgid "Available until {0} (Saudi time)"
 msgstr "متاحة حتى {0} (بتوقيت السعودية)"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Avatar shape"
+msgstr "شكل الصورة الرمزية"
 
 #: src/features/settings/account/profile.tsx
 msgctxt "account.email.status.pending"
@@ -2995,6 +3130,11 @@ msgstr "الأذرية"
 #: src/features/resume/import/assistance-guide.tsx
 msgid "Back"
 msgstr "رجوع"
+
+#: src/features/style-lab/gallery.tsx
+msgctxt "styleLab.gallery"
+msgid "Back to {pageName}"
+msgstr "العودة إلى {pageName}"
 
 #: src/features/applications/components/application-detail-page.tsx
 #: src/features/career/workspace/shell.tsx
@@ -3088,6 +3228,21 @@ msgctxt "privacy.deletion.retained"
 msgid "Backups follow a separate retention cycle. A minimal restricted deletion record is kept to prevent your data from returning after recovery. Retention periods will be published before launch."
 msgstr "تتبع النسخ الاحتياطية دورة احتفاظ منفصلة. نحتفظ بسجل حذف محدود ومقيّد الوصول لمنع عودة بياناتك عند الاستعادة. سننشر مدد الاحتفاظ قبل الإطلاق."
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Badge and count shape"
+msgstr "شكل الشارات والعدادات"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Badge and count size"
+msgstr "حجم الشارات والعدادات"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Balanced"
+msgstr "متوازن"
+
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "jobs.baseCv.label"
 msgid "Base CV"
@@ -3102,10 +3257,21 @@ msgstr "وصلت إلى حد السير الأساسية"
 msgid "Base salary"
 msgstr "الراتب الأساسي"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Base text size"
+msgstr "حجم النص الأساسي"
+
 #: src/features/assistant/provider-setup.tsx
 #: src/features/settings/ai/providers.tsx
 msgid "Base URL"
 msgstr "عنوان URL الأساسي"
+
+#: src/features/style-lab/choices.ts
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Basic"
+msgstr "الأساسيات"
 
 #: src/features/resume/editor/save-conflict.tsx
 #: src/features/resume/import/review.tsx
@@ -3190,6 +3356,11 @@ msgstr "عائق · يحدّ النتيجة"
 msgid "Blue"
 msgstr "أزرق"
 
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.color"
+msgid "Blue"
+msgstr "أزرق"
+
 #: src/routes/dashboard/applications/index.tsx
 msgid "Board"
 msgstr "لوحة"
@@ -3198,6 +3369,11 @@ msgstr "لوحة"
 msgctxt "Body Text (paragraphs, lists, etc.)"
 msgid "Body"
 msgstr "المتن"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Body font"
+msgstr "خط النص"
 
 #: src/features/ats-guide/examples.ts
 msgid "Body font: 7 pt"
@@ -3223,6 +3399,21 @@ msgstr "نص المحتوى: 9 pt على الأقل"
 msgid "Bold"
 msgstr "عريض"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Bold"
+msgstr "عريض"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Bold"
+msgstr "سميك"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Bold"
+msgstr "عريضة"
+
 #: src/features/career/offers.tsx
 msgid "Bonus"
 msgstr "المكافأة"
@@ -3235,13 +3426,33 @@ msgstr "لون الحدود"
 msgid "Border Radius"
 msgstr "نصف قطر الحافة"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Border strength"
+msgstr "وضوح الحدود"
+
 #: src/features/resume/editor/write/picture-settings.tsx
 msgid "Border Width"
 msgstr "عرض الإطار"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Bordered"
+msgstr "بحدود"
+
 #: src/features/career/offers.tsx
 msgid "Both offers cover everything compared here."
 msgstr "يغطي كلا العرضين كل ما تتم مقارنته هنا."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Brand color coverage"
+msgstr "انتشار لون الهوية"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Brand green"
+msgstr "أخضر الهوية"
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/typography.tsx
 msgid "Breaks long words between syllables, using the language set in Page."
@@ -3277,6 +3488,7 @@ msgstr "ابنِ سيرة ذاتية تتطور معك"
 msgid "Build your CV in steps"
 msgstr "خطوات بناء السيرة"
 
+#: src/features/homepage/entry-choices.tsx
 #: src/features/resume/guided/start.tsx
 msgid "Build your CV step by step."
 msgstr "أنشئ سيرتك الذاتية خطوة بخطوة."
@@ -3399,6 +3611,11 @@ msgstr "إدخال القائمة {n}"
 msgid "Bulleted list"
 msgstr "قائمة نقطية"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Burgundy"
+msgstr "عنابي"
+
 #: src/features/assistant/copy.generated.ts
 msgctxt "privacy.ai.startConsent"
 msgid "By selecting Start review, you agree to this processing notice."
@@ -3409,6 +3626,11 @@ msgctxt "privacy.ai.retryConsent"
 msgid "By selecting the retry button, you agree to this processing notice."
 msgstr "باختيار زر إعادة المحاولة، فإنك توافق على إشعار المعالجة هذا."
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Cairo"
+msgstr "القاهرة"
+
 #: src/features/applications/insights-copy.ts
 msgctxt "applications.insights.method"
 msgid "Calculations and data tables"
@@ -3417,6 +3639,16 @@ msgstr "الحسابات وجداول البيانات"
 #: src/routes/dashboard/applications/index.tsx
 msgid "Calendar"
 msgstr "تقويم"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Calendar event colors"
+msgstr "ألوان أحداث التقويم"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Calm Mint"
+msgstr "نعناع هادئ"
 
 #: src/features/ats-guide/copy.ts
 msgctxt "reviewGuide.tabs.atsDescription"
@@ -3498,6 +3730,11 @@ msgctxt "language.translation.cancel"
 msgid "Cancel"
 msgstr "إلغاء"
 
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Cancel"
+msgstr "إلغاء"
+
 #: src/dialogs/auth/change-email.tsx
 #: src/dialogs/auth/change-password.tsx
 #: src/dialogs/auth/confirm-account-access.tsx
@@ -3523,6 +3760,16 @@ msgstr "أُلغيت المراجعة"
 msgctxt "review.progress.cancelling"
 msgid "Cancelling…"
 msgstr "جارٍ الإلغاء…"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Card padding"
+msgstr "المساحة داخل البطاقات"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Card surfaces"
+msgstr "أسطح البطاقات"
 
 #: src/libs/route-titles.ts
 #: src/routes/dashboard/career/route.tsx
@@ -3637,6 +3884,11 @@ msgstr "تغيير المنطقة الزمنية"
 msgid "Changed elsewhere"
 msgstr "تغيرت في مكان آخر"
 
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Changed settings"
+msgstr "الإعدادات المعدّلة"
+
 #: src/features/assistant/conversation.tsx
 msgid "Changed the resume directly (an earlier conversation)"
 msgstr "تم تغيير السيرة الذاتية مباشرة (محادثة سابقة)"
@@ -3645,19 +3897,269 @@ msgstr "تم تغيير السيرة الذاتية مباشرة (محادثة �
 msgid "Changed your mind? Rename your resume to something more descriptive."
 msgstr "غيّرت رأيك؟ أعد تسمية سيرتك الذاتية إلى شيء أكثر وصفًا."
 
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes body text, labels, and control text across the interface."
+msgstr "يغيّر خط المتن والتسميات ونصوص عناصر التحكم في الواجهة."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes border contrast on panels and the outline thickness of checkboxes and sliders."
+msgstr "يغيّر تباين حدود اللوحات وسماكة حدود مربعات الاختيار وأشرطة التمرير."
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Changes card borders and shadows together."
+msgstr "يغيّر حدود البطاقات وظلالها معًا."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes dividers or stripes in tables and collection lists."
+msgstr "يغيّر الفواصل أو التظليل المتناوب في صفوف الجداول والقوائم."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes gray surfaces, borders, and quiet text together."
+msgstr "تغيّر الأسطح الرمادية والحدود والنصوص الثانوية معًا."
+
 #: src/features/career/copy.generated.ts
 msgctxt "editor.career.approvalNote"
 msgid "Changes here update your CVs only with your approval."
 msgstr "تعديل هذا السجل لا يغيّر أي سيرة ذاتية إلا بموافقتك."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes how clearly you can read controls that are unavailable."
+msgstr "يغيّر وضوح نص عناصر التحكم غير المتاحة."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes how much the page dims behind an open dialog or sheet."
+msgstr "يغيّر درجة تعتيم الصفحة خلف النافذة أو اللوحة المفتوحة."
 
 #: src/features/public-copy.ts
 msgctxt "landing.trust.review"
 msgid "Changes only after your review"
 msgstr "التغييرات بعد مراجعتك فقط"
 
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes page titles and section headings."
+msgstr "يغيّر خط عناوين الصفحات والأقسام."
+
 #: src/features/resume/editor/design/style-groups.tsx
 msgid "Changes section titles and date words only, not your content."
 msgstr "يغير عناوين الأقسام وكلمات التاريخ فقط، وليس المحتوى الخاص بك."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes spacing between letters in the English interface."
+msgstr "يغيّر المسافة بين الأحرف في الواجهة الإنجليزية."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes spacing between lines of body text."
+msgstr "يغيّر المسافة بين سطور المتن."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes spacing in cards, rows, menus, dialogs, and dashboard controls."
+msgstr "يغيّر التباعد في البطاقات والصفوف والقوائم والنوافذ وأدوات لوحة التحكم."
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Changes spacing in cards, rows, popups, menus, loading placeholders, and mobile tabs."
+msgstr "يغيّر التباعد في البطاقات والصفوف والنوافذ المنبثقة والقوائم وعناصر التحميل وتبويبات الجوال."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes tags and tag filters in documents and applications."
+msgstr "يغيّر مظهر الوسوم وعوامل تصفيتها في المستندات والطلبات."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes temporary messages to a dark background or a color that matches their status."
+msgstr "يغيّر خلفية الإشعارات المؤقتة بين لون داكن ولون الحالة."
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Changes text size, line spacing and title size together."
+msgstr "يغيّر حجم النص وتباعد الأسطر وحجم العناوين معًا."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the active item in the dashboard sidebar."
+msgstr "يغيّر مظهر العنصر النشط في الشريط الجانبي."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the area around the CV page."
+msgstr "تغيّر المنطقة المحيطة بصفحة السيرة."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the background and text colors of short tips."
+msgstr "يغيّر لون خلفية التلميحات القصيرة ونصها."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the background of dialogs, sheets, popovers, and menus."
+msgstr "يغيّر خلفية النوافذ واللوحات والقوائم المنبثقة."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the background of page headers and the editor toolbar."
+msgstr "يغيّر خلفية أشرطة الصفحات وشريط أدوات المحرر."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the background, border, and shadow of shared cards and editor side panels."
+msgstr "يغيّر خلفية البطاقات المشتركة ولوحات المحرر الجانبية وحدودها وظلالها."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the colors for different interview types on the calendar."
+msgstr "يغيّر ألوان أنواع المقابلات في التقويم."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the contrast of secondary text and labels."
+msgstr "يغيّر تباين النص الثانوي والتسميات."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the corners of badges and count labels."
+msgstr "يغيّر زوايا الشارات والعدادات."
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Changes the corners of cards, buttons, fields, and checkboxes."
+msgstr "يغيّر زوايا البطاقات والأزرار والحقول ومربعات الاختيار."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the dashboard sidebar and its navigation colors."
+msgstr "يغيّر ألوان الشريط الجانبي وعناصر التنقل فيه."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the diameter of progress rings."
+msgstr "يغيّر قطر دوائر التقدّم."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the fill and border on enabled primary buttons."
+msgstr "يغيّر تعبئة الأزرار الأساسية المفعّلة وحدودها."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the height of the top bar."
+msgstr "يغيّر ارتفاع الشريط العلوي."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the icons used in the interface."
+msgstr "تغيّر الأيقونات المستخدمة في الواجهة."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the label size in the expanded sidebar."
+msgstr "يغيّر حجم التسميات في الشريط الجانبي الموسّع."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the logo in the header, dashboard sidebar, and landing page."
+msgstr "يغيّر حجم الشعار في الشريط العلوي والشريط الجانبي وصفحة البداية."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the outline around photos in the account menu and profile settings."
+msgstr "يغيّر الإطار حول الصور في قائمة الحساب وإعدادات الملف الشخصي."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the outline shown when you tab to a control."
+msgstr "يغيّر إطار التركيز عند الانتقال إلى عنصر تحكم بلوحة المفاتيح."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the padding and gaps in dialogs, sheets, popovers, and menus."
+msgstr "يغيّر الهوامش الداخلية والتباعد في النوافذ واللوحات والقوائم المنبثقة."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the padding and gaps in panels that have no items to show."
+msgstr "يغيّر الهوامش الداخلية والتباعد في اللوحات التي لا تحتوي على عناصر."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the selected tab or segment in view switches."
+msgstr "يغيّر مظهر التبويب أو الخيار المحدد في مفاتيح تبديل العرض."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the shadow on cards and raised controls."
+msgstr "يغيّر كثافة الظل على البطاقات وعناصر التحكم البارزة."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the shape of account avatars."
+msgstr "يغيّر شكل الصور الرمزية للحسابات."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the size of interface icons."
+msgstr "يغيّر حجم أيقونات الواجهة."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the size of labels and numbers next to the insight bars."
+msgstr "يغيّر حجم التسميات والأرقام بجانب أشرطة الإحصاءات."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the size of page, section, and landing titles."
+msgstr "يغيّر حجم عناوين الصفحات والأقسام والصفحة الرئيسية."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the size of photos in the account menu and profile settings."
+msgstr "يغيّر حجم الصور في قائمة الحساب وإعدادات الملف الشخصي."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the space between card edges and their content."
+msgstr "تغيّر المسافة بين حواف البطاقة ومحتواها."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the stroke width of shared interface icons."
+msgstr "يغيّر سماكة خطوط أيقونات الواجهة."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the text size and height of badges and count labels."
+msgstr "يغيّر حجم النص وارتفاع الشارات والعدادات."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the thickness of progress rings."
+msgstr "يغيّر سماكة دوائر التقدّم."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the weight of headings, field labels, buttons, and table headings."
+msgstr "يغيّر سماكة العناوين وتسميات الحقول ونص الأزرار وعناوين الجداول."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.auditHint"
+msgid "Changes the width and contrast of scrollbars in scrollable areas."
+msgstr "يغيّر عرض أشرطة التمرير وتباينها في المناطق القابلة للتمرير."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the width of dashboard pages, forms, and settings together."
+msgstr "يغيّر عرض صفحات لوحة التحكم والنماذج والإعدادات معًا."
 
 #: src/features/resume/import/review.tsx
 msgid "Changes to reused facts stay in this CV. Update your career information separately."
@@ -3673,6 +4175,26 @@ msgstr "تغيير لغة الواجهة لا يترجم سيرتك."
 msgctxt "language.interface.independenceHint"
 msgid "Changing the interface language never translates or changes your CVs."
 msgstr "تغيير لغة الواجهة لا يترجم سيرك ولا يغيّر محتواها."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Charcoal"
+msgstr "فحمي"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Charcoal"
+msgstr "فحمي"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Charcoal and Gold"
+msgstr "فحمي وذهبي"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Chart label size"
+msgstr "حجم تسميات الرسوم البيانية"
 
 #: src/features/resume/editor/save-conflict.tsx
 msgid "Check"
@@ -3853,6 +4375,10 @@ msgctxt "review.progress.checking"
 msgid "Checking facts against your CV…"
 msgstr "جارٍ التحقق من المعلومات بمقارنتها بسيرتك الذاتية…"
 
+#: src/features/resume/guided/review-download.tsx
+msgid "Checking Word availability…"
+msgstr "جارٍ التحقق من توفر Word…"
+
 #: src/features/career/shared.tsx
 msgid "Checking your preferences"
 msgstr "جارٍ التحقق من تفضيلاتك"
@@ -3916,6 +4442,11 @@ msgstr "اختر ملف CSV أو الصق صف عناوين الأعمدة وط�
 msgid "Choose a date."
 msgstr "اختر تاريخًا."
 
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Choose a different name for this look."
+msgstr "اختر اسمًا آخر لهذا المظهر."
+
 #: src/features/resume/import/start.tsx
 msgid "Choose a file"
 msgstr "اختر ملفًا"
@@ -3924,6 +4455,11 @@ msgstr "اختر ملفًا"
 #: src/features/resume/import/start.tsx
 msgid "Choose a file to import"
 msgstr "اختر ملفًا لاستيراده"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Choose a heading and body font that work together."
+msgstr "اختر خطين متناسقين للعناوين والنصوص."
 
 #: src/features/auth/copy.generated.ts
 msgctxt "auth.password.newHint"
@@ -3992,6 +4528,11 @@ msgctxt "atsGuide.mapHint"
 msgid "Choose an area to see its checks."
 msgstr "اختر جزءًا لعرض فحوصه."
 
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Choose an exact color for secondary highlights."
+msgstr "اختر لونًا دقيقًا للعناصر الثانوية."
+
 #: src/features/career/offers.tsx
 msgid "Choose an offer"
 msgstr "اختر عرضًا"
@@ -4001,6 +4542,7 @@ msgid "Choose an unprotected .docx file without macros."
 msgstr "اختر ملف ⁦.docx⁩ غير محمي ولا يحتوي على وحدات ماكرو."
 
 #: src/features/documents/new-document-dialog.tsx
+#: src/routes/dashboard/import/$flowId.tsx
 msgid "Choose another file"
 msgstr "اختر ملفًا آخر"
 
@@ -4048,6 +4590,16 @@ msgctxt "review.import.guide.choose"
 msgid "Choose the section."
 msgstr "اختر القسم."
 
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Choose this look"
+msgstr "اختر هذا المظهر"
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Choose where your main color appears."
+msgstr "اختر أين يظهر اللون الرئيسي."
+
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Choose your data, check the column matches, then review before importing."
 msgstr "اختر بياناتك، وتحقق من مطابقة الأعمدة، ثم راجع البيانات قبل الاستيراد."
@@ -4059,6 +4611,11 @@ msgstr "اختر خطوتك التالية"
 #: src/components/level/combobox.tsx
 msgid "Circle"
 msgstr "دائرة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Circle"
+msgstr "دائري"
 
 #: src/features/resume/guided/steps.tsx
 msgid "City (optional)"
@@ -4141,6 +4698,11 @@ msgctxt "landing.footer.tagline"
 msgid "Clear, honest CVs, written in Arabic first."
 msgstr "سير ذاتية واضحة وصادقة، وبالعربي أولًا."
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Clearer"
+msgstr "أوضح"
+
 #: src/features/resume/stylesheet/editor.tsx
 msgid "Click anything on the page to style it. The rule you're in is outlined on the page."
 msgstr "انقر على أي عنصر في الصفحة لتنسيقه. يظهر العنصر الذي تنطبق عليه قاعدة التنسيق الحالية داخل إطار."
@@ -4178,6 +4740,11 @@ msgstr "إغلاق طلب الوظيفة"
 msgid "Close application…"
 msgstr "إغلاق طلب التوظيف..."
 
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Close lines"
+msgstr "أسطر متقاربة"
+
 #: src/features/resume/editor/check/messages.ts
 msgid "Close lines can merge when read; use spacing of at least {minimum}."
 msgstr "قد تندمج الأسطر المتقاربة عند القراءة؛ استخدم تباعدًا لا يقل عن {minimum}."
@@ -4186,6 +4753,11 @@ msgstr "قد تندمج الأسطر المتقاربة عند القراءة؛ 
 msgctxt "atsGuide.close"
 msgid "Close results"
 msgstr "إغلاق النتائج"
+
+#: src/features/style-lab/panel-window.tsx
+msgctxt "styleLab"
+msgid "Close Style lab"
+msgstr "أغلق مختبر المظهر"
 
 #: src/features/resume/import/ai-assistance-panel.tsx
 msgctxt "review.import.help.collapse"
@@ -4212,12 +4784,22 @@ msgstr "إغلاق…"
 msgid "Closed"
 msgstr "مغلق"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Closer together"
+msgstr "مسافات أقرب"
+
 #: src/features/career/coach.tsx
 #: src/features/career/workspace/coach-sheet.tsx
 #: src/libs/route-titles.ts
 #: src/routes/dashboard/career/route.tsx
 msgid "Coach"
 msgstr "المدرّب"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Coastal"
+msgstr "ساحلي"
 
 #: src/features/resume/editor/write/rich-text-editor.tsx
 msgid "Code"
@@ -4245,6 +4827,41 @@ msgstr "طي الشريط الجانبي"
 msgid "Color"
 msgstr "اللون"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Color and brand"
+msgstr "الألوان والهوية"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Color palette"
+msgstr "لوحة الألوان"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Color-blind friendly"
+msgstr "مناسبة لعمى الألوان"
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Colors primary actions, links, tags, and selections."
+msgstr "يغيّر ألوان الإجراءات الأساسية والروابط والوسوم والعناصر المحددة."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Colors secondary highlights such as tags."
+msgstr "يلوّن عناصر ثانوية مثل الوسوم."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Colors status labels in lists and notices."
+msgstr "يغيّر ألوان تسميات الحالة في القوائم والتنبيهات."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Colors the background behind the page content."
+msgstr "يغيّر لون الخلفية خلف محتوى الصفحة."
+
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Column {header} goes to"
 msgstr "مطابقة العمود «{header}» مع"
@@ -4261,6 +4878,11 @@ msgstr "أعمدة"
 #: src/features/resume/editor/check/messages.ts
 msgid "Columns can change the order software reads text."
 msgstr "قد تغيّر الأعمدة ترتيب قراءة النص في البرامج."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Comfortable"
+msgstr "مريحة"
 
 #: src/features/public-copy.ts
 msgctxt "landing.pricing.soon"
@@ -4286,6 +4908,31 @@ msgstr "لوحة الأوامر - {currentPage}"
 #: src/features/resume/editor/design/style-groups.tsx
 msgid "Compact"
 msgstr "مضغوط"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Compact"
+msgstr "متقاربة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Compact"
+msgstr "مدمج"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Compact"
+msgstr "مدمج"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Compact labels"
+msgstr "تسميات مدمجة"
+
+#: src/features/style-lab/basic-look.ts
+msgctxt "styleLab"
+msgid "Compact text"
+msgstr "نص صغير"
 
 #: src/features/applications/components/add-application-dialog.tsx
 #: src/features/applications/components/application-form-sheet.tsx
@@ -4323,6 +4970,11 @@ msgstr "قارن المحاولات لترى ما تحسّن. أسئلة الت�
 msgctxt "reviewGuide.ai.evidence.description"
 msgid "Compare job requirements with your saved facts."
 msgstr "مقارنة متطلبات الوظيفة بحقائقك المحفوظة."
+
+#: src/features/style-lab/gallery.tsx
+msgctxt "styleLab.audit"
+msgid "Compare light and dark"
+msgstr "قارن الفاتح والداكن"
 
 #: src/features/career/workspace/shell.tsx
 msgid "Compare offers"
@@ -4393,6 +5045,10 @@ msgctxt "jobs.comparison.resultTitle"
 msgid "Comparison: {jobTitle}"
 msgstr "المطابقة: {jobTitle}"
 
+#: src/features/resume/guided/review-download.tsx
+msgid "Complete"
+msgstr "مكتمل"
+
 #: src/features/resume/editor/proposals/review-panel.tsx
 msgid "Completed"
 msgstr "اكتملت المراجعة"
@@ -4404,6 +5060,17 @@ msgstr "حقول التواصل المكتملة مسطّحة في PDF"
 #: src/features/ats-guide/examples.ts
 msgid "Completed fields flattened into the page"
 msgstr "حقول مكتملة ومسطّحة ضمن الصفحة"
+
+#: src/features/style-lab/gallery.tsx
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab.gallery"
+msgid "Component gallery"
+msgstr "معرض المكونات"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Components"
+msgstr "عناصر الواجهة"
 
 #: src/features/ats-checker/messages.ts
 msgid "Compress large images or remove unnecessary ones."
@@ -4770,6 +5437,11 @@ msgctxt "common.auth.continueWithGoogle"
 msgid "Continue with Google"
 msgstr "المتابعة عبر Google"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Control height"
+msgstr "ارتفاع عناصر التحكم"
+
 #: src/features/assistant/conversation.tsx
 #: src/features/career/coach-thread.tsx
 msgid "Conversation"
@@ -4801,9 +5473,29 @@ msgstr "المحادثات حول وظيفة واحدة توجد في مساحة
 msgid "Cooking"
 msgstr "جارٍ الإعداد"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Cool"
+msgstr "بارد"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Cool"
+msgstr "باردة"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Coordinated colors for light and dark."
+msgstr "ألوان متناسقة في الوضعين الفاتح والداكن."
+
 #: src/features/resume/share/copy-link-button.tsx
 #: src/features/settings/ai/api-keys.tsx
 #: src/features/settings/ai/mcp.tsx
+msgid "Copied"
+msgstr "تم النسخ"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
 msgid "Copied"
 msgstr "تم النسخ"
 
@@ -4854,6 +5546,11 @@ msgstr "النسخ واللغات"
 msgid "Copy"
 msgstr "نسخ"
 
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Copy"
+msgstr "نسخ"
+
 #: src/features/documents/new-document-dialog.tsx
 msgid "Copy a resume for a job"
 msgstr "نسخ سيرة ذاتية لوظيفة محددة"
@@ -4899,10 +5596,20 @@ msgctxt "resume.public.copyLink"
 msgid "Copy link"
 msgstr "نسخ الرابط"
 
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Copy link"
+msgstr "نسخ الرابط"
+
 #: src/features/ats-guide/copy.ts
 msgctxt "atsGuide.permalink"
 msgid "Copy link to this check"
 msgstr "نسخ رابط هذا الفحص"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Copy my look"
+msgstr "نسخ مظهري"
 
 #: src/features/documents/document-actions.tsx
 msgid "Copy public link"
@@ -4932,9 +5639,24 @@ msgstr "انسخ وصف الوظيفة كاملاً من الإعلان والص
 msgid "Copy the PDF text and check that related lines stay together."
 msgstr "انسخ نص PDF وتأكد من بقاء الأسطر المترابطة معًا."
 
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Copy the selected text to share this look."
+msgstr "انسخ النص المحدد لمشاركة هذا المظهر."
+
 #: src/features/assistant/conversation.tsx
 msgid "Copy transcript"
 msgstr "نسخ النص"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Corner radius"
+msgstr "استدارة الزوايا"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Corner roundness"
+msgstr "استدارة الزوايا"
 
 #: src/features/career/knowledge/facts.tsx
 msgid "Correct"
@@ -5636,6 +6358,7 @@ msgid "Create a CV or upload your current one. We will help you organize it."
 msgstr "ابدأ بسيرة جديدة، أو ارفع سيرتك الحالية ونرتّبها معك."
 
 #: src/features/documents/cv-entry-actions.tsx
+#: src/features/homepage/entry-choices.tsx
 #: src/features/resume/guided/start.tsx
 #: src/features/resume/import/start.tsx
 msgctxt "onboarding.choice.create"
@@ -5782,6 +6505,11 @@ msgstr "العملة"
 msgid "Current"
 msgstr "حالي"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Current"
+msgstr "الحالي"
+
 #: src/features/public-copy.ts
 msgctxt "legal.terms.capabilities.title"
 msgid "Current capabilities"
@@ -5843,6 +6571,16 @@ msgstr "النسخة الحالية"
 msgid "Custom"
 msgstr "مخصص"
 
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Custom"
+msgstr "مخصص"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Custom accent"
+msgstr "لون تمييز مخصص"
+
 #: src/features/resume/editor/design/style-groups.tsx
 msgid "Custom colour (hex)"
 msgstr "لون مخصص (رمز سداسي عشري)"
@@ -5858,6 +6596,16 @@ msgstr "تخطيط مخصص"
 #: src/features/career/information/entry-fields.tsx
 msgid "Custom level"
 msgstr "مستوى مخصص"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Custom pair"
+msgstr "ثنائي مخصص"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Custom secondary accent"
+msgstr "لون ثانوي مخصص"
 
 #: src/features/resume/editor/write/add-section.tsx
 msgid "Custom section"
@@ -5911,6 +6659,10 @@ msgstr "جزء السيرة"
 msgid "CV builder steps"
 msgstr "خطوات بناء السيرة"
 
+#: src/features/resume/guided/review-download.tsx
+msgid "CV completion"
+msgstr "اكتمال السيرة الذاتية"
+
 #: src/features/resume/editor/check/review-values.ts
 msgid "CV content"
 msgstr "محتوى السيرة"
@@ -5919,6 +6671,11 @@ msgstr "محتوى السيرة"
 #: src/routes/builder/$resumeId/-components/editor-shell.tsx
 msgid "CV editor"
 msgstr "محرر السيرة الذاتية"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "CV editor backdrop"
+msgstr "خلفية محرر السيرة"
 
 #: src/features/ats-guide/ai-features.ts
 msgctxt "reviewGuide.ai.extraction.name"
@@ -5949,6 +6706,11 @@ msgctxt "onboarding.import.detectedLanguageSummary"
 msgid "CV language: {language} · detected automatically"
 msgstr "لغة السيرة الذاتية: {language} · تم تحديدها تلقائيًا"
 
+#: src/features/style-lab/specimen.tsx
+msgctxt "styleLab.specimen"
+msgid "CV name"
+msgstr "اسم السيرة"
+
 #: src/features/resume/guided/preview-pane.tsx
 msgid "CV pages"
 msgstr "صفحات السيرة الذاتية"
@@ -5962,6 +6724,10 @@ msgstr "صورة السيرة"
 #: src/features/resume/guided/preview-pane.tsx
 msgid "CV preview"
 msgstr "معاينة السيرة الذاتية"
+
+#: src/features/resume/editor/design/template-group.tsx
+msgid "CV template"
+msgstr "قالب السيرة الذاتية"
 
 #: src/features/auth/copy.generated.ts
 msgctxt "auth.signUp.accountLabel"
@@ -6023,6 +6789,21 @@ msgctxt "account.theme.dark"
 msgid "Dark"
 msgstr "داكن"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Dark"
+msgstr "داكن"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Dark"
+msgstr "داكن"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "Dark ink, soft green tags, and green selected tabs."
+msgstr "نص داكن ووسوم خضراء هادئة وتبويبات محددة بالأخضر."
+
 #: src/features/command-palette/pages/preferences/theme.tsx
 msgid "Dark theme"
 msgstr "سمة داكنة"
@@ -6082,6 +6863,16 @@ msgstr "عزيزي فريق التوظيف،"
 msgid "Debrief"
 msgstr "ما بعد المقابلة"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Deep Forest"
+msgstr "غابة داكنة"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Deep shadow"
+msgstr "ظل عميق"
+
 #: src/features/resume/editor/write/rich-text-editor.tsx
 #: src/features/settings/ai/providers.tsx
 msgid "Default"
@@ -6112,6 +6903,16 @@ msgstr "الدرجة العلمية"
 #: src/features/settings/ai/providers.tsx
 msgid "Delete"
 msgstr "حذف"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab.gallery"
+msgid "Delete"
+msgstr "حذف"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab.gallery"
+msgid "Delete “{lookName}”?"
+msgstr "هل تريد حذف «{lookName}»؟"
 
 #: src/features/documents/document-actions.tsx
 msgctxt "trash.confirm.item"
@@ -6253,6 +7054,11 @@ msgstr "لم يتأكد استلام طلب الحذف"
 msgid "Density"
 msgstr "كثافة"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Density"
+msgstr "كثافة العرض"
+
 #: src/features/auth/pages/consent.tsx
 msgid "Deny"
 msgstr "رفض"
@@ -6294,6 +7100,16 @@ msgstr "الوصف"
 msgid "Description of role {0}"
 msgstr "وصف الدور {0}"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Desert"
+msgstr "صحراوي"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Desert Sand"
+msgstr "رمال الصحراء"
+
 #: src/libs/resume/section.tsx
 #: src/routes/builder/$resumeId/-components/design-panel.tsx
 #: src/routes/builder/$resumeId/-components/editor-bar.tsx
@@ -6303,6 +7119,11 @@ msgstr "وصف الدور {0}"
 #: src/routes/builder/letter/-components/write-panel.tsx
 msgid "Design"
 msgstr "التصميم"
+
+#: src/features/style-lab/specimen.tsx
+msgctxt "styleLab.specimen"
+msgid "Design and research"
+msgstr "التصميم والبحث"
 
 #: src/routes/builder/$resumeId/-components/design-panel.tsx
 msgid "Design groups"
@@ -6323,6 +7144,11 @@ msgstr "مصمم · شركة"
 #: src/features/ats-guide/examples.ts
 msgid "Designer · Company · 2021–2023"
 msgstr "مصمم · شركة · 2021–2023"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Desktop width"
+msgstr "عرض الكمبيوتر"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "jobs.evidence.detailsTitle"
@@ -6346,6 +7172,16 @@ msgstr "مطوّر بعد تصحيح تصدير الخط"
 #: src/features/ats-guide/examples.ts
 msgid "Devel�per"
 msgstr "مطوّر �"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Dialog and popup spacing"
+msgstr "تباعد النوافذ والقوائم"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Dialog and popup surface"
+msgstr "خلفية النوافذ والقوائم"
 
 #: src/features/career/workspace/practise.tsx
 msgid "Dictation started"
@@ -6372,6 +7208,11 @@ msgstr "عملة مختلفة، لم تتم المقارنة"
 msgid "Different pay period, not compared"
 msgstr "فترة دفع مختلفة، لم تتم المقارنة"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Dim behind dialogs"
+msgstr "تعتيم خلف النوافذ"
+
 #: src/features/ats-checker/messages.ts
 msgid "Direct phrasing is easier to scan."
 msgstr "تسهّل الصياغة المباشرة القراءة السريعة."
@@ -6384,6 +7225,11 @@ msgstr "تعطيل المصادقة الثنائية 2FA"
 #: src/dialogs/auth/disable-two-factor.tsx
 msgid "Disable Two-Factor Authentication"
 msgstr "تعطيل المصادقة الثنائية"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Disabled look"
+msgstr "مظهر العناصر غير المتاحة"
 
 #: src/features/career/schedule-sheet.tsx
 #: src/routes/builder/letter/-components/write-panel.tsx
@@ -6421,6 +7267,16 @@ msgstr "إخفاء اقتراح ملاءمة الصفحة"
 msgid "Distinct openings help readers see different contributions."
 msgstr "تساعد البدايات المتنوعة القارئ على تمييز مساهماتك."
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Dividers"
+msgstr "فواصل"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Dividers"
+msgstr "فواصل"
+
 #: src/features/help/page.tsx
 msgctxt "help.contact.sensitiveDataHint"
 msgid "Do not include passwords, card details or national ID numbers."
@@ -6445,6 +7301,11 @@ msgstr "هل تضمنون قبولي في الوظيفة؟"
 msgctxt "landing.example.question"
 msgid "Do you have a measurable result for this work? Add it yourself if you do."
 msgstr "هل لهذا العمل نتيجة قابلة للقياس؟ أضفها بنفسك إن وُجدت."
+
+#: src/features/style-lab/panel-window.tsx
+msgctxt "styleLab"
+msgid "Dock Style lab"
+msgstr "تثبيت مختبر المظهر"
 
 #: src/features/settings/privacy/deletion-page.tsx
 msgctxt "workspace.privacy.1e4bab7945b6"
@@ -6515,6 +7376,11 @@ msgstr "لا ترسل {0}"
 msgid "Done"
 msgstr "إتمام"
 
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Done"
+msgstr "تم"
+
 #. placeholder {0}: day(row.nextRunAt)
 #: src/features/career/today.tsx
 msgid "Done · {0}"
@@ -6562,6 +7428,7 @@ msgstr "تنزيل النسخة"
 msgid "Download CSV"
 msgstr "قم بتنزيل ملف CSV"
 
+#: src/features/resume/guided/review-download.tsx
 #: src/features/resume/share/download-tab.tsx
 #: src/routes/builder/letter/-components/share-sheet.tsx
 msgid "Download failed."
@@ -6573,6 +7440,10 @@ msgstr "فشل التنزيل."
 #: src/routes/builder/letter/-components/letter-bar.tsx
 msgid "Download PDF"
 msgstr "تنزيل PDF"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Download PDF free"
+msgstr "تنزيل PDF مجانًا"
 
 #: src/features/resume/share/download-tab.tsx
 msgid "Download PDF instead"
@@ -6590,6 +7461,7 @@ msgstr "تنزيل ملف نموذجي"
 msgid "Download totals can include repeat clicks."
 msgstr "يمكن أن تتضمن إجماليات التنزيل نقرات متكررة."
 
+#: src/features/resume/guided/review-download.tsx
 #: src/features/resume/share/download-tab.tsx
 msgctxt "export.word.download"
 msgid "Download Word"
@@ -6631,6 +7503,11 @@ msgstr "التنزيلات"
 #: src/features/documents/letter-card-content.tsx
 #: src/features/resume/editor/write/entry-card.tsx
 #: src/features/resume/guided/entry-list.tsx
+msgid "Draft"
+msgstr "مسودة"
+
+#: src/features/style-lab/component-specimen.tsx
+msgctxt "styleLab.preview"
 msgid "Draft"
 msgstr "مسودة"
 
@@ -6826,6 +7703,21 @@ msgstr "الرسائل السابقة في هذه المحادثة"
 msgid "Early 2020 to a while later"
 msgstr "بداية 2020 إلى فترة لاحقة"
 
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab.audit"
+msgid "Easier to read"
+msgstr "أسهل للقراءة"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab.auditHint"
+msgid "Easier to read makes text larger, increases contrast, and reduces motion. Standard restores these three settings."
+msgstr "وضع أسهل للقراءة يكبّر النص ويزيد التباين ويخفّف الحركة. الوضع القياسي يعيد هذه الإعدادات الثلاثة."
+
+#: src/features/style-lab/color-controls.tsx
+msgctxt "styleLab"
+msgid "Easy to read"
+msgstr "سهل القراءة"
+
 #: src/components/input/chip-input.tsx
 #: src/features/applications/components/detail/next-step-card.tsx
 #: src/features/career/information/entry-dialog.tsx
@@ -6834,6 +7726,7 @@ msgstr "بداية 2020 إلى فترة لاحقة"
 #: src/features/career/workspace/shell.tsx
 #: src/features/resume/editor/proposals/proposal-list.tsx
 #: src/features/resume/editor/write/basics-card.tsx
+#: src/features/resume/guided/review-download.tsx
 #: src/features/resume/import/review.tsx
 #: src/features/resume/variants/translation-review.tsx
 #: src/features/settings/ai/providers.tsx
@@ -6844,6 +7737,11 @@ msgstr "تعديل"
 msgctxt "language.translation.edit"
 msgid "Edit"
 msgstr "تعديل"
+
+#. placeholder {0}: labels[step]
+#: src/features/resume/guided/review-download.tsx
+msgid "Edit {0}"
+msgstr "تعديل {0}"
 
 #. Screen reader label for button that edits a keyword chip. Variable is the current keyword text.
 #: src/components/input/chip-input.tsx
@@ -7095,6 +7993,10 @@ msgstr "البريد والهاتف في الصفحة الثانية"
 msgid "Email at the edge of the page"
 msgstr "البريد عند حافة الصفحة"
 
+#: src/libs/route-titles.ts
+msgid "Email change"
+msgstr "تغيير البريد الإلكتروني"
+
 #: src/features/settings/account/profile.tsx
 msgid "Email change could not be updated"
 msgstr "تعذّر تحديث طلب تغيير البريد الإلكتروني"
@@ -7160,6 +8062,11 @@ msgstr "جهة العمل والتواريخ بعيدة عن الوظيفة"
 msgctxt "language.terms.employer"
 msgid "Employer: {employer}"
 msgstr "جهة العمل: {employer}"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Empty states"
+msgstr "حالات عدم وجود محتوى"
 
 #: src/features/documents/trash-page.tsx
 msgctxt "trash.bulk.empty"
@@ -7844,6 +8751,16 @@ msgstr "ملء الحقول"
 msgid "Fill in the role and company. The posting is saved with the application."
 msgstr "املأ الدور والشركة. يتم حفظ إعلان الوظيفة مع طلب الوظيفة."
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Fill with outline"
+msgstr "تعبئة مع إطار"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Filled"
+msgstr "بتعبئة"
+
 #: src/routes/builder/letter/-components/write-panel.tsx
 msgid "Filled from the application. The greeting follows the name."
 msgstr "تم ملؤها من طلب الوظيفة. التحية تتبع الاسم."
@@ -7855,6 +8772,11 @@ msgstr "قمنا بتعبئة ما استطعنا من المعلومات الو
 #: src/features/documents/new-document-dialog.tsx
 msgid "Filling in entries"
 msgstr "ملء الإدخالات"
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Fills or outlines the search control in the header."
+msgstr "يغيّر تعبئة إطار البحث أو حدوده في الشريط العلوي."
 
 #: src/features/documents/documents-page.tsx
 msgid "Filter by tag"
@@ -7899,6 +8821,16 @@ msgctxt "landing.ats.note"
 msgid "Findings with fixes, never a score."
 msgstr "ملاحظات مع طريقة الإصلاح، بلا درجات."
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Fine border strength"
+msgstr "ضبط قوة الحدود"
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Fine-tunes the border contrast on panels and controls."
+msgstr "يضبط تباين الحدود حول اللوحات وعناصر التحكم بدقة."
+
 #: src/features/resume/editor/write/write-stepper.tsx
 msgctxt "editor.write.steps.finish"
 msgid "Finish"
@@ -7928,6 +8860,7 @@ msgid "Fit checks, briefings, practice feedback, debriefs, answers and replies l
 msgstr "فحوص الملاءمة والإحاطات وملاحظات التمرين ومراجعات ما بعد المقابلة والإجابات والردود تصل إلى هنا كلما أنشأتها علامات التبويب الأخرى."
 
 #: src/features/resume/editor/chrome.tsx
+#: src/features/resume/guided/preview-pane.tsx
 msgid "Fit page to width"
 msgstr "ملاءمة الصفحة للعرض"
 
@@ -7938,6 +8871,11 @@ msgstr "أصبح عدد الصفحات {fittedPages}: {details}"
 #: src/features/resume/editor/design/fit.ts
 msgid "Fits on one page: {details}"
 msgstr "يناسب صفحة واحدة: {details}"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Five looks saved. Remove one to save another."
+msgstr "حُفظت خمسة مظاهر. احذف أحدها لحفظ مظهر آخر."
 
 #: src/features/resume/editor/check/review-findings.tsx
 msgid "Fix"
@@ -7963,9 +8901,19 @@ msgstr "صحّح القيم غير الصالحة في ملف CSV، أو ارج�
 msgid "Fixed"
 msgstr "تم الإصلاح"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Flat"
+msgstr "مسطحة"
+
 #: src/features/ats-checker/messages.ts
 msgid "Flatten the completed form before sending it."
 msgstr "احفظ النموذج المكتمل كملف ثابت قبل إرساله."
+
+#: src/features/style-lab/panel-window.tsx
+msgctxt "styleLab"
+msgid "Float Style lab"
+msgstr "تعويم مختبر المظهر"
 
 #: src/features/career/information/entry-dialog.tsx
 #: src/features/resume/editor/write/entries.tsx
@@ -7978,9 +8926,19 @@ msgctxt "review.summary.field.fluency"
 msgid "Fluency"
 msgstr "الطلاقة"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Focus ring"
+msgstr "إطار التركيز"
+
 #: src/features/career/workspace/prepare.tsx
 msgid "Focus, experience, why this role"
 msgstr "التركيز، الخبرة، لماذا هذه الوظيفة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Follow density"
+msgstr "حسب كثافة العرض"
 
 #: src/features/applications/components/list-view.tsx
 #: src/features/applications/next-step.ts
@@ -8024,6 +8982,11 @@ msgstr "تصدير الخط: غير مضمّن"
 #: src/routes/builder/$resumeId/-sidebar/right/sections/typography.tsx
 msgid "Font Family"
 msgstr "مجموعة الخطوط"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Font pair"
+msgstr "ثنائي الخطوط"
 
 #: src/features/resume/editor/design/style-groups.tsx
 msgid "Font pairing"
@@ -8086,6 +9049,11 @@ msgstr "للجولة التالية:"
 msgid "For which job?"
 msgstr "لأي وظيفة؟"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Forest green"
+msgstr "أخضر غابي"
+
 #: src/features/career/knowledge/facts.tsx
 msgid "Forget"
 msgstr "انسَ"
@@ -8098,6 +9066,11 @@ msgstr "نسيت كلمة المرور؟"
 #: src/features/ats-checker/messages.ts
 msgid "Form answers may be missing from extracted text."
 msgstr "قد لا تظهر إجابات النموذج في النص المستخرج."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Form field appearance"
+msgstr "مظهر حقول النماذج"
 
 #: src/features/resume/share/download-tab.tsx
 msgid "Format"
@@ -8216,6 +9189,11 @@ msgstr "من رسالتك"
 msgid "From your resume"
 msgstr "من سيرتك الذاتية"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Full"
+msgstr "كاملة"
+
 #: src/features/resume/guided/guided-shell.tsx
 msgid "Full editor"
 msgstr "المحرر الكامل"
@@ -8248,6 +9226,11 @@ msgstr "إنشاء اسم عشوائي"
 #: src/routes/builder/letter/-components/letter-bar.tsx
 msgid "Generating your PDF..."
 msgstr "جارٍ إنشاء ملف PDF..."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Generous"
+msgstr "واسع"
 
 #: src/features/career/information/entry-fields.tsx
 #: src/libs/locale.ts
@@ -8360,6 +9343,11 @@ msgstr "التقدير"
 msgid "Gray"
 msgstr "رمادي"
 
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.color"
+msgid "Gray"
+msgstr "رمادي"
+
 #: src/libs/locale.ts
 msgid "Greek"
 msgstr "اليونانية"
@@ -8368,6 +9356,16 @@ msgstr "اليونانية"
 #: src/features/resume/editor/write/rich-text-editor.tsx
 msgid "Green"
 msgstr "أخضر"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.color"
+msgid "Green"
+msgstr "أخضر"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Green-tinted"
+msgstr "مائل إلى الأخضر"
 
 #: src/routes/builder/letter/-components/write-panel.tsx
 msgid "Greeting"
@@ -8386,6 +9384,11 @@ msgstr "الشبكة"
 msgid "Guided builder"
 msgstr "إنشاء السيرة خطوة بخطوة"
 
+#: src/features/style-lab/color-controls.tsx
+msgctxt "styleLab"
+msgid "Hard to read"
+msgstr "صعب القراءة"
+
 #: src/features/resume/editor/write/add-section.tsx
 msgid "Have a resume already? <0>Import it</0>"
 msgstr "هل لديك سيرة ذاتية بالفعل؟ <0>استيرادها</0>"
@@ -8393,6 +9396,16 @@ msgstr "هل لديك سيرة ذاتية بالفعل؟ <0>استيرادها</
 #: src/features/resume/stylesheet/targets.ts
 msgid "Header"
 msgstr "رأس"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Header height"
+msgstr "ارتفاع الشريط العلوي"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Header style"
+msgstr "نمط الترويسة"
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/typography.tsx
 msgctxt "Headings or Titles (H1, H2, H3, H4, H5, H6)"
@@ -8414,6 +9427,16 @@ msgstr "عنوان 3"
 #: src/features/resume/editor/check/issues.ts
 msgid "Heading changed"
 msgstr "تم تغيير العنوان"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Heading font"
+msgstr "خط العناوين"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Heading weight"
+msgstr "سماكة العناوين"
 
 #: src/features/ats-guide/examples.ts
 msgid "Heading: Experience"
@@ -8486,6 +9509,11 @@ msgstr "المساعدة والتواصل"
 msgctxt "public.meta.help.title"
 msgid "Help and contact"
 msgstr "المساعدة والتواصل"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Help me choose"
+msgstr "ساعدني في الاختيار"
 
 #: src/features/career/coach.tsx
 msgid "Help me turn an accomplishment into a Situation, Task, Action, Result and Reflection story."
@@ -8574,6 +9602,11 @@ msgstr "إخفاء أيقونات الأقسام"
 msgid "Hide the photo"
 msgstr "إخفاء الصورة"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "High"
+msgstr "عالٍ"
+
 #: src/features/resume/editor/write/rich-text-editor.tsx
 msgid "Highlight"
 msgstr "تمييز"
@@ -8622,6 +9655,16 @@ msgstr "فريق التوظيف"
 msgid "History"
 msgstr "سجل النسخ"
 
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Hold for before"
+msgstr "اضغط مطولًا لرؤية السابق"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Hold to compare with before"
+msgstr "اضغط باستمرار للمقارنة بالمظهر السابق"
+
 #: src/features/command-palette/pages/navigation.tsx
 msgid "Home"
 msgstr "الصفحة الرئيسية"
@@ -8634,6 +9677,11 @@ msgstr "خط أفقي"
 msgctxt "applications.salary.period.hour"
 msgid "Hourly"
 msgstr "بالساعة"
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Hover over or choose a card to try its motion on the page."
+msgstr "مرّر المؤشر فوق بطاقة أو اخترها لتجربة حركتها على الصفحة."
 
 #: src/features/career/workspace/prepare.tsx
 msgid "How did it go?"
@@ -8713,6 +9761,11 @@ msgstr "https://example.com"
 msgid "https://meet.example.com/your-meeting"
 msgstr "https://meet.example.com/your-meeting"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Hugeicons"
+msgstr "أيقونات هيوج"
+
 #: src/libs/locale.ts
 msgid "Hungarian"
 msgstr "الهنغارية"
@@ -8748,6 +9801,11 @@ msgstr "أفهم أن الحذف نهائي بعد اكتماله"
 msgid "I withdrew"
 msgstr "لقد انسحبت"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "IBM Plex"
+msgstr "خط IBM Plex"
+
 #: src/components/level/combobox.tsx
 #: src/routes/builder/$resumeId/-sidebar/right/sections/design.tsx
 msgid "Icon"
@@ -8757,9 +9815,34 @@ msgstr "الأيقونة"
 msgid "Icon colour"
 msgstr "لون الأيقونة"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Icon container shape"
+msgstr "شكل حاوية الأيقونة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Icon set"
+msgstr "مجموعة الأيقونات"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Icon size"
+msgstr "حجم الأيقونات"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Icon stroke"
+msgstr "سماكة الأيقونات"
+
 #: src/features/resume/editor/write/section-row.tsx
 msgid "Icon…"
 msgstr "رمز…"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Icons and labels"
+msgstr "أيقونات وتسميات"
 
 #: src/features/resume/editor/design/style-groups.tsx
 msgid "Icons in contact line"
@@ -8818,20 +9901,10 @@ msgctxt "landing.steps.add.body"
 msgid "Import a PDF or Word CV, or write it yourself."
 msgstr "استورد سيرتك بصيغة ⁦PDF⁩ أو ⁦Word⁩، أو اكتبها بنفسك."
 
-#: src/features/homepage/sections.tsx
-msgctxt "landing.steps.add.body"
-msgid "Import your PDF or write it yourself."
-msgstr "استورد ملف PDF أو اكتبها بنفسك."
-
 #: src/features/public-copy.ts
 msgctxt "landing.faq.import.answer"
 msgid "Import a readable PDF or Word (.docx) CV and review the information before saving."
 msgstr "استورد سيرة ذاتية قابلة للقراءة بصيغة ⁦PDF⁩ أو ⁦Word (.docx)⁩، وراجع المعلومات قبل الحفظ."
-
-#: src/features/homepage/faq.tsx
-msgctxt "landing.faq.import.answer"
-msgid "Yes, from a readable PDF or Word (.docx) file. You review the imported facts before you save them."
-msgstr "نعم، من ملف ⁦PDF⁩ أو ⁦Word (.docx)⁩ قابل للقراءة. تراجع المعلومات المستوردة قبل حفظها."
 
 #: src/features/documents/new-document-dialog.tsx
 msgid "Import a resume"
@@ -8879,6 +9952,11 @@ msgstr "خطوات الاستيراد"
 msgctxt "landing.hero.subtitle"
 msgid "Import your PDF or Word CV, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS)."
 msgstr "استورد سيرتك بصيغة ⁦PDF⁩ أو ⁦Word⁩، ووافق على كل اقتراح، وخصصها لوظيفة، ونزّل ملف ⁦PDF⁩ مهيّأ لأنظمة فرز السير الذاتية ⁦(ATS)⁩."
+
+#: src/features/homepage/sections.tsx
+msgctxt "landing.steps.add.body"
+msgid "Import your PDF or write it yourself."
+msgstr "استورد ملف PDF أو اكتبها بنفسك."
 
 #: src/features/homepage/hero.tsx
 msgctxt "landing.hero.subtitle"
@@ -8967,6 +10045,10 @@ msgstr "ضمّن الخطوط في الملف المصدّر"
 msgid "Include https:// at the start of the address."
 msgstr "أضف https:// في بداية العنوان."
 
+#: src/features/resume/guided/review-download.tsx
+msgid "Incomplete"
+msgstr "غير مكتمل"
+
 #: src/features/ats-checker/messages.ts
 msgid "Increase line spacing and check the exported text."
 msgstr "زِد تباعد الأسطر وراجع النص المصدّر."
@@ -8983,6 +10065,16 @@ msgstr "Indeed"
 #: src/features/resume/editor/write/rich-text-editor.tsx
 msgid "Indent"
 msgstr "زيادة المسافة البادئة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Indigo"
+msgstr "نيلي"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Indigo"
+msgstr "نيلي"
 
 #: src/features/career/information/entry-fields.tsx
 #: src/libs/locale.ts
@@ -9015,6 +10107,11 @@ msgstr "معلومات أضفتها بنفسك"
 #: src/features/resume/stylesheet/editor-extensions.ts
 msgid "Inherited"
 msgstr "موروثة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Ink and Green"
+msgstr "حبر وأخضر"
 
 #: src/features/resume/editor/check/review-values.ts
 #: src/features/resume/editor/write/section-row.tsx
@@ -9058,6 +10155,11 @@ msgstr "متوسط"
 #: src/features/applications/components/list-view.tsx
 #: src/features/applications/stages.ts
 #: src/features/career/schedule-sheet.tsx
+msgid "Interview"
+msgstr "مقابلة"
+
+#: src/features/style-lab/component-specimen.tsx
+msgctxt "styleLab.audit"
 msgid "Interview"
 msgstr "مقابلة"
 
@@ -9203,6 +10305,11 @@ msgstr "الإيطالية"
 #: src/features/resume/editor/write/rich-text-editor.tsx
 msgid "Italic"
 msgstr "مائل"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Item highlight"
+msgstr "تمييز العنصر المحدد"
 
 #: src/features/documents/trash-page.tsx
 msgid "Items are deleted permanently after 30 days."
@@ -9624,6 +10731,11 @@ msgctxt "review.tailoring.section.languages"
 msgid "Languages"
 msgstr "اللغات"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Large"
+msgstr "كبير"
+
 #: src/features/ats-guide/examples.ts
 msgid "Large decorative images"
 msgstr "صور زخرفية كبيرة"
@@ -9631,6 +10743,22 @@ msgstr "صور زخرفية كبيرة"
 #: src/features/ats-checker/messages.ts
 msgid "Large files take longer to upload."
 msgstr "تستغرق الملفات الكبيرة وقتًا أطول للرفع."
+
+#: src/features/style-lab/basic-look.ts
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Larger text"
+msgstr "نص أكبر"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Larger text"
+msgstr "نص أكبر"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Largest text"
+msgstr "أكبر حجم للنص"
 
 #: src/features/documents/documents-page.tsx
 #: src/routes/builder/$resumeId/-components/document-details.tsx
@@ -9655,6 +10783,11 @@ msgstr "آخر استخدام"
 msgid "Latest saved information"
 msgstr "أحدث المعلومات المحفوظة"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Latin letter spacing"
+msgstr "تباعد الحروف اللاتينية"
+
 #: src/libs/locale.ts
 msgid "Latvian"
 msgstr "اللاتفية"
@@ -9667,6 +10800,11 @@ msgstr "التخطيط"
 msgctxt "atsGuide.layout"
 msgid "Layout and typography"
 msgstr "التنسيق والخطوط"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Layout and workspace"
+msgstr "التخطيط ومساحة العمل"
 
 #: src/features/assistant/assistant-panel.tsx
 msgid "Leads with why you fit"
@@ -9803,6 +10941,31 @@ msgctxt "account.theme.light"
 msgid "Light"
 msgstr "فاتح"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Light"
+msgstr "فاتح"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Light"
+msgstr "فاتح"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Light border"
+msgstr "حد خفيف"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Light dim"
+msgstr "تعتيم خفيف"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Light shadow"
+msgstr "ظل خفيف"
+
 #: src/features/command-palette/pages/preferences/theme.tsx
 msgid "Light theme"
 msgstr "سمة مضيئة"
@@ -9819,6 +10982,11 @@ msgstr "بلغت الحد الأقصى (49 من 49). أزل معلومة لاخ�
 #: src/features/career/information/entry-fields.tsx
 msgid "Limited working"
 msgstr "عملي محدود"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Line height"
+msgstr "ارتفاع السطر"
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/typography.tsx
 msgid "Line Height"
@@ -10052,6 +11220,11 @@ msgstr "جارٍ تحميل المستندات المرتبطة…"
 msgid "Loading model suggestions… You can also enter any model ID."
 msgstr "جارٍ تحميل اقتراحات النموذج... يمكنك أيضًا إدخال أي معرف نموذج."
 
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Loading preview…"
+msgstr "جارٍ تحميل المعاينة…"
+
 #: src/features/settings/ai/providers.tsx
 #: src/features/settings/integrations/components/ai-provider-picker.tsx
 msgid "Loading providers…"
@@ -10082,6 +11255,15 @@ msgstr "جارٍ تحميل النسخة المحفوظة…"
 msgctxt "workspace.privacy.442c685cdd24"
 msgid "Loading security settings…"
 msgstr "جارٍ تحميل إعدادات الأمان…"
+
+#: src/features/usage/start-plan-usage.tsx
+msgid "Loading Start usage…"
+msgstr "جارٍ تحميل استخدام خطة البداية…"
+
+#: src/features/style-lab/launcher.tsx
+msgctxt "styleLab"
+msgid "Loading Style lab…"
+msgstr "جارٍ تحميل مختبر المظهر…"
 
 #: src/features/assistant/copy.generated.ts
 msgctxt "review.launch.loadingConsent"
@@ -10156,6 +11338,11 @@ msgstr "تحتفظ المستندات المقفلة بوسومها الحالي
 msgid "Locked. Unlock to edit."
 msgstr "مقفل. ألغِ القفل للتعديل"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Logo size"
+msgstr "حجم الشعار"
+
 #: src/features/ats-checker/messages.ts
 msgid "Long capitalized passages are harder to scan."
 msgstr "تصعب القراءة السريعة للمقاطع الطويلة بالأحرف الكبيرة."
@@ -10164,6 +11351,21 @@ msgstr "تصعب القراءة السريعة للمقاطع الطويلة ب�
 msgid "Long date"
 msgstr "تاريخ مطوّل"
 
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Look A"
+msgstr "المظهر أ"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Look and feel"
+msgstr "المظهر العام"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Look B"
+msgstr "المظهر ب"
+
 #: src/features/career/schedule-sheet.tsx
 msgid "Look for"
 msgstr "ابحث عن"
@@ -10171,6 +11373,21 @@ msgstr "ابحث عن"
 #: src/features/resume/guided/start.tsx
 msgid "Look for the CV in your workspace before you try again."
 msgstr "ابحث عن السيرة في مساحة عملك قبل إعادة المحاولة."
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Look name"
+msgstr "اسم المظهر"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Look removed."
+msgstr "تم حذف المظهر."
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Look saved."
+msgstr "تم حفظ المظهر."
 
 #. Link to backup-code verification flow when authenticator app is unavailable
 #: src/features/auth/pages/verify-2fa.tsx
@@ -10229,6 +11446,11 @@ msgstr "مصنوع باستخدام سيراوايز، وهو مجاني ومف�
 msgid "Main"
 msgstr "رئيسي"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Main actions only"
+msgstr "الإجراءات الرئيسية فقط"
+
 #: src/routes/_home/-sections/header.tsx
 msgid "Main navigation"
 msgstr "التنقل الرئيسي"
@@ -10269,6 +11491,11 @@ msgstr "ميّز عناوين الأقسام عن النص"
 #: src/features/ats-checker/messages.ts
 msgid "Make the displayed address and destination match."
 msgstr "اجعل العنوان الظاهر ووجهة الرابط متطابقين."
+
+#: src/features/style-lab/panel-window.tsx
+msgctxt "styleLab"
+msgid "Make the interface yours."
+msgstr "خصّص مظهر الواجهة."
 
 #: src/features/assistant/assistant-panel.tsx
 msgid "Make the opening stronger"
@@ -10400,6 +11627,11 @@ msgstr "تم التحديد كمقروء"
 msgid "Match “{0}”"
 msgstr "تطابق \"{0}\""
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Match app"
+msgstr "مثل التطبيق"
+
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Match both Company and Role to continue."
 msgstr "طابق عمودَي الشركة والمسمى الوظيفي للمتابعة."
@@ -10421,6 +11653,11 @@ msgstr "حسب إعدادات الجهاز"
 msgid "Match system theme"
 msgstr "مطابقة مظهر النظام"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Match the status"
+msgstr "حسب الحالة"
+
 #: src/routes/builder/letter/-components/write-panel.tsx
 msgid "Matches the CV"
 msgstr "مطابق للسيرة الذاتية"
@@ -10436,6 +11673,26 @@ msgstr "جارٍ مطابقة حقائقك"
 #: src/features/settings/ai/mcp.tsx
 msgid "MCP server"
 msgstr "خادم MCP"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Medium"
+msgstr "متوسطة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Medium"
+msgstr "متوسطة"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Medium border"
+msgstr "حد متوسط"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Medium shadow"
+msgstr "ظل متوسط"
 
 #: src/features/applications/components/interview-dialog.tsx
 msgid "Meeting format"
@@ -10475,6 +11732,11 @@ msgstr "الرسائل"
 #: src/features/career/workspace/practise.tsx
 msgid "Microphone blocked. Allow it in your browser settings, or type your answer."
 msgstr "الميكروفون محظور. اسمح به في إعدادات متصفحك، أو اكتب إجابتك."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Midnight Blue"
+msgstr "أزرق ليلي"
 
 #: src/features/career/knowledge/preferences.tsx
 msgid "Minimum base salary"
@@ -10531,6 +11793,11 @@ msgctxt "review.summary.more"
 msgid "More"
 msgstr "المزيد"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "More breathing room"
+msgstr "مسافات أوسع"
+
 #: src/features/public-copy.ts
 msgctxt "landing.pricing.paid.cvs"
 msgid "More CVs"
@@ -10566,9 +11833,24 @@ msgstr "أكثر شخصية"
 msgid "More providers and options are in <0>Settings</0>. The rest of the app works fully without AI."
 msgstr "يمكنك العثور على المزيد من مزوّدي الخدمات والخيارات في <0>الإعدادات</0>. تعمل بقية ميزات التطبيق بالكامل دون الذكاء الاصطناعي."
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "More space"
+msgstr "مساحة أكبر"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "More space between lines"
+msgstr "تباعد أسطر أكبر"
+
 #: src/features/ats-guide/examples.ts
 msgid "More than 30 pages"
 msgstr "أكثر من 30 صفحة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "More visible"
+msgstr "أوضح"
 
 #: src/features/career/schedule-sheet.tsx
 #: src/features/career/today.tsx
@@ -10578,6 +11860,16 @@ msgstr "صباح اليوم نفسه"
 #: src/routes/builder/letter/-components/write-panel.tsx
 msgid "Most recruiters read 180–320 words. The shaded band shows the range."
 msgstr "يقرأ معظم القائمين على التوظيف ما بين 180 إلى 320 كلمة. يظهر الشريط المظلل النطاق."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Most space"
+msgstr "أوسع مساحة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Motion"
+msgstr "الحركة"
 
 #. placeholder {0}: application.role
 #. placeholder {1}: application.company
@@ -10696,6 +11988,11 @@ msgstr "ينقل الطلب من {0}."
 msgid "Moving application."
 msgstr "جارٍ نقل الطلب."
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Muted"
+msgstr "هادئة"
+
 #: src/features/career/copy.generated.ts
 msgctxt "editor.career.title"
 msgid "My career information"
@@ -10763,9 +12060,19 @@ msgctxt "reviewGuide.ai.extraction.location"
 msgid "My documents → Import CV → Get help with uncertain text"
 msgstr "مستنداتي ← استيراد سيرة ذاتية ← المساعدة في النص غير المؤكد"
 
+#: src/features/style-lab/specimen.tsx
+msgctxt "styleLab.specimen"
+msgid "My experience"
+msgstr "خبرتي المهنية"
+
 #: src/features/ats-guide/examples.ts
 msgid "My journey"
 msgstr "رحلتي"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Najdi Terracotta"
+msgstr "تيراكوتا نجدية"
 
 #: src/dialogs/resume/index.tsx
 #: src/features/applications/components/detail/contacts.tsx
@@ -10774,7 +12081,6 @@ msgstr "رحلتي"
 #: src/features/documents/document-card.tsx
 #: src/features/documents/documents-page.tsx
 #: src/features/documents/new-document-dialog.tsx
-#: src/features/documents/trash-page.tsx
 #: src/features/resume/editor/check/parser-view.tsx
 #: src/features/resume/editor/write/entries.tsx
 #: src/features/resume/import/field-label.ts
@@ -10868,6 +12174,16 @@ msgstr "ضيق"
 msgid "narrow margins"
 msgstr "هوامش ضيقة"
 
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Narrow page"
+msgstr "صفحة ضيقة"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Narrow sidebar"
+msgstr "شريط جانبي ضيق"
+
 #: src/features/resume/import/ai-assistance-panel.tsx
 msgid "Native extracted text — select the uncertain passage"
 msgstr "النص المستخرج مباشرة — حدد المقطع غير المؤكد"
@@ -10875,6 +12191,11 @@ msgstr "النص المستخرج مباشرة — حدد المقطع غير ا
 #: src/features/career/information/entry-fields.tsx
 msgid "Native or bilingual"
 msgstr "لغة أم أو ثنائي اللغة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Navy"
+msgstr "أزرق بحري"
 
 #: src/features/settings/ai/providers.tsx
 msgid "Needs attention"
@@ -10907,6 +12228,21 @@ msgstr "النيبالية"
 #: src/features/resume/import/field-label.ts
 msgid "Network"
 msgstr "الشبكة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Neutral"
+msgstr "محايدة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Neutral color tone"
+msgstr "درجة الألوان المحايدة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Neutral dark"
+msgstr "داكن محايد"
 
 #: src/features/career/knowledge/facts.tsx
 #: src/features/settings/ai/api-keys.tsx
@@ -11127,6 +12463,7 @@ msgid "No ATS score effect."
 msgstr "لا يؤثر في درجة قابلية القراءة الآلية (ATS)."
 
 #: src/features/resume/editor/check/review-findings.tsx
+#: src/features/resume/guided/review-download.tsx
 msgid "No blockers"
 msgstr "لا عوائق للقراءة"
 
@@ -11155,6 +12492,11 @@ msgstr "لا توجد تطبيقات متصلة."
 #: src/features/applications/components/detail/contacts.tsx
 msgid "No contacts yet."
 msgstr "لا توجد جهات اتصال حتى الآن"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "No controls match your search."
+msgstr "لا توجد عناصر تحكم تطابق بحثك."
 
 #: src/features/assistant/assistant-panel.tsx
 msgid "No conversations about this document yet."
@@ -11329,6 +12671,11 @@ msgstr "لم تظهر عبارات بارزة في إعلان الوظيفة."
 msgid "No postings found. Try different keywords."
 msgstr "لم يتم العثور على وظائف شاغرة. جرب كلمات رئيسية مختلفة."
 
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "No preference"
+msgstr "لا تفضيل"
+
 #: src/features/resume/editor/check/review-findings.tsx
 msgid "No reading blockers were found in the checked pages. This does not guarantee acceptance by every hiring system."
 msgstr "لم نجد عوائق للقراءة في الصفحات المفحوصة. هذا لا يضمن قبول الطلب لدى كل جهة توظيف."
@@ -11451,11 +12798,31 @@ msgstr "لا. نساعدك على كتابة سيرة واضحة وصادقة، 
 msgid "None"
 msgstr "لا يوجد"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "None"
+msgstr "متوقفة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "None"
+msgstr "بلا لون"
+
 #: src/features/letters/review.tsx
 #: src/features/resume/editor/design/fit.ts
 #: src/features/resume/editor/design/style-groups.tsx
 msgid "Normal"
 msgstr "متوسط"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Normal"
+msgstr "عادية"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.option"
+msgid "Normal"
+msgstr "عادي"
 
 #: src/features/resume/editor/design/fit.ts
 msgid "normal margins"
@@ -11518,6 +12885,11 @@ msgstr "غير مرتبط بوظيفة"
 #: src/features/career/shared.tsx
 msgid "Not now"
 msgstr "ليس الآن"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab.gallery"
+msgid "Not on this page, view in gallery"
+msgstr "غير موجود في هذه الصفحة، اعرضه في المعرض"
 
 #: src/features/applications/insights-copy.ts
 msgctxt "applications.insights.missing"
@@ -11642,6 +13014,11 @@ msgstr "لم نرسل شيئًا لأي مزوّد. يمكنك الكتابة و
 msgid "Notice period"
 msgstr "فترة الإشعار"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Noto Kufi Arabic"
+msgstr "نوتو كوفي عربي"
+
 #: src/features/career/coach-thread.tsx
 #: src/features/career/coach.tsx
 msgid "Now"
@@ -11659,6 +13036,11 @@ msgstr "تاريخ بالأرقام"
 msgid "Numeric dates can mean different months in different countries."
 msgstr "قد تعني التواريخ الرقمية أشهرًا مختلفة حسب البلد."
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Oasis"
+msgstr "واحة"
+
 #: src/features/career/workspace/debrief.tsx
 msgid "Observation"
 msgstr "ملاحظة"
@@ -11671,6 +13053,11 @@ msgstr "مرات الظهور: {total}"
 #: src/libs/locale.ts
 msgid "Odia"
 msgstr "الأودية"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "of"
+msgstr "من"
 
 #: src/features/resume/editor/check/review-values.ts
 #: src/features/settings/account/security.tsx
@@ -11716,6 +13103,21 @@ msgstr "الأسماء الرسمية لا تُترجم دون تأكيدك"
 #: src/features/resume/editor/save-status.tsx
 msgid "Offline · saved on this device"
 msgstr "غير متصل · تم الحفظ على هذا الجهاز"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Offset"
+msgstr "متباعد"
+
+#: src/features/style-lab/color-controls.tsx
+msgctxt "styleLab"
+msgid "OK"
+msgstr "مقبول"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Olive"
+msgstr "زيتوني"
 
 #: src/features/settings/account/security.tsx
 msgid "On"
@@ -11860,6 +13262,12 @@ msgctxt "language.translation.openOriginal"
 msgid "Open"
 msgstr "فتح"
 
+#: src/features/style-lab/component-specimen.tsx
+#: src/features/style-lab/specimen.tsx
+msgctxt "styleLab.specimen"
+msgid "Open"
+msgstr "فتح"
+
 #: src/features/resume/editor/write/section-row.tsx
 msgid "Open {title}"
 msgstr "افتح {title}"
@@ -11944,9 +13352,14 @@ msgstr "افتح التفضيلات"
 msgid "Open public page"
 msgstr "افتح الصفحة العامة"
 
-#: src/features/resume/guided/guided-shell.tsx
+#: src/features/resume/editor/proposals/proposal-list.tsx
+#: src/features/resume/variants/translation-review.tsx
 msgid "Open review"
 msgstr "افتح المراجعة"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Open review workspace"
+msgstr "فتح مساحة المراجعة"
 
 #: src/features/resume/editor/save-conflict.tsx
 msgctxt "editor.conflict.openSaved"
@@ -12026,6 +13439,7 @@ msgstr "يُفتح في المسار المهني ← العروض."
 msgid "Opportunity discovery"
 msgstr "اكتشاف الفرص"
 
+#: src/features/resume/guided/review-download.tsx
 #: src/features/settings/ai/web-access.tsx
 msgid "Optional"
 msgstr "اختياري"
@@ -12085,6 +13499,11 @@ msgstr "أو ارفع سيرة ذاتية بصيغة PDF"
 msgid "Orange"
 msgstr "برتقالي"
 
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.color"
+msgid "Orange or brown"
+msgstr "برتقالي أو بني"
+
 #: src/features/resume/editor/write/entries.tsx
 #: src/features/resume/import/field-label.ts
 msgid "Organization"
@@ -12123,6 +13542,11 @@ msgstr "السيرة الأصلية · العربية"
 msgctxt "review.importRetainedField"
 msgid "Original field kept. Review the suggestion before confirming."
 msgstr "تم الإبقاء على الحقل الأصلي. راجع الاقتراح قبل التأكيد."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Original mix"
+msgstr "الألوان الأصلية"
 
 #: src/features/resume/import/review.tsx
 #: src/features/resume/import/source-preview.tsx
@@ -12171,6 +13595,10 @@ msgstr "تبقى الرسوم الأخرى متاحة. أعد المحاولة �
 msgid "Other documents · {0}"
 msgstr "مستندات أخرى · {0}"
 
+#: src/features/resume/guided/review-download.tsx
+msgid "Other findings"
+msgstr "ملاحظات أخرى"
+
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.otherSection"
 msgid "Other sections"
@@ -12192,6 +13620,21 @@ msgstr "قديم: لقد تغير النص منذ ذلك الحين."
 #: src/features/resume/editor/write/rich-text-editor.tsx
 msgid "Outdent"
 msgstr "إنقاص المسافة البادئة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Outline"
+msgstr "محددة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Outline"
+msgstr "إطار"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Outlined"
+msgstr "بإطار"
 
 #: src/libs/resume/section.tsx
 #: src/routes/builder/$resumeId/-components/design-panel.tsx
@@ -12238,9 +13681,19 @@ msgstr "الصفحة 1"
 msgid "Page 1 · {formatLabel}"
 msgstr "الصفحة 1 · {formatLabel}"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Page max width"
+msgstr "أقصى عرض للصفحة"
+
 #: src/features/assistant/conversation.tsx
 msgid "Page reading didn't finish."
 msgstr "لم تنتهِ قراءة الصفحة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Page tint"
+msgstr "لون خلفية الصفحة"
 
 #: src/features/ats-guide/examples.ts
 msgid "Page two is sideways"
@@ -12262,6 +13715,16 @@ msgstr "اكتب جهة العمل بجوار كل مسمى وظيفي"
 #: src/features/resume/editor/design/style-groups.tsx
 msgid "Paper"
 msgstr "ورق"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Paper and Pine"
+msgstr "ورق وصنوبر"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "Paper tones, pine green accents, and underlined tabs."
+msgstr "ألوان ورقية ولمسات خضراء صنوبرية وتبويبات محددة بخط سفلي."
 
 #: src/features/resume/editor/write/rich-text-editor.tsx
 msgid "Paragraph"
@@ -12411,6 +13874,11 @@ msgstr "الصق رابط الوظيفة أو إعلان الوظيفة، ثم �
 msgid "Paste a job link. We'll save the posting so Check, the assistant and your letter can use it."
 msgstr "الصق رابط الوظيفة. سنقوم بحفظ إعلان الوظيفة حتى يتمكن الفحص والمساعد وخطابك من استخدامه."
 
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Paste a look"
+msgstr "لصق مظهر"
+
 #. placeholder {0}: application.company
 #: src/features/career/workspace/messages.tsx
 msgid "Paste a message from {0}"
@@ -12453,6 +13921,11 @@ msgstr "الصق الوصف الوظيفي بدلًا من ذلك"
 #: src/features/career/workspace/apply.tsx
 msgid "Paste the question from the form"
 msgstr "الصق السؤال من النموذج"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Paste valid Style lab settings."
+msgstr "ألصق إعدادات صالحة لمختبر المظهر."
 
 #: src/features/settings/ai/web-access.tsx
 msgid "Paste your key"
@@ -12509,6 +13982,7 @@ msgid "PDF preview"
 msgstr "معاينة PDF"
 
 #: src/features/resume/editor/check/review-findings.tsx
+#: src/features/resume/guided/review-download.tsx
 msgid "PDF readability"
 msgstr "قابلية قراءة PDF"
 
@@ -12522,6 +13996,7 @@ msgctxt "landing.pricing.free.ats"
 msgid "PDF readability check"
 msgstr "فحص قابلية قراءة ملف PDF"
 
+#: src/features/resume/guided/review-download.tsx
 #: src/features/resume/public/public-resume.tsx
 #: src/features/resume/share/download-tab.tsx
 #: src/routes/builder/$resumeId/-components/editor-bar.tsx
@@ -12609,6 +14084,41 @@ msgstr "رقم الهاتف (اختياري)"
 msgid "Phone number with country code"
 msgstr "رقم الهاتف مع رمز الدولة"
 
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Phone width"
+msgstr "عرض الهاتف"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Phosphor · Bold"
+msgstr "Phosphor · عريضة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Phosphor · Duotone"
+msgstr "Phosphor · ثنائية الدرجة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Phosphor · Fill"
+msgstr "Phosphor · ممتلئة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Phosphor · Light"
+msgstr "Phosphor · خفيفة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Phosphor · Regular"
+msgstr "Phosphor · عادية"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Phosphor · Thin"
+msgstr "Phosphor · رفيعة"
+
 #: src/features/resume/editor/check/issues.ts
 msgid "Photo hidden"
 msgstr "الصورة مخفية"
@@ -12654,6 +14164,16 @@ msgstr "جارٍ اختيار قصصك"
 msgid "Picture"
 msgstr "الصورة"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Pill"
+msgstr "مستدير"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.color"
+msgid "Pink or purple"
+msgstr "وردي أو بنفسجي"
+
 #: src/features/ats-checker/messages.ts
 msgid "Place the role, employer and dates together."
 msgstr "ضع المسمى الوظيفي وجهة العمل والتواريخ معًا."
@@ -12661,6 +14181,11 @@ msgstr "ضع المسمى الوظيفي وجهة العمل والتواريخ 
 #: src/features/ats-checker/messages.ts
 msgid "Place your email and phone near the top."
 msgstr "ضع البريد ورقم الهاتف قرب أعلى الصفحة."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Plain"
+msgstr "بسيطة"
 
 #: src/features/career/workspace/apply.tsx
 msgid "Plain text (.txt)"
@@ -12848,6 +14373,7 @@ msgstr "جارٍ تحضير ملف {label}..."
 msgid "Preparing edits…"
 msgstr "جارٍ تحضير التعديلات..."
 
+#: src/features/resume/guided/review-download.tsx
 #: src/features/resume/share/download-tab.tsx
 msgid "Preparing PDF…"
 msgstr "جارٍ تجهيز PDF…"
@@ -12857,6 +14383,7 @@ msgctxt "workspace.privacy.36856042b25a"
 msgid "Preparing secure confirmation…"
 msgstr "جارٍ تجهيز التأكيد الآمن…"
 
+#: src/features/resume/guided/review-download.tsx
 #: src/features/resume/share/download-tab.tsx
 msgctxt "export.word.preparing"
 msgid "Preparing Word file…"
@@ -12884,6 +14411,23 @@ msgstr "جارٍ التحضير…"
 #: src/features/resume/guided/entry-list.tsx
 msgid "Present"
 msgstr "حتى الآن"
+
+#: src/features/style-lab/panel.tsx
+#: src/features/style-lab/share-look.ts
+#: src/features/style-lab/style-differences.ts
+msgctxt "styleLab"
+msgid "Preset"
+msgstr "النمط الجاهز"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Preset default"
+msgstr "افتراضي النمط"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab.option"
+msgid "Preset default (same as Standard)"
+msgstr "الإعداد الافتراضي (مثل العادي)"
 
 #: src/components/input/color-picker.tsx
 msgid "Presets"
@@ -12916,9 +14460,19 @@ msgstr "اضغط مفتاح المسافة لالتقاط البطاقة. است
 msgid "Preview"
 msgstr "المعاينة"
 
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Preview"
+msgstr "المعاينة"
+
 #: src/features/resume/editor/design/font-replacement.tsx
 msgid "Preview font replacement"
 msgstr "معاينة تغيير الخط"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Preview language"
+msgstr "لغة المعاينة"
 
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Preview of the first 5 rows. All rows are checked before import."
@@ -12936,9 +14490,19 @@ msgstr "معاينة الخط البديل"
 msgid "Preview table"
 msgstr "جدول المعاينة"
 
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab.gallery"
+msgid "Preview target"
+msgstr "هدف المعاينة"
+
 #: src/features/resume/share/history-tab.tsx
 msgid "Preview version"
 msgstr "معاينة النسخة"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Preview width"
+msgstr "عرض المعاينة"
 
 #. placeholder {0}: templates[previewTemplate].name
 #: src/routes/builder/$resumeId/-components/page-canvas.tsx
@@ -12971,6 +14535,11 @@ msgstr "السعر والتفاصيل تُعلن لاحقًا."
 msgctxt "landing.navigation.pricing"
 msgid "Pricing"
 msgstr "الأسعار"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Primary button"
+msgstr "الزر الرئيسي"
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/design.tsx
 msgid "Primary Color"
@@ -13114,6 +14683,16 @@ msgstr "الملفات الشخصية"
 msgid "Progress Bar"
 msgstr "شريط التقدّم"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Progress ring size"
+msgstr "حجم دائرة التقدّم"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Progress ring stroke"
+msgstr "سماكة دائرة التقدّم"
+
 #: src/features/resume/editor/write/entries.tsx
 msgid "Project description"
 msgstr "وصف المشروع"
@@ -13139,6 +14718,16 @@ msgstr "المشاريع (اختياري)"
 #: src/features/resume/editor/check/messages.ts
 msgid "Projects or volunteering can also show relevant experience."
 msgstr "يمكن أيضًا للمشروعات أو التطوع إبراز الخبرات ذات الصلة."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Prominent"
+msgstr "بارز"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Pronounced"
+msgstr "بارز"
 
 #: src/features/letters/review.tsx
 msgid "Proposal length"
@@ -13230,8 +14819,18 @@ msgctxt "review.diff.punctuation"
 msgid "Punctuation only"
 msgstr "تغيير في علامات الترقيم فقط"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Pure White"
+msgstr "أبيض نقي"
+
 #: src/features/resume/editor/check/review-values.ts
 #: src/features/resume/editor/write/rich-text-editor.tsx
+msgid "Purple"
+msgstr "بنفسجي"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.color"
 msgid "Purple"
 msgstr "بنفسجي"
 
@@ -13300,6 +14899,11 @@ msgstr "عندك سؤال؟"
 #: src/routes/builder/$resumeId/-components/design-panel.tsx
 msgid "Raise the design sheet"
 msgstr "ارفع ورقة التصميم"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Raised surface"
+msgstr "خلفية بارزة"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.retranslate"
@@ -13393,6 +14997,11 @@ msgstr "النص مقروء"
 msgid "Readers need to know where you held each role."
 msgstr "يحتاج القارئ إلى معرفة جهة العمل لكل وظيفة."
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Readex Pro"
+msgstr "ريدكس برو"
+
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Reading file…"
 msgstr "جارٍ قراءة الملف…"
@@ -13400,6 +15009,11 @@ msgstr "جارٍ قراءة الملف…"
 #: src/features/assistant/conversation.tsx
 msgid "Reading page…"
 msgstr "جارٍ قراءة الصفحة…"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab.audit"
+msgid "Reading presets"
+msgstr "أوضاع القراءة"
 
 #: src/features/documents/new-document-dialog.tsx
 msgid "Reading the file"
@@ -13464,6 +15078,12 @@ msgstr "يقرأ صفحات الوظائف العامة المدعومة. لا �
 #: src/features/settings/ai/providers.tsx
 msgid "Ready"
 msgstr "مستعد"
+
+#: src/features/style-lab/component-specimen.tsx
+#: src/features/style-lab/specimen.tsx
+msgctxt "styleLab.preview"
+msgid "Ready"
+msgstr "جاهز"
 
 #: src/features/public-copy.ts
 msgctxt "landing.cta.title"
@@ -13548,6 +15168,21 @@ msgstr "مستطيل (عرض كامل)"
 msgid "Red"
 msgstr "أحمر"
 
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.color"
+msgid "Red"
+msgstr "أحمر"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Red Sea Coral"
+msgstr "مرجان البحر الأحمر"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Redo"
+msgstr "إعادة"
+
 #: src/features/resume/stylesheet/toolbar.tsx
 msgid "Redo resume change"
 msgstr "إعادة تطبيق التغيير على السيرة الذاتية"
@@ -13559,6 +15194,11 @@ msgstr "قلّل التباعد بين الحروف"
 #: src/features/ats-checker/messages.ts
 msgid "Reduce the PDF file size"
 msgstr "قلّل حجم ملف PDF"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Reduced"
+msgstr "مخففة"
 
 #: src/libs/resume/section-title.ts
 #: src/libs/resume/section.tsx
@@ -13598,6 +15238,11 @@ msgstr "حدّث الإحاطة قبل 24 ساعة"
 #: src/features/career/workspace/prepare.tsx
 msgid "Refresh the briefing on the morning of"
 msgstr "حدّث الإحاطة صباح اليوم نفسه"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Regular"
+msgstr "عادي"
 
 #: src/features/resume/stylesheet/editor-extensions.ts
 msgid "Regular expression"
@@ -13945,6 +15590,21 @@ msgstr "إعادة إرسال الرابط"
 msgid "Reserve all-capitals text for short headings."
 msgstr "خصّص الأحرف الكبيرة الكاملة للعناوين القصيرة."
 
+#: src/features/style-lab/what-changed.tsx
+msgctxt "styleLab"
+msgid "Reset"
+msgstr "إعادة ضبط"
+
+#: src/features/style-lab/what-changed.tsx
+msgctxt "styleLab"
+msgid "Reset {title}"
+msgstr "إعادة ضبط {title}"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Reset all"
+msgstr "إعادة ضبط الكل"
+
 #: src/routes/builder/$resumeId/-components/design-panel.tsx
 msgid "Reset design defaults"
 msgstr "إعادة تعيين الإعدادات الافتراضية للتصميم"
@@ -13959,6 +15619,36 @@ msgstr "إعادة ضبط الدليل"
 msgctxt "auth.reset.title"
 msgid "Reset password"
 msgstr "استعادة كلمة المرور"
+
+#: src/features/style-lab/panel-window.tsx
+msgctxt "styleLab"
+msgid "Resize docked Style lab"
+msgstr "تغيير عرض مختبر المظهر"
+
+#: src/features/style-lab/panel-window.tsx
+msgctxt "styleLab"
+msgid "Resize floating Style lab"
+msgstr "تغيير حجم نافذة مختبر المظهر"
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Resizes body text and controls that use the body size."
+msgstr "يغيّر حجم المتن وعناصر التحكم التي تستخدم حجم المتن."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Resizes body text, labels, and small interface text."
+msgstr "يغيّر حجم المتن والتسميات والنصوص الصغيرة في الواجهة."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Resizes standard buttons, fields, and segmented controls."
+msgstr "يغيّر ارتفاع الأزرار والحقول وعناصر الاختيار المقسّمة."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Resizes the expanded dashboard sidebar."
+msgstr "يغيّر عرض الشريط الجانبي عند توسيعه."
 
 #: src/features/resume/share/download-tab.tsx
 msgid "Resolve save conflict"
@@ -14139,6 +15829,7 @@ msgstr "تم استرجاع {0} باستخدام {1}. وقت الاسترجاع 
 #: src/features/resume/editor/save-status.tsx
 #: src/features/resume/import/career-reuse.tsx
 #: src/features/resume/variants/translation-review.tsx
+#: src/features/usage/start-plan-usage.tsx
 #: src/routes/builder/letter/-components/letter-bar.tsx
 #: src/routes/dashboard/applications/index.tsx
 #: src/routes/dashboard/import/$flowId.tsx
@@ -14638,6 +16329,16 @@ msgstr "الرومانية"
 msgid "Roomy"
 msgstr "فسيح"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Roomy"
+msgstr "واسعة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Roomy"
+msgstr "واسع"
+
 #: src/features/ats-checker/messages.ts
 msgid "Rotate text back to a horizontal reading direction."
 msgstr "أعد النص إلى اتجاه القراءة الأفقي."
@@ -14658,6 +16359,32 @@ msgstr "الدوران"
 msgid "Rotation isn't supported by PDF rendering."
 msgstr "التدوير غير مدعوم من خلال عرض PDF."
 
+#: src/features/style-lab/choices.ts
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Round"
+msgstr "مستديرة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Rounded square"
+msgstr "مربع بحواف مستديرة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Rounded square"
+msgstr "مربع بحواف مستديرة"
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Rounds icon buttons and document icon tiles."
+msgstr "يغيّر استدارة أزرار الأيقونات وأيقونات المستندات."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Rounds the corners of cards, buttons, and fields."
+msgstr "يغيّر استدارة زوايا البطاقات والأزرار والحقول."
+
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Row"
 msgstr "الصف"
@@ -14666,6 +16393,11 @@ msgstr "الصف"
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Row {row}, {0}: “<0>{value}</0>” is invalid."
 msgstr "الصف {row}، {0}: القيمة «<0>{value}</0>» غير صالحة."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Royal Navy"
+msgstr "كحلي ملكي"
 
 #: src/features/ats-guide/copy.ts
 msgctxt "atsGuide.map.countNote"
@@ -14696,6 +16428,11 @@ msgstr "الراتب غير مذكور"
 msgid "Salary range"
 msgstr "نطاق الراتب"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Same as page"
+msgstr "مثل الصفحة"
+
 #: src/features/resume/guided/preview-pane.tsx
 msgid "Sample CV"
 msgstr "نموذج سيرة ذاتية"
@@ -14712,6 +16449,16 @@ msgstr "أُضيفت سيرة ذاتية نموذجية. يمكنك حذفها �
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Sample value"
 msgstr "قيمة نموذجية"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Sand gold"
+msgstr "ذهبي رملي"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Saudi Green"
+msgstr "أخضر سعودي"
 
 #: src/features/applications/components/detail/properties.tsx
 msgid "Saudi riyal"
@@ -14790,6 +16537,11 @@ msgstr "حفظ الاتصال"
 #: src/features/career/knowledge/facts.tsx
 msgid "Save correction"
 msgstr "احفظ التصحيح"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab.gallery"
+msgid "Save current look"
+msgstr "احفظ المظهر الحالي"
 
 #: src/features/resume/import/review.tsx
 msgctxt "review.import.saveField"
@@ -14943,6 +16695,11 @@ msgstr "الوظيفة المحفوظة لهذا الخطاب: {job}"
 msgid "Saved just now"
 msgstr "تم الحفظ للتو"
 
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Saved looks"
+msgstr "المظاهر المحفوظة"
+
 #: src/features/career/coach-thread.tsx
 msgid "Saved offers"
 msgstr "العروض المحفوظة"
@@ -14993,6 +16750,10 @@ msgstr "يستغرق الحفظ وقتًا أطول من المتوقع. لا ت
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Saving job…"
 msgstr "جارٍ حفظ الوظيفة…"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Saving the CV for Word export…"
+msgstr "جارٍ حفظ السيرة لتنزيل ملف Word…"
 
 #: src/features/career/shared.tsx
 msgid "Saving..."
@@ -15077,6 +16838,11 @@ msgctxt "landing.ats.eyebrow"
 msgid "Screening systems (ATS)"
 msgstr "أنظمة الفرز (ATS)"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Scrollbars"
+msgstr "أشرطة التمرير"
+
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Search"
 msgstr "بحث"
@@ -15103,6 +16869,11 @@ msgstr "البحث في طلبات التقديم"
 msgid "Search commands"
 msgstr "البحث في الأوامر"
 
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Search controls"
+msgstr "البحث في عناصر التحكم"
+
 #: src/features/documents/documents-page.tsx
 msgid "Search covers titles, tags and linked applications."
 msgstr "يغطي البحث العناوين والوسوم وطلبات العمل المرتبطة."
@@ -15119,6 +16890,11 @@ msgstr "ابحث في الحقائق"
 #: src/features/settings/ai/web-access.tsx
 msgid "Search failed"
 msgstr "فشل البحث"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Search field style"
+msgstr "نمط حقل البحث"
 
 #. Accessible label for icon picker search input
 #. Placeholder text in icon picker search input
@@ -15191,6 +16967,11 @@ msgstr "جارٍ البحث في الويب"
 #: src/features/assistant/conversation.tsx
 msgid "Searching the web…"
 msgstr "البحث في الويب…"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Secondary accent"
+msgstr "اللون الثانوي"
 
 #: src/dialogs/auth/enable-two-factor.tsx
 msgid "Secret copied to clipboard."
@@ -15319,6 +17100,11 @@ msgstr "المستندات المحددة"
 msgid "Selected file: {fileName}"
 msgstr "الملف المحدد: {fileName}"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Selected tabs"
+msgstr "مظهر التحديد"
+
 #: src/features/resume/stylesheet/editor-extensions.ts
 msgid "Semantic CSS property {label}. {inheritance}. Applies to: {elements}."
 msgstr "خاصية Semantic CSS ‏{label}. {inheritance}. تنطبق على: {elements}."
@@ -15330,6 +17116,11 @@ msgstr "ورقة أنماط CSS الدلالية"
 #: src/features/resume/stylesheet/editor-extensions.ts
 msgid "Semantic element {label}. Attributes: {attributes}. Roles: {roles}."
 msgstr "العنصر الدلالي {label}. السمات: {attributes}. الأدوار: {roles}."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Semibold"
+msgstr "شبه عريضة"
 
 #: src/features/assistant/conversation.tsx
 #: src/features/career/coach-thread.tsx
@@ -15442,6 +17233,11 @@ msgstr "تاريخ الإرسال غير مسجل"
 msgid "Sent to {0}"
 msgstr "تم الإرسال إلى {0}"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Separate cards"
+msgstr "بطاقات منفصلة"
+
 #: src/features/ats-guide/examples.ts
 msgid "Separate Experience and Education headings"
 msgstr "عنوان مستقل للخبرة وآخر للتعليم"
@@ -15500,6 +17296,26 @@ msgstr "أعدّ الاكتشاف"
 msgid "Set up web search in Settings"
 msgstr "أعدّ البحث على الويب في الإعدادات"
 
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Sets the corner radius of cards, buttons, and fields."
+msgstr "يضبط نصف قطر زوايا البطاقات والأزرار والحقول."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Sets the fill and border of inputs, lists, and text areas."
+msgstr "يحدد تعبئة وإطار الحقول والقوائم ومناطق النص."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Sets the main, secondary, neutral, and status colors together."
+msgstr "تغيّر الألوان الرئيسية والثانوية والمحايدة وألوان الحالات معًا."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Sets the space above and below each application row."
+msgstr "تحدد المساحة فوق كل صف طلب وتحته."
+
 #: src/features/documents/documents-page.tsx
 msgid "Settings"
 msgstr "الإعدادات"
@@ -15512,6 +17328,11 @@ msgstr "الإعدادات"
 msgctxt "account.navigation.settings"
 msgid "Settings"
 msgstr "الإعدادات"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Settings applied."
+msgstr "تم تطبيق الإعدادات."
 
 #: src/dialogs/auth/enable-two-factor.tsx
 msgid "Setup Authenticator App"
@@ -15529,9 +17350,19 @@ msgstr "تصفية حسب الأهمية"
 msgid "Shadow Color"
 msgstr "لون الظل"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Shadow depth"
+msgstr "عمق الظل"
+
 #: src/features/resume/editor/write/picture-settings.tsx
 msgid "Shadow Width"
 msgstr "عرض الظل"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Shape"
+msgstr "الشكل"
 
 #: src/features/resume/public/public-resume.tsx
 #: src/routes/builder/letter/-components/letter-bar.tsx
@@ -15542,6 +17373,11 @@ msgstr "مشاركة"
 msgctxt "applications.insights.share"
 msgid "Share"
 msgstr "النسبة"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Share"
+msgstr "مشاركة"
 
 #: src/routes/builder/letter/-components/share-sheet.tsx
 msgid "Share & export"
@@ -15556,10 +17392,20 @@ msgstr "مشاركة الأقسام"
 msgid "Share via…"
 msgstr "شارك عبر…"
 
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Shared look or settings code"
+msgstr "المظهر المُشارك أو رمز الإعدادات"
+
 #: src/libs/resume/section.tsx
 #: src/routes/builder/$resumeId/-components/document-details.tsx
 msgid "Sharing"
 msgstr "المشاركة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Sharp"
+msgstr "حادة"
 
 #: src/features/career/shared.tsx
 msgid "Sharpening the opening"
@@ -15580,6 +17426,11 @@ msgstr "قصير ومهذب، لمسؤول التوظيف"
 #: src/features/ats-checker/messages.ts
 msgid "Short bullets are easier to scan than long paragraphs."
 msgstr "تسهل قراءة النقاط القصيرة مقارنة بالفقرات الطويلة."
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Short controls"
+msgstr "أدوات قصيرة"
 
 #: src/features/resume/editor/check/review-values.ts
 msgid "Short date"
@@ -15767,6 +17618,11 @@ msgstr "عرض الشهر"
 msgid "Show more"
 msgstr "عرض المزيد"
 
+#: src/features/style-lab/color-controls.tsx
+msgctxt "styleLab"
+msgid "Show my exact color (preview only)"
+msgstr "أظهر لوني كما هو (للمعاينة فقط)"
+
 #: src/features/applications/calendar-copy.ts
 msgctxt "applications.calendar.showNext"
 msgid "Show next 5"
@@ -15822,6 +17678,11 @@ msgctxt "atsGuide.showing"
 msgid "Showing: {area}"
 msgstr "المعروض: {area}"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Side marker"
+msgstr "علامة جانبية"
+
 #. Layout editor column label for the secondary sidebar area
 #: src/features/resume/editor/design/template-group.tsx
 #: src/features/resume/editor/write/outline.tsx
@@ -15829,13 +17690,28 @@ msgstr "المعروض: {area}"
 msgid "Sidebar"
 msgstr "الشريط الجانبي"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Sidebar labels"
+msgstr "تسميات الشريط الجانبي"
+
 #: src/features/resume/editor/design/template-group.tsx
 msgid "Sidebar side"
 msgstr "جانب الشريط الجانبي"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Sidebar style"
+msgstr "مظهر الشريط الجانبي"
+
 #: src/features/resume/editor/check/messages.ts
 msgid "Sidebar text may be read last or mixed with the main column."
 msgstr "قد يُقرأ نص الشريط الجانبي في النهاية أو يتداخل مع العمود الأساسي."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Sidebar width"
+msgstr "عرض الشريط الجانبي"
 
 #: src/routes/builder/$resumeId/-sidebar/right/sections/layout/index.tsx
 msgid "Sidebar Width"
@@ -16110,6 +17986,11 @@ msgstr "السلوفاكية"
 msgid "Slovenian"
 msgstr "السلوفينية"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Small"
+msgstr "صغير"
+
 #: src/features/applications/insights-copy.ts
 msgctxt "applications.insights.noncausal"
 msgid "Small samples. Differences do not show that tailoring caused a reply."
@@ -16119,9 +18000,59 @@ msgstr "العينات صغيرة. لا يثبت الاختلاف أن التخ�
 msgid "Small text is harder to read."
 msgstr "تصعب قراءة النص الصغير."
 
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Smaller text"
+msgstr "نص أصغر"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Soft"
+msgstr "بتعبئة خفيفة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Soft fill"
+msgstr "بتعبئة خفيفة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Soft fill"
+msgstr "تعبئة خفيفة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Soft gray"
+msgstr "رمادي ناعم"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Soft shadow"
+msgstr "بظل خفيف"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Soft surface"
+msgstr "خلفية هادئة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Softer"
+msgstr "أهدأ"
+
 #: src/features/ats-checker/messages.ts
 msgid "Software may read only the portfolio cover."
 msgstr "قد تقرأ البرامج غلاف الحافظة فقط."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Solid"
+msgstr "مصمتة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.option"
+msgid "Solid"
+msgstr "مصمت"
 
 #: src/features/ats-checker/messages.ts
 msgid "Some application forms limit upload size."
@@ -16246,6 +18177,11 @@ msgstr "المصادر"
 msgid "Space separates the same sections"
 msgstr "مسافات تفصل الأقسام نفسها"
 
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Spaced letters"
+msgstr "حروف متباعدة"
+
 #: src/routes/builder/$resumeId/-sidebar/right/sections/page.tsx
 msgid "Spacing (Horizontal)"
 msgstr "تباعد (أفقي)"
@@ -16311,10 +18247,56 @@ msgstr "تبقى المرحلة {stage}"
 msgid "Stages"
 msgstr "مراحل"
 
+#: src/features/style-lab/choices.ts
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab.auditOption"
+msgid "Standard"
+msgstr "قياسي"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Standard"
+msgstr "عادي"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Standard controls"
+msgstr "أدوات قياسية"
+
 #. placeholder {0}: choice.label
 #: src/features/resume/editor/check/review-findings.tsx
 msgid "Standard heading for {0}"
 msgstr "العنوان المألوف للقسم {0}"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Standard letter spacing"
+msgstr "تباعد حروف قياسي"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Standard line spacing"
+msgstr "تباعد أسطر قياسي"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Standard page"
+msgstr "صفحة قياسية"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Standard sidebar"
+msgstr "شريط جانبي قياسي"
+
+#: src/features/style-lab/basic-look.ts
+msgctxt "styleLab"
+msgid "Standard text"
+msgstr "نص قياسي"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Standard text"
+msgstr "نص قياسي"
 
 #: src/features/resume/editor/write/dates-field.tsx
 msgid "Start"
@@ -16354,7 +18336,6 @@ msgctxt "landing.hero.cta"
 msgid "Start free"
 msgstr "يلا، ابدأ مجانًا"
 
-#: src/features/homepage/header.tsx
 #: src/features/public-copy.ts
 msgctxt "landing.hero.startFree"
 msgid "Start free"
@@ -16369,6 +18350,7 @@ msgstr "ابدأ مجانًا اليوم"
 msgid "Start from"
 msgstr "ابدأ من"
 
+#: src/features/homepage/entry-choices.tsx
 #: src/features/resume/guided/start.tsx
 msgid "Start from scratch"
 msgstr "ابدأ من الصفر"
@@ -16382,13 +18364,17 @@ msgstr "ابدأ بصفحة جديدة"
 msgid "Start on new page"
 msgstr "ابدأ في صفحة جديدة"
 
-#: src/features/resume/guided/start.tsx
+#: src/features/usage/start-plan-usage.tsx
 msgid "Start plan"
 msgstr "خطة البداية"
 
 #: src/features/resume/editor/proposals/review-operation.tsx
 msgid "Start review"
 msgstr "بدء المراجعة"
+
+#: src/features/usage/start-plan-usage.tsx
+msgid "Start usage is unavailable."
+msgstr "بيانات استخدام خطة البداية غير متاحة."
 
 #: src/features/resume/import/start.tsx
 msgctxt "onboarding.method.startHint"
@@ -16432,6 +18418,11 @@ msgstr "الإحصاءات"
 #: src/features/career/workspace/fit.tsx
 msgid "Status"
 msgstr "الحالة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Status colors"
+msgstr "ألوان الحالات"
 
 #: src/hooks/use-form-blocker.tsx
 msgid "Stay"
@@ -16527,9 +18518,34 @@ msgstr "عزّز"
 msgid "Strikethrough"
 msgstr "يتوسطه خط"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Strong"
+msgstr "بارزة"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Strong border"
+msgstr "حد واضح"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Strong dim"
+msgstr "تعتيم قوي"
+
 #: src/features/resume/editor/write/improve.tsx
 msgid "Stronger verb"
 msgstr "فعل أقوى"
+
+#: src/features/style-lab/launcher.tsx
+msgctxt "styleLab"
+msgid "Style lab"
+msgstr "مختبر المظهر"
+
+#: src/features/style-lab/launcher.tsx
+msgctxt "styleLab"
+msgid "Style lab could not load. Try again."
+msgstr "تعذّر تحميل مختبر المظهر. حاول مرة أخرى."
 
 #: src/features/resume/stylesheet/toolbar.tsx
 msgid "Stylesheet editor"
@@ -16553,6 +18569,16 @@ msgstr "تم إرسال خطاب التقديم المرفق: {0}"
 #: src/features/applications/components/application-detail-page.tsx
 msgid "Submitted attached resume: {0}"
 msgstr "تم إرسال السيرة الذاتية المرفقة: {0}"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Subtle"
+msgstr "خفيفة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Subtle"
+msgstr "هادئ"
 
 #: src/features/career/workspace/prepare.tsx
 msgid "Success at 90 days · next step"
@@ -16662,6 +18688,11 @@ msgstr "دعمت فريقًا من 4 أشخاص، إذا كان العدد مع�
 msgid "Supported customers, if this describes the role"
 msgstr "دعمت العملاء، إذا كان هذا يصف دورك"
 
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Surface"
+msgstr "السطح"
+
 #: src/features/career/information/entry-fields.tsx
 msgid "Swahili"
 msgstr "السواحيلية"
@@ -16673,6 +18704,11 @@ msgstr "بدّل"
 #: src/libs/locale.ts
 msgid "Swedish"
 msgstr "السويدية"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Switch between the options to see the difference on this page."
+msgstr "بدّل بين الخيارين لترى الفرق في هذه الصفحة."
 
 #: src/features/locale/switch.tsx
 #: src/features/resume/variants/copy.generated.ts
@@ -16706,6 +18742,11 @@ msgstr "التبديل إلى عمود واحد"
 msgid "Switched to one column"
 msgstr "تحولت إلى عمود واحد"
 
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Switches the whole interface between light and dark."
+msgstr "يبدّل الواجهة بالكامل بين الوضع الفاتح والداكن."
+
 #: src/features/resume/builder/draft.ts
 msgid "Synced changes made in another tab."
 msgstr "تمت مزامنة التغييرات التي تم إجراؤها في علامة تبويب أخرى."
@@ -16714,9 +18755,19 @@ msgstr "تمت مزامنة التغييرات التي تم إجراؤها في
 msgid "System"
 msgstr "النظام"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Table and list rows"
+msgstr "صفوف الجداول والقوائم"
+
 #: src/features/ats-checker/messages.ts
 msgid "Table cells may be read in the wrong order."
 msgstr "قد تُقرأ خلايا الجدول بترتيب خاطئ."
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Tablet width"
+msgstr "عرض الجهاز اللوحي"
 
 #: src/features/applications/components/list-view.tsx
 msgid "Tag"
@@ -16725,6 +18776,11 @@ msgstr "وسم"
 #: src/features/documents/tag-picker.tsx
 msgid "Tag must be 40 characters or fewer."
 msgstr "يجب ألّا يتجاوز الوسم 40 حرفًا."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Tag style"
+msgstr "مظهر الوسوم"
 
 #: src/features/career/information/entry-fields.tsx
 msgid "Tagalog"
@@ -16809,6 +18865,16 @@ msgctxt "jobs.copy.toast.created"
 msgid "Tailored copy created"
 msgstr "أنشأنا النسخة المخصصة"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Tajawal"
+msgstr "تجوّل"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Tall controls"
+msgstr "أدوات مرتفعة"
+
 #: src/libs/locale.ts
 msgid "Tamil"
 msgstr "التاميلية"
@@ -16824,6 +18890,26 @@ msgstr "المهمة"
 #: src/features/resume/editor/check/review-values.ts
 msgid "Teal"
 msgstr "أزرق مخضر"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Teal"
+msgstr "أخضر مزرق"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.color"
+msgid "Teal"
+msgstr "فيروزي"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Teal"
+msgstr "فيروزي"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Teal Gulf"
+msgstr "فيروزي الخليج"
 
 #: src/features/applications/interviews.ts
 msgid "Technical"
@@ -16953,6 +19039,11 @@ msgstr "لون النص"
 msgid "Text colour"
 msgstr "لون النص"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Text contrast"
+msgstr "تباين النص"
+
 #: src/features/ats-checker/messages.ts
 msgid "Text inside images may be missed."
 msgstr "قد لا تُقرأ الكلمات الموجودة داخل الصور."
@@ -16983,6 +19074,11 @@ msgid "Text readability"
 msgstr "قابلية قراءة النص"
 
 #: src/features/resume/editor/design/style-groups.tsx
+msgid "Text size"
+msgstr "حجم النص"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
 msgid "Text size"
 msgstr "حجم النص"
 
@@ -17269,6 +19365,11 @@ msgctxt "allowance.language.description"
 msgid "The language copy allowance for this base CV is full."
 msgstr "وصلت إلى الحد المسموح للنسخ اللغوية لهذه السيرة الأساسية."
 
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "The language did not change. Try again."
+msgstr "لم تتغير اللغة. حاول مرة أخرى."
+
 #: src/features/ats-checker/messages.ts
 msgid "The language setting helps software interpret the text."
 msgstr "يساعد تحديد اللغة البرامج على فهم النص."
@@ -17308,6 +19409,11 @@ msgstr "الرابط صالح لمدة محدودة، ويمكنك طلب راب
 msgctxt "review.launch.jobTextRequired"
 msgid "The linked job has no job description. Add the job description to that saved job, then start the review."
 msgstr "الوظيفة المرتبطة لا تحتوي على وصف وظيفي. أضف الوصف إلى الوظيفة المحفوظة، ثم ابدأ المراجعة."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "The live Sirawise look and your app theme."
+msgstr "مظهر سيرة وايز الحالي مع وضع الألوان الذي اخترته."
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "review.translation.factNegation"
@@ -17622,6 +19728,7 @@ msgctxt "account.menu.theme"
 msgid "Theme"
 msgstr "المظهر"
 
+#: src/features/resume/guided/review-download.tsx
 #: src/features/resume/share/download-tab.tsx
 msgid "There is an issue that may block reading"
 msgstr "توجد مشكلة قد تمنع قراءة الملف"
@@ -17648,6 +19755,21 @@ msgstr "لا يمكن استعادة هذه المستندات بعد الحذف
 #: src/features/applications/components/list-view.tsx
 msgid "They and their timelines are deleted permanently. This can't be undone."
 msgstr "تُحذف الطلبات وسجلاتها الزمنية نهائيًا. لا يمكن التراجع عن ذلك."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Thick"
+msgstr "سميك"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Thin"
+msgstr "رفيع"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.auditOption"
+msgid "Thin"
+msgstr "رفيع"
 
 #: src/features/career/shared.tsx
 msgid "Thinking"
@@ -17679,10 +19801,25 @@ msgstr "لا يستطيع هذا المتصفح التسجيل هنا. اختر 
 msgid "This browser can't take dictation, and none of your AI connections can transcribe speech (OpenAI, Google Gemini, Mistral, xAI, Groq or Vercel AI Gateway can). <0>Add one in Settings</0>, or type your answer."
 msgstr "لا يدعم هذا المتصفح الإملاء الصوتي، ولا يستطيع أيٌّ من اتصالات الذكاء الاصطناعي لديك تفريغ الكلام نصيًا (يستطيع ذلك OpenAI أو Google Gemini أو Mistral أو xAI أو Groq أو Vercel AI Gateway). <0>أضف واحدًا في الإعدادات</0>، أو اكتب إجابتك."
 
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "This browser could not store your looks."
+msgstr "تعذّر حفظ المظاهر في هذا المتصفح."
+
 #: src/features/ats-guide/copy.ts
 msgctxt "atsGuide.unknown"
 msgid "This check link is unavailable"
 msgstr "رابط هذا الفحص غير متاح"
+
+#: src/features/style-lab/color-controls.tsx
+msgctxt "styleLab"
+msgid "This color is hard to read on this background. We use a slightly darker shade so text stays clear."
+msgstr "يصعب قراءة هذا اللون على هذه الخلفية. نستخدم درجة أغمق قليلًا ليبقى النص واضحًا."
+
+#: src/features/style-lab/color-controls.tsx
+msgctxt "styleLab"
+msgid "This color is hard to read on this background. We use a slightly lighter shade so text stays clear."
+msgstr "يصعب قراءة هذا اللون على هذه الخلفية. نستخدم درجة أفتح قليلًا ليبقى النص واضحًا."
 
 #: src/features/auth/pages/consent.tsx
 msgid "This connection request is invalid or has expired."
@@ -17813,6 +19950,11 @@ msgstr "هذا الرابط غير صالح أو لم يعد متاحًا. اب�
 #: src/features/applications/components/calendar-view.tsx
 msgid "This month"
 msgstr "هذا الشهر"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab.gallery"
+msgid "This page"
+msgstr "هذه الصفحة"
 
 #: src/features/public-copy.ts
 msgctxt "legal.terms.approval.body"
@@ -18055,6 +20197,11 @@ msgctxt "landing.steps.subtitle"
 msgid "Three steps. Every decision is yours."
 msgstr "ثلاث خطوات بس، والقرار في كل وحدة لك."
 
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Tight letters"
+msgstr "حروف متقاربة"
+
 #: src/features/career/workspace/apply.tsx
 msgid "Tighten"
 msgstr "أوجِز"
@@ -18100,6 +20247,16 @@ msgstr "المنطقة الزمنية"
 msgid "Timing the plan"
 msgstr "جارٍ توقيت الخطة"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Tinted"
+msgstr "ملوّن"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Tinted bar"
+msgstr "شريط بلون خفيف"
+
 #: src/features/ats-checker/messages.ts
 msgid "Tip"
 msgstr "نصيحة"
@@ -18125,6 +20282,16 @@ msgctxt "review.summary.field.title"
 msgid "Title"
 msgstr "العنوان"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Title size scale"
+msgstr "حجم العناوين"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Toast style"
+msgstr "مظهر الإشعارات المؤقتة"
+
 #: src/features/applications/components/calendar-view.tsx
 #: src/features/resume/share/link-tab.tsx
 #: src/routes/dashboard/career/route.tsx
@@ -18146,6 +20313,11 @@ msgstr "اللون فاتح جدًا للعناوين على خلفية بيضا
 #: src/features/settings/ai/web-access.tsx
 msgid "Too many requests. Try again later."
 msgstr "طلبات كثيرة جدًا. حاول مرة أخرى لاحقًا."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.audit"
+msgid "Tooltip style"
+msgstr "مظهر التلميحات"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "review.summary.topFacts"
@@ -18326,6 +20498,10 @@ msgctxt "allowance.busy.next"
 msgid "Try again later. Your draft is kept."
 msgstr "حاول مرة أخرى لاحقًا. تبقى مسودتك محفوظة."
 
+#: src/features/resume/guided/review-download.tsx
+msgid "Try again or download PDF instead."
+msgstr "حاول مرة أخرى أو نزّل ملف PDF بدلًا من ذلك."
+
 #: src/features/usage/allowance-limit.tsx
 msgctxt "allowance.capacity.next"
 msgid "Try again shortly. Your draft is kept."
@@ -18343,6 +20519,11 @@ msgstr "حاول مرة أخرى. لم يتغيّر بريدك الحالي."
 msgctxt "atsGuide.emptyHelp"
 msgid "Try another search or reset the filters."
 msgstr "جرّب بحثًا آخر أو أعد ضبط المرشحات."
+
+#: src/features/style-lab/launcher.tsx
+msgctxt "styleLab"
+msgid "Try different looks here"
+msgstr "جرّب مظاهر مختلفة هنا"
 
 #: src/routes/auth/native-callback.tsx
 msgid "Try opening the app again"
@@ -18496,6 +20677,11 @@ msgstr "اكتب أمرًا أو ابحث عن…"
 msgid "Type instead"
 msgstr "اكتب بدلًا من ذلك"
 
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Type scale"
+msgstr "أحجام النص"
+
 #: src/features/ats-guide/copy.ts
 msgctxt "atsGuide.map.layoutDescription"
 msgid "Type, spacing, reading order"
@@ -18508,6 +20694,11 @@ msgstr "مكتوبة"
 #: src/libs/resume/section.tsx
 msgid "Typography"
 msgstr "الطباعة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Typography"
+msgstr "الخطوط"
 
 #: src/libs/locale.ts
 msgid "Ukrainian"
@@ -18524,6 +20715,11 @@ msgstr "غير واضح"
 #: src/features/resume/editor/write/rich-text-editor.tsx
 msgid "Underline"
 msgstr "تسطير"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Underline"
+msgstr "خط سفلي"
 
 #: src/features/resume/editor/design/style-groups.tsx
 msgid "Underline links"
@@ -18562,6 +20758,11 @@ msgstr "تراجع"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.undo"
+msgid "Undo"
+msgstr "تراجع"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
 msgid "Undo"
 msgstr "تراجع"
 
@@ -18610,6 +20811,15 @@ msgstr "نتيجة غير معروفة"
 #: src/features/ats-guide/examples.ts
 msgid "Unlabeled groups of text"
 msgstr "مجموعات نص بلا عناوين"
+
+#: src/features/resume/editor/proposals/review-operation.tsx
+#: src/features/usage/start-plan-usage.tsx
+msgid "Unlimited AI operations"
+msgstr "عمليات ذكاء اصطناعي بلا حد"
+
+#: src/features/usage/start-plan-usage.tsx
+msgid "Unlimited CVs"
+msgstr "سير ذاتية بلا حد"
 
 #: src/features/documents/document-actions.tsx
 msgid "Unlink"
@@ -18770,12 +20980,14 @@ msgstr "تم تحديث {done} من {total}. تم تخطي المستندات ا
 msgid "Updating your resume..."
 msgstr "جارٍ تحديث سيرتك الذاتية..."
 
+#: src/features/homepage/entry-choices.tsx
 #: src/features/resume/guided/start.tsx
 #: src/features/resume/import/start.tsx
 msgctxt "onboarding.upload.title"
 msgid "Upload an existing CV"
 msgstr "رفع سيرة ذاتية موجودة"
 
+#: src/features/homepage/entry-choices.tsx
 #: src/features/resume/guided/start.tsx
 msgid "Upload CV"
 msgstr "ارفع السيرة"
@@ -19007,6 +21219,11 @@ msgstr "استخدم نقاط القوائم المعتادة"
 msgid "Use text labels instead of icon-font characters."
 msgstr "استخدم تسميات نصية بدلًا من حروف خطوط الأيقونات."
 
+#: src/features/style-lab/color-controls.tsx
+msgctxt "styleLab"
+msgid "Use the clear version"
+msgstr "استخدم الدرجة الأوضح"
+
 #: src/features/career/information/entry-fields.tsx
 msgid "Use the language you entered"
 msgstr "استخدم اللغة التي أدخلتها"
@@ -19046,6 +21263,11 @@ msgstr "المُستخدَم"
 #: src/features/career/workspace/saved.tsx
 msgid "used {used}"
 msgstr "مستند إلى {used}"
+
+#: src/features/style-lab/color-controls.tsx
+msgctxt "styleLab"
+msgid "Used color"
+msgstr "اللون المستخدم"
 
 #: src/features/career/copy.generated.ts
 msgctxt "editor.field.usedInLabel"
@@ -19094,6 +21316,11 @@ msgstr "يستخدم خدمة البحث على الويب المُعدّة في
 #: src/features/settings/ai/web-access.tsx
 msgid "Uses your AI provider's own web search where supported, and reads links with the built-in reader."
 msgstr "يستخدم بحث الويب الخاص بمزود الذكاء الاصطناعي الخاص بك عندما يكون مدعومًا، ويقرأ الروابط باستخدام القارئ المدمج."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Uses your color for primary actions, links, tags, and selections."
+msgstr "يطبّق لونك على الإجراءات الأساسية والروابط والوسوم والعناصر المحددة."
 
 #: src/libs/locale.ts
 msgid "Uzbek"
@@ -19306,6 +21533,11 @@ msgstr "يمكن للزوار تنزيل PDF"
 msgid "Visitors enter it before they see the resume. Share it only with people you trust."
 msgstr "يدخلها الزوار قبل أن يروا السيرة الذاتية. شاركها فقط مع الأشخاص الذين تثق بهم."
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Vivid"
+msgstr "زاهية"
+
 #: src/features/career/workspace/practise.tsx
 msgid "Voice settings"
 msgstr "إعدادات الصوت"
@@ -19341,6 +21573,26 @@ msgstr "بانتظارك"
 #: src/features/applications/next-step.ts
 msgid "Waiting to hear back"
 msgstr "في انتظار سماع الرد"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Warm"
+msgstr "دافئ"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.newOption"
+msgid "Warm"
+msgstr "دافئة"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Warm Paper"
+msgstr "ورق دافئ"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "Warm paper tones and Alexandria type."
+msgstr "ألوان ورقية دافئة مع خط الإسكندرية."
 
 #: src/features/ats-checker/messages.ts
 msgid "Warning"
@@ -19442,6 +21694,7 @@ msgstr "نقرأ \"{0}\". اختر شهرًا حتى يتم الفرز والط�
 msgid "We read the page and save the posting for Check, the assistant and your letter."
 msgstr "نقرأ الصفحة ونحفظ إعلان الوظيفة للفحص والمساعد وخطابك."
 
+#: src/libs/route-titles.ts
 #: src/routes/deletion-requested.tsx
 msgctxt "privacy.deletion.requestedTitle"
 msgid "We received your account deletion request"
@@ -19544,6 +21797,16 @@ msgstr "ما يراه الشخص"
 #: src/features/career/coach.tsx
 msgid "What are you working on?"
 msgstr "على ماذا تعمل؟"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "What changed"
+msgstr "ما الذي تغيّر"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "What changed: {count} of {total} settings"
+msgstr "ما الذي تغيّر: {count} من {total} إعدادًا"
 
 #: src/features/career/knowledge/stories.tsx
 msgid "What changed? Leave blank if you can’t support it."
@@ -19737,6 +22000,21 @@ msgstr "ما المزايا الأخرى المرافقة له، مثل التق
 msgid "White"
 msgstr "أبيض"
 
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "White"
+msgstr "أبيض"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "White bar"
+msgstr "شريط أبيض"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "White surfaces and sidebar with slightly larger text."
+msgstr "أسطح وشريط جانبي باللون الأبيض مع نص أكبر قليلًا."
+
 #: src/features/applications/components/interview-dialog.tsx
 #: src/features/career/workspace/shell.tsx
 msgid "Who you'll meet"
@@ -19771,6 +22049,16 @@ msgstr "واسع"
 msgid "wide margins"
 msgstr "هوامش واسعة"
 
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Wide page"
+msgstr "صفحة عريضة"
+
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.summary"
+msgid "Wide sidebar"
+msgstr "شريط جانبي عريض"
+
 #: src/features/ats-checker/messages.ts
 msgid "Widely separated letters may not be read as words."
 msgstr "قد لا تُقرأ الحروف المتباعدة على أنها كلمات."
@@ -19803,6 +22091,10 @@ msgctxt "applications.insights.missingDates"
 msgid "without usable dates"
 msgstr "دون تواريخ صالحة"
 
+#: src/features/resume/guided/review-download.tsx
+msgid "Word"
+msgstr "Word"
+
 #: src/features/resume/share/download-tab.tsx
 msgctxt "export.format.docx.label"
 msgid "Word (DOCX) file"
@@ -19814,6 +22106,7 @@ msgid "Word downloads are not available."
 msgstr "تنزيل ملفات Word غير متاح."
 
 #: src/features/resume/export/use-resume-export.ts
+#: src/features/resume/guided/review-download.tsx
 msgid "Word export is not available."
 msgstr "تصدير Word غير متاح."
 
@@ -19822,11 +22115,13 @@ msgctxt "export.format.docx.unavailableLabel"
 msgid "Word file (DOCX) · Not available yet"
 msgstr "ملف Word (DOCX) · غير متاح بعد"
 
+#: src/features/resume/guided/review-download.tsx
 #: src/features/resume/share/download-tab.tsx
 msgctxt "export.word.ready"
 msgid "Word file ready"
 msgstr "ملف Word جاهز"
 
+#: src/features/resume/guided/review-download.tsx
 #: src/features/resume/share/download-tab.tsx
 msgctxt "export.format.docx.ineligible"
 msgid "Word is available for Onyx CVs in Arabic or English."
@@ -19988,10 +22283,20 @@ msgstr "البريد غير صحيح؟"
 msgid "Yellow"
 msgstr "أصفر"
 
+#: src/features/style-lab/style-summary.tsx
+msgctxt "styleLab.color"
+msgid "Yellow"
+msgstr "أصفر"
+
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "jobs.evidence.confirmFact"
 msgid "Yes, add a fact"
 msgstr "نعم، أضيف معلومة"
+
+#: src/features/homepage/faq.tsx
+msgctxt "landing.faq.import.answer"
+msgid "Yes, from a readable PDF or Word (.docx) file. You review the imported facts before you save them."
+msgstr "نعم، من ملف ⁦PDF⁩ أو ⁦Word (.docx)⁩ قابل للقراءة. تراجع المعلومات المستوردة قبل حفظها."
 
 #: src/features/career/coach-thread.tsx
 msgid "Yesterday"
@@ -20019,6 +22324,10 @@ msgstr "أنت توافق على كل تغيير"
 #: src/features/auth/pages/login.tsx
 msgid "You can also sign in with your username."
 msgstr "يمكنك أيضًا تسجيل الدخول باسم المستخدم."
+
+#: src/features/resume/guided/review-download.tsx
+msgid "You can download PDF."
+msgstr "يمكنك تنزيل ملف PDF."
 
 #: src/features/resume/import/career-reuse.tsx
 msgid "You can fill this CV from your confirmed career information. Changes here stay in this CV."
@@ -20076,6 +22385,11 @@ msgstr "لديك تغييرات غير محفوظة ستُفقد."
 msgctxt "billing.usage.startOperationsLimitHint"
 msgid "You have used all your free assistant operations. They do not renew. You can continue editing manually and download a PDF."
 msgstr "استخدمت كل عمليات المساعد المجانية. لا تتجدد هذه العمليات، ويمكنك متابعة التحرير بنفسك وتنزيل ملف PDF."
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "You kept your original settings."
+msgstr "أبقيت إعداداتك الأصلية."
 
 #: src/features/career/offers.tsx
 msgid "You said: “{said}” Ask before deciding."
@@ -20220,6 +22534,11 @@ msgstr "يتم حفظ تغييراتك تلقائيًا."
 #: src/features/applications/components/detail/properties.tsx
 msgid "Your changes are still here. Retry, or reload the latest record after a conflict."
 msgstr "لا تزال تغييراتك هنا. أعد المحاولة، أو أعد تحميل أحدث سجل بعد تعارض التعديلات."
+
+#: src/features/style-lab/color-controls.tsx
+msgctxt "styleLab"
+msgid "Your color"
+msgstr "لونك"
 
 #: src/routes/builder/$resumeId/-components/page-canvas.tsx
 msgid "Your current CV is preserved. Try again or return to the current version."
@@ -20384,6 +22703,11 @@ msgctxt "atsGuide.map.fullName"
 msgid "Your full name"
 msgstr "الاسم الكامل"
 
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Your guide results"
+msgstr "نتيجة اختياراتك"
+
 #: src/routes/builder/letter/-components/letter-shell.tsx
 msgid "Your headline changed on the resume. The letter updated too."
 msgstr "لقد تغير عنوانك في السيرة الذاتية. تم تحديث الرسالة أيضًا."
@@ -20409,6 +22733,11 @@ msgstr "لقد تغير موقعك في السيرة الذاتية. تم تحد
 #: src/features/resume/editor/check/messages.ts
 msgid "Your location helps readers understand where you can work."
 msgstr "يساعد موقعك القارئ على معرفة الأماكن المناسبة لعملك."
+
+#: src/features/style-lab/what-changed.tsx
+msgctxt "styleLab"
+msgid "Your look matches Current."
+msgstr "مظهرك مطابق للمظهر الحالي."
 
 #: src/features/career/coach.tsx
 msgid "your message"
@@ -20652,6 +22981,7 @@ msgid "Zoom"
 msgstr "تكبير"
 
 #: src/features/resume/editor/chrome.tsx
+#: src/features/resume/guided/preview-pane.tsx
 msgid "Zoom in"
 msgstr "تكبير"
 
@@ -20662,2221 +22992,3 @@ msgstr "تصغير"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "الزولو"
-
-#: src/features/resume/guided/review-download.tsx
-msgid "CV completion"
-msgstr "اكتمال السيرة الذاتية"
-
-#: src/features/resume/guided/review-download.tsx
-msgid "{count} of {total} sections complete"
-msgstr "{count} من {total} أقسام مكتملة"
-
-#: src/features/resume/guided/review-download.tsx
-msgid "Edit {0}"
-msgstr "تعديل {0}"
-
-#: src/features/resume/guided/review-download.tsx
-msgid "Complete"
-msgstr "مكتمل"
-
-#: src/features/resume/guided/review-download.tsx
-msgid "Incomplete"
-msgstr "غير مكتمل"
-
-#: src/features/resume/guided/review-download.tsx
-msgid "Other findings"
-msgstr "ملاحظات أخرى"
-
-#: src/features/resume/guided/review-download.tsx
-msgid "Open review workspace"
-msgstr "فتح مساحة المراجعة"
-
-#: src/features/resume/guided/review-download.tsx
-msgid "Checking Word availability…"
-msgstr "جارٍ التحقق من توفر Word…"
-
-#: src/features/resume/guided/review-download.tsx
-msgid "Saving the CV for Word export…"
-msgstr "جارٍ حفظ السيرة لتنزيل ملف Word…"
-
-#: src/features/resume/guided/review-download.tsx
-msgid "Download PDF free"
-msgstr "تنزيل PDF مجانًا"
-
-#: src/features/resume/guided/review-download.tsx
-msgid "Try again or download PDF instead."
-msgstr "حاول مرة أخرى أو نزّل ملف PDF بدلًا من ذلك."
-
-#: src/features/resume/guided/review-download.tsx
-msgid "You can download PDF."
-msgstr "يمكنك تنزيل ملف PDF."
-
-#: src/features/resume/guided/review-download.tsx
-msgid "Word"
-msgstr "Word"
-
-#: src/features/resume/guided/start-plan-usage.tsx
-msgid "Loading Start usage…"
-msgstr "جارٍ تحميل استخدام خطة البداية…"
-
-#: src/features/resume/guided/start-plan-usage.tsx
-msgid "Start usage is unavailable."
-msgstr "بيانات استخدام خطة البداية غير متاحة."
-
-#: src/features/resume/guided/start-plan-usage.tsx
-msgid "Unlimited CVs"
-msgstr "سير ذاتية بلا حد"
-
-#: src/features/resume/guided/start-plan-usage.tsx
-msgid "{used} of {limit} base CVs used"
-msgstr "استُخدمت {used} من {limit} سير ذاتية أساسية"
-
-#: src/features/resume/guided/start-plan-usage.tsx
-msgid "Unlimited AI operations"
-msgstr "عمليات ذكاء اصطناعي بلا حد"
-
-#: src/features/resume/guided/start-plan-usage.tsx
-msgid "{remaining} AI operations left"
-msgstr "عمليات الذكاء الاصطناعي المتبقية: {remaining}"
-
-#: src/features/resume/editor/design/template-group.tsx
-msgid "CV template"
-msgstr "قالب السيرة الذاتية"
-
-msgctxt "landing.hero.subtitle.compact"
-msgid "Upload your CV or start from scratch. Review every detail and suggestion yourself."
-msgstr "ارفع سيرتك أو ابدأ من الصفر، وراجع كل معلومة وكل اقتراح بنفسك."
-
-msgid "Email change"
-msgstr "تغيير البريد الإلكتروني"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "+1 px"
-msgstr "+1 بكسل"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "+2 px"
-msgstr "+2 بكسل"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Accent color"
-msgstr "لون التمييز"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Alexandria"
-msgstr "الإسكندرية"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Almarai"
-msgstr "المراعي"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "All settings reset."
-msgstr "تمت إعادة ضبط كل الإعدادات."
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Alternating"
-msgstr "متناوبة"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "Apply"
-msgstr "تطبيق"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Body font"
-msgstr "خط النص"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Bold"
-msgstr "عريض"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Border strength"
-msgstr "وضوح الحدود"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Bordered"
-msgstr "بحدود"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Brand green"
-msgstr "أخضر الهوية"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "Cancel"
-msgstr "إلغاء"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Cairo"
-msgstr "القاهرة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Card surfaces"
-msgstr "أسطح البطاقات"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Charcoal"
-msgstr "فحمي"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "Copy the selected text to share this look."
-msgstr "انسخ النص المحدد لمشاركة هذا المظهر."
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Color"
-msgstr "الألوان"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Comfortable"
-msgstr "مريحة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Compact"
-msgstr "متقاربة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Controls"
-msgstr "عناصر التحكم"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "Copy my look"
-msgstr "نسخ مظهري"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Corner roundness"
-msgstr "استدارة الزوايا"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Current"
-msgstr "الحالي"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Dark"
-msgstr "داكن"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Density"
-msgstr "كثافة العرض"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Dividers"
-msgstr "فواصل"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Filled"
-msgstr "بتعبئة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Flat"
-msgstr "مسطحة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Forest green"
-msgstr "أخضر غابي"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Heading font"
-msgstr "خط العناوين"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "High"
-msgstr "عالٍ"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "IBM Plex"
-msgstr "خط IBM Plex"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Icon stroke"
-msgstr "سماكة الأيقونات"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Indigo"
-msgstr "نيلي"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Layout"
-msgstr "التخطيط"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Light"
-msgstr "فاتح"
-
-#: src/features/style-lab/launcher.tsx
-msgctxt "styleLab"
-msgid "Loading Style lab…"
-msgstr "جارٍ تحميل مختبر المظهر…"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Medium"
-msgstr "متوسطة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Navy"
-msgstr "أزرق بحري"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Noto Kufi Arabic"
-msgstr "نوتو كوفي عربي"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Normal"
-msgstr "عادية"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab.option"
-msgid "Normal"
-msgstr "عادي"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Outline"
-msgstr "محددة"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "Paste settings"
-msgstr "لصق الإعدادات"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "Paste valid Style lab settings."
-msgstr "ألصق إعدادات صالحة لمختبر المظهر."
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Pill"
-msgstr "مستدير"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Plain"
-msgstr "بسيطة"
-
-#: src/features/style-lab/panel.tsx
-#: src/features/style-lab/share-look.ts
-msgctxt "styleLab"
-msgid "Preset"
-msgstr "النمط الجاهز"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Preset default"
-msgstr "افتراضي النمط"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Primary button"
-msgstr "الزر الرئيسي"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Readex Pro"
-msgstr "ريدكس برو"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Regular"
-msgstr "عادي"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "Reset all"
-msgstr "إعادة ضبط الكل"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Roomy"
-msgstr "واسعة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Round"
-msgstr "مستديرة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Selected tabs"
-msgstr "مظهر التحديد"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "Shared look or settings code"
-msgstr "المظهر المُشارك أو رمز الإعدادات"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "Settings applied."
-msgstr "تم تطبيق الإعدادات."
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "Copied"
-msgstr "تم النسخ"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Sharp"
-msgstr "حادة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Sidebar style"
-msgstr "مظهر الشريط الجانبي"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Soft"
-msgstr "بتعبئة خفيفة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Soft fill"
-msgstr "بتعبئة خفيفة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Soft shadow"
-msgstr "بظل خفيف"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Solid"
-msgstr "مصمتة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab.option"
-msgid "Solid"
-msgstr "مصمت"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Strong"
-msgstr "بارزة"
-
-#: src/features/style-lab/launcher.tsx
-msgctxt "styleLab"
-msgid "Style lab"
-msgstr "مختبر المظهر"
-
-#: src/features/style-lab/launcher.tsx
-msgctxt "styleLab"
-msgid "Style lab could not load. Close it and try again."
-msgstr "تعذّر تحميل مختبر المظهر. أغلقه وحاول مرة أخرى."
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Subtle"
-msgstr "خفيفة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Table and list rows"
-msgstr "صفوف الجداول والقوائم"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Tag style"
-msgstr "مظهر الوسوم"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Tajawal"
-msgstr "تجوّل"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Teal"
-msgstr "أخضر مزرق"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Text contrast"
-msgstr "تباين النص"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Text size"
-msgstr "حجم النص"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Thin"
-msgstr "رفيع"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Tinted"
-msgstr "ملوّن"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Typography"
-msgstr "الخطوط"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Underline"
-msgstr "خط سفلي"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Circle"
-msgstr "دائري"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Rounded square"
-msgstr "مربع بحواف مستديرة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "White"
-msgstr "أبيض"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Warm"
-msgstr "دافئ"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Cool"
-msgstr "بارد"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Green-tinted"
-msgstr "مائل إلى الأخضر"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Same as page"
-msgstr "مثل الصفحة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "White bar"
-msgstr "شريط أبيض"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Tinted bar"
-msgstr "شريط بلون خفيف"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Outlined"
-msgstr "بإطار"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Icons and labels"
-msgstr "أيقونات وتسميات"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Compact labels"
-msgstr "تسميات مدمجة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Side marker"
-msgstr "علامة جانبية"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Muted"
-msgstr "هادئة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Vivid"
-msgstr "زاهية"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Thick"
-msgstr "سميك"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Offset"
-msgstr "متباعد"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Full"
-msgstr "كاملة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Reduced"
-msgstr "مخففة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "None"
-msgstr "متوقفة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Appearance"
-msgstr "المظهر"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Custom accent"
-msgstr "لون تمييز مخصص"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Page tint"
-msgstr "لون خلفية الصفحة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Status colors"
-msgstr "ألوان الحالات"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Base text size"
-msgstr "حجم النص الأساسي"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Line height"
-msgstr "ارتفاع السطر"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Latin letter spacing"
-msgstr "تباعد الحروف اللاتينية"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Page max width"
-msgstr "أقصى عرض للصفحة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Sidebar width"
-msgstr "عرض الشريط الجانبي"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Navigation"
-msgstr "التنقل"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Sidebar labels"
-msgstr "تسميات الشريط الجانبي"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Item highlight"
-msgstr "تمييز العنصر المحدد"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Header style"
-msgstr "نمط الترويسة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Search field style"
-msgstr "نمط حقل البحث"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Surfaces"
-msgstr "الأسطح"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Corner radius"
-msgstr "استدارة الزوايا"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Shadow depth"
-msgstr "عمق الظل"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Fine border strength"
-msgstr "ضبط قوة الحدود"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Control height"
-msgstr "ارتفاع عناصر التحكم"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Avatar shape"
-msgstr "شكل الصورة الرمزية"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Icon container shape"
-msgstr "شكل حاوية الأيقونة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Focus ring"
-msgstr "إطار التركيز"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Motion"
-msgstr "الحركة"
-
-#: src/features/style-lab/launcher.tsx
-msgctxt "styleLab"
-msgid "Style lab could not load. Try again."
-msgstr "تعذّر تحميل مختبر المظهر. حاول مرة أخرى."
-
-#: src/features/style-lab/panel-window.tsx
-msgctxt "styleLab"
-msgid "Minimize Style lab"
-msgstr "تصغير مختبر المظهر"
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Saved looks"
-msgstr "المظاهر المحفوظة"
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Look name"
-msgstr "اسم المظهر"
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Save look"
-msgstr "حفظ المظهر"
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Look saved."
-msgstr "تم حفظ المظهر."
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Choose a different name for this look."
-msgstr "اختر اسمًا آخر لهذا المظهر."
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Five looks saved. Remove one to save another."
-msgstr "حُفظت خمسة مظاهر. احذف أحدها لحفظ مظهر آخر."
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "This browser could not store your looks."
-msgstr "تعذّر حفظ المظاهر في هذا المتصفح."
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Select a look"
-msgstr "اختر مظهرًا"
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Apply look"
-msgstr "تطبيق المظهر"
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Remove look"
-msgstr "حذف المظهر"
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Look removed."
-msgstr "تم حذف المظهر."
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "First look"
-msgstr "المظهر الأول"
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Second look"
-msgstr "المظهر الثاني"
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Compare looks"
-msgstr "مقارنة المظهرين"
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Showing the first look."
-msgstr "يُعرض المظهر الأول."
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Showing the second look."
-msgstr "يُعرض المظهر الثاني."
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "Search controls"
-msgstr "البحث في عناصر التحكم"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "No controls match your search."
-msgstr "لا توجد عناصر تحكم تطابق بحثك."
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "This color fails WCAG AA contrast here. The preview uses an adjusted shade."
-msgstr "لا يحقق هذا اللون تباين WCAG AA هنا. تعرض المعاينة درجة معدّلة."
-
-#: src/features/style-lab/panel-window.tsx
-msgctxt "styleLab"
-msgid "Dock Style lab"
-msgstr "تثبيت مختبر المظهر"
-
-#: src/features/style-lab/panel-window.tsx
-msgctxt "styleLab"
-msgid "Float Style lab"
-msgstr "تعويم مختبر المظهر"
-
-#: src/features/style-lab/panel-window.tsx
-msgctxt "styleLab"
-msgid "Resize docked Style lab"
-msgstr "تغيير عرض مختبر المظهر"
-
-#: src/features/style-lab/panel-window.tsx
-msgctxt "styleLab"
-msgid "Resize floating Style lab"
-msgstr "تغيير حجم نافذة مختبر المظهر"
-
-#: src/features/style-lab/looks-panel.tsx
-msgctxt "styleLab"
-msgid "Copy"
-msgstr "نسخ"
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Applies a complete look to the interface."
-msgstr "يطبّق مظهرًا كاملًا على الواجهة."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Switches the whole interface between light and dark."
-msgstr "يبدّل الواجهة بالكامل بين الوضع الفاتح والداكن."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Colors primary actions, links, tags, and selections."
-msgstr "يغيّر ألوان الإجراءات الأساسية والروابط والوسوم والعناصر المحددة."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Uses your color for primary actions, links, tags, and selections."
-msgstr "يطبّق لونك على الإجراءات الأساسية والروابط والوسوم والعناصر المحددة."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Colors the background behind the page content."
-msgstr "يغيّر لون الخلفية خلف محتوى الصفحة."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes the contrast of secondary text and labels."
-msgstr "يغيّر تباين النص الثانوي والتسميات."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Colors status labels in lists and notices."
-msgstr "يغيّر ألوان تسميات الحالة في القوائم والتنبيهات."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes body text, labels, and control text across the interface."
-msgstr "يغيّر خط المتن والتسميات ونصوص عناصر التحكم في الواجهة."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes page titles and section headings."
-msgstr "يغيّر خط عناوين الصفحات والأقسام."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Resizes body text, labels, and small interface text."
-msgstr "يغيّر حجم المتن والتسميات والنصوص الصغيرة في الواجهة."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Resizes body text and controls that use the body size."
-msgstr "يغيّر حجم المتن وعناصر التحكم التي تستخدم حجم المتن."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes spacing between lines of body text."
-msgstr "يغيّر المسافة بين سطور المتن."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes spacing between letters in the English interface."
-msgstr "يغيّر المسافة بين الأحرف في الواجهة الإنجليزية."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes the width of dashboard pages, forms, and settings together."
-msgstr "يغيّر عرض صفحات لوحة التحكم والنماذج والإعدادات معًا."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Resizes the expanded dashboard sidebar."
-msgstr "يغيّر عرض الشريط الجانبي عند توسيعه."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes spacing in cards, rows, menus, dialogs, and dashboard controls."
-msgstr "يغيّر التباعد في البطاقات والصفوف والقوائم والنوافذ وأدوات لوحة التحكم."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes dividers or stripes in tables and collection lists."
-msgstr "يغيّر الفواصل أو التظليل المتناوب في صفوف الجداول والقوائم."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes the dashboard sidebar and its navigation colors."
-msgstr "يغيّر ألوان الشريط الجانبي وعناصر التنقل فيه."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes the label size in the expanded sidebar."
-msgstr "يغيّر حجم التسميات في الشريط الجانبي الموسّع."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes the active item in the dashboard sidebar."
-msgstr "يغيّر مظهر العنصر النشط في الشريط الجانبي."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Fills or outlines the search control in the header."
-msgstr "يغيّر تعبئة إطار البحث أو حدوده في الشريط العلوي."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Rounds the corners of cards, buttons, and fields."
-msgstr "يغيّر استدارة زوايا البطاقات والأزرار والحقول."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Sets the corner radius of cards, buttons, and fields."
-msgstr "يضبط نصف قطر زوايا البطاقات والأزرار والحقول."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes the shadow on cards and raised controls."
-msgstr "يغيّر كثافة الظل على البطاقات وعناصر التحكم البارزة."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Fine-tunes the border contrast on panels and controls."
-msgstr "يضبط تباين الحدود حول اللوحات وعناصر التحكم بدقة."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Resizes standard buttons, fields, and segmented controls."
-msgstr "يغيّر ارتفاع الأزرار والحقول وعناصر الاختيار المقسّمة."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes tags and tag filters in documents and applications."
-msgstr "يغيّر مظهر الوسوم وعوامل تصفيتها في المستندات والطلبات."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes the selected tab or segment in view switches."
-msgstr "يغيّر مظهر التبويب أو الخيار المحدد في مفاتيح تبديل العرض."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes the fill and border on enabled primary buttons."
-msgstr "يغيّر تعبئة الأزرار الأساسية المفعّلة وحدودها."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes the stroke width of shared interface icons."
-msgstr "يغيّر سماكة خطوط أيقونات الواجهة."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes the shape of account avatars."
-msgstr "يغيّر شكل الصور الرمزية للحسابات."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Rounds icon buttons and document icon tiles."
-msgstr "يغيّر استدارة أزرار الأيقونات وأيقونات المستندات."
-
-#: src/features/style-lab/control-targets.ts
-msgctxt "styleLab.hint"
-msgid "Changes the outline shown when you tab to a control."
-msgstr "يغيّر إطار التركيز عند الانتقال إلى عنصر تحكم بلوحة المفاتيح."
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Pure White"
-msgstr "أبيض نقي"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Warm Paper"
-msgstr "ورق دافئ"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Deep Forest"
-msgstr "غابة داكنة"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Calm Mint"
-msgstr "نعناع هادئ"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Ink and Green"
-msgstr "حبر وأخضر"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab"
-msgid "Paper and Pine"
-msgstr "ورق وصنوبر"
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab.preset"
-msgid "The live Sirawise look and your app theme."
-msgstr "مظهر سيرة وايز الحالي مع وضع الألوان الذي اخترته."
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab.preset"
-msgid "White surfaces and sidebar with slightly larger text."
-msgstr "أسطح وشريط جانبي باللون الأبيض مع نص أكبر قليلًا."
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab.preset"
-msgid "Warm paper tones and Alexandria type."
-msgstr "ألوان ورقية دافئة مع خط الإسكندرية."
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab.preset"
-msgid "A dark green sidebar and underlined tabs."
-msgstr "شريط جانبي أخضر داكن وتبويبات محددة بخط سفلي."
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab.preset"
-msgid "A pale green sidebar and the largest text."
-msgstr "شريط جانبي أخضر فاتح وأكبر حجم للنص."
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab.preset"
-msgid "Dark ink, soft green tags, and green selected tabs."
-msgstr "نص داكن ووسوم خضراء هادئة وتبويبات محددة بالأخضر."
-
-#: src/features/style-lab/choices.ts
-msgctxt "styleLab.preset"
-msgid "Paper tones, pine green accents, and underlined tabs."
-msgstr "ألوان ورقية ولمسات خضراء صنوبرية وتبويبات محددة بخط سفلي."
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "This page"
-msgstr "هذه الصفحة"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "Preview"
-msgstr "المعاينة"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "Not on this page."
-msgstr "لا يظهر في هذه الصفحة."
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "{count} of {total}"
-msgstr "{count} من {total}"
-
-#: src/features/style-lab/panel.tsx
-msgctxt "styleLab"
-msgid "What changed: {count} of {total} settings"
-msgstr "ما الذي تغيّر: {count} من {total} إعدادًا"
-
-#: src/features/style-lab/panel-copy.ts
-msgctxt "styleLab"
-msgid "Loading preview…"
-msgstr "جارٍ تحميل المعاينة…"
-
-#: src/features/style-lab/what-changed.tsx
-msgctxt "styleLab"
-msgid "What changed"
-msgstr "ما الذي تغيّر"
-
-#: src/features/style-lab/what-changed.tsx
-msgctxt "styleLab"
-msgid "Your look matches Current."
-msgstr "مظهرك مطابق للمظهر الحالي."
-
-#: src/features/style-lab/what-changed.tsx
-msgctxt "styleLab"
-msgid "Reset {title}"
-msgstr "إعادة ضبط {title}"
-
-#: src/features/style-lab/what-changed.tsx
-msgctxt "styleLab"
-msgid "Reset"
-msgstr "إعادة ضبط"
-
-#: src/features/style-lab/sample.tsx
-msgctxt "styleLab.preview"
-msgid "Applications"
-msgstr "طلبات التوظيف"
-
-#: src/features/style-lab/sample.tsx
-msgctxt "styleLab.preview"
-msgid "Design CV"
-msgstr "سيرة التصميم"
-
-#: src/features/style-lab/sample.tsx
-msgctxt "styleLab.preview"
-msgid "Project CV"
-msgstr "سيرة المشاريع"
-
-#: src/features/style-lab/sample.tsx
-msgctxt "styleLab.preview"
-msgid "Draft"
-msgstr "مسودة"
-
-#: src/features/style-lab/sample.tsx
-msgctxt "styleLab.preview"
-msgid "Ready"
-msgstr "جاهز"
-
-#: src/features/style-lab/sample.tsx
-msgctxt "styleLab.preview"
-msgid "Secondary"
-msgstr "ثانوي"
-
-#: src/features/style-lab/sample.tsx
-msgctxt "styleLab.preview"
-msgid "Typography"
-msgstr "الخطوط والنصوص"
-
-#: src/features/style-lab/sample.tsx
-msgctxt "styleLab.preview"
-msgid "Preview views"
-msgstr "عروض العينة"
-
-#: src/features/style-lab/sample.tsx
-msgctxt "styleLab.preview"
-msgid "All"
-msgstr "الكل"
-
-msgctxt "styleLab.newOption"
-msgid "Saudi Green"
-msgstr "أخضر سعودي"
-
-msgctxt "styleLab.newOption"
-msgid "Desert Sand"
-msgstr "رمال الصحراء"
-
-msgctxt "styleLab.newOption"
-msgid "Royal Navy"
-msgstr "كحلي ملكي"
-
-msgctxt "styleLab.newOption"
-msgid "Teal Gulf"
-msgstr "فيروزي الخليج"
-
-msgctxt "styleLab.newOption"
-msgid "Charcoal and Gold"
-msgstr "فحمي وذهبي"
-
-msgctxt "styleLab.newOption"
-msgid "Olive"
-msgstr "زيتوني"
-
-msgctxt "styleLab.newOption"
-msgid "Main actions only"
-msgstr "الإجراءات الرئيسية فقط"
-
-msgctxt "styleLab.newOption"
-msgid "Actions and navigation"
-msgstr "الإجراءات والتنقل"
-
-msgctxt "styleLab.newOption"
-msgid "Add soft tints"
-msgstr "إضافة درجات خفيفة"
-
-msgctxt "styleLab.newOption"
-msgid "Warm"
-msgstr "دافئة"
-
-msgctxt "styleLab.newOption"
-msgid "Neutral"
-msgstr "محايدة"
-
-msgctxt "styleLab.newOption"
-msgid "Cool"
-msgstr "باردة"
-
-msgctxt "styleLab.newOption"
-msgid "Standard"
-msgstr "عادي"
-
-msgctxt "styleLab.newOption"
-msgid "More space"
-msgstr "مساحة أكبر"
-
-msgctxt "styleLab.newOption"
-msgid "Most space"
-msgstr "أوسع مساحة"
-
-msgctxt "styleLab.newOption"
-msgid "Medium"
-msgstr "متوسطة"
-
-msgctxt "styleLab.newOption"
-msgid "Semibold"
-msgstr "شبه عريضة"
-
-msgctxt "styleLab.newOption"
-msgid "Bold"
-msgstr "عريضة"
-
-msgctxt "styleLab.newOption"
-msgid "Subtle"
-msgstr "هادئ"
-
-msgctxt "styleLab.newOption"
-msgid "Balanced"
-msgstr "متوازن"
-
-msgctxt "styleLab.newOption"
-msgid "Pronounced"
-msgstr "بارز"
-
-msgctxt "styleLab.newOption"
-msgid "Match app"
-msgstr "مثل التطبيق"
-
-msgctxt "styleLab.newOption"
-msgid "Soft gray"
-msgstr "رمادي ناعم"
-
-msgctxt "styleLab.newOption"
-msgid "Charcoal"
-msgstr "فحمي"
-
-msgctxt "styleLab.newOption"
-msgid "Compact"
-msgstr "مدمج"
-
-msgctxt "styleLab.newOption"
-msgid "Roomy"
-msgstr "واسع"
-
-msgctxt "styleLab.newOption"
-msgid "Dividers"
-msgstr "فواصل"
-
-msgctxt "styleLab.newOption"
-msgid "Alternating"
-msgstr "متناوب"
-
-msgctxt "styleLab.newOption"
-msgid "Separate cards"
-msgstr "بطاقات منفصلة"
-
-msgctxt "styleLab.newOption"
-msgid "Generous"
-msgstr "واسع"
-
-msgctxt "styleLab.newOption"
-msgid "Outline"
-msgstr "إطار"
-
-msgctxt "styleLab.newOption"
-msgid "Soft fill"
-msgstr "تعبئة خفيفة"
-
-msgctxt "styleLab.newOption"
-msgid "Fill with outline"
-msgstr "تعبئة مع إطار"
-
-msgctxt "styleLab.newOption"
-msgid "Prominent"
-msgstr "بارز"
-
-msgctxt "styleLab.newOption"
-msgid "None"
-msgstr "بلا لون"
-
-msgctxt "styleLab.newOption"
-msgid "Sand gold"
-msgstr "ذهبي رملي"
-
-msgctxt "styleLab.newOption"
-msgid "Teal"
-msgstr "فيروزي"
-
-msgctxt "styleLab.newOption"
-msgid "Indigo"
-msgstr "نيلي"
-
-msgctxt "styleLab.newOption"
-msgid "Hugeicons"
-msgstr "أيقونات هيوج"
-
-msgctxt "styleLab.newOption"
-msgid "Phosphor · Thin"
-msgstr "Phosphor · رفيعة"
-
-msgctxt "styleLab.newOption"
-msgid "Phosphor · Light"
-msgstr "Phosphor · خفيفة"
-
-msgctxt "styleLab.newOption"
-msgid "Phosphor · Regular"
-msgstr "Phosphor · عادية"
-
-msgctxt "styleLab.newOption"
-msgid "Phosphor · Bold"
-msgstr "Phosphor · عريضة"
-
-msgctxt "styleLab.newOption"
-msgid "Phosphor · Fill"
-msgstr "Phosphor · ممتلئة"
-
-msgctxt "styleLab.newOption"
-msgid "Phosphor · Duotone"
-msgstr "Phosphor · ثنائية الدرجة"
-
-msgctxt "styleLab"
-msgid "Color palette"
-msgstr "لوحة الألوان"
-
-msgctxt "styleLab"
-msgid "Brand color coverage"
-msgstr "انتشار لون الهوية"
-
-msgctxt "styleLab"
-msgid "Neutral color tone"
-msgstr "درجة الألوان المحايدة"
-
-msgctxt "styleLab"
-msgid "Arabic line spacing"
-msgstr "تباعد السطور العربية"
-
-msgctxt "styleLab"
-msgid "Heading weight"
-msgstr "سماكة العناوين"
-
-msgctxt "styleLab"
-msgid "Title size scale"
-msgstr "حجم العناوين"
-
-msgctxt "styleLab"
-msgid "CV editor backdrop"
-msgstr "خلفية محرر السيرة"
-
-msgctxt "styleLab"
-msgid "Application row spacing"
-msgstr "تباعد صفوف الطلبات"
-
-msgctxt "styleLab"
-msgid "Application row style"
-msgstr "شكل صفوف الطلبات"
-
-msgctxt "styleLab"
-msgid "Card padding"
-msgstr "المساحة داخل البطاقات"
-
-msgctxt "styleLab"
-msgid "Form field appearance"
-msgstr "مظهر حقول النماذج"
-
-msgctxt "styleLab"
-msgid "Header height"
-msgstr "ارتفاع الشريط العلوي"
-
-msgctxt "styleLab"
-msgid "Logo size"
-msgstr "حجم الشعار"
-
-msgctxt "styleLab"
-msgid "Secondary accent"
-msgstr "اللون الثانوي"
-
-msgctxt "styleLab"
-msgid "Custom secondary accent"
-msgstr "لون ثانوي مخصص"
-
-msgctxt "styleLab"
-msgid "Icon set"
-msgstr "مجموعة الأيقونات"
-
-msgctxt "styleLab"
-msgid "Color and brand"
-msgstr "الألوان والهوية"
-
-msgctxt "styleLab"
-msgid "Layout and workspace"
-msgstr "التخطيط ومساحة العمل"
-
-msgctxt "styleLab"
-msgid "Components"
-msgstr "عناصر الواجهة"
-
-msgctxt "styleLab"
-msgid "Basic"
-msgstr "الأساسيات"
-
-msgctxt "styleLab.hint"
-msgid "Sets the main, secondary, neutral, and status colors together."
-msgstr "تغيّر الألوان الرئيسية والثانوية والمحايدة وألوان الحالات معًا."
-
-msgctxt "styleLab.hint"
-msgid "Choose where your main color appears."
-msgstr "اختر أين يظهر اللون الرئيسي."
-
-msgctxt "styleLab.hint"
-msgid "Changes gray surfaces, borders, and quiet text together."
-msgstr "تغيّر الأسطح الرمادية والحدود والنصوص الثانوية معًا."
-
-msgctxt "styleLab.hint"
-msgid "Adds space between lines of Arabic interface text."
-msgstr "تزيد المسافة بين سطور النص العربي في الواجهة."
-
-msgctxt "styleLab.hint"
-msgid "Changes the area around the CV page."
-msgstr "تغيّر المنطقة المحيطة بصفحة السيرة."
-
-msgctxt "styleLab.hint"
-msgid "Sets the space above and below each application row."
-msgstr "تحدد المساحة فوق كل صف طلب وتحته."
-
-msgctxt "styleLab.hint"
-msgid "Adds lines, stripes, or separate cards to application rows."
-msgstr "تضيف فواصل أو تظليلًا متناوبًا أو بطاقات منفصلة لصفوف الطلبات."
-
-msgctxt "styleLab.hint"
-msgid "Changes the space between card edges and their content."
-msgstr "تغيّر المسافة بين حواف البطاقة ومحتواها."
-
-msgctxt "styleLab.hint"
-msgid "Sets the fill and border of inputs, lists, and text areas."
-msgstr "يحدد تعبئة وإطار الحقول والقوائم ومناطق النص."
-
-msgctxt "styleLab.hint"
-msgid "Changes the height of the top bar."
-msgstr "يغيّر ارتفاع الشريط العلوي."
-
-msgctxt "styleLab.hint"
-msgid "Changes the logo in the header, dashboard sidebar, and landing page."
-msgstr "يغيّر حجم الشعار في الشريط العلوي والشريط الجانبي وصفحة البداية."
-
-msgctxt "styleLab.hint"
-msgid "Colors secondary highlights such as tags."
-msgstr "يلوّن عناصر ثانوية مثل الوسوم."
-
-msgctxt "styleLab.hint"
-msgid "Choose an exact color for secondary highlights."
-msgstr "اختر لونًا دقيقًا للعناصر الثانوية."
-
-msgctxt "styleLab.hint"
-msgid "Changes the icons used in the interface."
-msgstr "تغيّر الأيقونات المستخدمة في الواجهة."
-
-msgctxt "styleLab"
-msgid "Make the interface yours."
-msgstr "خصّص مظهر الواجهة."
-
-msgctxt "styleLab"
-msgid "Advanced"
-msgstr "متقدم"
-
-msgctxt "styleLab"
-msgid "Look and feel"
-msgstr "المظهر العام"
-
-msgctxt "styleLab"
-msgid "Font pair"
-msgstr "ثنائي الخطوط"
-
-msgctxt "styleLab"
-msgid "Choose a heading and body font that work together."
-msgstr "اختر خطين متناسقين للعناوين والنصوص."
-
-msgctxt "styleLab"
-msgid "Custom pair"
-msgstr "ثنائي مخصص"
-
-msgctxt "styleLab"
-msgid "Share"
-msgstr "مشاركة"
-
-msgctxt "styleLab"
-msgid "Copy link"
-msgstr "نسخ الرابط"
-
-msgctxt "styleLab"
-msgid "Paste a look"
-msgstr "لصق مظهر"
-
-msgctxt "styleLab"
-msgid "Help me choose"
-msgstr "ساعدني في الاختيار"
-
-msgctxt "styleLab"
-msgid "Undo"
-msgstr "تراجع"
-
-msgctxt "styleLab"
-msgid "Redo"
-msgstr "إعادة"
-
-msgctxt "styleLab"
-msgid "Hold for before"
-msgstr "اضغط مطولًا لرؤية السابق"
-
-msgctxt "styleLab"
-msgid "Phone width"
-msgstr "عرض الهاتف"
-
-msgctxt "styleLab"
-msgid "Desktop width"
-msgstr "عرض الكمبيوتر"
-
-msgctxt "styleLab"
-msgid "Preview language"
-msgstr "لغة المعاينة"
-
-msgctxt "styleLab"
-msgid "The language did not change. Try again."
-msgstr "لم تتغير اللغة. حاول مرة أخرى."
-
-msgctxt "styleLab"
-msgid "Colors"
-msgstr "الألوان"
-
-msgctxt "styleLab"
-msgid "Look and appearance"
-msgstr "المظهر والوضع"
-
-msgctxt "styleLab"
-msgid "of"
-msgstr "من"
-
-msgctxt "styleLab"
-msgid "Switch between the options to see the difference on this page."
-msgstr "بدّل بين الخيارين لترى الفرق في هذه الصفحة."
-
-msgctxt "styleLab"
-msgid "Look A"
-msgstr "المظهر أ"
-
-msgctxt "styleLab"
-msgid "Look B"
-msgstr "المظهر ب"
-
-msgctxt "styleLab"
-msgid "Choose this look"
-msgstr "اختر هذا المظهر"
-
-msgctxt "styleLab"
-msgid "No preference"
-msgstr "لا تفضيل"
-
-msgctxt "styleLab"
-msgid "Your guide results"
-msgstr "نتيجة اختياراتك"
-
-msgctxt "styleLab"
-msgid "You kept your original settings."
-msgstr "أبقيت إعداداتك الأصلية."
-
-msgctxt "styleLab"
-msgid "Done"
-msgstr "تم"
-
-msgctxt "styleLab"
-msgid "Coordinated colors for light and dark."
-msgstr "ألوان متناسقة في الوضعين الفاتح والداكن."
-
-msgctxt "styleLab"
-msgid "Preset colors"
-msgstr "ألوان المظهر"
-
-msgctxt "styleLab"
-msgid "Changed settings"
-msgstr "الإعدادات المعدّلة"
-
-msgctxt "styleLab"
-msgid "Interface icons"
-msgstr "أيقونات الواجهة"
-
-msgctxt "styleLab"
-msgid "This color is hard to read on this background. We use a slightly darker shade so text stays clear."
-msgstr "يصعب قراءة هذا اللون على هذه الخلفية. نستخدم درجة أغمق قليلًا ليبقى النص واضحًا."
-
-msgctxt "styleLab"
-msgid "This color is hard to read on this background. We use a slightly lighter shade so text stays clear."
-msgstr "يصعب قراءة هذا اللون على هذه الخلفية. نستخدم درجة أفتح قليلًا ليبقى النص واضحًا."
-
-msgctxt "styleLab"
-msgid "Your color"
-msgstr "لونك"
-
-msgctxt "styleLab"
-msgid "Used color"
-msgstr "اللون المستخدم"
-
-msgctxt "styleLab"
-msgid "Use the clear version"
-msgstr "استخدم الدرجة الأوضح"
-
-msgctxt "styleLab"
-msgid "Show my exact color (preview only)"
-msgstr "أظهر لوني كما هو (للمعاينة فقط)"
-
-msgctxt "styleLab"
-msgid "Easy to read"
-msgstr "سهل القراءة"
-
-msgctxt "styleLab"
-msgid "OK"
-msgstr "مقبول"
-
-msgctxt "styleLab"
-msgid "Hard to read"
-msgstr "صعب القراءة"
-
-msgctxt "styleLab"
-msgid "Close Style lab"
-msgstr "أغلق مختبر المظهر"
-
-msgctxt "styleLab.newOption"
-msgid "Burgundy"
-msgstr "عنابي"
-
-msgctxt "styleLab.newOption"
-msgid "Najdi Terracotta"
-msgstr "تيراكوتا نجدية"
-
-msgctxt "styleLab.newOption"
-msgid "Red Sea Coral"
-msgstr "مرجان البحر الأحمر"
-
-msgctxt "styleLab.newOption"
-msgid "AlUla Sandstone"
-msgstr "رمال العلا"
-
-msgctxt "styleLab.newOption"
-msgid "Oasis"
-msgstr "واحة"
-
-msgctxt "styleLab.newOption"
-msgid "Midnight Blue"
-msgstr "أزرق ليلي"
-
-msgctxt "styleLab"
-msgid "Try different looks here"
-msgstr "جرّب مظاهر مختلفة هنا"
-
-msgctxt "styleLab"
-msgid "Hold to compare with before"
-msgstr "اضغط باستمرار للمقارنة بالمظهر السابق"
-
-msgctxt "styleLab"
-msgid "Compact text"
-msgstr "نص صغير"
-
-msgctxt "styleLab"
-msgid "Standard text"
-msgstr "نص قياسي"
-
-msgctxt "styleLab"
-msgid "Larger text"
-msgstr "نص أكبر"
-
-msgctxt "styleLab"
-msgid "Largest text"
-msgstr "أكبر حجم للنص"
-
-msgctxt "styleLab"
-msgid "Shape"
-msgstr "الشكل"
-
-msgctxt "styleLab"
-msgid "Surface"
-msgstr "السطح"
-
-msgctxt "styleLab"
-msgid "Type scale"
-msgstr "أحجام النص"
-
-msgctxt "styleLab"
-msgid "Custom"
-msgstr "مخصص"
-
-msgctxt "styleLab"
-msgid "Changes card borders and shadows together."
-msgstr "يغيّر حدود البطاقات وظلالها معًا."
-
-msgctxt "styleLab"
-msgid "Changes text size, line spacing and title size together."
-msgstr "يغيّر حجم النص وتباعد الأسطر وحجم العناوين معًا."
-
-
-msgctxt "styleLab.specimen"
-msgid "Open"
-msgstr "فتح"
-
-msgctxt "styleLab.specimen"
-msgid "CV name"
-msgstr "اسم السيرة"
-
-msgctxt "styleLab.specimen"
-msgid "My experience"
-msgstr "خبرتي المهنية"
-
-msgctxt "styleLab.specimen"
-msgid "Design and research"
-msgstr "التصميم والبحث"
-
-msgctxt "styleLab.summary"
-msgid "Smaller text"
-msgstr "نص أصغر"
-
-msgctxt "styleLab.summary"
-msgid "Standard text"
-msgstr "نص قياسي"
-
-msgctxt "styleLab.summary"
-msgid "Larger text"
-msgstr "نص أكبر"
-
-msgctxt "styleLab.summary"
-msgid "Close lines"
-msgstr "أسطر متقاربة"
-
-msgctxt "styleLab.summary"
-msgid "Standard line spacing"
-msgstr "تباعد أسطر قياسي"
-
-msgctxt "styleLab.summary"
-msgid "More space between lines"
-msgstr "تباعد أسطر أكبر"
-
-msgctxt "styleLab.summary"
-msgid "Tight letters"
-msgstr "حروف متقاربة"
-
-msgctxt "styleLab.summary"
-msgid "Standard letter spacing"
-msgstr "تباعد حروف قياسي"
-
-msgctxt "styleLab.summary"
-msgid "Spaced letters"
-msgstr "حروف متباعدة"
-
-msgctxt "styleLab.summary"
-msgid "Narrow sidebar"
-msgstr "شريط جانبي ضيق"
-
-msgctxt "styleLab.summary"
-msgid "Standard sidebar"
-msgstr "شريط جانبي قياسي"
-
-msgctxt "styleLab.summary"
-msgid "Wide sidebar"
-msgstr "شريط جانبي عريض"
-
-msgctxt "styleLab.summary"
-msgid "Narrow page"
-msgstr "صفحة ضيقة"
-
-msgctxt "styleLab.summary"
-msgid "Standard page"
-msgstr "صفحة قياسية"
-
-msgctxt "styleLab.summary"
-msgid "Wide page"
-msgstr "صفحة عريضة"
-
-msgctxt "styleLab.summary"
-msgid "Short controls"
-msgstr "أدوات قصيرة"
-
-msgctxt "styleLab.summary"
-msgid "Standard controls"
-msgstr "أدوات قياسية"
-
-msgctxt "styleLab.summary"
-msgid "Tall controls"
-msgstr "أدوات مرتفعة"
-
-msgctxt "styleLab.summary"
-msgid "Light shadow"
-msgstr "ظل خفيف"
-
-msgctxt "styleLab.summary"
-msgid "Medium shadow"
-msgstr "ظل متوسط"
-
-msgctxt "styleLab.summary"
-msgid "Deep shadow"
-msgstr "ظل عميق"
-
-msgctxt "styleLab.summary"
-msgid "Light border"
-msgstr "حد خفيف"
-
-msgctxt "styleLab.summary"
-msgid "Medium border"
-msgstr "حد متوسط"
-
-msgctxt "styleLab.summary"
-msgid "Strong border"
-msgstr "حد واضح"
-
-msgctxt "styleLab.color"
-msgid "Gray"
-msgstr "رمادي"
-
-msgctxt "styleLab.color"
-msgid "Pink or purple"
-msgstr "وردي أو بنفسجي"
-
-msgctxt "styleLab.color"
-msgid "Yellow"
-msgstr "أصفر"
-
-msgctxt "styleLab.color"
-msgid "Orange or brown"
-msgstr "برتقالي أو بني"
-
-msgctxt "styleLab.color"
-msgid "Red"
-msgstr "أحمر"
-
-msgctxt "styleLab.color"
-msgid "Teal"
-msgstr "فيروزي"
-
-msgctxt "styleLab.color"
-msgid "Green"
-msgstr "أخضر"
-
-msgctxt "styleLab.color"
-msgid "Purple"
-msgstr "بنفسجي"
-
-msgctxt "styleLab.color"
-msgid "Blue"
-msgstr "أزرق"
-
-msgctxt "styleLab.audit"
-msgid "Icon size"
-msgstr "حجم الأيقونات"
-
-msgctxt "styleLab.audit"
-msgid "Dialog and popup surface"
-msgstr "خلفية النوافذ والقوائم"
-
-msgctxt "styleLab.audit"
-msgid "Dialog and popup spacing"
-msgstr "تباعد النوافذ والقوائم"
-
-msgctxt "styleLab.audit"
-msgid "Toast style"
-msgstr "مظهر الإشعارات المؤقتة"
-
-msgctxt "styleLab.audit"
-msgid "Tooltip style"
-msgstr "مظهر التلميحات"
-
-msgctxt "styleLab.audit"
-msgid "Dim behind dialogs"
-msgstr "تعتيم خلف النوافذ"
-
-msgctxt "styleLab.audit"
-msgid "Disabled look"
-msgstr "مظهر العناصر غير المتاحة"
-
-msgctxt "styleLab.audit"
-msgid "Badge and count size"
-msgstr "حجم الشارات والعدادات"
-
-msgctxt "styleLab.audit"
-msgid "Badge and count shape"
-msgstr "شكل الشارات والعدادات"
-
-msgctxt "styleLab.audit"
-msgid "Progress ring size"
-msgstr "حجم دائرة التقدّم"
-
-msgctxt "styleLab.audit"
-msgid "Progress ring stroke"
-msgstr "سماكة دائرة التقدّم"
-
-msgctxt "styleLab.audit"
-msgid "Account photo size"
-msgstr "حجم صورة الحساب"
-
-msgctxt "styleLab.audit"
-msgid "Account photo frame"
-msgstr "إطار صورة الحساب"
-
-msgctxt "styleLab.audit"
-msgid "Calendar event colors"
-msgstr "ألوان أحداث التقويم"
-
-msgctxt "styleLab.audit"
-msgid "Chart label size"
-msgstr "حجم تسميات الرسوم البيانية"
-
-msgctxt "styleLab.audit"
-msgid "Scrollbars"
-msgstr "أشرطة التمرير"
-
-msgctxt "styleLab.audit"
-msgid "Empty states"
-msgstr "حالات عدم وجود محتوى"
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the size of interface icons."
-msgstr "يغيّر حجم أيقونات الواجهة."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the background of dialogs, sheets, popovers, and menus."
-msgstr "يغيّر خلفية النوافذ واللوحات والقوائم المنبثقة."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the padding and gaps in dialogs, sheets, popovers, and menus."
-msgstr "يغيّر الهوامش الداخلية والتباعد في النوافذ واللوحات والقوائم المنبثقة."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes temporary messages to a dark background or a color that matches their status."
-msgstr "يغيّر خلفية الإشعارات المؤقتة بين لون داكن ولون الحالة."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the background and text colors of short tips."
-msgstr "يغيّر لون خلفية التلميحات القصيرة ونصها."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes how much the page dims behind an open dialog or sheet."
-msgstr "يغيّر درجة تعتيم الصفحة خلف النافذة أو اللوحة المفتوحة."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes how clearly you can read controls that are unavailable."
-msgstr "يغيّر وضوح نص عناصر التحكم غير المتاحة."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the text size and height of badges and count labels."
-msgstr "يغيّر حجم النص وارتفاع الشارات والعدادات."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the corners of badges and count labels."
-msgstr "يغيّر زوايا الشارات والعدادات."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the diameter of progress rings."
-msgstr "يغيّر قطر دوائر التقدّم."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the thickness of progress rings."
-msgstr "يغيّر سماكة دوائر التقدّم."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the size of photos in the account menu and profile settings."
-msgstr "يغيّر حجم الصور في قائمة الحساب وإعدادات الملف الشخصي."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the outline around photos in the account menu and profile settings."
-msgstr "يغيّر الإطار حول الصور في قائمة الحساب وإعدادات الملف الشخصي."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the colors for different interview types on the calendar."
-msgstr "يغيّر ألوان أنواع المقابلات في التقويم."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the size of labels and numbers next to the insight bars."
-msgstr "يغيّر حجم التسميات والأرقام بجانب أشرطة الإحصاءات."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the width and contrast of scrollbars in scrollable areas."
-msgstr "يغيّر عرض أشرطة التمرير وتباينها في المناطق القابلة للتمرير."
-
-msgctxt "styleLab.auditHint"
-msgid "Changes the padding and gaps in panels that have no items to show."
-msgstr "يغيّر الهوامش الداخلية والتباعد في اللوحات التي لا تحتوي على عناصر."
-
-msgctxt "styleLab.auditOption"
-msgid "Standard"
-msgstr "قياسي"
-
-msgctxt "styleLab.auditOption"
-msgid "Small"
-msgstr "صغير"
-
-msgctxt "styleLab.auditOption"
-msgid "Large"
-msgstr "كبير"
-
-msgctxt "styleLab.auditOption"
-msgid "Raised surface"
-msgstr "خلفية بارزة"
-
-msgctxt "styleLab.auditOption"
-msgid "Soft surface"
-msgstr "خلفية هادئة"
-
-msgctxt "styleLab.auditOption"
-msgid "Follow density"
-msgstr "حسب كثافة العرض"
-
-msgctxt "styleLab.auditOption"
-msgid "Closer together"
-msgstr "مسافات أقرب"
-
-msgctxt "styleLab.auditOption"
-msgid "More breathing room"
-msgstr "مسافات أوسع"
-
-msgctxt "styleLab.auditOption"
-msgid "Neutral dark"
-msgstr "داكن محايد"
-
-msgctxt "styleLab.auditOption"
-msgid "Match the status"
-msgstr "حسب الحالة"
-
-msgctxt "styleLab.auditOption"
-msgid "Dark"
-msgstr "داكن"
-
-msgctxt "styleLab.auditOption"
-msgid "Light"
-msgstr "فاتح"
-
-msgctxt "styleLab.auditOption"
-msgid "Light dim"
-msgstr "تعتيم خفيف"
-
-msgctxt "styleLab.auditOption"
-msgid "Strong dim"
-msgstr "تعتيم قوي"
-
-msgctxt "styleLab.auditOption"
-msgid "Softer"
-msgstr "أهدأ"
-
-msgctxt "styleLab.auditOption"
-msgid "Clearer"
-msgstr "أوضح"
-
-msgctxt "styleLab.auditOption"
-msgid "Rounded square"
-msgstr "مربع بحواف مستديرة"
-
-msgctxt "styleLab.auditOption"
-msgid "Bold"
-msgstr "سميك"
-
-msgctxt "styleLab.auditOption"
-msgid "Accent outline"
-msgstr "إطار بلون الهوية"
-
-msgctxt "styleLab.auditOption"
-msgid "Original mix"
-msgstr "الألوان الأصلية"
-
-msgctxt "styleLab.auditOption"
-msgid "Coastal"
-msgstr "ساحلي"
-
-msgctxt "styleLab.auditOption"
-msgid "Desert"
-msgstr "صحراوي"
-
-msgctxt "styleLab.auditOption"
-msgid "Thin"
-msgstr "رفيع"
-
-msgctxt "styleLab.auditOption"
-msgid "More visible"
-msgstr "أوضح"
-
-msgctxt "styleLab.auditOption"
-msgid "Compact"
-msgstr "مدمج"
-
-msgctxt "styleLab.auditOption"
-msgid "Color-blind friendly"
-msgstr "مناسبة لعمى الألوان"
-
-msgctxt "styleLab.audit"
-msgid "Reading presets"
-msgstr "أوضاع القراءة"
-
-msgctxt "styleLab.audit"
-msgid "Easier to read"
-msgstr "أسهل للقراءة"
-
-msgctxt "styleLab.auditHint"
-msgid "Easier to read makes text larger, increases contrast, and reduces motion. Standard restores these three settings."
-msgstr "وضع أسهل للقراءة يكبّر النص ويزيد التباين ويخفّف الحركة. الوضع القياسي يعيد هذه الإعدادات الثلاثة."
-
-msgctxt "styleLab.audit"
-msgid "Interview"
-msgstr "مقابلة"
-
-msgctxt "styleLab.audit"
-msgid "Compare light and dark"
-msgstr "قارن الفاتح والداكن"
-
-msgctxt "styleLab"
-msgid "Preview width"
-msgstr "عرض المعاينة"
-
-msgctxt "styleLab"
-msgid "Tablet width"
-msgstr "عرض الجهاز اللوحي"
-
-msgctxt "styleLab"
-msgid "Changes the corners of cards, buttons, fields, and checkboxes."
-msgstr "يغيّر زوايا البطاقات والأزرار والحقول ومربعات الاختيار."
-
-msgctxt "styleLab"
-msgid "Changes spacing in cards, rows, popups, menus, loading placeholders, and mobile tabs."
-msgstr "يغيّر التباعد في البطاقات والصفوف والنوافذ المنبثقة والقوائم وعناصر التحميل وتبويبات الجوال."
-
-msgctxt "styleLab.hint"
-msgid "Changes the weight of headings, field labels, buttons, and table headings."
-msgstr "يغيّر سماكة العناوين وتسميات الحقول ونص الأزرار وعناوين الجداول."
-
-msgctxt "styleLab.hint"
-msgid "Changes the size of page, section, and landing titles."
-msgstr "يغيّر حجم عناوين الصفحات والأقسام والصفحة الرئيسية."
-
-msgctxt "styleLab.hint"
-msgid "Changes the background of page headers and the editor toolbar."
-msgstr "يغيّر خلفية أشرطة الصفحات وشريط أدوات المحرر."
-
-msgctxt "styleLab.hint"
-msgid "Changes the background, border, and shadow of shared cards and editor side panels."
-msgstr "يغيّر خلفية البطاقات المشتركة ولوحات المحرر الجانبية وحدودها وظلالها."
-
-msgctxt "styleLab.hint"
-msgid "Changes border contrast on panels and the outline thickness of checkboxes and sliders."
-msgstr "يغيّر تباين حدود اللوحات وسماكة حدود مربعات الاختيار وأشرطة التمرير."
-
-msgctxt "styleLab.hint"
-msgid "Hover over or choose a card to try its motion on the page."
-msgstr "مرّر المؤشر فوق بطاقة أو اخترها لتجربة حركتها على الصفحة."
-
-
-msgctxt "styleLab.audit"
-msgid "Arabic"
-msgstr "العربية"
-
-msgctxt "styleLab.audit"
-msgid "English"
-msgstr "الإنجليزية"
-
-msgctxt "styleLab.gallery"
-msgid "Preview target"
-msgstr "هدف المعاينة"
-
-msgctxt "styleLab.gallery"
-msgid "This page"
-msgstr "هذه الصفحة"
-
-msgctxt "styleLab.gallery"
-msgid "Component gallery"
-msgstr "معرض المكونات"
-
-msgctxt "styleLab.gallery"
-msgid "Not on this page, view in gallery"
-msgstr "غير موجود في هذه الصفحة، اعرضه في المعرض"
-
-msgctxt "styleLab.gallery"
-msgid "Back to {pageName}"
-msgstr "العودة إلى {pageName}"
-
-msgctxt "styleLab.gallery"
-msgid "Save current look"
-msgstr "احفظ المظهر الحالي"
-
-msgctxt "styleLab.gallery"
-msgid "Delete"
-msgstr "حذف"
-
-msgctxt "styleLab.gallery"
-msgid "Delete “{lookName}”?"
-msgstr "هل تريد حذف «{lookName}»؟"
-
-msgctxt "styleLab.option"
-msgid "Preset default (same as Standard)"
-msgstr "الإعداد الافتراضي (مثل العادي)"

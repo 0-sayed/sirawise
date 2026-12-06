@@ -27,6 +27,7 @@ const actionSpinners: Record<string, { maximum: number; reason: string }> = {
 		maximum: 1,
 		reason: "Owner-required progress for the local rendered-PDF check, not query loading.",
 	},
+	"features/style-lab/panel.tsx": { maximum: 1, reason: "User-selected font or icon assets loading for the preview." },
 };
 
 export function queryLoadingViolations(source: string, path: string): string[] {
