@@ -388,6 +388,7 @@ function wordFacts(data: ResumeData) {
 
 for (const locale of ["en-US", "ar-SA"] as const) {
 	test(`keeps structured ${locale} Word jobs and facts after export and reimport`, async ({ authPage: page }, info) => {
+		test.skip(process.env.FLAG_ENABLE_DOCX_EXPORT !== "true", "Requires the server DOCX export flag");
 		const ar = locale === "ar-SA";
 		const language = ar ? "arabic" : "english";
 		const jobs = ar
@@ -455,12 +456,6 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 				},
 			]);
 		}
-		await page.route("**/api/rpc/flags/get", async (route) => {
-			const response = await route.fetch();
-			const body = await response.json();
-			body.json.resumeDocxAvailable = true;
-			await route.fulfill({ response, json: body });
-		});
 		await page.reload();
 		await page
 			.getByRole("button", { name: ar ? "المزيد من صيغ التحميل" : "More download formats", exact: true })

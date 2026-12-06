@@ -15,6 +15,7 @@ function NativeSelect({ className, children, size, fit = "full", directionText, 
 	return (
 		<div
 			data-slot="native-select"
+			data-style-part="field control-height shadow"
 			dir={directionText === undefined ? undefined : "auto"}
 			className={cn("relative inline-flex max-w-full", fit === "content" ? "w-fit shrink-0" : "w-full")}
 		>

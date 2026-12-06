@@ -1,18 +1,21 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { useEffect, useLayoutEffect } from "react";
 import z from "zod";
 import { proposalTargetSchema } from "@reactive-resume/schema/resume/ai-review";
 import { useSkeletonLoading } from "@reactive-resume/ui/components/skeleton";
-import { EditorShell } from "./-components/editor-shell";
 import { QuerySkeleton, RouteSkeleton } from "@/components/query-skeleton";
 import { useBuilderResumeUpdateSubscription, useResumeCleanup, useResumeStore } from "@/features/resume/builder/draft";
-import { EDITOR_MODES } from "@/features/resume/editor/store";
+import { clearCheckCache } from "@/features/resume/editor/check/check-cache";
+import { useReadinessLifecycle } from "@/features/resume/editor/check/use-readiness";
+import { EDITOR_MODES, useEditorStore } from "@/features/resume/editor/store";
+import { guidedSteps } from "@/features/resume/guided/step-model";
 import { orpc } from "@/libs/orpc/client";
 import { formatPageTitle } from "@/libs/route-titles";
 import { createNoindexFollowMeta } from "@/libs/seo";
 
 const searchSchema = z.object({
+	guidedStep: z.enum(guidedSteps).optional().catch(undefined),
 	source: proposalTargetSchema.optional().catch(undefined),
 	// Write is the default and stays out of the URL.
 	mode: z.enum(EDITOR_MODES).optional().catch(undefined),
@@ -33,8 +36,22 @@ export const Route = createFileRoute("/builder/$resumeId")({
 	pendingMs: Infinity,
 	pendingComponent: () => <RouteSkeleton shape="editor" />,
 	validateSearch: searchSchema,
-	beforeLoad: ({ context, location }) => {
-		if (!context.session) throw redirect({ to: "/auth/login", search: { callbackURL: location.href }, replace: true });
+	beforeLoad: ({ context, location, params }) => {
+		if (!context.session)
+			throw redirect({
+				to: "/auth/login",
+				search: { locale: context.locale, callbackURL: location.href },
+				replace: true,
+			});
+		const guidedPath = `/builder/${params.resumeId}/guided`;
+		const guided = location.pathname === guidedPath || location.pathname.startsWith(`${guidedPath}/`);
+		if (guided && context.session.user.isAnonymous) throw redirect({ to: "/builder/$resumeId", params, replace: true });
+		if (guided && !context.session.user.emailVerified)
+			throw redirect({
+				to: "/auth/verify-email",
+				search: { locale: context.locale, email: context.session.user.email, callbackURL: location.href },
+				replace: true,
+			});
 		return { session: context.session };
 	},
 	loader: async ({ params, context }) => {
@@ -89,5 +106,41 @@ function RouteComponent() {
 	const skeletonWait1 = useSkeletonLoading(!isInitialized);
 	if (skeletonWait1.pending || !isInitialized) return <QuerySkeleton shape="editor" />;
 
-	return <EditorShell />;
+	return <BuilderWorkspace key={resumeId} />;
+}
+
+function BuilderWorkspace() {
+	useReadinessLifecycle();
+	const resetEditor = useEditorStore((state) => state.reset);
+	useLayoutEffect(() => {
+		const sync = () => {
+			const state = useResumeStore.getState();
+			const identity =
+				state.ownerId && state.resumeId && state.acknowledgedUpdatedAt
+					? {
+							ownerId: state.ownerId,
+							resumeId: state.resumeId,
+							baseRevision: state.acknowledgedUpdatedAt.toISOString(),
+							editGeneration: state.editGeneration,
+						}
+					: null;
+			useEditorStore.getState().setIdentity(identity);
+			if (state.saveStatus === "conflict" || state.recoveryDraft) {
+				useEditorStore.getState().setDrawerOpen(true);
+				useEditorStore.getState().setMobileView("write");
+			}
+		};
+		sync();
+		return useResumeStore.subscribe(sync);
+	}, []);
+	// Selection, zoom and open sheets belong to one document.
+	useEffect(
+		() => () => {
+			clearCheckCache();
+			resetEditor();
+		},
+		[resetEditor],
+	);
+
+	return <Outlet />;
 }

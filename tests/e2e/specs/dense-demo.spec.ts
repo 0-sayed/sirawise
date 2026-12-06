@@ -46,17 +46,17 @@ test("dense fictional career supports application and calendar review", async ({
 	const purged = trash[1];
 	if (!restored || !purged) throw new Error("DEMO_TRASH_MISSING");
 	await page
-		.getByRole("row", { name: restored.name, exact: true })
+		.getByRole("listitem", { name: restored.name, exact: true })
 		.getByRole("button", { name: "Restore", exact: true })
 		.click();
-	await expect(page.getByRole("row", { name: restored.name, exact: true })).toHaveCount(0);
+	await expect(page.getByRole("listitem", { name: restored.name, exact: true })).toHaveCount(0);
 	expect((await api.documents.list({ trashed: false })).some((item) => item.id === restored.id)).toBe(true);
 	await page
-		.getByRole("row", { name: purged.name, exact: true })
+		.getByRole("listitem", { name: purged.name, exact: true })
 		.getByRole("button", { name: "Delete forever", exact: true })
 		.click();
 	await page.getByRole("alertdialog").getByRole("button", { name: "Delete forever", exact: true }).click();
-	await expect(page.getByRole("row", { name: purged.name, exact: true })).toHaveCount(0);
+	await expect(page.getByRole("listitem", { name: purged.name, exact: true })).toHaveCount(0);
 	await expect(api.documents.restore({ type: purged.type, id: purged.id })).rejects.toMatchObject({
 		code: "NOT_FOUND",
 	});
@@ -113,8 +113,10 @@ test("dense fictional career supports application and calendar review", async ({
 					expect(
 						await nav.locator("a[href]").evaluateAll((links) => links.map((link) => link.getAttribute("href"))),
 					).toEqual(["/dashboard/career/information", "/dashboard", "/dashboard/applications", "/dashboard/trash"]);
-					await expect(page.getByRole("row", { name: "خطاب مدير العمليات", exact: true })).toBeVisible();
-					await expect(page.getByRole("row", { name: "Service improvement cover letter", exact: true })).toBeVisible();
+					await expect(page.getByRole("listitem", { name: "خطاب مدير العمليات", exact: true })).toBeVisible();
+					await expect(
+						page.getByRole("listitem", { name: "Service improvement cover letter", exact: true }),
+					).toBeVisible();
 				}
 				if (name === "account") {
 					await expect(page.getByRole("heading", { name: /Your data|البيانات الخاصة بك/ })).toHaveCount(0);

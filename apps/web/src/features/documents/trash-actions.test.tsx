@@ -69,7 +69,7 @@ function show() {
 }
 it("names the document, requires confirmation and permits cancelling permanent deletion", async () => {
 	show();
-	const row = await screen.findByRole("row", { name: "First CV" });
+	const row = await screen.findByRole("listitem", { name: "First CV" });
 	fireEvent.click(within(row).getByRole("button", { name: "Delete forever" }));
 	const dialog = await screen.findByRole("alertdialog");
 	expect(within(dialog).getByRole("heading").textContent).toMatch(/Delete.*First CV.*forever/);
@@ -80,9 +80,9 @@ it("names the document, requires confirmation and permits cancelling permanent d
 });
 it("restores immediately after success and offers Open on the resulting toast", async () => {
 	show();
-	const row = await screen.findByRole("row", { name: "First CV" });
+	const row = await screen.findByRole("listitem", { name: "First CV" });
 	fireEvent.click(within(row).getByRole("button", { name: "Restore" }));
-	await waitFor(() => expect(screen.queryByRole("row", { name: "First CV" })).not.toBeInTheDocument());
+	await waitFor(() => expect(screen.queryByRole("listitem", { name: "First CV" })).not.toBeInTheDocument());
 	const toast = fixture.notify.mock.calls.at(-1)?.[0];
 	expect(toast.actionProps.children).toBe("Open");
 	toast.actionProps.onClick();
@@ -94,18 +94,22 @@ it("bulk restore leaves failed items in trash and reports partial success", asyn
 		if (id === "1") throw new Error("offline");
 		fixture.documents = fixture.documents.filter((item) => (item as { id: string }).id !== id);
 	});
-	await screen.findByRole("row", { name: "First CV" });
-	fireEvent.click(screen.getByRole("checkbox", { name: "Select all trash" }));
+	for (const name of ["First CV", "Second CV"]) {
+		const row = await screen.findByRole("listitem", { name });
+		const checkbox = within(row).getByRole("checkbox");
+		fireEvent.click(checkbox);
+		expect(checkbox).toBeChecked();
+	}
 	fireEvent.click(screen.getByRole("button", { name: "Restore selected" }));
-	await waitFor(() => expect(screen.queryByRole("row", { name: "First CV" })).not.toBeInTheDocument());
-	expect(screen.getByRole("row", { name: "Second CV" })).toBeVisible();
+	await waitFor(() => expect(screen.queryByRole("listitem", { name: "First CV" })).not.toBeInTheDocument());
+	expect(screen.getByRole("listitem", { name: "Second CV" })).toBeVisible();
 	expect(fixture.notify).toHaveBeenCalledWith(
 		expect.objectContaining({ type: "error", description: "Restored 1 of 2 documents." }),
 	);
 });
 it("empty trash reviews the complete named scope before any deletion", async () => {
 	show();
-	await screen.findByRole("row", { name: "First CV" });
+	await screen.findByRole("listitem", { name: "First CV" });
 	fireEvent.click(screen.getByRole("button", { name: "Empty trash" }));
 	const dialog = await screen.findByRole("alertdialog");
 	expect(dialog).toHaveTextContent("Empty trash?");

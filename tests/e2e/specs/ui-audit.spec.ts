@@ -166,7 +166,8 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await expect(overlay).toBeVisible();
 			await expect(overlay).toHaveAttribute("data-slot", width === 390 ? "sheet-content" : "dialog-content");
 			await expect(overlay.locator('[data-slot$="title"]')).toHaveCSS("font-size", "24px");
-			await expect(overlay.locator('[data-slot$="title"]')).toHaveCSS("line-height", "36px");
+			// D36 (P1/P7): Task overlays use the shared D44 small title role (24px/30px).
+			await expect(overlay.locator('[data-slot$="title"]')).toHaveCSS("line-height", "30px");
 			await expect(
 				overlay.getByRole("button", { name: locale === "ar-SA" ? "إغلاق" : "Close", exact: true }),
 			).toBeVisible();

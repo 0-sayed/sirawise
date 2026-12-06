@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { useEffect } from "react";
+import { useReducedUiMotion } from "@/libs/motion";
 
 const armedClass = "landing-reveal-armed";
 
@@ -8,8 +9,9 @@ const armedClass = "landing-reveal-armed";
  * reduced motion); the script arms the effect only for blocks that are still below the fold.
  */
 export function useScrollReveal() {
+	const reduced = useReducedUiMotion();
 	useEffect(() => {
-		if (globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+		if (reduced) return;
 		if (typeof IntersectionObserver === "undefined") return;
 		const blocks = [...document.querySelectorAll<HTMLElement>("main [data-reveal]")];
 		// Anything already on screen stays put, so arming never hides what the visitor is reading.
@@ -31,7 +33,7 @@ export function useScrollReveal() {
 			observer.disconnect();
 			root.classList.remove(armedClass);
 		};
-	}, []);
+	}, [reduced]);
 }
 
 /** Props for one revealed block; `index` staggers siblings. */

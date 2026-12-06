@@ -4,6 +4,7 @@ import { variantClient } from "../fixtures/variants";
 test("an application keeps the selected CV version through refresh and a recorded applied stage", async ({
 	authPage: page,
 }) => {
+	await page.setViewportSize({ width: 1366, height: 768 });
 	await page.goto("/dashboard/applications");
 	const response = await page.request.post("/api/openapi/resumes", {
 		data: { name: "Application CV", tags: [], withSampleData: true },

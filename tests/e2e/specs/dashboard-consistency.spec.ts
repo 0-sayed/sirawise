@@ -79,11 +79,11 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				firstSidebar ??= layout.sidebar;
 				expect.soft(layout.sidebar, route).toEqual(firstSidebar);
 				expect.soft(layout.titleSize, route).toBe("32px");
-				expect.soft(layout.titleLine, route).toBe("48px");
-				expect.soft(layout.pageHeaderTop - layout.barBottom, route).toBe(32);
+				expect.soft(layout.titleLine, route).toBe("40px");
+				expect.soft(layout.pageHeaderTop - layout.barBottom, route).toBe(route === "/dashboard" ? 24 : 32);
 				// Trash and detail workspaces retain a visible back link above their title.
 				if (route !== "/dashboard/trash" && !route.startsWith("/dashboard/applications/"))
-					expect.soft(layout.titleTop - layout.barBottom, route).toBe(32);
+					expect.soft(Math.abs(layout.titleTop - layout.pageHeaderTop), route).toBeLessThanOrEqual(2);
 				expect.soft(layout.overflow, route).toBe(false);
 			}
 		});
@@ -109,7 +109,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			const heights = await page.locator("main").evaluate((main) => {
 				const header = main.querySelector("h1")?.closest("header");
 				if (!header) throw new Error("Page header missing");
-				const controls: Element[] = [...header.querySelectorAll("button")].filter(
+				const controls: Element[] = [...header.querySelectorAll('button, [data-slot="cv-entry-action"]')].filter(
 					(el) => !el.closest('[role="tablist"]'),
 				);
 				controls.push(
@@ -124,6 +124,14 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				}));
 			});
 			for (const control of heights) expect.soft(control.height, `${route} ${control.name}`).toBe(44);
+			// D36 (P3): Document type uses visible tabs. Measure every tab label as well as native selects.
+			if (route === "/dashboard") {
+				const types = page.getByRole("tablist", { name: locale === "ar-SA" ? "نوع المستند" : "Document type" });
+				for (const tab of await types.getByRole("tab").all()) {
+					await expect(tab).toBeInViewport({ ratio: 1 });
+					expect(await tab.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+				}
+			}
 			for (const select of await page.locator("main select").all()) {
 				const fit = await select.evaluate((element) => {
 					const style = getComputedStyle(element);

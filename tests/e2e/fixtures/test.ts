@@ -1,21 +1,40 @@
 import type { E2EAccount } from "./data";
-import type { Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { test as base, expect } from "@playwright/test";
 import { createAuthenticatedContext } from "./auth";
 import { createAccount } from "./data";
 import { deleteE2EUser } from "./db";
+import { cacheRemoteFonts } from "./font-cache";
 
 type Fixtures = {
 	account: E2EAccount;
 	authPage: Page;
 };
 
-export const test = base.extend<Fixtures>({
+export const test = base.extend<Fixtures, { browser: Browser }>({
+	browser: [
+		async ({ browser }, use) => {
+			const newContext = browser.newContext.bind(browser);
+			browser.newContext = async (options) => {
+				const context = await newContext(options);
+				await cacheRemoteFonts(context);
+				return context;
+			};
+			try {
+				await use(browser);
+			} finally {
+				browser.newContext = newContext;
+			}
+		},
+		{ scope: "worker" },
+	],
 	context: async ({ context, baseURL }, use) => {
+		await cacheRemoteFonts(context);
 		await context.addCookies([{ name: "locale", value: "en-US", url: baseURL ?? "http://localhost:3000" }]);
 		try {
 			await use(context);
 		} finally {
+			await context.unrouteAll({ behavior: "wait" });
 			await context.request.post("/api/auth/sign-out", {
 				headers: { origin: baseURL ?? "http://localhost:3000" },
 				data: {},
@@ -39,6 +58,7 @@ export const test = base.extend<Fixtures>({
 			await use(await context.newPage());
 		} finally {
 			try {
+				await context.unrouteAll({ behavior: "wait" });
 				await context.request.post("/api/auth/sign-out", { headers: { origin: baseURL }, data: {} });
 			} finally {
 				await context.close();

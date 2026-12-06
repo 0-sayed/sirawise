@@ -4,11 +4,11 @@ import { expect, test } from "../fixtures/test";
 import { decideVariantFixture, seedVariantReview, variantClient, startVariantReview } from "../fixtures/variants";
 
 for (const locale of ["en-US", "ar-SA"] as const) {
-	for (const width of [1440, 390]) {
+	for (const width of [1366, 390]) {
 		test(`stale translation keeps the saved copy and starts a fresh review in ${locale} at ${width}px`, async ({
 			authPage: page,
 		}, info) => {
-			await page.setViewportSize({ width, height: 900 });
+			await page.setViewportSize({ width, height: width === 1366 ? 768 : 844 });
 			const id = await seedVariantReview(page, info);
 			await expect(
 				await page.request.post("/api/auth/update-user", {
@@ -117,11 +117,11 @@ test("translation auto-applies when verified with no pending terms, survives rel
 });
 
 for (const locale of ["en-US", "ar-SA"] as const)
-	for (const width of [1440, 390])
+	for (const width of [1366, 390])
 		test(`summary and job review launch with localized clarification at ${locale} ${width}`, async ({
 			authPage: page,
 		}, info) => {
-			await page.setViewportSize({ width, height: 900 });
+			await page.setViewportSize({ width, height: width === 1366 ? 768 : 844 });
 			const ar = locale === "ar-SA";
 			const direction = ar ? "ltr" : "rtl";
 			const id = await seedVariantReview(page, info, false, ar ? "en-US" : "ar-SA");
@@ -300,9 +300,9 @@ test("auto-applied translation, undo and re-approval preserve readable local nam
 	expect(JSON.stringify(saved.data)).not.toMatch(/\[LOCAL_\d+\]/);
 });
 
-for (const width of [1440, 390])
+for (const width of [1366, 390])
 	test(`terminology recovery keeps the draft and returns focus at ${width}`, async ({ authPage: page }, info) => {
-		await page.setViewportSize({ width, height: 900 });
+		await page.setViewportSize({ width, height: width === 1366 ? 768 : 844 });
 		const id = await seedVariantReview(page, info, true);
 		const api = variantClient(page);
 		const source = await api.resume.getById({ id });

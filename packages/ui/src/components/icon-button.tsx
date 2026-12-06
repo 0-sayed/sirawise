@@ -34,7 +34,14 @@ function IconButton({
 		<Tooltip>
 			<TooltipTrigger
 				render={
-					<Button {...props} variant={more ? "ghost" : variant} size={more ? "icon-sm" : size} aria-label={label} />
+					<Button
+						data-style-part="button icon-container"
+						data-icon-button=""
+						{...props}
+						variant={more ? "ghost" : variant}
+						size={more ? "icon-sm" : size}
+						aria-label={label}
+					/>
 				}
 			>
 				<Icon name={icon} size={iconSize} />

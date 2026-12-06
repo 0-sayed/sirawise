@@ -5,7 +5,7 @@ function TooltipProvider({ delay = 400, ...props }: TooltipPrimitive.Provider.Pr
 	return <TooltipPrimitive.Provider data-slot="tooltip-provider" delay={delay} {...props} />;
 }
 
-function Tooltip({ onOpenChange, ...props }: TooltipPrimitive.Root.Props) {
+function Tooltip<Payload>({ onOpenChange, ...props }: TooltipPrimitive.Root.Props<Payload>) {
 	return (
 		<TooltipPrimitive.Root
 			data-slot="tooltip"
@@ -45,7 +45,7 @@ function TooltipContent({
 					role="tooltip"
 					data-slot="tooltip-content"
 					className={cn(
-						"z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-md bg-ink px-2.5 py-1.5 type-metadata font-medium text-bg shadow-e2 transition-[opacity,scale] duration-quick ease-enter has-data-[slot=kbd]:pe-1.5 data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--d1)*0.7)] data-instant:transition-none data-starting-style:scale-[0.97] data-starting-style:opacity-0",
+						"z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-md bg-paper-ink px-2.5 py-1.5 type-metadata font-medium text-paper shadow-e2 transition-[opacity,scale] duration-quick ease-enter has-data-[slot=kbd]:pe-1.5 data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--d1)*0.7)] data-instant:transition-none data-starting-style:scale-[0.97] data-starting-style:opacity-0",
 						className,
 					)}
 					{...props}
@@ -57,4 +57,6 @@ function TooltipContent({
 	);
 }
 
-export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };
+const createTooltipHandle = TooltipPrimitive.createHandle;
+
+export { createTooltipHandle, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger };

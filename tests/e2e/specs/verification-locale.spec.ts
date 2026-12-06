@@ -57,7 +57,7 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			await expect(session).toBeOK();
 			expect((await session.json()).user.uiLocale).toBe(locale);
 			await page.getByRole("button", { name: ar ? "التصفّح أولًا" : "Explore first", exact: true }).click();
-			await expect(page.getByRole("heading", { name: ar ? "مستنداتي" : "My documents", level: 1 })).toBeVisible();
+			await expect(page.getByRole("heading", { name: ar ? "مساحة عملك" : "Your workspace", level: 1 })).toBeVisible();
 			await page.reload();
 			await expect(page.locator("html")).toHaveAttribute("lang", locale);
 			await capture(page, `${locale}-${width}-${entry}-dashboard`);
@@ -75,20 +75,21 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 		}) => {
 			const shot = `${locale}-${width}`;
 			const choice =
-				intent === "create"
-					? ar
-						? "أنشئ سيرة ذاتية جديدة"
-						: "Create a new CV"
-					: ar
-						? "حسّن سيرتي الذاتية الحالية"
-						: "Improve my existing CV";
+				intent === "create" ? (ar ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV") : ar ? "ارفع السيرة" : "Upload CV";
 			await page.setViewportSize({ width, height: 900 });
 			await page.goto(`/?locale=${oppositeLocale}`);
+			await settleScreen(page);
 			await page
+				.getByRole("banner")
 				.getByRole("button", { name: ar ? "Switch interface to Arabic" : "تغيير الواجهة إلى الإنجليزية" })
 				.click();
 			await expect(page.locator("html")).toHaveAttribute("lang", locale);
 			await page.locator("[data-landing-hero]").getByRole("link", { name: choice, exact: true }).click();
+			await expect(page).toHaveURL(
+				(url) => url.pathname === "/cv/start" && url.searchParams.get("cvIntent") === intent,
+			);
+			const startAction = intent === "create" ? choice : ar ? "ارفع السيرة" : "Upload CV";
+			await page.getByRole("button", { name: startAction, exact: true }).click();
 			await expect(page).toHaveURL(/\/auth\/register/);
 			await expect(page.locator("html")).toHaveAttribute("lang", locale);
 			await page.locator('input[name="email"]').fill(account.email);
@@ -112,7 +113,7 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 				const callback = new URL(new URL(link).searchParams.get("callbackURL") ?? "", page.url());
 				expect(callback.pathname).toBe("/auth/verify-email");
 				expect(callback.searchParams.get("locale")).toBe(locale);
-				expect(callback.searchParams.get("callbackURL")).toBe(`/dashboard?cvIntent=${intent}&locale=${locale}`);
+				expect(callback.searchParams.get("callbackURL")).toBe(`/cv/start?cvIntent=${intent}&locale=${locale}`);
 			}
 
 			const otherBrowser = await browser.newContext({ viewport: { width, height: 900 } });
@@ -129,7 +130,10 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 				await signIn.locator('input[name="identifier"]').fill(account.email);
 				await signIn.locator('input[name="password"]').fill(account.password);
 				await submit.click();
-				await expect(signIn.getByRole("dialog", { name: choice })).toBeVisible();
+				await expect(signIn).toHaveURL(
+					(url) => url.pathname === "/cv/start" && url.searchParams.get("cvIntent") === intent,
+				);
+				await expect(signIn.getByRole("button", { name: startAction, exact: true })).toBeVisible();
 				await expect(signIn.locator("html")).toHaveAttribute("lang", locale);
 			} finally {
 				await otherBrowser.close();

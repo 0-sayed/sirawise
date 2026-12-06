@@ -24,15 +24,14 @@ it("waits for all real Arabic weights before completing", async () => {
 	await Promise.resolve();
 	expect(complete).toBe(false);
 	expect(requests).toEqual([
-		'400 16px "Noto Sans Arabic"',
-		'500 16px "Noto Sans Arabic"',
-		'600 16px "Noto Sans Arabic"',
-		'700 16px "Noto Sans Arabic"',
-		'400 16px "Noto Sans"',
-		'500 16px "Noto Sans"',
-		'600 16px "Noto Sans"',
-		'700 16px "Noto Sans"',
-		'500 32px "Noto Serif"',
+		'400 16px "IBM Plex Sans Arabic"',
+		'500 16px "IBM Plex Sans Arabic"',
+		'600 16px "IBM Plex Sans Arabic"',
+		'700 16px "IBM Plex Sans Arabic"',
+		'400 16px "IBM Plex Sans"',
+		'500 16px "IBM Plex Sans"',
+		'600 16px "IBM Plex Sans"',
+		'700 16px "IBM Plex Sans"',
 	]);
 	release();
 	await loading;
@@ -47,14 +46,11 @@ it("a failed font download preserves account access with the browser fallback", 
 	warning.mockRestore();
 });
 
-it("declares and preloads the bundled Arabic bold face", async () => {
+it("bundles the Arabic and English faces at all four UI weights", async () => {
 	const { readFile } = await import("node:fs/promises");
 	const css = await readFile("src/index.css", "utf8");
-	const html = await readFile("index.html", "utf8");
-	const face = css.match(/@font-face\s*\{[^}]*font-weight:\s*700;[^}]*\}/)?.[0];
-	expect(face).toContain('font-family: "Noto Sans Arabic"');
-	expect(face).toContain("NotoSansArabic-Bold.ttf");
-	expect(html).toContain('href="/fonts/noto-sans-arabic/2.009/NotoSansArabic-Bold.ttf"');
-	const bytes = await readFile("public/fonts/noto-sans-arabic/2.009/NotoSansArabic-Bold.ttf");
-	expect(bytes.byteLength).toBeGreaterThan(0);
+	for (const weight of [400, 500, 600, 700]) {
+		expect(css).toContain(`"@fontsource/ibm-plex-sans-arabic/${weight}.css"`);
+		expect(css).toContain(`"@fontsource/ibm-plex-sans/${weight}.css"`);
+	}
 });

@@ -70,7 +70,7 @@ export function AuthErrorPage({ code, description }: AuthErrorPageProps) {
 				</AuthHeading>
 			</div>
 
-			<Alert>
+			<Alert variant="warn">
 				<Icon name="warning" size={16} />
 				<AlertTitle>{getErrorMessage(code)}</AlertTitle>
 				{description && (
@@ -80,7 +80,9 @@ export function AuthErrorPage({ code, description }: AuthErrorPageProps) {
 								Details from the provider:
 							</Trans>
 						</span>
-						<span className="block type-metadata font-mono break-words">{description}</span>
+						<span dir="auto" className="block type-metadata font-mono wrap-anywhere">
+							{description}
+						</span>
 					</AlertDescription>
 				)}
 			</Alert>

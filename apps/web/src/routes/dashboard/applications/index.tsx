@@ -24,7 +24,7 @@ import { SkeletonContent } from "@reactive-resume/ui/components/skeleton-content
 import { Switch } from "@reactive-resume/ui/components/switch";
 import { Tabs, TabsList, TabsTrigger } from "@reactive-resume/ui/components/tabs";
 import { cn } from "@reactive-resume/utils/style";
-import { PageHeader } from "@/components/layout/page-header";
+import { DashboardBodyPanel, PageHeader } from "@/components/layout/page-header";
 import { QuerySkeleton } from "@/components/query-skeleton";
 import { AddApplicationDialog } from "@/features/applications/components/add-application-dialog";
 import { ApplicationBoard } from "@/features/applications/components/board";
@@ -154,6 +154,7 @@ function RouteComponent() {
 				{!(isError && !applications) && !empty && (
 					<>
 						<Tabs
+							className="max-w-full min-w-0 overflow-x-auto"
 							value={shown}
 							onValueChange={(value) => {
 								setViewSwitched(true);
@@ -211,80 +212,82 @@ function RouteComponent() {
 				)}
 			</PageHeader>
 
-			{applications && <FollowUpNudge applications={applications} onOpen={openApplication} />}
+			<DashboardBodyPanel aria-label={t`Applications`} className="grid content-start gap-6 max-sm:gap-4">
+				{applications && <FollowUpNudge applications={applications} onOpen={openApplication} />}
 
-			{isError && (
-				<Alert role="alert" variant={applications ? "warn" : "error"}>
-					<Icon name="warning" />
-					<AlertTitle>
-						<Trans>Couldn't load applications. Try again.</Trans>
-					</AlertTitle>
-					<AlertDescription>
-						<Trans>Check your connection and try again.</Trans>
-					</AlertDescription>
-					<AlertActions>
-						<Button variant="secondary" disabled={isFetching} onClick={() => void refetch()}>
-							<Trans>Retry</Trans>
-						</Button>
-					</AlertActions>
-				</Alert>
-			)}
+				{isError && (
+					<Alert role="alert" variant={applications ? "warn" : "error"}>
+						<Icon name="warning" />
+						<AlertTitle>
+							<Trans>Couldn't load applications. Try again.</Trans>
+						</AlertTitle>
+						<AlertDescription>
+							<Trans>Check your connection and try again.</Trans>
+						</AlertDescription>
+						<AlertActions>
+							<Button variant="secondary" disabled={isFetching} onClick={() => void refetch()}>
+								<Trans>Retry</Trans>
+							</Button>
+						</AlertActions>
+					</Alert>
+				)}
 
-			{isError && !applications ? null : empty && shown !== "insights" ? (
-				<FirstApplication onAdd={() => setAdding(true)} onImport={() => setImporting(true)} />
-			) : (
-				<>
-					{loading.pending ? (
-						<QuerySkeleton fallback={<ViewSkeleton view={shown} />} />
-					) : noMatches ? (
-						<EmptyState
-							icon="magnifying-glass"
-							title={<Trans>No applications match “{query.trim()}”.</Trans>}
-							actions={
-								<Button variant="secondary" onClick={() => setQuery("")}>
-									<Trans>Clear search</Trans>
-								</Button>
-							}
-						/>
-					) : (
-						<div
-							key={shown}
-							className={cn(
-								viewSwitched
-									? PAGE_ENTER_CLASS
-									: // The list fades in on its first appearance, after its skeleton.
-										shown === "list" && "transition-opacity duration-standard ease-enter starting:opacity-0",
-							)}
-						>
-							{shown === "list" && (
-								<ApplicationList
-									collapseState={groupCollapse}
-									applications={filtered}
-									showClosed={closed}
-									onOpen={(application) => openApplication(application.id)}
-								/>
-							)}
-							{shown === "board" && (
-								<div className="min-w-0">
-									<ApplicationBoard
+				{isError && !applications ? null : empty && shown !== "insights" ? (
+					<FirstApplication onAdd={() => setAdding(true)} onImport={() => setImporting(true)} />
+				) : (
+					<>
+						{loading.pending ? (
+							<QuerySkeleton fallback={<ViewSkeleton view={shown} />} />
+						) : noMatches ? (
+							<EmptyState
+								icon="magnifying-glass"
+								title={<Trans>No applications match “{query.trim()}”.</Trans>}
+								actions={
+									<Button variant="secondary" onClick={() => setQuery("")}>
+										<Trans>Clear search</Trans>
+									</Button>
+								}
+							/>
+						) : (
+							<div
+								key={shown}
+								className={cn(
+									viewSwitched
+										? PAGE_ENTER_CLASS
+										: // The list fades in on its first appearance, after its skeleton.
+											shown === "list" && "transition-opacity duration-standard ease-enter starting:opacity-0",
+								)}
+							>
+								{shown === "list" && (
+									<ApplicationList
+										collapseState={groupCollapse}
 										applications={filtered}
 										showClosed={closed}
 										onOpen={(application) => openApplication(application.id)}
 									/>
-								</div>
-							)}
-							{shown === "insights" && <ApplicationInsights applications={applications ?? []} />}
-							{shown === "calendar" && (
-								<ApplicationCalendar
-									applications={filtered.filter((application) => closed || application.status !== "closed")}
-									allApplications={applications ?? []}
-									onOpen={(application) => openApplication(application.id)}
-								/>
-							)}
-						</div>
-					)}
-				</>
-			)}
+								)}
+								{shown === "board" && (
+									<div className="min-w-0">
+										<ApplicationBoard
+											applications={filtered}
+											showClosed={closed}
+											onOpen={(application) => openApplication(application.id)}
+										/>
+									</div>
+								)}
+								{shown === "insights" && <ApplicationInsights applications={applications ?? []} />}
+								{shown === "calendar" && (
+									<ApplicationCalendar
+										applications={filtered.filter((application) => closed || application.status !== "closed")}
+										allApplications={applications ?? []}
+										onOpen={(application) => openApplication(application.id)}
+									/>
+								)}
+							</div>
+						)}
+					</>
+				)}
+			</DashboardBodyPanel>
 
 			<AddApplicationDialog open={adding} onOpenChange={setAdding} onAdded={openApplication} />
 			<ImportApplicationsSheet open={importing} onOpenChange={setImporting} />

@@ -37,6 +37,7 @@ COPY --from=pruner /app/tooling/local/demo-*.ts ./tooling/local/
 COPY --from=pruner /app/tooling/local/fixtures/demo-avatar.png ./tooling/local/fixtures/demo-avatar.png
 # The tooling workspace is outside this prune. Resolve fixture imports through the server's installed dependencies.
 RUN ln -s ../apps/server/node_modules tooling/node_modules
+ARG VITE_ENABLE_STYLE_LAB
 RUN rm -rf apps/web/dist apps/web/dist-prerender apps/server/dist && pnpm turbo run build --filter=web --filter=server --force
 
 FROM base AS runtime-pruner

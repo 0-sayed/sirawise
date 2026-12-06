@@ -9,7 +9,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			baseURL,
 		}, testInfo) => {
 			if (!baseURL) throw new Error("Browser baseURL missing");
-			await page.setViewportSize({ width, height: 900 });
+			await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
 			await page.context().addCookies([{ name: "locale", value: locale, url: baseURL }]);
 			await page.goto("/dashboard/settings/delete-account");
 			const confirm = page.getByRole("button", { name: /^(Confirm access|تأكيد الوصول)$/u });

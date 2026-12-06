@@ -2,12 +2,18 @@ import { createHmac } from "node:crypto";
 import { registerViaApi } from "../fixtures/auth";
 import { settleScreen } from "../fixtures/screen";
 
-test("Arabic desktop auth keeps the brand panel on the left", async ({ page, context, baseURL }) => {
+test("Arabic desktop auth centers the account card below the brand header", async ({ page, context, baseURL }) => {
 	await context.addCookies([{ name: "locale", value: "ar-SA", url: baseURL ?? "http://localhost:3000" }]);
 	await page.setViewportSize({ width: 1440, height: 950 });
 	await page.goto("/auth/login");
 	await settleScreen(page);
-	expect((await page.locator("section").first().boundingBox())?.x).toBe(0);
+	// D36 (P6): The centered auth card replaces the split brand panel.
+	const card = await page.locator("[data-auth-card]").boundingBox();
+	const banner = await page.getByRole("banner").boundingBox();
+	if (!card || !banner) throw new Error("Auth layout missing");
+	expect(card.x + card.width / 2).toBeCloseTo(720);
+	expect(card.y).toBeGreaterThan(banner.y + banner.height);
+	expect(card.y + card.height).toBeLessThanOrEqual(950);
 	await expect(page.getByRole("button", { name: /Google|جوجل/ })).toHaveCount(0);
 });
 import { capturedAuthLink } from "../fixtures/mail";
@@ -48,8 +54,8 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await expect(page.locator("html")).toHaveAttribute("dir", locale === "en-US" ? "ltr" : "rtl");
 			const loadedFonts = await page.evaluate(async () => {
 				const faces = await Promise.all([
-					document.fonts.load('400 16px "Noto Sans Arabic"', "العربية"),
-					document.fonts.load('400 16px "Noto Sans"', "Master CV"),
+					document.fonts.load('400 16px "IBM Plex Sans Arabic"', "العربية"),
+					document.fonts.load('400 16px "IBM Plex Sans"', "Master CV"),
 				]);
 				return faces.map((group) => group.map((face) => face.status));
 			});
@@ -58,8 +64,8 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				expect(statuses.every((status) => status === "loaded")).toBe(true);
 			}
 			await page.evaluate(() => document.fonts.ready);
-			expect(await page.evaluate(() => document.fonts.check('16px "Noto Sans Arabic"'))).toBe(true);
-			expect(await page.evaluate(() => document.fonts.check('16px "Noto Sans"'))).toBe(true);
+			expect(await page.evaluate(() => document.fonts.check('16px "IBM Plex Sans Arabic"', "العربية"))).toBe(true);
+			expect(await page.evaluate(() => document.fonts.check('16px "IBM Plex Sans"', "Resume"))).toBe(true);
 			await expect(page.getByRole("button", { name: /Google|جوجل/ })).toHaveCount(0);
 			await settleScreen(page);
 			await page.screenshot({ path: testInfo.outputPath("verify-email.png"), fullPage: true });
@@ -90,7 +96,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await expect(
 				page
 					.locator("#main-content")
-					.getByRole("button", { name: locale === "en-US" ? "Create a new CV" : "أنشئ سيرة ذاتية جديدة", exact: true }),
+					.getByRole("link", { name: locale === "en-US" ? "Create a new CV" : "أنشئ سيرة ذاتية جديدة", exact: true }),
 			).toBeVisible();
 			await settleScreen(page);
 			await page.screenshot({ path: testInfo.outputPath("documents-empty.png"), fullPage: true });
@@ -256,43 +262,43 @@ for (const locale of ["en-US", "ar-SA"] as const)
 	for (const width of [1440, 390])
 		test(`base CV quota recovery preserves library ${locale} at ${width}`, async ({ authPage: page }, testInfo) => {
 			await page.setViewportSize({ width, height: 950 });
+			const response = await page.request.post("/api/openapi/resumes", {
+				data: { name: "Synthetic quota recovery", tags: [], withSampleData: false },
+			});
+			await expect(response).toBeOK();
+			const id = await response.json();
+			const before = await (await page.request.get("/api/openapi/resumes")).json();
 			await page.goto(`/dashboard?locale=${locale}`);
-			await page
-				.locator("#main-content")
-				.getByRole("button", { name: locale === "en-US" ? "Create a new CV" : "أنشئ سيرة ذاتية جديدة", exact: true })
-				.click();
-			await page.route("**/api/rpc/resume/create", (route) =>
-				route.fulfill({
-					status: 412,
-					contentType: "application/json",
-					body: JSON.stringify({
-						json: {
-							defined: false,
-							code: "PRECONDITION_FAILED",
-							status: 412,
-							message: "Synthetic quota",
-							data: { reason: "BASE_CV_LIMIT" },
-						},
-					}),
-				}),
-			);
-			await page
-				.getByRole("dialog")
-				.getByRole("button", { name: locale === "en-US" ? "Create CV" : "إنشاء السيرة الذاتية", exact: true })
-				.click();
-			await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
+			const name = locale === "en-US" ? "Create a new CV" : "أنشئ سيرة ذاتية جديدة";
+			// D36 (P4): The creation attempt and its quota notice now live on the Start page.
+			await page.getByRole("main").getByRole("link", { name, exact: true }).click();
+			await expect(page).toHaveURL(/\/cv\/start/);
+			const create = page.getByRole("button", { name, exact: true });
+			const release = Promise.withResolvers<void>();
+			let attempts = 0;
+			await page.route("**/api/rpc/resume/create", async (route) => {
+				attempts++;
+				await release.promise;
+				await route.continue();
+			});
+			try {
+				await create.click();
+				await expect(create).toHaveAttribute("aria-busy", "true");
+				await create.click();
+			} finally {
+				release.resolve();
+			}
+			const notice = page.getByRole("main").getByRole("alert");
+			await expect(notice).toBeVisible();
+			expect(attempts).toBe(1);
 			await settleScreen(page);
 			await page.screenshot({ path: testInfo.outputPath("base-cv-limit.png"), fullPage: true });
-			await page
-				.getByRole("dialog")
-				.getByRole("button", { name: locale === "en-US" ? "Cancel" : "إلغاء", exact: true })
+			await notice
+				.getByRole("button", { name: locale === "en-US" ? "Open existing CV" : "فتح السيرة الحالية" })
 				.click();
-			await expect(page.locator('[data-slot="dialog-content"]')).not.toBeVisible();
-			await expect(page.locator("h1")).toBeAttached();
-			await expect(
-				page
-					.locator("#main-content")
-					.getByRole("button", { name: locale === "en-US" ? "Create a new CV" : "أنشئ سيرة ذاتية جديدة", exact: true }),
-			).toBeVisible();
+			await expect(page).toHaveURL(new RegExp(`/builder/${id}`));
+			await page.goto(`/dashboard?locale=${locale}`);
+			await expect(page.getByRole("main").getByRole("link", { name, exact: true })).toBeVisible();
+			expect(await (await page.request.get("/api/openapi/resumes")).json()).toEqual(before);
 			await expect(page).toHaveURL(/dashboard/);
 		});

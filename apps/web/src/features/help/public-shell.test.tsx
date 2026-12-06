@@ -52,7 +52,7 @@ it.each(["content", "landing"] as const)(
 		expect(screen.getAllByRole("contentinfo")).toHaveLength(1);
 		expect(screen.getByRole("contentinfo")).toHaveClass(variant === "landing" ? "bg-sunken" : "bg-surface");
 		expect(screen.getByRole("main").id).toBe("main-content");
-		expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toContain("/auth/register");
+		expect(screen.getByRole("link", { name: "Start free" }).getAttribute("href")).toContain("/cv/start");
 		expect(screen.getByRole("link", { name: "Sign in" }).getAttribute("href")).toContain("/auth/login");
 		expect(screen.getByRole("link", { name: "Skip to main content" }).getAttribute("href")).toBe("#main-content");
 	},

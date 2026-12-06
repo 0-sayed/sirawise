@@ -16,6 +16,7 @@ import { Icon } from "@reactive-resume/ui/components/icon";
 import { Input } from "@reactive-resume/ui/components/input";
 import { Label } from "@reactive-resume/ui/components/label";
 import { NativeSelect } from "@reactive-resume/ui/components/native-select";
+import { SectionCardTitle } from "@reactive-resume/ui/components/section-card";
 import { SwitchRow } from "@reactive-resume/ui/components/switch";
 import { Textarea } from "@reactive-resume/ui/components/textarea";
 import { toast } from "@reactive-resume/ui/components/toast";
@@ -77,9 +78,9 @@ function Section({ id, title, aside, children }: SectionProps) {
 		<section aria-labelledby={title ? id : undefined} className="grid gap-3 px-4 py-5">
 			{title && (
 				<div className="flex items-center justify-between gap-3">
-					<h2 id={id} className="text-xs font-semibold tracking-[0.04em] text-ink-3 uppercase">
+					<SectionCardTitle as="h2" id={id}>
 						{title}
-					</h2>
+					</SectionCardTitle>
 					{aside}
 				</div>
 			)}

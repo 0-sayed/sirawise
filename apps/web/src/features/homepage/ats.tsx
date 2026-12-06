@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { buttonVariants } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
+import { SectionCard, SectionCardHeader } from "@reactive-resume/ui/components/section-card";
 import { reveal } from "./reveal";
 import { SectionIntro } from "./section";
 import { ATS_GUIDE_ROUTE } from "@/features/ats-guide/links";
@@ -30,7 +31,7 @@ export function AtsShowcase() {
 					body={copy("landing.ats.body")}
 				>
 					<p className="flex items-start gap-3 type-body text-ink">
-						<Icon name="translate" size={20} className="mt-0.5 shrink-0 text-accent-text" />
+						<Icon name="translate" className="mt-0.5 shrink-0 text-accent-text" />
 						{copy("landing.ats.order")}
 					</p>
 					<Link
@@ -39,38 +40,40 @@ export function AtsShowcase() {
 						className={buttonVariants({ variant: "secondary", size: "lg", className: "justify-self-start" })}
 					>
 						{copy("landing.ats.link")}
-						<Icon name="arrow-right" size={18} />
+						<Icon name="arrow-right" />
 					</Link>
 				</SectionIntro>
-				<figure
+				<SectionCard
+					as="figure"
+					variant="flush"
 					{...reveal(1)}
 					aria-label={copy("landing.example.disclosure")}
-					className="mx-auto w-full max-w-xl overflow-hidden rounded-3xl border border-line bg-raised shadow-e2 lg:max-w-none"
+					className="mx-auto w-full max-w-xl overflow-hidden shadow-e2 lg:max-w-none"
 				>
-					<div className="flex items-center justify-between gap-3 border-b border-line px-6 py-4">
+					<SectionCardHeader className="justify-between">
 						<p className="flex items-center gap-3 type-label text-ink">
 							<span className="grid size-8 place-items-center rounded-full bg-accent-soft text-accent-text">
-								<Icon name="file-pdf" size={18} />
+								<Icon name="file-pdf" />
 							</span>
 							{copy("landing.ats.panel")}
 						</p>
 						<bdi dir="ltr" className="truncate type-metadata whitespace-nowrap text-ink-3">
 							abdulelah-cv.pdf
 						</bdi>
-					</div>
+					</SectionCardHeader>
 					<ul className="divide-y divide-line">
 						{checks.map(({ key, icon }) => (
 							<li key={key} className="flex items-center gap-4 px-6 py-4">
 								<span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sunken text-ink-2">
-									<Icon name={icon} size={18} />
+									<Icon name={icon} />
 								</span>
 								<span className="flex-1 type-section font-normal text-ink">{copy(key)}</span>
-								<Icon name="check-circle" size={22} className="shrink-0 text-accent-text" />
+								<Icon name="check-circle" className="shrink-0 text-accent-text" />
 							</li>
 						))}
 					</ul>
-					<p className="border-t border-line bg-surface px-6 py-3 type-body text-ink-2">{copy("landing.ats.note")}</p>
-				</figure>
+					<p className="bg-chrome px-6 py-3 type-body text-ink-2">{copy("landing.ats.note")}</p>
+				</SectionCard>
 			</div>
 		</section>
 	);

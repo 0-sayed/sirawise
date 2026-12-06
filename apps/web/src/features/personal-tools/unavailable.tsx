@@ -5,23 +5,30 @@ import { Alert, AlertTitle, AlertDescription, AlertActions } from "@reactive-res
 import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { NotFoundScreen } from "@/components/layout/not-found-screen";
+import { DashboardPage } from "@/components/layout/page-header";
 
 export function FeatureUnavailable() {
 	return (
-		<Alert variant="info">
-			<Icon name="info" />
-			<AlertTitle>
-				<Trans>Not available</Trans>
-			</AlertTitle>
-			<AlertDescription>
-				<Trans>This feature is not available.</Trans>
-			</AlertDescription>
-			<AlertActions>
-				<BackNavigation render={<Link to="/dashboard" />}>
-					<Trans>Back to documents</Trans>
-				</BackNavigation>
-			</AlertActions>
-		</Alert>
+		<main className="min-h-svh bg-bg">
+			<DashboardPage width="wide">
+				<Alert variant="info">
+					<Icon name="info" />
+					<AlertTitle>
+						<h1>
+							<Trans>Not available</Trans>
+						</h1>
+					</AlertTitle>
+					<AlertDescription>
+						<Trans>This feature is not available.</Trans>
+					</AlertDescription>
+					<AlertActions>
+						<BackNavigation render={<Link to="/dashboard" />}>
+							<Trans>Back to documents</Trans>
+						</BackNavigation>
+					</AlertActions>
+				</Alert>
+			</DashboardPage>
+		</main>
 	);
 }
 

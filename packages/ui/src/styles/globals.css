@@ -1,8 +1,6 @@
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-/* Phosphor's web font draws the icons inside resumes (their names are stored in resume data). */
-@import "@phosphor-icons/web/regular/style.css";
 
 @plugin "@tailwindcss/typography";
 
@@ -12,30 +10,37 @@
 @custom-variant dark (&:is(.dark *));
 /* Phones narrower than 360px, where a full wordmark and two header actions cannot share one row. */
 @custom-variant narrow (@media (width < 22.5rem));
+@custom-variant short-desktop (@media (width >= 64rem) and (height < 50rem));
 
 /*
- * Master CV Desk & Paper tokens; exact sRGB values from design-system.md §4 / Figma Foundations 19:2.
+ * Sirawise 2.0 interface tokens from the approved D44 design system.
  * The resume page (--paper) is white in both themes and never inverts.
  */
-:root {
-	--line-1: #ecebe6;
+:root,
+[data-style-lab-mode] {
+	--line-1: #e6e4de;
 	--on-danger: #ffffff;
 	--paper-ink: #20231f;
 	--brand-panel: #193b24;
 	--on-brand: #f3f8f1;
 	color-scheme: light;
 
-	--bg: #f1f0eb;
-	--surface: #faf9f6;
-	--raised: #ffffff;
+	--control-thumb: var(--paper);
+	--style-default-page: #f1f0eb;
+	--bg: var(--style-default-page);
+	--surface: #ffffff;
+	--raised: var(--surface);
+	--stage: #e9ece4;
+	--chrome: #faf9f5;
 	--sunken: #e7e6e0;
-	--line: #dddcd6;
+	--line: #d9dbd2;
 	--line-2: #8a8982;
-	--ink: var(--brand-mark-light-ink);
-	--ink-2: #4f4d47;
-	--ink-3: #66655e;
-	--brand-primary: var(--brand-mark-light-tick);
-	--brand-primary-hover: #206133;
+	--ink: #20231d;
+	--ink-2-base: #62665b;
+	--ink-2: var(--ink-2-base);
+	--ink-3: #6a6c63;
+	--brand-primary: #2e6b46;
+	--brand-primary-hover: #2c6140;
 	/* Match both approved SVG treatments even on independently themed landing surfaces. */
 	--brand-mark-light-ink: #1c1b15;
 	--brand-mark-light-tick: #337344;
@@ -44,11 +49,12 @@
 	--accent: var(--brand-primary);
 	--accent-hover: var(--brand-primary-hover);
 	--on-accent: #f7fef8;
-	--accent-soft: #dcf2df;
-	--accent-text: #195c2e;
+	--accent-soft: #e4f0e4;
+	--secondary-hover: #dcede0;
+	--accent-text: #1d5a2e;
 	--danger: #ba3630;
 	--danger-soft: #ffe7e4;
-	--danger-text: #a92321;
+	--danger-text: #a62d32;
 	--warn: #d29922;
 	--warn-soft: #fcedcd;
 	--warn-text: #81520a;
@@ -62,8 +68,7 @@
 	--info-text: #1d5b92;
 	--hover: oklch(0.22 0.01 95 / 0.05);
 	--press: oklch(0.22 0.01 95 / 0.09);
-	--scrim: #1c1b1573;
-	--scrim-sheet: oklch(0.2 0.01 95 / 0.18);
+	--scrim: rgb(28 27 21 / 45%);
 	--paper: #ffffff;
 	/* Diagram regions stay legible on white document paper in either interface theme. */
 	--diagram-paper-blue: #e0f1ff;
@@ -76,8 +81,8 @@
 	--diagram-paper-green-ink: #195c2e;
 	--diagram-paper-gold-ink: #81520a;
 
-	--shadow-1: 0 1px 2px oklch(0.2 0.01 95 / 0.07);
-	--shadow-2: 0 1px 2px oklch(0.2 0.01 95 / 0.06), 0 10px 28px -8px oklch(0.2 0.01 95 / 0.18);
+	--shadow-1: 0 1px 2px rgb(28 27 21 / 5%);
+	--shadow-2: 0 8px 20px rgb(28 27 21 / 10%);
 	--shadow-3: 0 2px 6px oklch(0.2 0.01 95 / 0.08), 0 28px 64px -16px oklch(0.2 0.01 95 / 0.3);
 	--shadow-page: 0 1px 2px oklch(0.2 0.01 95 / 0.08), 0 12px 36px -12px oklch(0.2 0.01 95 / 0.25);
 
@@ -88,7 +93,9 @@
 	--stage-interview: oklch(0.64 0.11 80); /* #AF8433 */
 	--stage-offer: oklch(0.64 0.11 150); /* #579F68 */
 	--stage-closed: oklch(0.64 0.11 27); /* #C67067 */
+}
 
+:root {
 	/* Motion: quick for hover and toggles, standard for menus and expand, emphasized for sheets and toasts. */
 	--d1: 120ms;
 	--d2: 200ms;
@@ -118,21 +125,42 @@
 	--editor-panel-default: clamp(calc(var(--space-40) * 10), calc(100vw * 13 / 36), calc(var(--space-40) * 13));
 	--editor-panel: var(--editor-panel-default);
 	--app-sidebar: 236px;
+	--app-rail: var(--space-64);
 	--app-toolbar-height: var(--space-64);
 	--app-sidebar-inset: var(--space-12);
 	--app-nav-gutter: calc(var(--space-20) / 2);
 	--app-nav-icon: var(--space-20);
 	--app-brand-mark: var(--space-32);
+	--control-height: calc(var(--spacing) * 11);
+	--control-height-sm: calc(var(--spacing) * 9);
+	--control-height-lg: calc(var(--spacing) * 12);
+	--control-checkbox-corner: calc(var(--space-20) / 4);
+	--control-border-thin: calc(var(--space-4) / 4);
+	--control-border-default: calc(var(--space-6) / 4);
+	--control-border-medium: calc(var(--space-4) / 2);
+	--control-border-thick: calc(var(--space-6) / 2);
+	--segment-track: var(--style-segment-track, var(--sunken));
+	--segment-track-line: var(--style-segment-track-line, 0 0 transparent);
+	--segment-selection-bg: var(--style-segment-bg, var(--raised));
+	--segment-selection-ink: var(--style-segment-ink, var(--ink));
+	--segment-selection-shadow: var(--style-segment-shadow, var(--shadow-1));
+	--button-disabled-bg: var(--style-disabled-bg, var(--sunken));
+	--button-disabled-ink: var(--style-disabled-ink, var(--ink-2));
+	--button-disabled-line: var(--style-disabled-line, transparent);
+	--button-disabled-danger-bg: var(--style-disabled-danger-bg, var(--sunken));
+	--button-disabled-danger-line: var(--style-disabled-danger-line, transparent);
+	--progress-ring-ink: var(--accent-text);
+	--progress-ring-track: var(--line);
 	--app-mobile-nav-columns: 5;
 	--settings-action: calc(var(--space-48) * 4);
 	/* Seven to sixteen text lines, plus shared padding and the two input borders. */
 	--textarea-message-min-height: calc(7lh + var(--space-16) + 2px);
 	--textarea-message-max-height: calc(16lh + var(--space-16) + 2px);
-	--dashboard-gutter: 18px;
-	--dashboard-content-width: 1120px;
+	--dashboard-gutter: var(--space-16);
+	--dashboard-content-width: 1040px;
 	--dashboard-wide-width: 1360px;
-	--dashboard-form-width: 640px;
-	--dashboard-settings-width: 720px;
+	--dashboard-form-width: calc(var(--lab-page-width, var(--dashboard-content-width)) * 8 / 13);
+	--dashboard-settings-width: calc(var(--lab-page-width, var(--dashboard-content-width)) * 9 / 13);
 	--header-search-width: calc(var(--space-32) * 20);
 	--header-language-width: calc(var(--spacing) * 13);
 	--header-side-width: calc(var(--space-44) * 2 + var(--header-language-width) + var(--space-6) * 2);
@@ -144,7 +172,8 @@
 }
 
 .dark {
-	--line-1: #27261f;
+	--control-thumb: var(--ink);
+	--line-1: #393b32;
 	--on-danger: #100f0c;
 	--paper: #ffffff;
 	--paper-ink: #20231f;
@@ -152,19 +181,24 @@
 	--on-brand: #f3f8f1;
 	color-scheme: dark;
 
-	--bg: #100f0c;
+	--style-default-page: #100f0c;
+	--bg: var(--style-default-page);
 	--surface: #1a1915;
 	--raised: #24231f;
+	--stage: #21241e;
+	--chrome: #191b16;
 	--sunken: #0a0907;
 	--line: #33322c;
 	--line-2: #848279;
 	--ink: var(--brand-mark-dark-ink);
-	--ink-2: #bcbab5;
-	--ink-3: #979590;
+	--ink-2-base: #bcbab5;
+	--ink-2: var(--ink-2-base);
+	--ink-3: #a9aca0;
 	--accent: var(--brand-mark-dark-tick);
 	--accent-hover: #83d494;
 	--on-accent: #07150a;
 	--accent-soft: #1a3520;
+	--secondary-hover: #25442b;
 	--accent-text: #8fd89e;
 	--danger: #d9544b;
 	--danger-soft: #47211d;
@@ -181,10 +215,9 @@
 	--hover: oklch(1 0 0 / 0.06);
 	--press: oklch(1 0 0 / 0.1);
 	--scrim: #0000009e;
-	--scrim-sheet: oklch(0 0 0 / 0.5);
 
 	--shadow-1: 0 1px 2px oklch(0 0 0 / 0.4);
-	--shadow-2: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px -8px oklch(0 0 0 / 0.55);
+	--shadow-2: 0 8px 20px rgb(0 0 0 / 45%);
 	--shadow-3: 0 2px 6px oklch(0 0 0 / 0.4), 0 28px 64px -12px oklch(0 0 0 / 0.7);
 	--shadow-page: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 36px -12px oklch(0 0 0 / 0.6);
 }
@@ -198,19 +231,30 @@
 }
 
 @theme {
-	--font-display: "Noto Serif", "Noto Sans Arabic", Georgia, serif;
-	--font-ui: "Noto Sans", "Noto Sans Arabic", system-ui, sans-serif;
+	--font-display: var(
+		--style-heading-font,
+		var(--style-preset-heading-font, var(--style-preset-font, var(--font-ui-base)))
+	);
+	--font-ui: var(--style-font, var(--style-preset-font, var(--font-ui-base)));
+	--font-ui-base: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, sans-serif;
 	--font-sans: var(--font-ui);
 	--font-mono: ui-monospace, monospace;
 
-	/* 6 chips and small buttons · 8 controls · 10 list items · 12 cards and menus · 16 dialogs · 18 mobile sheets */
-	--radius-sm: 6px;
-	--radius-md: 8px;
-	--radius-lg: 10px;
-	--radius-xl: 12px;
-	--radius-2xl: 16px;
-	--radius-3xl: 18px;
-	--radius-4xl: 24px;
+	/* 8px controls and menus, 12px dense cards, and 14px panels and task dialogs. */
+	--radius-sm: var(--radius-base-sm);
+	--radius-base-sm: 6px;
+	--radius-md: var(--radius-base-md);
+	--radius-base-md: 8px;
+	--radius-lg: var(--radius-base-lg);
+	--radius-base-lg: 10px;
+	--radius-xl: var(--radius-base-xl);
+	--radius-base-xl: 12px;
+	--radius-2xl: var(--radius-base-2xl);
+	--radius-base-2xl: 14px;
+	--radius-3xl: var(--radius-base-3xl);
+	--radius-base-3xl: 18px;
+	--radius-4xl: var(--radius-base-4xl);
+	--radius-base-4xl: 24px;
 
 	--aspect-page: 210 / 297;
 }
@@ -231,6 +275,8 @@
 	--color-surface: var(--surface);
 	--color-raised: var(--raised);
 	--color-sunken: var(--sunken);
+	--color-stage: var(--stage);
+	--color-chrome: var(--chrome);
 	--color-line: var(--line);
 	--color-line-2: var(--line-2);
 	--color-ink: var(--ink);
@@ -240,6 +286,7 @@
 	--color-accent-hover: var(--accent-hover);
 	--color-on-accent: var(--on-accent);
 	--color-accent-soft: var(--accent-soft);
+	--color-secondary-hover: var(--secondary-hover);
 	--color-accent-text: var(--accent-text);
 	--color-danger: var(--danger);
 	--color-danger-soft: var(--danger-soft);
@@ -312,10 +359,8 @@
 		@apply font-display;
 	}
 
-	/* A 2px accent ring with a 2px gap on every interactive element; never removed. */
 	:focus-visible {
-		outline: 2px solid var(--accent);
-		outline-offset: 2px;
+		@apply focus-outline;
 	}
 
 	input[type="number"] {
@@ -326,6 +371,11 @@
 	.wysiwyg {
 		@apply prose prose-sm max-w-none prose-stone dark:prose-invert prose-p:my-3! prose-ol:my-3! prose-ul:my-3! prose-li:my-3!;
 	}
+}
+
+@utility focus-outline {
+	outline: var(--lab-focus-width, 2px) solid var(--app-focus, var(--accent));
+	outline-offset: var(--lab-focus-offset, 3px);
 }
 
 /* One interaction affordance across native controls, Base UI and composite controls.
@@ -397,6 +447,19 @@
 	padding-inline: var(--dashboard-gutter);
 }
 
+@utility wrapping-line-tabs {
+	@apply border-b-0 before:absolute before:inset-x-0 before:bottom-0 before:border-b before:border-line before:content-[''];
+
+	@media (width < 40rem) {
+		& > [data-slot="tabs-indicator"] {
+			display: none;
+		}
+		& > [data-slot="tabs-trigger"][data-active]::before {
+			@apply absolute inset-x-0 bottom-0 h-0.5 bg-ink content-[''];
+		}
+	}
+}
+
 @utility dashboard-canvas {
 	@media (width >= 100rem) {
 		&[data-width="wide"] {
@@ -441,12 +504,12 @@
 }
 
 @utility dashboard-width {
-	max-width: calc(var(--dashboard-content-width) + 2 * var(--dashboard-gutter));
+	max-width: calc(var(--lab-page-width, var(--dashboard-content-width)) + 2 * var(--dashboard-gutter));
 	margin-inline: auto;
 }
 
 @utility dashboard-content {
-	max-width: var(--dashboard-content-width);
+	max-width: var(--lab-page-width, var(--dashboard-content-width));
 	margin-inline-end: auto;
 	&[data-width="form"] {
 		max-width: var(--dashboard-form-width);
@@ -490,6 +553,11 @@
 			1fr
 		);
 	gap: calc(var(--spacing) * 3);
+	@media (width >= 40rem) {
+		&:has([data-style-lab-trigger]) {
+			grid-template-columns: minmax(0, 1fr) minmax(0, var(--header-search-width)) minmax(max-content, 1fr);
+		}
+	}
 	@media (64rem <= width < 90rem) {
 		& [data-slot="dashboard-header-controls"] [data-size="language"] {
 			inline-size: var(--header-language-width);
@@ -513,7 +581,12 @@
 }
 
 /* Brand slots and controls share the same content centre, above the bottom border. */
+@utility previewable-header {
+	background-color: var(--lab-header-bg, var(--chrome));
+}
+
 @utility shell-toolbar {
+	@apply previewable-header;
 	block-size: var(--app-toolbar-height);
 	container-type: inline-size;
 }
@@ -566,6 +639,48 @@
 
 @utility sidebar-item-inset {
 	padding-inline: var(--app-nav-gutter);
+}
+
+@utility app-sidebar-appearance {
+	--app-focus: var(--app-sidebar-focus, var(--accent));
+	--sidebar-mark-ink: var(--app-sidebar-mark-ink);
+	--sidebar-mark-tick: var(--app-sidebar-mark-tick);
+	--sidebar-dark-mark: var(--app-sidebar-dark-mark);
+	--sidebar-light-mark: var(--app-sidebar-light-mark);
+	background: var(--app-sidebar-bg, var(--chrome));
+	border-color: var(--app-sidebar-line, var(--line));
+	color: var(--app-sidebar-ink, var(--ink));
+
+	& :where(.shell-brand-row, nav > div) {
+		border-color: var(--app-sidebar-line, var(--line));
+	}
+	& [data-slot="brand-secondary"] {
+		color: var(--app-sidebar-brand-accent, var(--accent-text));
+	}
+}
+
+@utility app-sidebar-link {
+	--progress-ring-ink: var(--app-sidebar-progress, var(--accent-text));
+	--progress-ring-track: var(--app-sidebar-progress-track, var(--line));
+	color: var(--app-sidebar-muted, var(--ink-2));
+	&:hover {
+		background: var(--app-sidebar-hover, var(--hover));
+		color: var(--app-sidebar-ink, var(--ink));
+	}
+	&[aria-current="page"] {
+		--progress-ring-ink: var(--app-sidebar-active-progress, var(--app-sidebar-progress, var(--accent-text)));
+		background: var(--app-sidebar-active, var(--accent-soft));
+		color: var(--app-sidebar-active-ink, var(--accent-text));
+		font-weight: 600;
+	}
+}
+
+@utility app-sidebar-toggle {
+	color: var(--app-sidebar-muted, var(--ink-2));
+	&:is(:hover, :focus-visible) {
+		background: var(--app-sidebar-hover, var(--hover));
+		color: var(--app-sidebar-ink, var(--ink));
+	}
 }
 
 @utility sidebar-brand-inset {
@@ -647,10 +762,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	/* Spinners are status, not decoration: freezing them makes a loading app look hung. */
-	:where(*:not([data-slot="spinner"] *)),
-	:where(*:not([data-slot="spinner"] *))::before,
-	:where(*:not([data-slot="spinner"] *))::after {
+	:is([data-slot="spinner"], [data-slot="spinner"] *) {
+		animation: none !important;
+	}
+	:where(*),
+	:where(*)::before,
+	:where(*)::after {
 		animation-duration: 0.01ms !important;
 		animation-iteration-count: 1 !important;
 		transition-duration: 0.01ms !important;
@@ -659,23 +776,15 @@
 }
 
 :root:lang(ar) {
-	--font-ui: "Noto Sans Arabic", "Noto Sans", system-ui, sans-serif;
-	--font-display: "Noto Sans Arabic", "Noto Serif", serif;
-	--type-body-size: 16px;
-	--type-body-line: 26px;
-	--type-label-size: 16px;
-	--type-label-line: 26px;
-	--type-metadata-size: 14px;
-	--type-metadata-line: 24px;
-	--type-metadata-weight: 500;
+	--font-ui-base: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, sans-serif;
 }
 
 :root {
-	--type-body-size: 14px;
-	--type-body-line: 23px;
+	--type-body-size: 16px;
+	--type-body-line: 24px;
 	--type-label-size: 14px;
 	--type-label-line: 22px;
-	--type-metadata-size: 12px;
+	--type-metadata-size: 13px;
 	--type-metadata-line: 20px;
 	--type-metadata-weight: 400;
 	--type-count-line: 1;
@@ -702,33 +811,33 @@
 @utility type-display {
 	font-family: var(--font-display);
 	font-size: 48px;
-	line-height: 70px;
-	font-weight: 500;
+	line-height: 1.25;
+	font-weight: 700;
 }
 
 @utility type-display-s {
 	font-family: var(--font-display);
 	font-size: 32px;
-	line-height: 48px;
-	font-weight: 500;
+	line-height: 1.25;
+	font-weight: 700;
 }
 
 @utility type-title {
 	text-wrap-style: balance;
 	font-family: var(--font-display);
-	font-size: 32px;
-	line-height: 48px;
-	font-weight: 600;
+	font-size: var(--style-title-size, var(--space-32));
+	line-height: 1.25;
+	font-weight: 700;
 }
 
 @utility type-title-functional {
 	@apply type-title;
-	font-family: var(--font-ui);
+	font-family: var(--style-heading-font, var(--style-preset-font, var(--font-ui-base)));
 }
 
 @utility type-title-functional-s {
 	@apply type-title-s;
-	font-family: var(--font-ui);
+	font-family: var(--style-heading-font, var(--style-preset-font, var(--font-ui-base)));
 }
 
 :root {
@@ -748,16 +857,16 @@
 @utility type-title-s {
 	text-wrap-style: balance;
 	font-family: var(--font-display);
-	font-size: 24px;
-	line-height: 36px;
-	font-weight: 600;
+	font-size: var(--style-title-small-size, var(--space-24));
+	line-height: 1.25;
+	font-weight: 700;
 }
 
 @utility type-section {
 	text-wrap-style: balance;
-	font-family: var(--font-ui);
-	font-size: 19px;
-	line-height: 29px;
+	font-family: var(--style-heading-font, var(--style-preset-font, var(--font-ui-base)));
+	font-size: var(--style-section-size, var(--space-18));
+	line-height: 1.35;
 	font-weight: 600;
 }
 
@@ -782,6 +891,16 @@
 	font-size: var(--type-label-size);
 	line-height: var(--type-label-line);
 	font-weight: 600;
+}
+
+@utility type-button {
+	/* Compact controls and links can supply their own shared type role. */
+	:where(&) {
+		font-family: var(--font-ui);
+		font-size: var(--type-body-size);
+		line-height: var(--space-20);
+		font-weight: 600;
+	}
 }
 
 @utility type-metadata {
@@ -817,8 +936,8 @@
 
 @utility type-input {
 	font-family: var(--font-ui);
-	font-size: 16px;
-	line-height: 26px;
+	font-size: var(--type-body-size);
+	line-height: var(--type-body-line);
 	font-weight: 400;
 }
 
@@ -830,8 +949,11 @@
 @utility type-mobile-nav {
 	font-family: var(--font-ui);
 	font-size: var(--type-metadata-size);
-	line-height: 20px;
+	line-height: var(--type-metadata-line);
 	font-weight: 400;
+	&:lang(ar) {
+		font-size: var(--type-label-size);
+	}
 }
 
 /* Compact unavailable previews keep their icon and label inside the page footprint. */
@@ -855,10 +977,6 @@
 		-webkit-line-clamp: 2;
 		overflow: hidden;
 	}
-}
-
-:root:lang(en) :where(.type-title, .type-title-s) {
-	font-weight: 500;
 }
 
 /* Toast portals sit outside the shell; reserve mobile navigation only while it is mounted. */
@@ -959,15 +1077,18 @@
 
 /* Signature feedback is local to reserved boxes; no route or layout motion. */
 .brand-mark {
-	--mark-ink: var(--brand-mark-light-ink);
-	--mark-tick: var(--brand-mark-light-tick);
+	--mark-ink: var(--sidebar-mark-ink, var(--brand-mark-light-ink));
+	--mark-tick: var(--sidebar-mark-tick, var(--brand-mark-light-tick));
 	position: relative;
 	display: inline-flex;
 	flex-shrink: 0;
 	direction: ltr;
 }
 .brand-dark {
-	display: none;
+	display: var(--sidebar-dark-mark, none);
+}
+.brand-light {
+	display: var(--sidebar-light-mark, block);
 }
 .dark .brand-dark,
 .brand-mark[data-tone="dark"] .brand-dark {
@@ -1314,14 +1435,14 @@ button .success-tick {
 @utility type-hero {
 	text-wrap-style: balance;
 	font-family: var(--font-display);
-	font-size: var(--type-hero-size);
-	line-height: var(--type-hero-line);
-	font-weight: 600;
+	font-size: calc(var(--type-hero-size) * var(--lab-hero-scale, 1));
+	line-height: var(--lab-line-height, var(--type-hero-line));
+	font-weight: var(--lab-heading-weight, 600);
 }
 
 @utility landing-container {
 	width: 100%;
-	max-width: var(--landing-width);
+	max-width: var(--lab-page-width, var(--landing-width));
 	margin-inline: auto;
 	padding-inline: var(--space-20);
 	@media (width >= 40rem) {
@@ -1421,16 +1542,10 @@ button .success-tick {
 
 /* Landing, round 2: first-screen hero, scroll reveal, looping demos and ambient light. */
 :root {
-	/* A lower bound of the landing header (two rows on phones, one from sm), so the hero never leaves a peek. */
-	--landing-header-estimate: calc(var(--space-44) * 2 + var(--space-16) + var(--space-32));
-}
-@media (width >= 40rem) {
-	:root {
-		--landing-header-estimate: calc(var(--space-44) + var(--space-32));
-	}
+	--landing-header-estimate: calc(var(--control-height) + var(--space-32));
 }
 @utility landing-first-screen {
-	min-height: calc(100svh - var(--landing-header-estimate));
+	min-height: calc(var(--lab-app-svh, 100svh) - var(--landing-header-estimate));
 }
 
 /* Reveal is armed only by script and never under reduced motion, so prerendered content is always visible. */
@@ -1540,12 +1655,7 @@ button .success-tick {
  * Only the inner bar changes width and shape, so the header's height and the page below never move.
  */
 @utility landing-header {
-	@apply border-b border-line;
-	background: var(--bg);
-	/* Controls inside the bar share its pill shape, so hover fills and buttons never look square in a round bar. */
-	& :is(a, button) {
-		border-radius: calc(var(--radius-4xl) * 2);
-	}
+	@apply border-b border-line previewable-header;
 	transition:
 		background-color var(--d3) var(--ease),
 		border-color var(--d3) var(--ease);
@@ -1557,35 +1667,28 @@ button .success-tick {
 			border-radius var(--d3) var(--ease);
 	}
 	@media (width >= 64rem) {
+		& > div {
+			flex-wrap: nowrap;
+			min-width: min(100%, calc(var(--space-64) * 16));
+		}
 		&[data-scrolled] {
 			border-color: transparent;
 			background: transparent;
 		}
 		&[data-scrolled] > div {
-			max-width: calc(var(--landing-width) - var(--space-64) * 3);
+			max-width: calc(var(--lab-page-width, var(--landing-width)) - var(--space-64) * 2);
 			margin-block: var(--space-8);
 			padding-block: var(--space-8);
 			padding-inline: var(--space-16);
-			border-radius: calc(var(--radius-4xl) * 2);
-			/* Liquid glass: a see-through vertical gradient reads as a curved pane, the saturation boost keeps
-			   colour passing through instead of greying, and inset hairlines give it a lit rim. */
-			background: linear-gradient(
-				to bottom,
-				color-mix(in oklab, var(--surface) 46%, transparent),
-				color-mix(in oklab, var(--surface) 30%, transparent)
-			);
-			box-shadow:
-				inset 0 1px 0 color-mix(in oklab, var(--surface) 70%, transparent),
-				inset 0 -1px 0 color-mix(in oklab, var(--line) 70%, transparent),
-				0 0 0 1px color-mix(in oklab, var(--line) 60%, transparent),
-				var(--shadow-2);
-			-webkit-backdrop-filter: blur(var(--space-12)) saturate(260%);
-			backdrop-filter: blur(var(--space-12)) saturate(260%);
+			border-radius: var(--radius-4xl);
+			background: color-mix(in oklab, var(--lab-header-bg, var(--chrome)) 92%, transparent);
+			box-shadow: var(--shadow-2);
+			backdrop-filter: blur(var(--space-12));
 		}
 		/* Without backdrop-filter the see-through pane would be unreadable over content: fall back to solid. */
 		@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
 			&[data-scrolled] > div {
-				background: var(--surface);
+				background: var(--lab-header-bg, var(--chrome));
 			}
 		}
 	}
@@ -1717,7 +1820,7 @@ button .success-tick {
 		font-size: var(--type-metadata-size);
 	}
 	& .data-table-group {
-		background: var(--sunken);
+		background: var(--style-group-bg, var(--sunken));
 		border-block: thin solid var(--line);
 		color: var(--ink-3);
 	}
@@ -1729,6 +1832,7 @@ button .success-tick {
 	}
 	& .data-table-group th {
 		padding-inline-start: var(--space-12);
+		border-inline-start: var(--style-group-marker, 0) solid var(--accent);
 	}
 	& .data-table-group td {
 		pointer-events: none;
@@ -1739,6 +1843,19 @@ button .success-tick {
 	& .data-table-group:focus-within {
 		outline: thin solid var(--accent);
 		outline-offset: 0;
+	}
+}
+
+@utility application-table-attention {
+	color: var(--style-application-attention-ink, var(--warn-text));
+}
+
+@utility tag-filter-inactive {
+	background: var(--style-tag-bg, transparent);
+	border-color: var(--style-tag-line, var(--line-2));
+	color: var(--ink-2);
+	&:hover {
+		background: var(--style-tag-hover, var(--hover));
 	}
 }
 
@@ -2234,6 +2351,45 @@ button .success-tick {
 	}
 }
 
+[data-slot="segmented-control"][data-fit="adaptive"] {
+	inline-size: 100%;
+	[data-slot="segmented-control-item"] {
+		border: thin solid transparent;
+	}
+	[data-slot="segmented-control-label"] {
+		flex: none;
+		inline-size: max-content;
+		white-space: nowrap;
+	}
+	&:not([data-fit-layout="segments"]) {
+		grid-auto-flow: row;
+		row-gap: var(--space-4);
+		background: transparent;
+		box-shadow: none;
+		[data-slot="segmented-control-item"] {
+			min-block-size: var(--control-height-sm);
+			justify-content: flex-start;
+			border-radius: var(--radius-sm);
+			border-color: var(--line);
+			&::before {
+				content: "";
+				flex: none;
+				inline-size: var(--space-16);
+				block-size: var(--space-16);
+				border: thin solid var(--line-2);
+				border-radius: 50%;
+			}
+			&[data-checked] {
+				border-color: var(--accent);
+				&::before {
+					border-color: var(--accent);
+					background: radial-gradient(circle, var(--accent) 40%, transparent 45%);
+				}
+			}
+		}
+	}
+}
+
 /* Shared record properties use logical columns in Arabic and English. */
 .property-row {
 	display: grid;
@@ -2255,5 +2411,5 @@ button .success-tick {
 	flex-shrink: 0;
 	inline-size: var(--space-40);
 	block-size: var(--space-48);
-	border-radius: var(--radius-md);
+	border-radius: var(--lab-icon-radius, var(--radius-md));
 }

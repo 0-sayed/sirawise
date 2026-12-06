@@ -48,11 +48,13 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		for (const collapsed of [false, true]) {
 			await expect(aside).toBeVisible();
 			expect((await aside.boundingBox())?.width).toBe(collapsed ? 64 : 236);
-			const create = aside.getByRole("button", { name: en ? "New CV" : "سيرة ذاتية جديدة", exact: true });
+			// D36 (P4): Sidebar creation opens the guided Start page.
+			const create = aside.getByRole("link", { name: en ? "New CV" : "سيرة ذاتية جديدة", exact: true });
 			expect((await create.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 			await create.click();
-			await expect(page.getByRole("dialog")).toBeVisible();
-			await page.keyboard.press("Escape");
+			await expect(page).toHaveURL(/\/cv\/start/);
+			await page.goBack();
+			await expect(create).toBeVisible();
 			const trash = aside.locator('nav a[href="/dashboard/trash"]');
 			await trash.click();
 			await expect(trash).toHaveAttribute("aria-current", "page");

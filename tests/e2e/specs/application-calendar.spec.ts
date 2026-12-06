@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { expectInterfaceIcon } from "../fixtures/interface-icon";
 import { failRpcRead } from "../fixtures/rpc-failure";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
@@ -8,6 +9,33 @@ import { variantClient } from "../fixtures/variants";
 test.use({ timezoneId: "UTC", hasTouch: true });
 const destination = "/dashboard/applications?view=calendar";
 const instant = "2026-11-18T00:00:00Z";
+
+test("previous and next month chevrons mirror with the interface direction", async ({ authPage: page }) => {
+	await page.setViewportSize({ width: 1366, height: 768 });
+	await variantClient(page).applications.create({
+		company: "Synthetic calendar company",
+		role: "Engineer",
+		status: "saved",
+	});
+	for (const locale of ["en-US", "ar-SA"] as const) {
+		const rtl = locale === "ar-SA";
+		await page.goto(`${destination}&locale=${locale}`);
+		await expect(page.locator("html")).toHaveAttribute("dir", rtl ? "rtl" : "ltr");
+		const toolbar = page.locator(".calendar-month-panel");
+		const buttons = toolbar.getByRole("button");
+		const previous = buttons.filter({ has: page.locator('[data-icon="caret-left"]') });
+		const next = buttons.filter({ has: page.locator('[data-icon="caret-right"]') });
+		for (const [control, icon] of [
+			[previous, "caret-left"],
+			[next, "caret-right"],
+		] as const) {
+			await expect(control).toHaveAccessibleName(/\S/u);
+			const glyph = await expectInterfaceIcon(control, icon);
+			await expect(glyph).toHaveCSS("scale", rtl ? "-1 1" : "none");
+		}
+	}
+});
+
 async function scheduleFixture(page: Page) {
 	await page.clock.install({ time: new Date(instant) });
 	await page.goto(destination + "&locale=en-US");

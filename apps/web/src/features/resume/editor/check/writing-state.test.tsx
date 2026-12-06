@@ -10,6 +10,7 @@ vi.mock("../proposals/review-panel", () => ({
 	useResumeReviewSummary: () => summary,
 	ResumeReviewWorkspace: () => <p>Review controls</p>,
 }));
+vi.mock("@/features/usage/start-plan-usage", () => ({ StartPlanUsage: () => <p>Start plan</p> }));
 afterEach(cleanup);
 it("shows a clear disabled state without offering unavailable review controls", () => {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });

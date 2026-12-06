@@ -6,14 +6,14 @@ import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { sampleResumeData } from "@reactive-resume/schema/resume/sample";
 import { useResumeStore } from "../builder/draft";
 import { useEditorStore } from "../editor/store";
-import { useResumeExport, createExportFile, normalizePdfFileNameStem } from "./use-resume-export";
+import { useResumeExport, createExportFile, downloadWordExport, normalizePdfFileNameStem } from "./use-resume-export";
 
 const mocks = vi.hoisted(() => ({
 	render: vi.fn(),
 	download: vi.fn(),
 	toast: vi.fn(),
 	lostCharacters: null as string[] | null,
-	word: vi.fn(),
+	fetch: vi.fn(),
 	flags: vi.fn(),
 }));
 vi.mock("./pdf-artifact", () => ({
@@ -24,11 +24,10 @@ vi.mock("@reactive-resume/utils/file", () => ({ downloadWithAnchor: mocks.downlo
 vi.mock("@reactive-resume/ui/components/toast", () => ({ toast: { add: mocks.toast, close: vi.fn() } }));
 vi.mock("@/features/resume/public/public-pdf", () => ({ resolvePublicResumePdfBlob: mocks.render }));
 vi.mock("@/libs/orpc/client", () => ({ client: { flags: { get: mocks.flags } } }));
-vi.mock("@reactive-resume/docx", () => ({ buildDocx: mocks.word }));
-vi.mock("@/libs/resume/section-title-locale", () => ({ createSectionTitleResolverForLocale: async () => () => "" }));
 
 beforeEach(() => {
 	vi.resetAllMocks();
+	vi.stubGlobal("fetch", mocks.fetch);
 	mocks.lostCharacters = null;
 	i18n.load("en-US", {});
 	i18n.activate("en-US");
@@ -36,6 +35,7 @@ beforeEach(() => {
 });
 afterEach(() => {
 	useResumeStore.getState().reset();
+	vi.unstubAllGlobals();
 	vi.useRealTimers();
 	document.documentElement.style.removeProperty("--motion-success-hold");
 });
@@ -64,15 +64,55 @@ function openWordCv() {
 
 it("fetches Word availability again and downloads a single A05 file", async () => {
 	const owned = openWordCv();
-	const blob = new Blob(["synthetic Word"]);
-	mocks.word.mockResolvedValue(blob);
+	const blob = wordBlob();
+	mocks.fetch.mockResolvedValue(wordResponse(blob));
 	const { result } = renderHook(() => useResumeExport(owned));
 	await act(async () => {
 		await Promise.all([result.current.onDownloadDOCX(), result.current.onDownloadDOCX()]);
 	});
 	expect(mocks.flags).toHaveBeenCalledOnce();
-	expect(mocks.word).toHaveBeenCalledWith(owned.data, expect.any(Function), { profile: "a05" });
+	expect(mocks.fetch).toHaveBeenCalledExactlyOnceWith(
+		`/api/openapi/resumes/owned/exports/docx?revision=${encodeURIComponent(owned.updatedAt.toISOString())}`,
+		expect.objectContaining({ credentials: "same-origin" }),
+	);
 	expect(mocks.download).toHaveBeenCalledExactlyOnceWith(blob, "Synthetic-sample.docx");
+});
+
+function wordBlob() {
+	return new Blob(["PK\x03\x04synthetic"], {
+		type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+	});
+}
+
+function wordResponse(blob: Blob) {
+	return { ok: true, blob: async () => blob };
+}
+
+it.each([403, 409, 500])("does not announce Word success after HTTP %s", async (status) => {
+	const owned = openWordCv();
+	mocks.fetch.mockResolvedValue({ ok: false, status });
+	const { result } = renderHook(() => useResumeExport(owned));
+	await act(async () => void (await result.current.onDownloadDOCX()));
+	expect(mocks.download).not.toHaveBeenCalled();
+	expect(result.current.downloadState).toBe("failed");
+});
+
+it("rejects an empty or non-Word response even when the request succeeds", async () => {
+	const owned = openWordCv();
+	mocks.fetch.mockResolvedValue(wordResponse(new Blob(["error page"], { type: "text/html" })));
+	await expect(downloadWordExport(owned, "CV.docx")).rejects.toThrow();
+	expect(mocks.download).not.toHaveBeenCalled();
+});
+
+it("does not hand off a Word file after the download panel closes", async () => {
+	const owned = openWordCv();
+	let active = true;
+	mocks.fetch.mockImplementation(async () => {
+		active = false;
+		return wordResponse(wordBlob());
+	});
+	await expect(downloadWordExport(owned, "CV.docx", () => active)).resolves.toBe(false);
+	expect(mocks.download).not.toHaveBeenCalled();
 });
 
 it.each(["flag", "template", "conflict"])("blocks Word for %s before packing", async (reason) => {
@@ -86,7 +126,7 @@ it.each(["flag", "template", "conflict"])("blocks Word for %s before packing", a
 	if (reason === "conflict") useResumeStore.getState().setSaveStatus("conflict");
 	const { result } = renderHook(() => useResumeExport(owned));
 	await act(async () => void (await result.current.onDownloadDOCX()));
-	expect(mocks.word).not.toHaveBeenCalled();
+	expect(mocks.fetch).not.toHaveBeenCalled();
 	expect(mocks.download).not.toHaveBeenCalled();
 	expect(result.current.downloadState).toBe("failed");
 });
@@ -94,8 +134,8 @@ it.each(["flag", "template", "conflict"])("blocks Word for %s before packing", a
 it.each(["revision", "owner", "edit"])("discards a packed file after a %s change", async (change) => {
 	const owned = openWordCv();
 	const { result } = renderHook(() => useResumeExport(owned));
-	const packed = new Blob(["stale synthetic Word"]);
-	mocks.word.mockImplementation(async () => {
+	const packed = wordResponse(wordBlob());
+	mocks.fetch.mockImplementation(async () => {
 		const state = useResumeStore.getState();
 		if (change === "revision") useResumeStore.setState({ acknowledgedUpdatedAt: new Date(2) });
 		if (change === "owner") useResumeStore.setState({ ownerId: "bob" });
@@ -103,7 +143,7 @@ it.each(["revision", "owner", "edit"])("discards a packed file after a %s change
 		return packed;
 	});
 	await act(async () => void (await result.current.onDownloadDOCX()));
-	expect(mocks.word).toHaveBeenCalledOnce();
+	expect(mocks.fetch).toHaveBeenCalledOnce();
 	expect(mocks.download).not.toHaveBeenCalled();
 	expect(result.current.downloadState).toBe("failed");
 });

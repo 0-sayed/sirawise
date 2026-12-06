@@ -3,10 +3,9 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, useMatchRoute } from "@tanstack/react-router";
-import { m } from "motion/react";
+import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { cn } from "@reactive-resume/utils/style";
-import { D2, EASE } from "@/libs/motion";
 import { orpc } from "@/libs/orpc/client";
 
 export const Route = createFileRoute("/dashboard/career/knowledge")({
@@ -56,41 +55,31 @@ function KnowledgeLayout() {
 	];
 
 	return (
-		<div className="grid min-w-0 items-start gap-5 md:grid-cols-[200px_minmax(0,1fr)] md:gap-7">
+		<div className="grid min-w-0 items-start gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,4fr)]">
 			<aside className="grid gap-5 [view-transition-name:knowledge-nav] md:sticky md:top-6">
-				<nav
-					aria-label={t`Knowledge`}
-					className="flex gap-0.5 rounded-[9px] bg-sunken p-[3px] md:grid md:bg-transparent md:p-0"
-				>
+				<nav aria-label={t`Knowledge`} className="flex flex-wrap gap-1 md:grid">
 					{sections.map((section) => {
 						const selected = Boolean(matchRoute({ to: section.match, fuzzy: true }));
 						return (
-							<Link
+							<Button
 								key={section.to}
-								to={section.to}
-								aria-current={selected ? "page" : undefined}
-								className={cn(
-									"touch-target relative flex h-[30px] flex-1 items-center justify-center gap-2.5 rounded-sm px-3 text-[13px] font-medium transition-colors duration-quick md:h-9 md:justify-start md:rounded-lg md:text-sm",
-									selected ? "text-ink" : "text-ink-2 hover:bg-hover hover:text-ink",
-								)}
+								variant={selected ? "secondary-accent" : "ghost"}
+								size="row"
+								className={cn("flex-1 justify-start whitespace-normal", selected && "font-semibold")}
+								render={<Link to={section.to} aria-current={selected ? "page" : undefined} />}
 							>
-								{selected && (
-									<m.span
-										layoutId="knowledge-section"
-										transition={{ duration: D2, ease: EASE }}
-										className="absolute inset-0 rounded-sm bg-raised shadow-e1 md:rounded-lg md:bg-sunken md:shadow-none"
-									/>
-								)}
-								<Icon name={section.icon} size={18} className="relative hidden md:block" />
-								<span className="relative md:flex-1">{section.label}</span>
+								<Icon name={section.icon} className="hidden md:block" />
+								<span className="md:flex-1">{section.label}</span>
 								{section.count !== undefined && (
-									<span className="relative hidden font-mono text-xs text-ink-3 md:inline">{section.count}</span>
+									<span dir="ltr" className="hidden type-metadata md:inline">
+										{section.count}
+									</span>
 								)}
-							</Link>
+							</Button>
 						);
 					})}
 				</nav>
-				<p className="hidden px-2.5 text-xs leading-[17px] text-ink-3 md:block">
+				<p className="hidden type-metadata text-ink-3 md:block">
 					<Trans>
 						Your enabled facts, stories and preferences can be sent to your AI connection when you use coaching tools or
 						scheduled interview preparation. In chat, the Knowledge switch controls what is added to each message.

@@ -40,7 +40,8 @@ export async function captureUiEvidence(page: Page, info: TestInfo, name: string
 		};
 	});
 	expect(evidence.scrollWidth).toBeLessThanOrEqual(evidence.viewport);
-	expect(evidence.fonts.some((font) => font.includes("Noto"))).toBe(true);
+	const interfaceFont = locale === "ar-SA" ? "IBM Plex Sans Arabic" : "IBM Plex Sans";
+	expect(evidence.fonts).toContain(interfaceFont);
 	await writeFile(info.outputPath(`${name}.json`), JSON.stringify(evidence, null, 2));
 	await page.screenshot({ path: info.outputPath(`${name}.png`), fullPage: true, animations: "disabled" });
 	// The dashboard scrolls its main panel; fullPage alone cannot show the lower mobile cards.

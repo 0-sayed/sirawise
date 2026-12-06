@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Trans } from "@lingui/react/macro";
-import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { Link, useLocation } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
 import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
 import { buttonVariants } from "@reactive-resume/ui/components/button";
 import { getProductName } from "@reactive-resume/utils/brand";
@@ -9,6 +9,7 @@ import { cn } from "@reactive-resume/utils/style";
 import { BrandIcon } from "@/components/ui/brand-icon";
 import { useUiLocale } from "@/features/locale/provider";
 import { LocaleSwitch } from "@/features/locale/switch";
+import { StyleLabHeaderSlot } from "@/features/style-lab/header-slot";
 
 export type PublicShellProps = {
 	title?: ReactNode;
@@ -16,14 +17,12 @@ export type PublicShellProps = {
 	focused?: boolean;
 	statusPage?: boolean;
 	headerActions?: ReactNode;
-	/** In-page navigation, shown between the logo and the locale switch on wide screens. */
 	navigation?: ReactNode;
-	/** Replaces the locale switch and header actions below `lg`: one primary action and a menu, for phones. */
 	compactActions?: ReactNode;
 	variant?: "content" | "landing";
 	footer?: ReactNode;
 };
-const containers = { content: "mx-auto w-full max-w-5xl px-6 sm:px-8", landing: "landing-container" } as const;
+
 export function PublicShell({
 	title,
 	children,
@@ -36,11 +35,43 @@ export function PublicShell({
 	footer,
 }: PublicShellProps) {
 	const { locale } = useUiLocale();
-	const container = containers[variant];
 	const landing = variant === "landing";
-	const scrolled = useScrolled(landing);
+	const container = landing ? "landing-container" : "mx-auto w-full max-w-5xl px-6 narrow:px-2 sm:px-8";
+	const HeaderActions = landing ? "div" : "nav";
+	const main = useRef<HTMLElement>(null);
+	const hash = useLocation({ select: (location) => location.hash });
+	const [scrolled, setScrolled] = useState(false);
+
+	useEffect(() => {
+		if (!landing) return;
+		const workspace = main.current?.closest("[data-style-lab-workspace]");
+		const update = () => setScrolled(Math.max(window.scrollY, workspace?.scrollTop ?? 0) > 24);
+		update();
+		window.addEventListener("scroll", update, { passive: true });
+		workspace?.addEventListener("scroll", update, { passive: true });
+		return () => {
+			window.removeEventListener("scroll", update);
+			workspace?.removeEventListener("scroll", update);
+		};
+	}, [landing]);
+
+	useEffect(() => {
+		if (!hash) return;
+		const target = document.getElementById(hash);
+		if (target && main.current?.contains(target) && target.getClientRects().length) {
+			target.scrollIntoView({ block: landing ? "start" : "nearest" });
+			target.focus({ preventScroll: true });
+		}
+	}, [hash, landing]);
+
 	return (
-		<div className={cn("flex min-h-svh flex-col bg-bg text-ink", statusPage && "sadu-surface")}>
+		<div
+			className={cn(
+				"flex min-h-[var(--lab-app-svh,100svh)] flex-col bg-bg text-ink",
+				!landing && "lg:h-[var(--lab-app-svh,100svh)]",
+				statusPage && "sadu-surface",
+			)}
+		>
 			<a
 				href="#main-content"
 				className={cn(
@@ -50,19 +81,27 @@ export function PublicShell({
 			>
 				<Trans>Skip to main content</Trans>
 			</a>
-			{/* On wide screens the landing header stays in reach and narrows into a floating bar once the page scrolls. */}
 			<header
-				data-scrolled={scrolled || undefined}
-				className={cn(landing ? "top-0 z-40 landing-header lg:sticky" : "border-b border-line bg-surface")}
+				data-style-part="header"
+				data-scrolled={landing && scrolled ? true : undefined}
+				className={cn(
+					"shrink-0 border-b border-line previewable-header",
+					landing && "top-0 z-40 landing-header lg:sticky",
+				)}
 			>
-				<div className={cn(container, "flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-4 sm:gap-x-4")}>
+				<div
+					className={cn(
+						container,
+						"flex items-center justify-between gap-2",
+						landing ? "flex-wrap py-4 max-sm:gap-1 narrow:gap-x-0 narrow:px-2" : "py-2 max-sm:gap-0.5 narrow:gap-0",
+					)}
+				>
 					<Link
 						to="/"
 						search={{ locale }}
 						aria-label={getProductName(locale)}
-						className={buttonVariants({ variant: "ghost", size: landing ? "default" : "compact" })}
+						className={buttonVariants({ variant: "ghost", size: "compact" })}
 					>
-						{/* Phones use the mark beside header actions; the link keeps the full accessible name. */}
 						<span className="inline-flex max-sm:hidden">
 							<BrandIcon variant="logo" animateOnce={statusPage || landing} />
 						</span>
@@ -70,36 +109,55 @@ export function PublicShell({
 							<BrandIcon variant="icon" alt="" animateOnce={statusPage || landing} />
 						</span>
 					</Link>
-					{navigation && <div className="hidden lg:ms-6 lg:flex">{navigation}</div>}
-					<div className={cn("ms-auto", compactActions && "hidden lg:block")}>
+					{navigation && <div className="hidden lg:flex">{navigation}</div>}
+					<div className={cn("ms-auto", !landing && "shrink-0", compactActions && "hidden lg:block")}>
 						<LocaleSwitch />
 					</div>
+					<StyleLabHeaderSlot withTheme={!landing} />
 					{headerActions && (
-						<nav className={cn("flex flex-wrap items-center justify-end gap-2", compactActions && "hidden lg:flex")}>
+						<HeaderActions
+							className={cn(
+								"flex items-center gap-2",
+								!landing && "max-sm:gap-1 narrow:gap-0",
+								compactActions && "hidden lg:flex",
+							)}
+						>
 							{headerActions}
-						</nav>
+						</HeaderActions>
 					)}
-					{compactActions && <div className="flex items-center gap-2 lg:hidden">{compactActions}</div>}
+					{compactActions && <div className="ms-auto flex items-center gap-1 lg:hidden">{compactActions}</div>}
 				</div>
 			</header>
 			<main
 				id="main-content"
+				data-style-part={landing ? "page page-width" : undefined}
+				ref={main}
 				tabIndex={-1}
+				aria-labelledby={title ? "public-page-title" : undefined}
 				className={cn(
-					landing
-						? "flex-1 outline-none"
-						: [container, "grid flex-1 gap-6 py-8 outline-none", focused ? "content-center" : "content-start"],
+					"flex min-h-0 min-w-0 flex-1 flex-col outline-none",
+					!landing && "lg:[scrollbar-gutter:stable_both-edges] lg:overflow-y-auto lg:overscroll-contain",
 				)}
 			>
-				{title && <h1 className="type-title">{title}</h1>}
-				{children}
+				{landing ? (
+					children
+				) : (
+					<div className={cn(container, "grid gap-5 py-6", focused && "lg:my-auto")}>
+						{title && (
+							<h1 id="public-page-title" className="type-title">
+								{title}
+							</h1>
+						)}
+						{children}
+					</div>
+				)}
 			</main>
-			<footer className={cn("border-t border-line", landing ? "bg-sunken" : "bg-surface")}>
+			<footer className={cn("shrink-0 border-t border-line", landing ? "bg-sunken" : "bg-surface")}>
 				<div
 					className={cn(
 						container,
-						"flex flex-wrap items-center justify-between gap-4",
-						landing ? "pt-10 pb-6" : "py-6",
+						"flex flex-wrap items-center justify-between gap-x-4 gap-y-1",
+						landing ? "pt-10 pb-6" : "py-2",
 					)}
 				>
 					{footer ?? (
@@ -123,17 +181,4 @@ export function PublicShell({
 			</footer>
 		</div>
 	);
-}
-
-/** True once the page has scrolled past the top; drives the landing header's compact state. */
-function useScrolled(enabled: boolean) {
-	const [scrolled, setScrolled] = useState(false);
-	useEffect(() => {
-		if (!enabled) return;
-		const update = () => setScrolled(window.scrollY > 24);
-		update();
-		window.addEventListener("scroll", update, { passive: true });
-		return () => window.removeEventListener("scroll", update);
-	}, [enabled]);
-	return scrolled;
 }

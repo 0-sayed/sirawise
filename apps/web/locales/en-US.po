@@ -7,108 +7,19 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en-US\n"
 
-#: src/dialogs/auth/change-email.tsx
-#: src/dialogs/auth/change-password.tsx
-#: src/dialogs/auth/confirm-account-access.tsx
-#: src/dialogs/manager.tsx
-#: src/features/applications/components/calendar-grid.tsx
-#: src/features/applications/components/interview-dialog.tsx
-#: src/features/career/coach.tsx
-#: src/features/career/information/entry-dialog.tsx
-#: src/features/career/information/usage-disclosure.tsx
-#: src/features/career/schedule-sheet.tsx
-#: src/features/career/workspace/coach-sheet.tsx
-#: src/features/career/workspace/prepare.tsx
-#: src/features/resume/editor/write/improve.tsx
-#: src/features/resume/stylesheet/editor-extensions.ts
-#: src/features/resume/variants/translation-review.tsx
-#: src/routes/builder/$resumeId/-components/share-sheet.tsx
-#: src/routes/builder/letter/-components/share-sheet.tsx
+#. js-lingui-explicit-id
+#: src/features/locale/provider.tsx
 msgid "Close"
 msgstr "Close"
-
-#: src/features/documents/tag-picker.tsx
-msgid "Create “<0>{create}</0>”"
-msgstr "Create “<0>{create}</0>”"
-
-#: src/features/documents/tag-picker.tsx
-msgid "Existing tags"
-msgstr "Existing tags"
-
-#: src/features/resume/import/read-file.ts
-msgctxt "onboarding.import.fileLimitsTitle"
-msgid "File exceeds import limits"
-msgstr "File exceeds import limits"
-
-#: src/features/resume/import/read-file.ts
-msgctxt "onboarding.import.unsupportedTypeTitle"
-msgid "File type not supported"
-msgstr "File type not supported"
-
-#: src/features/resume/import/read-file.ts
-msgctxt "onboarding.import.macrosTitle"
-msgid "Files with macros are not supported"
-msgstr "Files with macros are not supported"
-
-#: src/features/documents/document-actions.tsx
-msgid "Locked documents keep their current tags."
-msgstr "Locked documents keep their current tags."
 
 #. js-lingui-explicit-id
 #: src/features/locale/provider.tsx
 msgid "More actions"
 msgstr "More actions"
 
-#: src/features/documents/tag-picker.tsx
-msgid "No matching tags."
-msgstr "No matching tags."
-
-#: src/features/resume/import/read-file.ts
-msgctxt "onboarding.import.noSelectableTextTitle"
-msgid "No selectable text found"
-msgstr "No selectable text found"
-
-#: src/features/documents/tag-picker.tsx
-msgid "No tags yet. Type a name to create your first tag."
-msgstr "No tags yet. Type a name to create your first tag."
-
-#: src/features/documents/document-actions.tsx
-msgid "Organize documents with tags so you can filter them in the library."
-msgstr "Organize documents with tags so you can filter them in the library."
-
-#: src/features/documents/tag-picker.tsx
-msgid "Remove tag {tag}"
-msgstr "Remove tag {tag}"
-
-#: src/features/documents/tag-picker.tsx
-msgid "Search or create a tag…"
-msgstr "Search or create a tag…"
-
-#: src/features/documents/tag-picker.tsx
-msgid "Tag must be 40 characters or fewer."
-msgstr "Tag must be 40 characters or fewer."
-
-#: src/features/documents/document-actions.tsx
-msgid "Tags marked with a dash apply to some selected documents."
-msgstr "Tags marked with a dash apply to some selected documents."
-
-#: src/features/resume/import/read-file.ts
-msgctxt "onboarding.import.protectedTitle"
-msgid "This file is protected"
-msgstr "This file is protected"
-
-#: src/features/documents/tag-picker.tsx
-msgid "Up to 20 tags per document."
-msgstr "Up to 20 tags per document."
-
-#: src/features/resume/import/read-file.ts
-msgctxt "onboarding.import.unreadableFileTitle"
-msgid "We couldn't read this file"
-msgstr "We couldn't read this file"
-
-#: src/features/documents/document-actions.tsx
-msgid "{count, plural, one {Tags for # document} other {Tags for # documents}}"
-msgstr "{count, plural, one {Tags for # document} other {Tags for # documents}}"
+#: src/features/resume/guided/steps.tsx
+msgid "“[Your role] with experience in [your field]. I use [a skill] to [achieve a result].”"
+msgstr "“[Your role] with experience in [your field]. I use [a skill] to [achieve a result].”"
 
 #. placeholder {0}: application.role
 #. placeholder {1}: application.company
@@ -616,6 +527,10 @@ msgctxt "language.terms.showConfirmed"
 msgid "{count, plural, one {Show # confirmed name} other {Show # confirmed names}}"
 msgstr "{count, plural, one {Show # confirmed name} other {Show # confirmed names}}"
 
+#: src/features/documents/document-actions.tsx
+msgid "{count, plural, one {Tags for # document} other {Tags for # documents}}"
+msgstr "{count, plural, one {Tags for # document} other {Tags for # documents}}"
+
 #: src/features/applications/insights-copy.ts
 msgctxt "applications.insights.days"
 msgid "{count} days"
@@ -648,6 +563,11 @@ msgstr "{count} kept in English"
 msgctxt "atsGuide.count"
 msgid "{count} matching checks"
 msgstr "{count} matching checks"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.selectedFacts"
+msgid "{count} of {total} facts selected"
+msgstr "{count} of {total} facts selected"
 
 #: src/features/applications/insights-copy.ts
 msgctxt "applications.insights.interviewed"
@@ -982,10 +902,6 @@ msgctxt "editor.field.moreDocuments"
 msgid "+{count} more"
 msgstr "+{count} more"
 
-#: src/features/resume/editor/proposals/proposal-list.tsx
-msgid "<0/> accepts and <1/> rejects the focused edit. <2/> and <3/> move between edits."
-msgstr "<0/> accepts and <1/> rejects the focused edit. <2/> and <3/> move between edits."
-
 #: src/features/help/page.tsx
 msgctxt "help.contact.characterCount"
 msgid "<0>{count} / {limit}</0> characters"
@@ -1105,9 +1021,10 @@ msgstr "6-digit code"
 msgid "90 days"
 msgstr "90 days"
 
-#: src/routes/builder/letter/-components/share-sheet.tsx
-msgid "A backup of this letter. Imports back into Sirawise as a letter."
-msgstr "A backup of this letter. Imports back into Sirawise as a letter."
+#: src/features/assistant/copy.generated.ts
+msgctxt "review.diff.shortcuts"
+msgid "A accepts and R rejects the focused edit. ↑ and ↓ move between edits."
+msgstr "A accepts and R rejects the focused edit. ↑ and ↓ move between edits."
 
 #: src/features/ats-guide/examples.ts
 msgid "A brief description of the actual work"
@@ -1583,6 +1500,11 @@ msgstr "Add {name} to a page"
 msgid "Add {part} to reach {target}%"
 msgstr "Add {part} to reach {target}%"
 
+#: src/features/resume/editor/write/add-section.tsx
+msgctxt "editor.write.steps.add"
+msgid "Add {section}"
+msgstr "Add {section}"
+
 #: src/features/ats-checker/messages.ts
 msgid "Add a clear experience heading"
 msgstr "Add a clear experience heading"
@@ -1596,6 +1518,10 @@ msgstr "Add a fact"
 #: src/features/career/knowledge/facts.tsx
 msgid "Add a fact…"
 msgstr "Add a fact…"
+
+#: src/features/resume/guided/entry-list.tsx
+msgid "Add a job, internship, or volunteer role."
+msgstr "Add a job, internship, or volunteer role."
 
 #: src/components/input/chip-input.tsx
 msgid "Add a keyword..."
@@ -1635,6 +1561,15 @@ msgstr "Add a phone number"
 msgid "Add a place, then Enter"
 msgstr "Add a place, then Enter"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.noFacts"
+msgid "Add a professional fact to review your summary."
+msgstr "Add a professional fact to review your summary."
+
+#: src/features/resume/guided/entry-list.tsx
+msgid "Add a qualification or program you studied."
+msgstr "Add a qualification or program you studied."
+
 #: src/features/career/workspace/apply.tsx
 msgid "Add a question from the form"
 msgstr "Add a question from the form"
@@ -1670,6 +1605,11 @@ msgstr "Add a story"
 #: src/features/career/information/profile-details.tsx
 msgid "Add a summary"
 msgstr "Add a summary"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.type.empty"
+msgid "Add a summary or career entry to start an AI review."
+msgstr "Add a summary or career entry to start an AI review."
 
 #: src/features/applications/components/detail/properties.tsx
 msgid "Add a tag"
@@ -1784,6 +1724,7 @@ msgid "Add details in the editor."
 msgstr "Add details in the editor."
 
 #: src/features/resume/editor/write/outline.tsx
+#: src/features/resume/guided/entry-list.tsx
 msgid "Add education"
 msgstr "Add education"
 
@@ -1797,6 +1738,7 @@ msgstr "Add evidence"
 
 #: src/features/resume/editor/check/messages.ts
 #: src/features/resume/editor/write/outline.tsx
+#: src/features/resume/guided/entry-list.tsx
 msgid "Add experience"
 msgstr "Add experience"
 
@@ -1874,6 +1816,7 @@ msgid "Add profile"
 msgstr "Add profile"
 
 #: src/features/resume/editor/write/outline.tsx
+#: src/features/resume/guided/entry-list.tsx
 msgid "Add project"
 msgstr "Add project"
 
@@ -1911,6 +1854,7 @@ msgid "Add Sirawise to your authenticator app, then verify the code."
 msgstr "Add Sirawise to your authenticator app, then verify the code."
 
 #: src/features/resume/editor/write/outline.tsx
+#: src/features/resume/guided/skills-step.tsx
 msgid "Add skill"
 msgstr "Add skill"
 
@@ -1934,6 +1878,10 @@ msgstr "Add tag"
 #: src/features/resume/editor/write/outline.tsx
 msgid "Add text"
 msgstr "Add text"
+
+#: src/features/resume/guided/guided-shell.tsx
+msgid "Add the details employers can use to contact you."
+msgstr "Add the details employers can use to contact you."
 
 #: src/features/resume/editor/write/fields.tsx
 msgid "Add the domain after the @, like {name}@example.com"
@@ -2235,6 +2183,11 @@ msgctxt "review.severity.all"
 msgid "All"
 msgstr "All"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.allFacts"
+msgid "All {count} facts selected"
+msgstr "All {count} facts selected"
+
 #: src/features/applications/components/detail/activity.tsx
 msgid "All activity"
 msgstr "All activity"
@@ -2441,6 +2394,10 @@ msgctxt "reviewGuide.ai.questions.description"
 msgid "Answer questions about missing facts before improving your wording."
 msgstr "Answer questions about missing facts before improving your wording."
 
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Answer saved"
+msgstr "Answer saved"
+
 #: src/features/career/workspace/saved.tsx
 msgid "Answers"
 msgstr "Answers"
@@ -2601,6 +2558,7 @@ msgstr "Application updated."
 msgid "Applications"
 msgstr "Applications"
 
+#: src/features/documents/documents-page.tsx
 #: src/features/navigation.ts
 #: src/libs/route-titles.ts
 msgctxt "editor.navigation.applications"
@@ -2629,6 +2587,11 @@ msgstr "Applied"
 #: src/features/career/workspace/messages.tsx
 #: src/features/resume/editor/proposals/proposal-list.tsx
 msgctxt "A proposed change has been applied"
+msgid "Applied"
+msgstr "Applied"
+
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgctxt "Review history outcome"
 msgid "Applied"
 msgstr "Applied"
 
@@ -2977,6 +2940,11 @@ msgstr "autosaved"
 msgid "Autosaves are grouped by session and kept for 90 days. Named versions are kept until you delete them. Restoring saves the current state first."
 msgstr "Autosaves are grouped by session and kept for 90 days. Named versions are kept until you delete them. Restoring saves the current state first."
 
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.format.docx.gateHint"
+msgid "Available after Arabic and English document integrity has been verified in Word."
+msgstr "Available after Arabic and English document integrity has been verified in Word."
+
 #: src/features/public-copy.ts
 msgctxt "landing.pricing.free.badge"
 msgid "Available now"
@@ -3003,6 +2971,11 @@ msgstr "Awaiting your decision"
 msgid "Awarder"
 msgstr "Awarder"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.awarder"
+msgid "Awarder"
+msgstr "Awarder"
+
 #: src/libs/resume/section-title.ts
 #: src/libs/resume/section.tsx
 msgid "Awards"
@@ -3018,6 +2991,7 @@ msgid "Azerbaijani"
 msgstr "Azerbaijani"
 
 #: src/features/documents/new-document-dialog.tsx
+#: src/features/resume/guided/guided-shell.tsx
 #: src/features/resume/import/assistance-guide.tsx
 msgid "Back"
 msgstr "Back"
@@ -3042,6 +3016,7 @@ msgstr "Back to current"
 #: src/features/documents/trash-page.tsx
 #: src/features/personal-tools/unavailable.tsx
 #: src/features/resume/editor/chrome.tsx
+#: src/features/resume/guided/guided-shell.tsx
 #: src/features/resume/variants/language-versions.tsx
 #: src/routes/dashboard/import/$flowId.tsx
 msgid "Back to documents"
@@ -3050,6 +3025,10 @@ msgstr "Back to documents"
 #: src/features/resume/editor/check/check-panel.tsx
 msgid "Back to Download"
 msgstr "Back to Download"
+
+#: src/features/resume/guided/guided-shell.tsx
+msgid "Back to editing"
+msgstr "Back to editing"
 
 #: src/routes/builder/$resumeId/-components/page-canvas.tsx
 msgid "Back to findings"
@@ -3294,6 +3273,14 @@ msgstr "Bring text inside the page"
 msgid "Build a CV that grows with you"
 msgstr "Build a CV that grows with you"
 
+#: src/features/resume/guided/start.tsx
+msgid "Build your CV in steps"
+msgstr "Build your CV in steps"
+
+#: src/features/resume/guided/start.tsx
+msgid "Build your CV step by step."
+msgstr "Build your CV step by step."
+
 #: src/features/resume/stylesheet/editor-extensions.ts
 msgid "Builder background color."
 msgstr "Builder background color."
@@ -3528,6 +3515,10 @@ msgstr "Cancel"
 msgid "Cancellation could not be confirmed."
 msgstr "Cancellation could not be confirmed."
 
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Cancelled"
+msgstr "Cancelled"
+
 #: src/features/assistant/copy.generated.ts
 msgctxt "review.progress.cancelling"
 msgid "Cancelling…"
@@ -3544,9 +3535,9 @@ msgid "Career"
 msgstr "Career"
 
 #: src/features/career/copy.generated.ts
+#: src/features/documents/documents-page.tsx
 #: src/features/navigation.ts
 #: src/libs/route-titles.ts
-#: src/routes/dashboard/-components/app-shell.tsx
 msgctxt "editor.navigation.career"
 msgid "Career information"
 msgstr "Career information"
@@ -3749,6 +3740,11 @@ msgstr "Check that all your content is readable"
 #: src/features/career/workspace/prepare.tsx
 msgid "Check the details"
 msgstr "Check the details"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.checkPage"
+msgid "Check the information from PDF page {page}."
+msgstr "Check the information from PDF page {page}."
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.terms.checkJobTitle"
@@ -3956,6 +3952,10 @@ msgctxt "review.import.help.description"
 msgid "Choose a section and highlight the uncertain text before requesting a review."
 msgstr "Choose a section and highlight the uncertain text before requesting a review."
 
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Choose a section to improve wording or review your summary. Your results stay saved here."
+msgstr "Choose a section to improve wording or review your summary. Your results stay saved here."
+
 #: src/features/applications/components/add-application-dialog.tsx
 #: src/features/applications/components/interview-dialog.tsx
 #: src/features/career/information/entry-dialog.tsx
@@ -4003,6 +4003,11 @@ msgstr "Choose an unprotected .docx file without macros."
 #: src/features/documents/new-document-dialog.tsx
 msgid "Choose another file"
 msgstr "Choose another file"
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.import.recovery"
+msgid "Choose another PDF or enter your information manually"
+msgstr "Choose another PDF or enter your information manually"
 
 #: src/components/input/color-picker.tsx
 msgid "Choose color"
@@ -4055,6 +4060,10 @@ msgstr "Choose your next step"
 msgid "Circle"
 msgstr "Circle"
 
+#: src/features/resume/guided/steps.tsx
+msgid "City (optional)"
+msgstr "City (optional)"
+
 #: src/features/career/workspace/fit.tsx
 msgid "Clarify"
 msgstr "Clarify"
@@ -4070,6 +4079,11 @@ msgid "Claude Desktop"
 msgstr "Claude Desktop"
 
 #: src/features/applications/components/detail/next-step-card.tsx
+msgid "Clear"
+msgstr "Clear"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.clear"
 msgid "Clear"
 msgstr "Clear"
 
@@ -4131,9 +4145,25 @@ msgstr "Clear, honest CVs, written in Arabic first."
 msgid "Click anything on the page to style it. The rule you're in is outlined on the page."
 msgstr "Click anything on the page to style it. The rule you're in is outlined on the page."
 
-#: src/features/auth/pages/consent.tsx
-msgid "Client ID"
-msgstr "Client ID"
+#: src/dialogs/auth/change-email.tsx
+#: src/dialogs/auth/change-password.tsx
+#: src/dialogs/auth/confirm-account-access.tsx
+#: src/dialogs/manager.tsx
+#: src/features/applications/components/calendar-grid.tsx
+#: src/features/applications/components/interview-dialog.tsx
+#: src/features/career/coach.tsx
+#: src/features/career/information/entry-dialog.tsx
+#: src/features/career/information/usage-disclosure.tsx
+#: src/features/career/schedule-sheet.tsx
+#: src/features/career/workspace/coach-sheet.tsx
+#: src/features/career/workspace/prepare.tsx
+#: src/features/resume/editor/write/improve.tsx
+#: src/features/resume/stylesheet/editor-extensions.ts
+#: src/features/resume/variants/translation-review.tsx
+#: src/routes/builder/$resumeId/-components/share-sheet.tsx
+#: src/routes/builder/letter/-components/share-sheet.tsx
+msgid "Close"
+msgstr "Close"
 
 #: src/features/resume/editor/write/section-row.tsx
 msgid "Close {title}"
@@ -4267,6 +4297,11 @@ msgstr "Compact"
 msgid "Company"
 msgstr "Company"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.company"
+msgid "Company"
+msgstr "Company"
+
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Company and role are required."
 msgstr "Company and role are required."
@@ -4292,6 +4327,11 @@ msgstr "Compare job requirements with your saved facts."
 #: src/features/career/workspace/shell.tsx
 msgid "Compare offers"
 msgstr "Compare offers"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.compareOriginal"
+msgid "Compare the highlighted fields with the original PDF."
+msgstr "Compare the highlighted fields with the original PDF."
 
 #: src/features/resume/import/review.tsx
 msgid "Compare the highlighted fields with the original Word text."
@@ -4352,6 +4392,10 @@ msgstr "Comparison"
 msgctxt "jobs.comparison.resultTitle"
 msgid "Comparison: {jobTitle}"
 msgstr "Comparison: {jobTitle}"
+
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Completed"
+msgstr "Completed"
 
 #: src/features/ats-guide/examples.ts
 msgid "Completed contact fields flattened into PDF text"
@@ -4442,6 +4486,11 @@ msgstr "Confirm entry"
 msgctxt "language.translation.approvalHint"
 msgid "Confirm or edit each term. Changes here affect only the English copy. The Arabic original stays unchanged. Review names, titles and meaning, not only literal translation."
 msgstr "Confirm or edit each term. Changes here affect only the English copy. The Arabic original stays unchanged. Review names, titles and meaning, not only literal translation."
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.confirmPage"
+msgid "Confirm page reviewed"
+msgstr "Confirm page reviewed"
 
 #: src/features/auth/copy.generated.ts
 msgctxt "auth.password.confirmLabel"
@@ -4611,12 +4660,18 @@ msgctxt "atsGuide.contact"
 msgid "Contact"
 msgstr "Contact"
 
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.contact"
+msgid "Contact"
+msgstr "Contact"
+
 #: src/features/career/information/completeness.tsx
 msgid "contact details"
 msgstr "contact details"
 
 #: src/features/career/information/profile-details.tsx
 #: src/features/resume/editor/check/review-findings.tsx
+#: src/features/resume/guided/steps.tsx
 msgid "Contact details"
 msgstr "Contact details"
 
@@ -4699,11 +4754,21 @@ msgctxt "privacy.deletion.proofConfirmedHint"
 msgid "Continue reviewing your deletion request. Your account will only be deleted after your final confirmation."
 msgstr "Continue reviewing your deletion request. Your account will only be deleted after your final confirmation."
 
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.import.continueToReview"
+msgid "Continue to review"
+msgstr "Continue to review"
+
 #: src/features/auth/copy.generated.ts
 #: src/features/documents/copy.generated.ts
 msgctxt "editor.documents.subtitle"
 msgid "Continue where you left off."
 msgstr "Continue where you left off."
+
+#: src/features/auth/copy.generated.ts
+msgctxt "common.auth.continueWithGoogle"
+msgid "Continue with Google"
+msgstr "Continue with Google"
 
 #: src/features/assistant/conversation.tsx
 #: src/features/career/coach-thread.tsx
@@ -4951,6 +5016,10 @@ msgctxt "workspace.privacy.6d52b5a144a2"
 msgid "Could not confirm access"
 msgstr "Could not confirm access"
 
+#: src/features/resume/guided/start.tsx
+msgid "Could not confirm that your CV was created"
+msgstr "Could not confirm that your CV was created"
+
 #: src/features/ats-guide/copy.ts
 msgctxt "atsGuide.copyError"
 msgid "Could not copy the link. Try again."
@@ -4985,6 +5054,7 @@ msgstr "Could not generate the JSON. Please try again."
 msgid "Could not generate the Markdown. Please try again."
 msgstr "Could not generate the Markdown. Please try again."
 
+#: src/features/documents/document-actions.tsx
 #: src/features/resume/export/use-resume-export.ts
 #: src/routes/builder/letter/-components/letter-bar.tsx
 msgid "Could not generate the PDF. Please try again."
@@ -5041,6 +5111,11 @@ msgstr "Could not load your AI consent."
 msgctxt "documents.baseCvLimit.loadExisting"
 msgid "Could not load your existing CV. Try again."
 msgstr "Could not load your existing CV. Try again."
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.import.openReviewError"
+msgid "Could not open the review. Try again."
+msgstr "Could not open the review. Try again."
 
 #: src/features/settings/privacy/export-status.tsx
 msgctxt "workspace.privacy.242030643f67"
@@ -5117,7 +5192,6 @@ msgstr "Could not save the photo. Try again."
 msgid "Could not save this decision. Your manual text is kept. Retry, or request a new review if the source changed."
 msgstr "Could not save this decision. Your manual text is kept. Retry, or request a new review if the source changed."
 
-#: src/features/resume/editor/proposals/review-panel.tsx
 #: src/features/resume/variants/clarification.tsx
 msgid "Could not save your answer. Your text is kept."
 msgstr "Could not save your answer. Your text is kept."
@@ -5543,6 +5617,10 @@ msgstr "Cover letters"
 msgid "Create"
 msgstr "Create"
 
+#: src/features/documents/tag-picker.tsx
+msgid "Create “<0>{create}</0>”"
+msgstr "Create “<0>{create}</0>”"
+
 #: src/features/letters/save-error.ts
 msgid "Create a copy"
 msgstr "Create a copy"
@@ -5556,6 +5634,13 @@ msgstr "Create a cover letter for your next application."
 msgctxt "editor.documents.empty.hint"
 msgid "Create a CV or upload your current one. We will help you organize it."
 msgstr "Create a CV or upload your current one. We will help you organize it."
+
+#: src/features/documents/cv-entry-actions.tsx
+#: src/features/resume/guided/start.tsx
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.choice.create"
+msgid "Create a new CV"
+msgstr "Create a new CV"
 
 #: src/features/command-palette/pages/resumes.tsx
 msgid "Create a new resume"
@@ -5615,6 +5700,11 @@ msgstr "Create and open"
 msgctxt "public.meta.home.description"
 msgid "Create and review your CV in a private account. Keep Arabic and English versions separate. Qualified PDF downloads are free within account limits."
 msgstr "Create and review your CV in a private account. Keep Arabic and English versions separate. Qualified PDF downloads are free within account limits."
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.choice.createAction"
+msgid "Create CV"
+msgstr "Create CV"
 
 #: src/features/resume/import/review.tsx
 msgctxt "review.import.saveAndContinue"
@@ -5717,6 +5807,11 @@ msgstr "Current local time"
 msgid "Current match"
 msgstr "Current match"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.tailoring.order.current"
+msgid "Current order"
+msgstr "Current order"
+
 #: src/dialogs/auth/change-email.tsx
 msgctxt "workspace.privacy.72ed2bd767ce"
 msgid "Current password"
@@ -5777,6 +5872,10 @@ msgctxt "review.tailoring.section.custom"
 msgid "Custom Sections"
 msgstr "Custom Sections"
 
+#: src/features/resume/guided/skills-step.tsx
+msgid "Custom skill"
+msgstr "Custom skill"
+
 #: src/libs/resume/section.tsx
 msgid "Custom Styles"
 msgstr "Custom Styles"
@@ -5807,6 +5906,11 @@ msgctxt "atsGuide.area"
 msgid "CV area"
 msgstr "CV area"
 
+#: src/features/resume/guided/guided-shell.tsx
+#: src/features/resume/guided/start.tsx
+msgid "CV builder steps"
+msgstr "CV builder steps"
+
 #: src/features/resume/editor/check/review-values.ts
 msgid "CV content"
 msgstr "CV content"
@@ -5825,6 +5929,7 @@ msgstr "CV import assistance"
 msgid "CV item"
 msgstr "CV item"
 
+#: src/features/resume/editor/design/style-groups.tsx
 #: src/features/resume/import/start.tsx
 msgid "CV language"
 msgstr "CV language"
@@ -5834,13 +5939,34 @@ msgctxt "language.document.label"
 msgid "CV language"
 msgstr "CV language"
 
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.import.languageDetected"
+msgid "CV language detected."
+msgstr "CV language detected."
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.import.detectedLanguageSummary"
+msgid "CV language: {language} · detected automatically"
+msgstr "CV language: {language} · detected automatically"
+
+#: src/features/resume/guided/preview-pane.tsx
+msgid "CV pages"
+msgstr "CV pages"
+
 #: src/features/resume/editor/check/review-diff.tsx
 msgid "CV photo"
 msgstr "CV photo"
 
 #: src/features/resume/editor/check/review-workspace.tsx
+#: src/features/resume/guided/guided-shell.tsx
+#: src/features/resume/guided/preview-pane.tsx
 msgid "CV preview"
 msgstr "CV preview"
+
+#: src/features/auth/copy.generated.ts
+msgctxt "auth.signUp.accountLabel"
+msgid "CV user"
+msgstr "CV user"
 
 #: src/features/applications/components/resume-version-select.tsx
 msgid "CV version"
@@ -5849,6 +5975,11 @@ msgstr "CV version"
 #: src/features/applications/components/resume-version-select.tsx
 msgid "CV versions could not load."
 msgstr "CV versions could not load."
+
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.navigation"
+msgid "CV writing steps"
+msgstr "CV writing steps"
 
 #: src/features/public-copy.ts
 msgctxt "landing.faq.free.answer"
@@ -5962,6 +6093,11 @@ msgstr "Default"
 msgid "Degree"
 msgstr "Degree"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.degree"
+msgid "Degree"
+msgstr "Degree"
+
 #: src/features/applications/components/application-actions-menu.tsx
 #: src/features/applications/components/application-detail-page.tsx
 #: src/features/applications/components/detail/activity.tsx
@@ -6006,6 +6142,7 @@ msgid "Delete Account"
 msgstr "Delete Account"
 
 #: src/features/resume/editor/write/entry-card.tsx
+#: src/features/resume/guided/entry-list.tsx
 msgid "Delete entry"
 msgstr "Delete entry"
 
@@ -6128,6 +6265,10 @@ msgstr "Describe each role with a few clear bullets."
 msgid "Describe the role"
 msgstr "Describe the role"
 
+#: src/features/resume/guided/guided-shell.tsx
+msgid "Describe what you did and what changed because of your work."
+msgstr "Describe what you did and what changed because of your work."
+
 #: src/features/resume/editor/check/messages.ts
 msgid "Describe what you did in this role"
 msgstr "Describe what you did in this role"
@@ -6140,6 +6281,11 @@ msgstr "Description"
 
 #: src/features/assistant/copy.generated.ts
 msgctxt "review.fact.descriptionLabel"
+msgid "Description"
+msgstr "Description"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.description"
 msgid "Description"
 msgstr "Description"
 
@@ -6421,6 +6567,7 @@ msgstr "Download CSV"
 msgid "Download failed."
 msgstr "Download failed."
 
+#: src/features/documents/document-card.tsx
 #: src/features/resume/public/public-resume.tsx
 #: src/routes/builder/$resumeId/-components/editor-bar.tsx
 #: src/routes/builder/letter/-components/letter-bar.tsx
@@ -6442,6 +6589,11 @@ msgstr "Download sample file"
 #: src/features/resume/share/link-tab.tsx
 msgid "Download totals can include repeat clicks."
 msgstr "Download totals can include repeat clicks."
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.word.download"
+msgid "Download Word"
+msgstr "Download Word"
 
 #: src/features/public-copy.ts
 msgctxt "landing.pricing.free.pdf"
@@ -6478,6 +6630,7 @@ msgstr "downloads"
 #: src/features/career/workspace/apply.tsx
 #: src/features/documents/letter-card-content.tsx
 #: src/features/resume/editor/write/entry-card.tsx
+#: src/features/resume/guided/entry-list.tsx
 msgid "Draft"
 msgstr "Draft"
 
@@ -6728,6 +6881,10 @@ msgstr "Edit color {0}"
 msgid "Edit color {color}"
 msgstr "Edit color {color}"
 
+#: src/features/documents/document-card.tsx
+msgid "Edit CV"
+msgstr "Edit CV"
+
 #: src/features/applications/components/detail/activity.tsx
 msgid "Edit date"
 msgstr "Edit date"
@@ -6749,6 +6906,11 @@ msgstr "Edit entry"
 msgctxt "editor.experience.editTitle"
 msgid "Edit experience"
 msgstr "Edit experience"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.editField"
+msgid "Edit field"
+msgstr "Edit field"
 
 #: src/features/applications/components/detail/next-step-card.tsx
 msgid "Edit follow-up"
@@ -6807,6 +6969,11 @@ msgstr "Edit your saved information in your account. Privacy and data provides a
 msgid "Edit…"
 msgstr "Edit…"
 
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.format.docx.description"
+msgid "Editable, single-column file in Arial."
+msgstr "Editable, single-column file in Arial."
+
 #: src/features/documents/documents-page.tsx
 msgid "Edited"
 msgstr "Edited"
@@ -6855,6 +7022,7 @@ msgstr "Editor views"
 msgid "education"
 msgstr "education"
 
+#: src/features/resume/guided/steps.tsx
 #: src/libs/resume/section-title.ts
 #: src/libs/resume/section.tsx
 msgid "Education"
@@ -6867,6 +7035,11 @@ msgstr "Education"
 
 #: src/features/career/copy.generated.ts
 msgctxt "editor.education.title"
+msgid "Education"
+msgstr "Education"
+
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.education"
 msgid "Education"
 msgstr "Education"
 
@@ -6901,6 +7074,7 @@ msgid "Email (optional)"
 msgstr "Email (optional)"
 
 #: src/features/career/information/profile-details.tsx
+#: src/features/resume/guided/steps.tsx
 msgid "Email address"
 msgstr "Email address"
 
@@ -7124,6 +7298,10 @@ msgstr "Enter a company name."
 msgid "Enter a full amount, such as 95000. Your previous amount is unchanged."
 msgstr "Enter a full amount, such as 95000. Your previous amount is unchanged."
 
+#: src/features/resume/guided/steps.tsx
+msgid "Enter a job title to continue."
+msgstr "Enter a job title to continue."
+
 #: src/features/applications/components/add-application-dialog.tsx
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Enter a job title."
@@ -7195,6 +7373,10 @@ msgstr "Enter one of your saved backup codes to access your account"
 msgid "Enter the 6-digit code"
 msgstr "Enter the 6-digit code"
 
+#: src/features/resume/guided/guided-shell.tsx
+msgid "Enter the job title you want to apply for."
+msgstr "Enter the job title you want to apply for."
+
 #: src/features/auth/pages/resume-password.tsx
 msgid "Enter the password the resume owner shared with you."
 msgstr "Enter the password the resume owner shared with you."
@@ -7230,6 +7412,7 @@ msgid "Enter your password to disable two-factor authentication. Your account wi
 msgstr "Enter your password to disable two-factor authentication. Your account will be less secure without 2FA enabled."
 
 #: src/features/resume/editor/write/entry-card.tsx
+#: src/features/resume/guided/entry-list.tsx
 msgid "Entry deleted"
 msgstr "Entry deleted"
 
@@ -7301,6 +7484,10 @@ msgctxt "landing.example.language"
 msgid "Example CV language"
 msgstr "Example CV language"
 
+#: src/features/resume/guided/steps.tsx
+msgid "Example structure"
+msgstr "Example structure"
+
 #: src/features/ats-guide/examples.ts
 msgid "example.com"
 msgstr "example.com"
@@ -7309,6 +7496,10 @@ msgstr "example.com"
 msgctxt "documents.baseCvLimit.existing"
 msgid "Existing CV"
 msgstr "Existing CV"
+
+#: src/features/documents/tag-picker.tsx
+msgid "Existing tags"
+msgstr "Existing tags"
 
 #: src/features/resume/stylesheet/toolbar.tsx
 msgid "Exit focus mode"
@@ -7328,6 +7519,7 @@ msgstr "Expand sidebar"
 
 #: src/features/ats-guide/examples.ts
 #: src/features/career/knowledge/facts.tsx
+#: src/features/resume/guided/steps.tsx
 #: src/libs/resume/section-title.ts
 #: src/libs/resume/section.tsx
 msgid "Experience"
@@ -7340,6 +7532,11 @@ msgstr "Experience"
 
 #: src/features/career/copy.generated.ts
 msgctxt "editor.experience.title"
+msgid "Experience"
+msgstr "Experience"
+
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.experience"
 msgid "Experience"
 msgstr "Experience"
 
@@ -7526,10 +7723,16 @@ msgstr "Fact type"
 msgid "Facts"
 msgstr "Facts"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.facts"
+msgid "Facts for summary"
+msgstr "Facts for summary"
+
 #: src/features/career/coach.tsx
 msgid "Facts, stories and preferences that are switched on in Knowledge"
 msgstr "Facts, stories and preferences that are switched on in Knowledge"
 
+#: src/features/resume/editor/proposals/review-panel.tsx
 #: src/features/settings/ai/providers.tsx
 msgid "Failed"
 msgstr "Failed"
@@ -7583,6 +7786,16 @@ msgstr "Fewer than 5 records. More data is needed to show a reliable rate."
 msgid "Field {0}"
 msgstr "Field {0}"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.area"
+msgid "Field of study"
+msgstr "Field of study"
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.fileLimitsTitle"
+msgid "File exceeds import limits"
+msgstr "File exceeds import limits"
+
 #: src/features/resume/share/download-tab.tsx
 msgid "File name"
 msgstr "File name"
@@ -7608,10 +7821,20 @@ msgstr "File requirements"
 msgid "File size must be less than 10MB"
 msgstr "File size must be less than 10MB"
 
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.unsupportedTypeTitle"
+msgid "File type not supported"
+msgstr "File type not supported"
+
 #: src/features/public-copy.ts
 msgctxt "landing.ats.check.size"
 msgid "File under 2.5 MB"
 msgstr "File under 2.5 MB"
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.macrosTitle"
+msgid "Files with macros are not supported"
+msgstr "Files with macros are not supported"
 
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Fill fields"
@@ -7636,6 +7859,11 @@ msgstr "Filling in entries"
 #: src/features/documents/documents-page.tsx
 msgid "Filter by tag"
 msgstr "Filter by tag"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.filterFacts"
+msgid "Filter facts…"
+msgstr "Filter facts…"
 
 #: src/features/resume/stylesheet/editor-extensions.ts
 msgid "Find"
@@ -7670,6 +7898,11 @@ msgstr "Findings list"
 msgctxt "landing.ats.note"
 msgid "Findings with fixes, never a score."
 msgstr "Findings with fixes, never a score."
+
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.finish"
+msgid "Finish"
+msgstr "Finish"
 
 #: src/libs/locale.ts
 msgid "Finnish"
@@ -7737,6 +7970,11 @@ msgstr "Flatten the completed form before sending it."
 #: src/features/career/information/entry-dialog.tsx
 #: src/features/resume/editor/write/entries.tsx
 #: src/features/resume/import/field-label.ts
+msgid "Fluency"
+msgstr "Fluency"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.fluency"
 msgid "Fluency"
 msgstr "Fluency"
 
@@ -7818,6 +8056,10 @@ msgstr "For each: situation, task, your action, result, reflection. Leave out nu
 #: src/features/career/information/entry-fields.tsx
 msgid "For example, 5 years or a certificate"
 msgstr "For example, 5 years or a certificate"
+
+#: src/features/resume/guided/steps.tsx
+msgid "For example, Accountant"
+msgstr "For example, Accountant"
 
 #: src/features/career/information/entry-fields.tsx
 msgid "For example, IELTS 7.5"
@@ -7974,7 +8216,12 @@ msgstr "From your message"
 msgid "From your resume"
 msgstr "From your resume"
 
+#: src/features/resume/guided/guided-shell.tsx
+msgid "Full editor"
+msgstr "Full editor"
+
 #: src/features/resume/editor/write/basics-card.tsx
+#: src/features/resume/guided/steps.tsx
 #: src/features/resume/import/review.tsx
 msgid "Full name"
 msgstr "Full name"
@@ -8135,6 +8382,10 @@ msgstr "Grey"
 msgid "Grid"
 msgstr "Grid"
 
+#: src/routes/builder/$resumeId/-components/document-menu.tsx
+msgid "Guided builder"
+msgstr "Guided builder"
+
 #: src/features/resume/editor/write/add-section.tsx
 msgid "Have a resume already? <0>Import it</0>"
 msgstr "Have a resume already? <0>Import it</0>"
@@ -8186,6 +8437,11 @@ msgstr "Headings that look like body text are harder to spot."
 msgid "Headline"
 msgstr "Headline"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.headline"
+msgid "Headline"
+msgstr "Headline"
+
 #: src/features/career/workspace/practise.tsx
 msgid "Hear it"
 msgstr "Hear it"
@@ -8198,6 +8454,10 @@ msgstr "Heard back"
 #: src/libs/locale.ts
 msgid "Hebrew"
 msgstr "Hebrew"
+
+#: src/features/documents/documents-page.tsx
+msgid "Hello <0>{accountFirstName}</0>"
+msgstr "Hello <0>{accountFirstName}</0>"
 
 #: src/features/user/dropdown-menu.tsx
 msgctxt "account.menu.help"
@@ -8234,6 +8494,7 @@ msgstr "Help me turn an accomplishment into a Situation, Task, Action, Result an
 #: src/components/level/combobox.tsx
 #: src/features/resume/editor/check/review-values.ts
 #: src/features/resume/editor/write/entry-card.tsx
+#: src/features/resume/guided/entry-list.tsx
 msgid "Hidden"
 msgstr "Hidden"
 
@@ -8437,7 +8698,9 @@ msgstr "How we use it"
 msgid "How well do I fit this role?"
 msgstr "How well do I fit this role?"
 
+#: src/features/resume/guided/start.tsx
 #: src/features/resume/import/start.tsx
+#: src/routes/cv/start.tsx
 msgctxt "onboarding.method.title"
 msgid "How would you like to start?"
 msgstr "How would you like to start?"
@@ -8551,9 +8814,24 @@ msgid "Import"
 msgstr "Import"
 
 #: src/features/public-copy.ts
+msgctxt "landing.steps.add.body"
+msgid "Import a PDF or Word CV, or write it yourself."
+msgstr "Import a PDF or Word CV, or write it yourself."
+
+#: src/features/homepage/sections.tsx
+msgctxt "landing.steps.add.body"
+msgid "Import your PDF or write it yourself."
+msgstr "Import your PDF or write it yourself."
+
+#: src/features/public-copy.ts
 msgctxt "landing.faq.import.answer"
 msgid "Import a readable PDF or Word (.docx) CV and review the information before saving."
 msgstr "Import a readable PDF or Word (.docx) CV and review the information before saving."
+
+#: src/features/homepage/faq.tsx
+msgctxt "landing.faq.import.answer"
+msgid "Yes, from a readable PDF or Word (.docx) file. You review the imported facts before you save them."
+msgstr "Yes, from a readable PDF or Word (.docx) file. You review the imported facts before you save them."
 
 #: src/features/documents/new-document-dialog.tsx
 msgid "Import a resume"
@@ -8602,10 +8880,10 @@ msgctxt "landing.hero.subtitle"
 msgid "Import your PDF or Word CV, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS)."
 msgstr "Import your PDF or Word CV, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS)."
 
-#: src/features/public-copy.ts
-msgctxt "landing.steps.add.body"
-msgid "Import a PDF or Word CV, or write it yourself."
-msgstr "Import a PDF or Word CV, or write it yourself."
+#: src/features/homepage/hero.tsx
+msgctxt "landing.hero.subtitle"
+msgid "Import your PDF, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS)."
+msgstr "Import your PDF, approve every suggestion, tailor it to a job, and download a PDF made for screening systems (ATS)."
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "review.withheldReason.importance"
@@ -8647,6 +8925,12 @@ msgstr "Importing…"
 #: src/features/resume/editor/write/rich-text-editor.tsx
 msgid "Improve"
 msgstr "Improve"
+
+#: src/features/documents/cv-entry-actions.tsx
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.choice.improve"
+msgid "Improve my existing CV"
+msgstr "Improve my existing CV"
 
 #: src/features/ats-guide/ai-features.ts
 msgctxt "reviewGuide.ai.wording.description"
@@ -8837,6 +9121,10 @@ msgstr "Interviewer"
 msgid "Interviews"
 msgstr "Interviews"
 
+#: src/features/resume/guided/guided-shell.tsx
+msgid "Introduce yourself in two or three sentences using facts from your CV."
+msgstr "Introduce yourself in two or three sentences using facts from your CV."
+
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Invalid values in the CSV"
 msgstr "Invalid values in the CSV"
@@ -8874,6 +9162,11 @@ msgstr "Issue ignored"
 #: src/features/career/information/entry-dialog.tsx
 #: src/features/resume/editor/write/entries.tsx
 #: src/features/resume/import/field-label.ts
+msgid "Issuer"
+msgstr "Issuer"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.issuer"
 msgid "Issuer"
 msgstr "Issuer"
 
@@ -8979,6 +9272,10 @@ msgstr "Job copy limit reached"
 msgid "Job description"
 msgstr "Job description"
 
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Job evidence"
+msgstr "Job evidence"
+
 #: src/features/ats-guide/ai-features.ts
 msgctxt "reviewGuide.ai.evidence.name"
 msgid "Job evidence"
@@ -9009,12 +9306,17 @@ msgstr "Job source"
 msgid "Job summary"
 msgstr "Job summary"
 
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Job tailoring"
+msgstr "Job tailoring"
+
 #: src/features/ats-guide/ai-features.ts
 msgctxt "reviewGuide.ai.tailoring.name"
 msgid "Job tailoring"
 msgstr "Job tailoring"
 
 #: src/features/career/job-target-page.tsx
+#: src/features/resume/guided/steps.tsx
 msgid "Job title"
 msgstr "Job title"
 
@@ -9169,6 +9471,10 @@ msgstr "Keep to two or three font families."
 msgid "Keep together"
 msgstr "Keep together"
 
+#: src/features/documents/documents-page.tsx
+msgid "Keep your career details handy."
+msgstr "Keep your career details handy."
+
 #: src/features/ats-checker/messages.ts
 msgid "Keep your email address together"
 msgstr "Keep your email address together"
@@ -9190,6 +9496,10 @@ msgstr "Keeps the most specific parts"
 #: src/features/resume/editor/check/actions.ts
 msgid "Kept as it is"
 msgstr "Kept as it is"
+
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Kept original"
+msgstr "Kept original"
 
 #. placeholder {0}: keyEnding(provider.apiKeyPreview)
 #: src/features/settings/ai/providers.tsx
@@ -9215,6 +9525,11 @@ msgstr "Keyword layout"
 
 #: src/features/resume/editor/write/entries.tsx
 #: src/features/resume/import/field-label.ts
+msgid "Keywords"
+msgstr "Keywords"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.keywords"
 msgid "Keywords"
 msgstr "Keywords"
 
@@ -9276,6 +9591,11 @@ msgctxt "account.menu.language"
 msgid "Language"
 msgstr "Language"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.language"
+msgid "Language"
+msgstr "Language"
+
 #: src/features/resume/variants/variant-banner.tsx
 msgid "Language copy"
 msgstr "Language copy"
@@ -9316,6 +9636,11 @@ msgstr "Large files take longer to upload."
 #: src/routes/builder/$resumeId/-components/document-details.tsx
 msgid "Last edited"
 msgstr "Last edited"
+
+#. placeholder {0}: formatInterfaceDate(document.updatedAt, i18n.locale, { dateStyle: "long" })
+#: src/features/documents/document-card.tsx
+msgid "Last edited {0}"
+msgstr "Last edited {0}"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.copies.modifiedHint"
@@ -9412,6 +9737,11 @@ msgstr "Length · minutes"
 msgid "Length in minutes"
 msgstr "Length in minutes"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.less"
+msgid "Less"
+msgstr "Less"
+
 #: src/features/settings/ai/mcp.tsx
 msgid "Let AI clients like Claude or Cursor read and edit your resumes, using an API key above."
 msgstr "Let AI clients like Claude or Cursor read and edit your resumes, using an API key above."
@@ -9480,6 +9810,11 @@ msgstr "Light theme"
 #: src/features/assistant/assistant-panel.tsx
 msgid "Likely questions, from the posting and your resume"
 msgstr "Likely questions, from the posting and your resume"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.limitReached"
+msgid "Limit reached (49 of 49). Uncheck a fact to pick another."
+msgstr "Limit reached (49 of 49). Uncheck a fact to pick another."
 
 #: src/features/career/information/entry-fields.tsx
 msgid "Limited working"
@@ -9626,6 +9961,10 @@ msgstr "Links"
 msgid "List"
 msgstr "List"
 
+#: src/features/resume/guided/guided-shell.tsx
+msgid "List the education relevant to the job you want."
+msgstr "List the education relevant to the job you want."
+
 #: src/features/ats-checker/messages.ts
 msgid "List the tools and skills you actually use."
 msgstr "List the tools and skills you actually use."
@@ -9642,6 +9981,10 @@ msgstr "Lithuanian"
 #: src/features/resume/share/link-tab.tsx
 msgid "Live at {0}"
 msgstr "Live at {0}"
+
+#: src/features/resume/guided/preview-pane.tsx
+msgid "Live preview"
+msgstr "Live preview"
 
 #: src/components/layout/loading-screen.tsx
 #: src/features/locale/switch.tsx
@@ -9805,6 +10148,10 @@ msgstr "Lock editing"
 msgid "Locked"
 msgstr "Locked"
 
+#: src/features/documents/document-actions.tsx
+msgid "Locked documents keep their current tags."
+msgstr "Locked documents keep their current tags."
+
 #: src/features/resume/editor/write/write-panel.tsx
 msgid "Locked. Unlock to edit."
 msgstr "Locked. Unlock to edit."
@@ -9820,6 +10167,10 @@ msgstr "Long date"
 #: src/features/career/schedule-sheet.tsx
 msgid "Look for"
 msgstr "Look for"
+
+#: src/features/resume/guided/start.tsx
+msgid "Look for the CV in your workspace before you try again."
+msgstr "Look for the CV in your workspace before you try again."
 
 #. Link to backup-code verification flow when authenticator app is unavailable
 #: src/features/auth/pages/verify-2fa.tsx
@@ -9940,6 +10291,10 @@ msgstr "Malayalam"
 #: src/features/applications/components/detail/sent-documents.tsx
 msgid "Manage documents"
 msgstr "Manage documents"
+
+#: src/features/documents/documents-page.tsx
+msgid "Manage your account and preferences."
+msgstr "Manage your account and preferences."
 
 #: src/features/settings/privacy/deletion-page.tsx
 msgctxt "privacy.deletion.appleAction"
@@ -10171,6 +10526,11 @@ msgctxt "applications.salary.period.month"
 msgid "Monthly"
 msgstr "Monthly"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.more"
+msgid "More"
+msgstr "More"
+
 #: src/features/public-copy.ts
 msgctxt "landing.pricing.paid.cvs"
 msgid "More CVs"
@@ -10224,6 +10584,11 @@ msgstr "Most recruiters read 180–320 words. The shaded band shows the range."
 #: src/features/applications/components/board.tsx
 msgid "Move {0} at {1}"
 msgstr "Move {0} at {1}"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.tailoring.order.move"
+msgid "Move {moved} above {above}."
+msgstr "Move {moved} above {above}."
 
 #: src/features/resume/editor/check/messages.ts
 msgid "Move {name} to the main column"
@@ -10419,6 +10784,11 @@ msgstr "My journey"
 msgid "Name"
 msgstr "Name"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.name"
+msgid "Name"
+msgstr "Name"
+
 #: src/features/ats-guide/examples.ts
 msgid "name @ example . com"
 msgstr "name @ example . com"
@@ -10519,6 +10889,10 @@ msgstr "Needs edit"
 msgid "Needs you"
 msgstr "Needs you"
 
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Needs your review ({needsCount})"
+msgstr "Needs your review ({needsCount})"
+
 #: src/features/career/copy.generated.ts
 #: src/features/resume/editor/save-conflict.tsx
 msgctxt "editor.conflict.preservedHint"
@@ -10569,6 +10943,7 @@ msgctxt "editor.documents.letters.new"
 msgid "New cover letter"
 msgstr "New cover letter"
 
+#: src/features/documents/cv-entry-actions.tsx
 #: src/features/documents/documents-page.tsx
 msgid "New CV"
 msgstr "New CV"
@@ -10643,6 +11018,7 @@ msgid "New section"
 msgstr "New section"
 
 #: src/features/applications/components/import-applications-sheet.tsx
+#: src/features/resume/guided/guided-shell.tsx
 #: src/features/resume/import/assistance-guide.tsx
 #: src/features/resume/stylesheet/editor-extensions.ts
 msgid "Next"
@@ -10675,6 +11051,11 @@ msgstr "Next step: {0}"
 #: src/features/career/workspace/messages.tsx
 msgid "Next step: {0}. Adds a reminder to Today."
 msgstr "Next step: {0}. Adds a reminder to Today."
+
+#. placeholder {0}: labels[next]
+#: src/features/resume/guided/guided-shell.tsx
+msgid "Next: {0}"
+msgstr "Next: {0}"
 
 #: src/features/auth/copy.generated.ts
 msgctxt "auth.signIn.createAccountHint"
@@ -10833,6 +11214,11 @@ msgctxt "landing.example.missing"
 msgid "No evidence yet"
 msgstr "No evidence yet"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.noMatches"
+msgid "No facts match your search."
+msgstr "No facts match your search."
+
 #: src/features/career/knowledge/facts.tsx
 msgid "No facts match. Try another word or type."
 msgstr "No facts match. Try another word or type."
@@ -10883,6 +11269,10 @@ msgstr "No keys yet."
 msgctxt "atsGuide.empty"
 msgid "No matching checks"
 msgstr "No matching checks"
+
+#: src/features/documents/tag-picker.tsx
+msgid "No matching tags."
+msgstr "No matching tags."
 
 #: src/features/ats-guide/examples.ts
 msgid "No name above the contact details"
@@ -10970,9 +11360,18 @@ msgctxt "review.failure.unknown"
 msgid "No review was delivered. Your draft is kept. Retry to review the current draft again, or keep editing manually."
 msgstr "No review was delivered. Your draft is kept. Retry to review the current draft again, or keep editing manually."
 
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "No reviews yet"
+msgstr "No reviews yet"
+
 #: src/features/resume/share/history-tab.tsx
 msgid "No saved versions yet. An editing session adds one automatically."
 msgstr "No saved versions yet. An editing session adds one automatically."
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.noSelectableTextTitle"
+msgid "No selectable text found"
+msgstr "No selectable text found"
 
 #: src/features/career/knowledge/stories.tsx
 msgid "No stories yet"
@@ -10997,6 +11396,10 @@ msgstr "No tags"
 #: src/features/career/knowledge/stories.tsx
 msgid "No tags yet"
 msgstr "No tags yet"
+
+#: src/features/documents/tag-picker.tsx
+msgid "No tags yet. Type a name to create your first tag."
+msgstr "No tags yet. Type a name to create your first tag."
 
 #: src/features/settings/preferences.tsx
 msgid "No timezone matches."
@@ -11078,10 +11481,6 @@ msgstr "Not available"
 msgctxt "reviewGuide.ai.interview.location"
 msgid "Not available in the local launcher. Interview preparation remains benchmark-only."
 msgstr "Not available in the local launcher. Interview preparation remains benchmark-only."
-
-#: src/features/resume/share/download-tab.tsx
-msgid "Not available yet. Arabic and English Word integrity still requires approval."
-msgstr "Not available yet. Arabic and English Word integrity still requires approval."
 
 #: src/features/resume/editor/check/review-findings.tsx
 msgid "Not checked"
@@ -11420,6 +11819,11 @@ msgstr "Only relevant, visible content"
 msgid "Only the first {MAX_IMPORT} rows import at once, leaving out {overflow}. Split the file to import the rest."
 msgstr "Only the first {MAX_IMPORT} rows import at once, leaving out {overflow}. Split the file to import the rest."
 
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.pageLimit"
+msgid "Only the first {pageLimit} pages were read."
+msgstr "Only the first {pageLimit} pages were read."
+
 #: src/features/ats-guide/examples.ts
 msgid "Only the first paragraph is selectable"
 msgstr "Only the first paragraph is selectable"
@@ -11539,6 +11943,10 @@ msgstr "Open Preferences"
 #: src/features/resume/share/link-tab.tsx
 msgid "Open public page"
 msgstr "Open public page"
+
+#: src/features/resume/guided/guided-shell.tsx
+msgid "Open review"
+msgstr "Open review"
 
 #: src/features/resume/editor/save-conflict.tsx
 msgctxt "editor.conflict.openSaved"
@@ -11664,6 +12072,11 @@ msgstr "Or create a cover letter"
 msgid "Or in your own words…"
 msgstr "Or in your own words…"
 
+#: src/features/auth/copy.generated.ts
+msgctxt "auth.signUp.emailDivider"
+msgid "or sign up with email"
+msgstr "or sign up with email"
+
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Or upload a resume PDF"
 msgstr "Or upload a resume PDF"
@@ -11676,6 +12089,15 @@ msgstr "Orange"
 #: src/features/resume/import/field-label.ts
 msgid "Organization"
 msgstr "Organization"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.organization"
+msgid "Organization"
+msgstr "Organization"
+
+#: src/features/documents/document-actions.tsx
+msgid "Organize documents with tags so you can filter them in the library."
+msgstr "Organize documents with tags so you can filter them in the library."
 
 #: src/features/public-copy.ts
 msgctxt "landing.example.before"
@@ -11716,14 +12138,9 @@ msgctxt "review.translation.gapsBody"
 msgid "Original text was kept to protect accuracy. Retry the untranslated parts or approve as is."
 msgstr "Original text was kept to protect accuracy. Retry the untranslated parts or approve as is."
 
-#: src/features/resume/import/review.tsx
 #: src/features/resume/import/source-preview.tsx
 msgid "Original Word document"
 msgstr "Original Word document"
-
-#: src/features/resume/import/review.tsx
-msgid "Word text"
-msgstr "Word text"
 
 #: src/features/applications/components/application-form-sheet.tsx
 #: src/features/applications/interviews.ts
@@ -11763,6 +12180,10 @@ msgstr "Other sections"
 msgctxt "applications.insights.other"
 msgid "Other sources"
 msgstr "Other sources"
+
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Out of date"
+msgstr "Out of date"
 
 #: src/features/resume/editor/proposals/proposal-list.tsx
 msgid "Out of date: the text has changed since."
@@ -11968,6 +12389,10 @@ msgstr "Passwords do not match."
 msgid "Past conversations"
 msgstr "Past conversations"
 
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Past reviews ({pastCount})"
+msgstr "Past reviews ({pastCount})"
+
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "jobs.comparison.subtitle"
 msgid "Paste a job ad to see what your content supports and what is missing."
@@ -12160,6 +12585,7 @@ msgid "Phone"
 msgstr "Phone"
 
 #: src/features/applications/components/detail/contacts.tsx
+#: src/features/resume/guided/steps.tsx
 msgid "Phone (optional)"
 msgstr "Phone (optional)"
 
@@ -12309,6 +12735,11 @@ msgstr "Portuguese (Portugal)"
 msgid "Position"
 msgstr "Position"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.position"
+msgid "Position"
+msgstr "Position"
+
 #: src/features/assistant/copy.generated.ts
 msgctxt "review.progress.queuePosition"
 msgid "Position in queue: {position}"
@@ -12426,6 +12857,11 @@ msgctxt "workspace.privacy.36856042b25a"
 msgid "Preparing secure confirmation…"
 msgstr "Preparing secure confirmation…"
 
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.word.preparing"
+msgid "Preparing Word file…"
+msgstr "Preparing Word file…"
+
 #: src/features/settings/privacy/export-status.tsx
 msgctxt "privacy.dataExport.preparingTitle"
 msgid "Preparing your data copy"
@@ -12444,6 +12880,8 @@ msgstr "Preparing…"
 #: src/features/career/information/entry-dialog.tsx
 #: src/features/career/information/entry-row.tsx
 #: src/features/resume/editor/write/dates-field.tsx
+#: src/features/resume/editor/write/entry-card.tsx
+#: src/features/resume/guided/entry-list.tsx
 msgid "Present"
 msgstr "Present"
 
@@ -12474,6 +12912,7 @@ msgid "Press Space to pick up a card. Use the arrow keys to move it, Space to dr
 msgstr "Press Space to pick up a card. Use the arrow keys to move it, Space to drop, or Escape to cancel."
 
 #: src/features/resume/editor/check/review-findings.tsx
+#: src/features/resume/guided/guided-shell.tsx
 msgid "Preview"
 msgstr "Preview"
 
@@ -12610,6 +13049,14 @@ msgctxt "editor.certificates.hint"
 msgid "Professional certificates and accredited courses, if applicable."
 msgstr "Professional certificates and accredited courses, if applicable."
 
+#: src/features/resume/guided/steps.tsx
+msgid "Professional link (optional)"
+msgstr "Professional link (optional)"
+
+#: src/features/resume/guided/steps.tsx
+msgid "Professional summary"
+msgstr "Professional summary"
+
 #: src/features/ats-guide/ai-features.ts
 msgctxt "reviewGuide.ai.summary.name"
 msgid "Professional summary"
@@ -12622,6 +13069,11 @@ msgstr "Professional working"
 #: src/features/career/information/entry-dialog.tsx
 #: src/features/resume/editor/write/entries.tsx
 #: src/features/resume/import/field-label.ts
+msgid "Proficiency"
+msgstr "Proficiency"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.proficiency"
 msgid "Proficiency"
 msgstr "Proficiency"
 
@@ -12662,6 +13114,14 @@ msgstr "Profiles"
 msgid "Progress Bar"
 msgstr "Progress Bar"
 
+#: src/features/resume/editor/write/entries.tsx
+msgid "Project description"
+msgstr "Project description"
+
+#: src/features/resume/editor/write/entries.tsx
+msgid "Project name"
+msgstr "Project name"
+
 #: src/libs/resume/section-title.ts
 #: src/libs/resume/section.tsx
 msgid "Projects"
@@ -12671,6 +13131,10 @@ msgstr "Projects"
 msgctxt "review.tailoring.section.projects"
 msgid "Projects"
 msgstr "Projects"
+
+#: src/features/resume/guided/steps.tsx
+msgid "Projects (optional)"
+msgstr "Projects (optional)"
 
 #: src/features/resume/editor/check/messages.ts
 msgid "Projects or volunteering can also show relevant experience."
@@ -12704,6 +13168,11 @@ msgstr "Proposed edits"
 #: src/features/letters/review.tsx
 msgid "Proposed letter"
 msgstr "Proposed letter"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.tailoring.order.proposed"
+msgid "Proposed order"
+msgstr "Proposed order"
 
 #: src/features/resume/builder/password-dialog.tsx
 msgid "Protect your resume with a password"
@@ -12748,6 +13217,11 @@ msgstr "Publications"
 
 #: src/features/resume/editor/write/entries.tsx
 #: src/features/resume/import/field-label.ts
+msgid "Publisher"
+msgstr "Publisher"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.publisher"
 msgid "Publisher"
 msgstr "Publisher"
 
@@ -12885,6 +13359,11 @@ msgstr "Read the page"
 msgid "Read the resume"
 msgstr "Read the resume"
 
+#: src/features/auth/copy.generated.ts
+msgctxt "auth.signUp.legalLink"
+msgid "Read the terms of use and privacy policy"
+msgstr "Read the terms of use and privacy policy"
+
 #: src/features/auth/pages/consent.tsx
 msgid "Read your documents and job applications."
 msgstr "Read your documents and job applications."
@@ -12925,31 +13404,6 @@ msgstr "Reading page…"
 #: src/features/documents/new-document-dialog.tsx
 msgid "Reading the file"
 msgstr "Reading the file"
-
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.import.continueToReview"
-msgid "Continue to review"
-msgstr "Continue to review"
-
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.import.openReviewError"
-msgid "Could not open the review. Try again."
-msgstr "Could not open the review. Try again."
-
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.import.replaceFile"
-msgid "Replace file"
-msgstr "Replace file"
-
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.import.detectedLanguageSummary"
-msgid "CV language: {language} · detected automatically"
-msgstr "CV language: {language} · detected automatically"
-
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.import.languageDetected"
-msgid "CV language detected."
-msgstr "CV language detected."
 
 #: src/features/resume/import/start.tsx
 msgctxt "onboarding.import.reading"
@@ -13055,10 +13509,6 @@ msgstr "Record details"
 #: src/features/career/workspace/practise.tsx
 msgid "Record your answer"
 msgstr "Record your answer"
-
-#: src/features/resume/variants/clarification.tsx
-msgid "Recorded. Supplied information needs explicit confirmation before reanalysis."
-msgstr "Recorded. Supplied information needs explicit confirmation before reanalysis."
 
 #: src/features/career/workspace/practise.tsx
 msgid "Recording · {elapsed}"
@@ -13300,6 +13750,10 @@ msgstr "Remove role"
 msgid "Remove tag"
 msgstr "Remove tag"
 
+#: src/features/documents/tag-picker.tsx
+msgid "Remove tag {tag}"
+msgstr "Remove tag {tag}"
+
 #: src/features/ats-checker/messages.ts
 msgid "Remove the password and reading restrictions from the copy."
 msgstr "Remove the password and reading restrictions from the copy."
@@ -13367,6 +13821,11 @@ msgstr "Reorder {0}"
 msgid "Reorder {title}"
 msgstr "Reorder {title}"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.tailoring.order.title"
+msgid "Reorder proposal"
+msgstr "Reorder proposal"
+
 #: src/features/ats-checker/messages.ts
 msgid "Repeated lines also appear in extracted text."
 msgstr "Repeated lines also appear in extracted text."
@@ -13392,6 +13851,11 @@ msgstr "Replace drawing-based fonts"
 msgctxt "review.import.replaceExisting"
 msgid "Replace existing base CV"
 msgstr "Replace existing base CV"
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.import.replaceFile"
+msgid "Replace file"
+msgstr "Replace file"
 
 #: src/features/ats-checker/messages.ts
 msgid "Replace font symbols with plain text"
@@ -13771,9 +14235,9 @@ msgctxt "workspace.privacy.f0272a29a5d0"
 msgid "Review account deletion"
 msgstr "Review account deletion"
 
-#: src/features/resume/variants/clarification.tsx
-msgid "Review and confirm career information"
-msgstr "Review and confirm career information"
+#: src/features/resume/guided/steps.tsx
+msgid "Review and download"
+msgstr "Review and download"
 
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Review and import"
@@ -13941,7 +14405,8 @@ msgstr "Review sections"
 msgid "Review selected text"
 msgstr "Review selected text"
 
-#: src/features/resume/variants/summary-review.tsx
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.launch"
 msgid "Review summary"
 msgstr "Review summary"
 
@@ -14020,6 +14485,11 @@ msgctxt "review.translation.prepare"
 msgid "Review translation parts"
 msgstr "Review translation parts"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.type.label"
+msgid "Review type"
+msgstr "Review type"
+
 #: src/features/ats-guide/ai-features.ts
 msgctxt "reviewGuide.ai.extraction.description"
 msgid "Review uncertain imported text and approve each proposed field."
@@ -14029,6 +14499,10 @@ msgstr "Review uncertain imported text and approve each proposed field."
 msgid "Review what each page adds"
 msgstr "Review what each page adds"
 
+#: src/features/resume/guided/start.tsx
+msgid "Review what we read from your file before saving."
+msgstr "Review what we read from your file before saving."
+
 #: src/features/resume/editor/check/messages.ts
 msgid "Review whether to keep your photo"
 msgstr "Review whether to keep your photo"
@@ -14036,6 +14510,10 @@ msgstr "Review whether to keep your photo"
 #: src/features/resume/editor/proposals/review-operation.tsx
 msgid "Review with the assistant"
 msgstr "Review with the assistant"
+
+#: src/features/resume/variants/clarification.tsx
+msgid "Review with this answer"
+msgstr "Review with this answer"
 
 #: src/features/resume/editor/proposals/review-panel.tsx
 msgid "Review wording"
@@ -14218,6 +14696,10 @@ msgstr "Salary not listed"
 msgid "Salary range"
 msgstr "Salary range"
 
+#: src/features/resume/guided/preview-pane.tsx
+msgid "Sample CV"
+msgstr "Sample CV"
+
 #: src/features/public-copy.ts
 msgctxt "landing.example.jobs"
 msgid "Sample jobs"
@@ -14242,7 +14724,6 @@ msgstr "Saudi riyal"
 #: src/features/career/information/profile-details.tsx
 #: src/features/documents/document-actions.tsx
 #: src/features/resume/share/history-tab.tsx
-#: src/features/resume/variants/clarification.tsx
 #: src/features/settings/account/security.tsx
 msgid "Save"
 msgstr "Save"
@@ -14276,6 +14757,10 @@ msgstr "Save and test"
 msgid "Save another offer to compare"
 msgstr "Save another offer to compare"
 
+#: src/features/resume/variants/clarification.tsx
+msgid "Save answer"
+msgstr "Save answer"
+
 #: src/features/applications/components/detail/note-composer.tsx
 msgid "Save application note"
 msgstr "Save application note"
@@ -14305,6 +14790,11 @@ msgstr "Save connection"
 #: src/features/career/knowledge/facts.tsx
 msgid "Save correction"
 msgstr "Save correction"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.saveField"
+msgid "Save field changes"
+msgstr "Save field changes"
 
 #: src/features/settings/ai/web-access.tsx
 msgid "Save first, then test search and reading. No test runs automatically."
@@ -14510,6 +15000,7 @@ msgstr "Saving..."
 
 #: src/features/applications/components/detail/note-composer.tsx
 #: src/features/career/knowledge/preferences.tsx
+#: src/features/documents/document-actions.tsx
 #: src/features/resume/editor/save-status.tsx
 #: src/routes/builder/letter/-components/letter-bar.tsx
 msgid "Saving…"
@@ -14563,6 +15054,11 @@ msgstr "Schedules"
 #: src/features/career/information/entry-dialog.tsx
 #: src/features/resume/editor/write/entries.tsx
 #: src/features/resume/import/field-label.ts
+msgid "School"
+msgstr "School"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.school"
 msgid "School"
 msgstr "School"
 
@@ -14641,6 +15137,10 @@ msgstr "Search from Applications and the assistant, and read pages the built-in 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Search job postings"
 msgstr "Search job postings"
+
+#: src/features/documents/tag-picker.tsx
+msgid "Search or create a tag…"
+msgstr "Search or create a tag…"
 
 #: src/features/career/information/entry-fields.tsx
 msgid "Search or enter a language"
@@ -14776,17 +15276,23 @@ msgctxt "review.summary.factsRequired"
 msgid "Select at least one fact to review your summary."
 msgstr "Select at least one fact to review your summary."
 
-#: src/features/resume/variants/summary-review.tsx
-msgid "Select facts for the summary"
-msgstr "Select facts for the summary"
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.selectEntry"
+msgid "Select facts for {entry}"
+msgstr "Select facts for {entry}"
+
+#: src/features/resume/guided/skills-step.tsx
+msgid "Select only the skills you have."
+msgstr "Select only the skills you have."
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.selectRecommended"
+msgid "Select recommended"
+msgstr "Select recommended"
 
 #: src/features/resume/import/ai-assistance-panel.tsx
 msgid "Select text from the native extraction below. Only that selection is reviewed; the original file stays on this device. Contact details are removed. Review every proposed field yourself."
 msgstr "Select text from the native extraction below. Only that selection is reviewed; the original file stays on this device. Contact details are removed. Review every proposed field yourself."
-
-#: src/features/resume/variants/summary-review.tsx
-msgid "Select up to 49 facts for one summary review."
-msgstr "Select up to 49 facts for one summary review."
 
 #: src/components/ui/combobox.tsx
 msgid "Select..."
@@ -14993,6 +15499,10 @@ msgstr "Set up discovery"
 #: src/features/career/schedule-sheet.tsx
 msgid "Set up web search in Settings"
 msgstr "Set up web search in Settings"
+
+#: src/features/documents/documents-page.tsx
+msgid "Settings"
+msgstr "Settings"
 
 #: src/features/command-palette/pages/navigation.tsx
 #: src/features/settings/root.tsx
@@ -15340,6 +15850,7 @@ msgstr "Sign in"
 #: src/features/auth/copy.generated.ts
 #: src/features/homepage/header.tsx
 #: src/features/public-copy.ts
+#: src/features/resume/guided/start.tsx
 #: src/libs/route-titles.ts
 msgctxt "common.navigation.signIn"
 msgid "Sign in"
@@ -15513,10 +16024,15 @@ msgstr "Size"
 msgid "Skill"
 msgstr "Skill"
 
+#: src/features/resume/guided/skills-step.tsx
+msgid "Skill name"
+msgstr "Skill name"
+
 #: src/features/career/information/completeness.tsx
 msgid "skills"
 msgstr "skills"
 
+#: src/features/resume/guided/steps.tsx
 #: src/libs/resume/section-title.ts
 #: src/libs/resume/section.tsx
 msgid "Skills"
@@ -15524,6 +16040,11 @@ msgstr "Skills"
 
 #: src/features/career/copy.generated.ts
 msgctxt "editor.skills.title"
+msgid "Skills"
+msgstr "Skills"
+
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.skills"
 msgid "Skills"
 msgstr "Skills"
 
@@ -15550,7 +16071,11 @@ msgstr "Skills placed on the intended page"
 
 #: src/features/career/workspace/apply.tsx
 #: src/features/resume/import/assistance-guide.tsx
+msgid "Skip"
+msgstr "Skip"
+
 #: src/features/resume/variants/clarification.tsx
+msgctxt "Skip a review question"
 msgid "Skip"
 msgstr "Skip"
 
@@ -15639,6 +16164,11 @@ msgstr "Some software skips headers and footers."
 #: src/features/ats-checker/messages.ts
 msgid "Some symbols have no meaning outside their font."
 msgstr "Some symbols have no meaning outside their font."
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.unreliable"
+msgid "Some text could not be read reliably. Export a new PDF from the original document, or enter your information manually."
+msgstr "Some text could not be read reliably. Export a new PDF from the original document, or enter your information manually."
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.unresolvedNotice"
@@ -15839,6 +16369,10 @@ msgstr "Start free today"
 msgid "Start from"
 msgstr "Start from"
 
+#: src/features/resume/guided/start.tsx
+msgid "Start from scratch"
+msgstr "Start from scratch"
+
 #: src/features/resume/editor/write/section-row.tsx
 msgid "Start on a new page"
 msgstr "Start on a new page"
@@ -15847,6 +16381,10 @@ msgstr "Start on a new page"
 #: src/routes/builder/$resumeId/-sidebar/right/sections/layout/pages.tsx
 msgid "Start on new page"
 msgstr "Start on new page"
+
+#: src/features/resume/guided/start.tsx
+msgid "Start plan"
+msgstr "Start plan"
 
 #: src/features/resume/editor/proposals/review-operation.tsx
 msgid "Start review"
@@ -15903,10 +16441,20 @@ msgstr "Stay"
 msgid "Stay here"
 msgstr "Stay here"
 
+#. placeholder {0}: guidedSteps.indexOf(step) + 1
+#. placeholder {1}: guidedSteps.length
+#: src/features/resume/guided/guided-shell.tsx
+msgid "Step {0} of {1}"
+msgstr "Step {0} of {1}"
+
 #: src/features/resume/import/assistance-guide.tsx
 msgctxt "review.import.guide.step"
 msgid "Step {current} of {total}"
 msgstr "Step {current} of {total}"
+
+#: src/features/resume/guided/guided-shell.tsx
+msgid "Step complete"
+msgstr "Step complete"
 
 #: src/features/resume/editor/design/fit.ts
 msgid "Still {pages} pages at 9 pt. Hide a section or shorten entries."
@@ -16027,6 +16575,10 @@ msgstr "Suggested from the source and the job. Change it anytime."
 msgid "Suggested reply · edit before sending"
 msgstr "Suggested reply · edit before sending"
 
+#: src/features/resume/guided/skills-step.tsx
+msgid "Suggested skills for your job title"
+msgstr "Suggested skills for your job title"
+
 #: src/features/public-copy.ts
 msgctxt "landing.example.after"
 msgid "Suggested wording"
@@ -16064,10 +16616,24 @@ msgstr "Summaries of your open applications"
 msgid "Summary"
 msgstr "Summary"
 
+#: src/features/resume/editor/write/write-stepper.tsx
+msgctxt "editor.write.steps.summary"
+msgid "Summary"
+msgstr "Summary"
+
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "review.tailoring.section.summary"
 msgid "Summary"
 msgstr "Summary"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.type.summary"
+msgid "Summary"
+msgstr "Summary"
+
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Summary review"
+msgstr "Summary review"
 
 #: src/features/public-copy.ts
 msgctxt "landing.footer.support"
@@ -16156,6 +16722,10 @@ msgstr "Table cells may be read in the wrong order."
 msgid "Tag"
 msgstr "Tag"
 
+#: src/features/documents/tag-picker.tsx
+msgid "Tag must be 40 characters or fewer."
+msgstr "Tag must be 40 characters or fewer."
+
 #: src/features/career/information/entry-fields.tsx
 msgid "Tagalog"
 msgstr "Tagalog"
@@ -16186,6 +16756,10 @@ msgstr "Tags can be used to categorize your resume by keywords."
 #: src/features/ats-checker/messages.ts
 msgid "Tags help software follow the reading order."
 msgstr "Tags help software follow the reading order."
+
+#: src/features/documents/document-actions.tsx
+msgid "Tags marked with a dash apply to some selected documents."
+msgstr "Tags marked with a dash apply to some selected documents."
 
 #: src/features/career/knowledge/stories.tsx
 msgid "Tags, separated by commas"
@@ -16899,6 +17473,11 @@ msgctxt "review.launch.invalidSelection"
 msgid "The review selection is incomplete or invalid. Cancel and select the text or facts again, then start a new review."
 msgstr "The review selection is incomplete or invalid. Cancel and select the text or facts again, then start a new review."
 
+#: src/features/resume/editor/proposals/review-failure.tsx
+msgctxt "review.failure.personalData"
+msgid "The review stopped to protect your personal data. Remove personal details from the selected text and start a new review."
+msgstr "The review stopped to protect your personal data. Remove personal details from the selected text and start a new review."
+
 #: src/features/resume/import/review.tsx
 msgctxt "review.import.replaceDescription"
 msgid "The reviewed CV will replace the contents of “{name}”. Its saved history and copies are kept."
@@ -16969,6 +17548,10 @@ msgctxt "language.translation.sourceChanged"
 msgid "The source changed after you saved this copy."
 msgstr "The source changed after you saved this copy."
 
+#: src/features/resume/variants/clarification.tsx
+msgid "The source changed. Your answer is kept here. Open a current review to use it."
+msgstr "The source changed. Your answer is kept here. Open a current review to use it."
+
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.sourceUnavailable"
 msgid "The source CV is unavailable."
@@ -17018,6 +17601,11 @@ msgstr "The title and description stay together"
 msgctxt "review.translation.factMissing"
 msgid "The translation omitted this segment."
 msgstr "The translation omitted this segment."
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.word.failure"
+msgid "The Word file could not be generated. Try again or download PDF instead."
+msgstr "The Word file could not be generated. Try again or download PDF instead."
 
 #: src/features/resume/import/read-file.ts
 msgid "The Word file could not be read. Choose another file or write from scratch."
@@ -17124,6 +17712,10 @@ msgstr "This copy was edited on another device"
 msgid "This CV is locked"
 msgstr "This CV is locked"
 
+#: src/features/resume/guided/guided-shell.tsx
+msgid "This CV is locked."
+msgstr "This CV is locked."
+
 #: src/features/ats-checker/messages.ts
 msgid "This date format may be hard for software to read."
 msgstr "This date format may be hard for software to read."
@@ -17168,6 +17760,11 @@ msgstr "This entry"
 #: src/features/personal-tools/unavailable.tsx
 msgid "This feature is not available."
 msgstr "This feature is not available."
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.protectedTitle"
+msgid "This file is protected"
+msgstr "This file is protected"
 
 #: src/features/documents/new-document-dialog.tsx
 msgid "This file type can't be imported. Use a PDF, Word, Sirawise or JSON Resume file, or a LinkedIn export (.zip)."
@@ -17240,13 +17837,19 @@ msgstr "This part needed more retry steps than allowed."
 msgid "This passage could not be identified uniquely in the saved CV. Review it in Writing."
 msgstr "This passage could not be identified uniquely in the saved CV. Review it in Writing."
 
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.unreadable"
+msgid "This PDF has no readable text. Choose another PDF or enter your information manually."
+msgstr "This PDF has no readable text. Choose another PDF or enter your information manually."
+
 #: src/features/resume/editor/check/parser-view.tsx
 msgid "This PDF has no text layer, so a parser reads nothing from it."
 msgstr "This PDF has no text layer, so a parser reads nothing from it."
 
 #: src/features/resume/import/read-file.ts
-msgid "This PDF is a scanned image. There's no text to read. Start blank and enter your information manually."
-msgstr "This PDF is a scanned image. There's no text to read. Start blank and enter your information manually."
+msgctxt "onboarding.import.scan"
+msgid "This PDF is a scan. Choose a PDF with selectable text or enter your information manually."
+msgstr "This PDF is a scan. Choose a PDF with selectable text or enter your information manually."
 
 #: src/features/assistant/copy.generated.ts
 msgctxt "review.launch.requestReused"
@@ -17262,11 +17865,6 @@ msgstr "This request expired while waiting to start."
 msgctxt "review.failure.queueExpired"
 msgid "This request expired while waiting to start. Your draft is kept. Retry to put it back in the queue."
 msgstr "This request expired while waiting to start. Your draft is kept. Retry to put it back in the queue."
-
-#: src/features/resume/editor/proposals/review-failure.tsx
-msgctxt "review.failure.personalData"
-msgid "The review stopped to protect your personal data. Remove personal details from the selected text and start a new review."
-msgstr "The review stopped to protect your personal data. Remove personal details from the selected text and start a new review."
 
 #: src/features/resume/editor/proposals/review-failure.tsx
 msgctxt "review.failure.inputLimit"
@@ -17396,6 +17994,10 @@ msgstr "This site blocked the job reader. Paste the job description instead."
 msgid "This site needs you to be signed in. Paste the job description instead."
 msgstr "This site needs you to be signed in. Paste the job description instead."
 
+#: src/features/resume/guided/skills-step.tsx
+msgid "This skill is already listed."
+msgstr "This skill is already listed."
+
 #: src/features/career/workspace/practise.tsx
 msgid "This story is unavailable or uses facts that are switched off."
 msgstr "This story is unavailable or uses facts that are switched off."
@@ -17403,6 +18005,11 @@ msgstr "This story is unavailable or uses facts that are switched off."
 #: src/features/assistant/conversation.tsx
 msgid "This task uses 1 assistant operation when its result is saved."
 msgstr "This task uses 1 assistant operation when its result is saved."
+
+#: src/features/resume/import/ai-assistance-panel.tsx
+msgctxt "review.import.readOnlyText"
+msgid "This text is read-only. To make corrections, edit the fields in Extracted information."
+msgstr "This text is read-only. To make corrections, edit the fields in Extracted information."
 
 #: src/features/career/schedule-sheet.tsx
 msgid "This time does not exist in your timezone. Choose another time."
@@ -17513,6 +18120,11 @@ msgstr "Tip · no deduction"
 msgid "Title"
 msgstr "Title"
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.field.title"
+msgid "Title"
+msgstr "Title"
+
 #: src/features/applications/components/calendar-view.tsx
 #: src/features/resume/share/link-tab.tsx
 #: src/routes/dashboard/career/route.tsx
@@ -17535,6 +18147,11 @@ msgstr "Too light for headings on white. It may be hard to read and print faintl
 msgid "Too many requests. Try again later."
 msgstr "Too many requests. Try again later."
 
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.topFacts"
+msgid "Top 49 of {total} facts selected"
+msgstr "Top 49 of {total} facts selected"
+
 #: src/features/ats-guide/copy.ts
 msgctxt "atsGuide.total"
 msgid "Total"
@@ -17552,6 +18169,10 @@ msgstr "Track at least 5 jobs to explore your application insights."
 #: src/features/career/today.tsx
 msgid "Track in Applications"
 msgstr "Track in Applications"
+
+#: src/features/documents/documents-page.tsx
+msgid "Track your applications."
+msgstr "Track your applications."
 
 #: src/routes/dashboard/applications/index.tsx
 msgid "Track your first job"
@@ -17597,6 +18218,10 @@ msgstr "Translating your CV…"
 msgctxt "language.translation.running"
 msgid "Translating…"
 msgstr "Translating…"
+
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Translation"
+msgstr "Translation"
 
 #: src/features/ats-guide/ai-features.ts
 msgctxt "reviewGuide.ai.translation.name"
@@ -17921,6 +18546,7 @@ msgstr "Understand each check, why it matters, and how to improve your CV."
 #: src/features/resume/editor/webmcp.ts
 #: src/features/resume/editor/write/entry-card.tsx
 #: src/features/resume/editor/write/section-row.tsx
+#: src/features/resume/guided/entry-list.tsx
 #: src/features/resume/import/review.tsx
 #: src/features/settings/ai/api-keys.tsx
 #: src/routes/builder/$resumeId/-components/design-panel.tsx
@@ -17965,6 +18591,11 @@ msgstr "Unknown"
 #: src/features/resume/import/ai-assistance-panel.tsx
 msgid "Unknown — enter this yourself"
 msgstr "Unknown — enter this yourself"
+
+#: src/features/auth/pages/consent.tsx
+#: src/features/settings/ai/connected-apps.tsx
+msgid "Unknown application"
+msgstr "Unknown application"
 
 #: src/features/settings/account/sessions.tsx
 msgctxt "account.devices.unknownBrowser"
@@ -18027,12 +18658,18 @@ msgid "Unsaved changes on this device"
 msgstr "Unsaved changes on this device"
 
 #: src/features/resume/editor/write/entry-card.tsx
+#: src/features/resume/guided/entry-list.tsx
 #: src/features/resume/stylesheet/targets.ts
 msgid "Untitled"
 msgstr "Untitled"
 
 #: src/features/resume/editor/write/section-row.tsx
 #: src/features/resume/import/review.tsx
+msgid "Untitled entry"
+msgstr "Untitled entry"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.untitledEntry"
 msgid "Untitled entry"
 msgstr "Untitled entry"
 
@@ -18071,6 +18708,10 @@ msgstr "Up to 2 minutes. Or <0>choose an audio file</0> up to 2 MB."
 #: src/features/career/workspace/practise.tsx
 msgid "Up to 2 minutes. Your words appear as you speak."
 msgstr "Up to 2 minutes. Your words appear as you speak."
+
+#: src/features/documents/tag-picker.tsx
+msgid "Up to 20 tags per document."
+msgstr "Up to 20 tags per document."
 
 #: src/features/applications/components/detail/activity.tsx
 msgid "Upcoming interview"
@@ -18129,10 +18770,15 @@ msgstr "Updated {done} of {total}. Locked documents, and letters for public link
 msgid "Updating your resume..."
 msgstr "Updating your resume..."
 
+#: src/features/resume/guided/start.tsx
 #: src/features/resume/import/start.tsx
 msgctxt "onboarding.upload.title"
 msgid "Upload an existing CV"
 msgstr "Upload an existing CV"
+
+#: src/features/resume/guided/start.tsx
+msgid "Upload CV"
+msgstr "Upload CV"
 
 #: src/features/resume/editor/write/picture-settings.tsx
 msgid "Upload picture"
@@ -18158,6 +18804,10 @@ msgstr "URL"
 #: src/features/resume/editor/check/review-values.ts
 msgid "US Letter"
 msgstr "US Letter"
+
+#: src/features/documents/document-actions.tsx
+msgid "Use {limit} tags or fewer per document."
+msgstr "Use {limit} tags or fewer per document."
 
 #: src/features/resume/editor/check/messages.ts
 msgid "Use {minimum}"
@@ -18352,10 +19002,6 @@ msgstr "Use short lists for your experience"
 #: src/features/ats-checker/messages.ts
 msgid "Use standard list bullets"
 msgstr "Use standard list bullets"
-
-#: src/features/documents/document-actions.tsx
-msgid "Use {limit} tags or fewer per document."
-msgstr "Use {limit} tags or fewer per document."
 
 #: src/features/ats-checker/messages.ts
 msgid "Use text labels instead of icon-font characters."
@@ -18560,6 +19206,11 @@ msgstr "View"
 msgid "View application"
 msgstr "View application"
 
+#: src/features/resume/import/start.tsx
+msgctxt "review.import.extractedText"
+msgid "View extracted text"
+msgstr "View extracted text"
+
 #: src/features/applications/components/application-detail-page.tsx
 msgid "View full posting"
 msgstr "View full posting"
@@ -18568,6 +19219,11 @@ msgstr "View full posting"
 msgctxt "editor.conflict.viewLatest"
 msgid "View latest copy"
 msgstr "View latest copy"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.viewOriginal"
+msgid "View original PDF"
+msgstr "View original PDF"
 
 #: src/features/resume/import/review.tsx
 msgid "View original Word document"
@@ -18582,6 +19238,10 @@ msgstr "View posting"
 msgctxt "language.translation.viewProgress"
 msgid "View progress"
 msgstr "View progress"
+
+#: src/features/resume/guided/guided-shell.tsx
+msgid "View steps"
+msgstr "View steps"
 
 #: src/features/career/copy.generated.ts
 msgctxt "editor.conflict.hint"
@@ -18740,6 +19400,11 @@ msgstr "We couldn't link that provider account. Please try again."
 #: src/features/resume/editor/write/dates-field.tsx
 msgid "We couldn't read \"{0}\". Enter the dates so they sort and print consistently."
 msgstr "We couldn't read \"{0}\". Enter the dates so they sort and print consistently."
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.unreadableFileTitle"
+msgid "We couldn't read this file"
+msgstr "We couldn't read this file"
 
 #: src/features/auth/pages/error.tsx
 msgid "We couldn't read your profile from the provider."
@@ -19138,24 +19803,68 @@ msgctxt "applications.insights.missingDates"
 msgid "without usable dates"
 msgstr "without usable dates"
 
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.format.docx.label"
+msgid "Word (DOCX) file"
+msgstr "Word (DOCX) file"
+
 #: src/features/public-copy.ts
 msgctxt "landing.faq.word.answer"
 msgid "Word downloads are not available."
 msgstr "Word downloads are not available."
 
 #: src/features/resume/export/use-resume-export.ts
-#: src/features/resume/share/download-tab.tsx
 msgid "Word export is not available."
 msgstr "Word export is not available."
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.format.docx.unavailableLabel"
+msgid "Word file (DOCX) · Not available yet"
+msgstr "Word file (DOCX) · Not available yet"
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.word.ready"
+msgid "Word file ready"
+msgstr "Word file ready"
+
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.format.docx.ineligible"
+msgid "Word is available for Onyx CVs in Arabic or English."
+msgstr "Word is available for Onyx CVs in Arabic or English."
+
+#: src/features/resume/import/review.tsx
+msgid "Word text"
+msgstr "Word text"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.type.wording"
+msgid "Wording"
+msgstr "Wording"
 
 #: src/features/ats-guide/ai-features.ts
 msgctxt "reviewGuide.ai.wording.name"
 msgid "Wording"
 msgstr "Wording"
 
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Wording review"
+msgstr "Wording review"
+
+#: src/features/resume/editor/proposals/review-panel.tsx
+msgid "Wording review · {section}"
+msgstr "Wording review · {section}"
+
 #: src/features/career/workspace/prepare.tsx
 msgid "Works without AI or new research"
 msgstr "Works without AI or new research"
+
+#: src/routes/dashboard/route.tsx
+msgid "Workspace content"
+msgstr "Workspace content"
+
+#: src/features/documents/documents-page.tsx
+msgid "Workspace tools"
+msgstr "Workspace tools"
 
 #: src/features/career/workspace/fit.tsx
 msgid "Worth asking"
@@ -19176,6 +19885,10 @@ msgstr "Write"
 #: src/features/applications/components/detail/document-manager.tsx
 msgid "Write a letter"
 msgstr "Write a letter"
+
+#: src/features/documents/documents-page.tsx
+msgid "Write a letter for each job."
+msgstr "Write a letter for each job."
 
 #: src/features/public-copy.ts
 msgctxt "legal.terms.capabilities.body"
@@ -19229,10 +19942,6 @@ msgstr "Write the full web address"
 msgctxt "review.fact.entryHint"
 msgid "Write the information as you want it saved."
 msgstr "Write the information as you want it saved."
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Write the information you want to supply. It will not change your CV or career information. Requesting a new suggestion uses another operation."
-msgstr "Write the information you want to supply. It will not change your CV or career information. Requesting a new suggestion uses another operation."
 
 #: src/features/ats-checker/messages.ts
 msgid "Write the month name"
@@ -19327,6 +20036,11 @@ msgstr "You can keep up to 30 application questions."
 msgctxt "privacy.dataExport.wait"
 msgid "You can leave this page. Your status updates here and we email you when it is ready."
 msgstr "You can leave this page. Your status updates here and we email you when it is ready."
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "review.summary.factLimit"
+msgid "You can select up to 49 professional facts for one review."
+msgstr "You can select up to 49 professional facts for one review."
 
 #: src/features/auth/pages/error.tsx
 msgid "You cancelled the sign-in before it finished."
@@ -19439,8 +20153,13 @@ msgid "Your AI connection"
 msgstr "Your AI connection"
 
 #: src/features/career/workspace/practise.tsx
+#: src/features/resume/variants/clarification.tsx
 msgid "Your answer"
 msgstr "Your answer"
+
+#: src/features/resume/variants/clarification.tsx
+msgid "Your answer was saved. Your CV is unchanged."
+msgstr "Your answer was saved. Your CV is unchanged."
 
 #: src/features/settings/privacy/deletion-page.tsx
 msgctxt "privacy.deletion.accessScope"
@@ -19534,6 +20253,10 @@ msgctxt "atsGuide.cv"
 msgid "Your CV"
 msgstr "Your CV"
 
+#: src/features/documents/documents-page.tsx
+msgid "Your CV appears here once you start editing."
+msgstr "Your CV appears here once you start editing."
+
 #: src/features/career/copy.generated.ts
 msgctxt "auth.welcome.privacy.title"
 msgid "Your CV belongs to you"
@@ -19560,6 +20283,10 @@ msgstr "Your CV, as <0>clear</0> as your experience."
 msgctxt "auth.promo.title"
 msgid "Your CV, as clear as your experience."
 msgstr "Your CV, as clear as your experience."
+
+#: src/features/documents/documents-page.tsx
+msgid "Your CVs"
+msgstr "Your CVs"
 
 #: src/features/settings/privacy/page.tsx
 msgctxt "privacy.storage.cvsTitle"
@@ -19660,10 +20387,6 @@ msgstr "Your full name"
 #: src/routes/builder/letter/-components/letter-shell.tsx
 msgid "Your headline changed on the resume. The letter updated too."
 msgstr "Your headline changed on the resume. The letter updated too."
-
-#: src/features/resume/variants/clarification.tsx
-msgid "Your information"
-msgstr "Your information"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.copy.independenceHint"
@@ -19902,6 +20625,11 @@ msgctxt "privacy.deletion.uploads"
 msgid "Your uploaded files, saved copies and revision history are also deleted."
 msgstr "Your uploaded files, saved copies and revision history are also deleted."
 
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.word.success"
+msgid "Your Word file is ready. The browser download has started."
+msgstr "Your Word file is ready. The browser download has started."
+
 #: src/features/assistant/copy.generated.ts
 msgctxt "review.suggestion.inputLabel"
 msgid "Your wording"
@@ -19914,6 +20642,10 @@ msgstr "Your wording was saved to this CV."
 #: src/features/auth/components/guest-banner.tsx
 msgid "Your work is lost when you sign out or the session ends. Create an account or sign in to keep your resumes, cover letters and applications."
 msgstr "Your work is lost when you sign out or the session ends. Create an account or sign in to keep your resumes, cover letters and applications."
+
+#: src/features/documents/documents-page.tsx
+msgid "Your workspace"
+msgstr "Your workspace"
 
 #: src/features/resume/editor/write/picture-settings.tsx
 msgid "Zoom"
@@ -19931,503 +20663,2220 @@ msgstr "Zoom out"
 msgid "Zulu"
 msgstr "Zulu"
 
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Needs your review ({needsCount})"
-msgstr "Needs your review ({needsCount})"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Past reviews ({pastCount})"
-msgstr "Past reviews ({pastCount})"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "No reviews yet"
-msgstr "No reviews yet"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Choose a section to improve wording or review your summary. Your results stay saved here."
-msgstr "Choose a section to improve wording or review your summary. Your results stay saved here."
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Kept original"
-msgstr "Kept original"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Answer saved"
-msgstr "Answer saved"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Out of date"
-msgstr "Out of date"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Your answer was saved. Your CV is unchanged."
-msgstr "Your answer was saved. Your CV is unchanged."
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Review with this answer"
-msgstr "Review with this answer"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Save answer"
-msgstr "Save answer"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "The source changed. Your answer is kept here. Open a current review to use it."
-msgstr "The source changed. Your answer is kept here. Open a current review to use it."
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Review type"
-msgstr "Review type"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Wording review"
-msgstr "Wording review"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Summary review"
-msgstr "Summary review"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgctxt "Review history outcome"
-msgid "Applied"
-msgstr "Applied"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Completed"
-msgstr "Completed"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Cancelled"
-msgstr "Cancelled"
-
-#: src/features/resume/variants/clarification.tsx
-msgctxt "Skip a review question"
-msgid "Skip"
-msgstr "Skip"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Wording review · {section}"
-msgstr "Wording review · {section}"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.tailoring.order.title"
-msgid "Reorder proposal"
-msgstr "Reorder proposal"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.tailoring.order.current"
-msgid "Current order"
-msgstr "Current order"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.tailoring.order.proposed"
-msgid "Proposed order"
-msgstr "Proposed order"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.tailoring.order.move"
-msgid "Move {moved} above {above}."
-msgstr "Move {moved} above {above}."
-
-#: src/features/assistant/copy.generated.ts
-msgctxt "review.diff.shortcuts"
-msgid "A accepts and R rejects the focused edit. ↑ and ↓ move between edits."
-msgstr "A accepts and R rejects the focused edit. ↑ and ↓ move between edits."
-
-#: src/features/auth/pages/consent.tsx
-#: src/features/settings/ai/connected-apps.tsx
-msgid "Unknown application"
-msgstr "Unknown application"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.facts"
-msgid "Facts for summary"
-msgstr "Facts for summary"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.allFacts"
-msgid "All {count} facts selected"
-msgstr "All {count} facts selected"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.topFacts"
-msgid "Top 49 of {total} facts selected"
-msgstr "Top 49 of {total} facts selected"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.selectedFacts"
-msgid "{count} of {total} facts selected"
-msgstr "{count} of {total} facts selected"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.filterFacts"
-msgid "Filter facts…"
-msgstr "Filter facts…"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.selectRecommended"
-msgid "Select recommended"
-msgstr "Select recommended"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.clear"
-msgid "Clear"
-msgstr "Clear"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.more"
-msgid "More"
-msgstr "More"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.less"
-msgid "Less"
-msgstr "Less"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.factLimit"
-msgid "You can select up to 49 professional facts for one review."
-msgstr "You can select up to 49 professional facts for one review."
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.limitReached"
-msgid "Limit reached (49 of 49). Uncheck a fact to pick another."
-msgstr "Limit reached (49 of 49). Uncheck a fact to pick another."
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.noFacts"
-msgid "Add a professional fact to review your summary."
-msgstr "Add a professional fact to review your summary."
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.noMatches"
-msgid "No facts match your search."
-msgstr "No facts match your search."
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.selectEntry"
-msgid "Select facts for {entry}"
-msgstr "Select facts for {entry}"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.untitledEntry"
-msgid "Untitled entry"
-msgstr "Untitled entry"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.launch"
-msgid "Review summary"
-msgstr "Review summary"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.type.label"
-msgid "Review type"
-msgstr "Review type"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.type.wording"
-msgid "Wording"
-msgstr "Wording"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.type.summary"
-msgid "Summary"
-msgstr "Summary"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.type.empty"
-msgid "Add a summary or career entry to start an AI review."
-msgstr "Add a summary or career entry to start an AI review."
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.headline"
-msgid "Headline"
-msgstr "Headline"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.title"
-msgid "Title"
-msgstr "Title"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.name"
-msgid "Name"
-msgstr "Name"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.company"
-msgid "Company"
-msgstr "Company"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.organization"
-msgid "Organization"
-msgstr "Organization"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.awarder"
-msgid "Awarder"
-msgstr "Awarder"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.issuer"
-msgid "Issuer"
-msgstr "Issuer"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.publisher"
-msgid "Publisher"
-msgstr "Publisher"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.school"
-msgid "School"
-msgstr "School"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.degree"
-msgid "Degree"
-msgstr "Degree"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.area"
-msgid "Field of study"
-msgstr "Field of study"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.position"
-msgid "Position"
-msgstr "Position"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.description"
-msgid "Description"
-msgstr "Description"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.language"
-msgid "Language"
-msgstr "Language"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.fluency"
-msgid "Fluency"
-msgstr "Fluency"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.proficiency"
-msgid "Proficiency"
-msgstr "Proficiency"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "review.summary.field.keywords"
-msgid "Keywords"
-msgstr "Keywords"
-
-#: src/features/resume/editor/write/add-section.tsx
-msgctxt "editor.write.steps.add"
-msgid "Add {section}"
-msgstr "Add {section}"
-
-#: src/features/resume/import/review.tsx
-msgctxt "review.import.checkPage"
-msgid "Check the information from PDF page {page}."
-msgstr "Check the information from PDF page {page}."
-
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.import.recovery"
-msgid "Choose another PDF or enter your information manually"
-msgstr "Choose another PDF or enter your information manually"
-
-#: src/features/resume/import/review.tsx
-msgctxt "review.import.compareOriginal"
-msgid "Compare the highlighted fields with the original PDF."
-msgstr "Compare the highlighted fields with the original PDF."
-
-#: src/features/resume/import/review.tsx
-msgctxt "review.import.confirmPage"
-msgid "Confirm page reviewed"
-msgstr "Confirm page reviewed"
-
-#: src/features/resume/editor/write/write-stepper.tsx
-msgctxt "editor.write.steps.contact"
-msgid "Contact"
-msgstr "Contact"
-
-#: src/features/auth/copy.generated.ts
-msgctxt "common.auth.continueWithGoogle"
-msgid "Continue with Google"
-msgstr "Continue with Google"
-
-#: src/features/documents/cv-entry-actions.tsx
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.choice.create"
-msgid "Create a new CV"
-msgstr "Create a new CV"
-
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.choice.createAction"
-msgid "Create CV"
-msgstr "Create CV"
-
-#: src/features/auth/copy.generated.ts
-msgctxt "auth.signUp.accountLabel"
-msgid "CV user"
-msgstr "CV user"
-
-#: src/features/resume/editor/write/write-stepper.tsx
-msgctxt "editor.write.steps.navigation"
-msgid "CV writing steps"
-msgstr "CV writing steps"
-
-#: src/features/resume/import/review.tsx
-msgctxt "review.import.editField"
-msgid "Edit field"
-msgstr "Edit field"
-
-#: src/features/resume/editor/write/write-stepper.tsx
-msgctxt "editor.write.steps.education"
-msgid "Education"
-msgstr "Education"
-
-#: src/features/resume/editor/write/write-stepper.tsx
-msgctxt "editor.write.steps.experience"
-msgid "Experience"
-msgstr "Experience"
-
-#: src/features/resume/editor/write/write-stepper.tsx
-msgctxt "editor.write.steps.finish"
-msgid "Finish"
-msgstr "Finish"
-
-#: src/features/documents/cv-entry-actions.tsx
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.choice.improve"
-msgid "Improve my existing CV"
-msgstr "Improve my existing CV"
-
-#: src/features/auth/copy.generated.ts
-msgctxt "auth.signUp.emailDivider"
-msgid "or sign up with email"
-msgstr "or sign up with email"
-
-#: src/features/auth/copy.generated.ts
-msgctxt "auth.signUp.legalLink"
-msgid "Read the terms of use and privacy policy"
-msgstr "Read the terms of use and privacy policy"
-
-#: src/features/resume/import/review.tsx
-msgctxt "review.import.saveField"
-msgid "Save field changes"
-msgstr "Save field changes"
-
-#: src/features/resume/editor/write/write-stepper.tsx
-msgctxt "editor.write.steps.skills"
-msgid "Skills"
-msgstr "Skills"
-
-#: src/features/resume/import/read-file.ts
-msgctxt "onboarding.import.unreliable"
-msgid "Some text could not be read reliably. Export a new PDF from the original document, or enter your information manually."
-msgstr "Some text could not be read reliably. Export a new PDF from the original document, or enter your information manually."
-
-#: src/features/resume/editor/write/write-stepper.tsx
-msgctxt "editor.write.steps.summary"
-msgid "Summary"
-msgstr "Summary"
-
-#: src/features/resume/import/read-file.ts
-msgctxt "onboarding.import.unreadable"
-msgid "This PDF has no readable text. Choose another PDF or enter your information manually."
-msgstr "This PDF has no readable text. Choose another PDF or enter your information manually."
-
-#: src/features/resume/import/read-file.ts
-msgctxt "onboarding.import.scan"
-msgid "This PDF is a scan. Choose a PDF with selectable text or enter your information manually."
-msgstr "This PDF is a scan. Choose a PDF with selectable text or enter your information manually."
-
-#: src/features/resume/import/read-file.ts
-#~ msgid "This PDF is a scanned image. There's no text to read. Start blank and enter your information manually."
-#~ msgstr "This PDF is a scanned image. There's no text to read. Start blank and enter your information manually."
-
-#: src/features/resume/import/ai-assistance-panel.tsx
-msgctxt "review.import.readOnlyText"
-msgid "This text is read-only. To make corrections, edit the fields in Extracted information."
-msgstr "This text is read-only. To make corrections, edit the fields in Extracted information."
-
-#: src/features/resume/import/start.tsx
-msgctxt "review.import.extractedText"
-msgid "View extracted text"
-msgstr "View extracted text"
-
-#: src/features/resume/import/review.tsx
-msgctxt "review.import.viewOriginal"
-msgid "View original PDF"
-msgstr "View original PDF"
-
-#: src/features/resume/share/download-tab.tsx
-msgctxt "export.format.docx.label"
-msgid "Word (DOCX) file"
-msgstr "Word (DOCX) file"
-
-#: src/features/resume/share/download-tab.tsx
-msgctxt "export.format.docx.unavailableLabel"
-msgid "Word file (DOCX) · Not available yet"
-msgstr "Word file (DOCX) · Not available yet"
-
-#: src/features/resume/share/download-tab.tsx
-msgctxt "export.format.docx.gateHint"
-msgid "Available after Arabic and English document integrity has been verified in Word."
-msgstr "Available after Arabic and English document integrity has been verified in Word."
-
-#: src/features/resume/share/download-tab.tsx
-msgctxt "export.format.docx.description"
-msgid "Editable, single-column file in Arial."
-msgstr "Editable, single-column file in Arial."
-
-#: src/features/resume/share/download-tab.tsx
-msgctxt "export.format.docx.ineligible"
-msgid "Word is available for Onyx CVs in Arabic or English."
-msgstr "Word is available for Onyx CVs in Arabic or English."
-
-#: src/features/resume/share/download-tab.tsx
-msgctxt "export.word.download"
-msgid "Download Word"
-msgstr "Download Word"
-
-#: src/features/resume/share/download-tab.tsx
-msgctxt "export.word.preparing"
-msgid "Preparing Word file…"
-msgstr "Preparing Word file…"
-
-#: src/features/resume/share/download-tab.tsx
-msgctxt "export.word.ready"
-msgid "Word file ready"
-msgstr "Word file ready"
-
-#: src/features/resume/share/download-tab.tsx
-msgctxt "export.word.failure"
-msgid "The Word file could not be generated. Try again or download PDF instead."
-msgstr "The Word file could not be generated. Try again or download PDF instead."
-
-#: src/features/resume/share/download-tab.tsx
-msgctxt "export.word.success"
-msgid "Your Word file is ready. The browser download has started."
-msgstr "Your Word file is ready. The browser download has started."
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Job evidence"
-msgstr "Job evidence"
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Job tailoring"
-msgstr "Job tailoring"
-
-#: src/features/resume/import/read-file.ts
-msgctxt "onboarding.import.pageLimit"
-msgid "Only the first {pageLimit} pages were read."
-msgstr "Only the first {pageLimit} pages were read."
-
-#: src/features/resume/editor/proposals/review-panel.tsx
-msgid "Translation"
-msgstr "Translation"
+#: src/features/resume/guided/review-download.tsx
+msgid "CV completion"
+msgstr "CV completion"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "{count} of {total} sections complete"
+msgstr "{count} of {total} sections complete"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Edit {0}"
+msgstr "Edit {0}"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Complete"
+msgstr "Complete"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Incomplete"
+msgstr "Incomplete"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Other findings"
+msgstr "Other findings"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Open review workspace"
+msgstr "Open review workspace"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Checking Word availability…"
+msgstr "Checking Word availability…"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Saving the CV for Word export…"
+msgstr "Saving the CV for Word export…"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Download PDF free"
+msgstr "Download PDF free"
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Try again or download PDF instead."
+msgstr "Try again or download PDF instead."
+
+#: src/features/resume/guided/review-download.tsx
+msgid "You can download PDF."
+msgstr "You can download PDF."
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Word"
+msgstr "Word"
+
+#: src/features/resume/guided/start-plan-usage.tsx
+msgid "Loading Start usage…"
+msgstr "Loading Start usage…"
+
+#: src/features/resume/guided/start-plan-usage.tsx
+msgid "Start usage is unavailable."
+msgstr "Start usage is unavailable."
+
+#: src/features/resume/guided/start-plan-usage.tsx
+msgid "Unlimited CVs"
+msgstr "Unlimited CVs"
+
+#: src/features/resume/guided/start-plan-usage.tsx
+msgid "{used} of {limit} base CVs used"
+msgstr "{used} of {limit} base CVs used"
+
+#: src/features/resume/guided/start-plan-usage.tsx
+msgid "Unlimited AI operations"
+msgstr "Unlimited AI operations"
+
+#: src/features/resume/guided/start-plan-usage.tsx
+msgid "{remaining} AI operations left"
+msgstr "{remaining} AI operations left"
+
+#: src/features/resume/editor/design/template-group.tsx
+msgid "CV template"
+msgstr "CV template"
+
+msgctxt "landing.hero.subtitle.compact"
+msgid "Upload your CV or start from scratch. Review every detail and suggestion yourself."
+msgstr "Upload your CV or start from scratch. Review every detail and suggestion yourself."
+
+msgid "Email change"
+msgstr "Email change"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "+1 px"
+msgstr "+1 px"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "+2 px"
+msgstr "+2 px"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Accent color"
+msgstr "Accent color"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Alexandria"
+msgstr "Alexandria"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Almarai"
+msgstr "Almarai"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "All settings reset."
+msgstr "All settings reset."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Alternating"
+msgstr "Alternating"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Apply"
+msgstr "Apply"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Body font"
+msgstr "Body font"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Bold"
+msgstr "Bold"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Border strength"
+msgstr "Border strength"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Bordered"
+msgstr "Bordered"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Brand green"
+msgstr "Brand green"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Cancel"
+msgstr "Cancel"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Cairo"
+msgstr "Cairo"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Card surfaces"
+msgstr "Card surfaces"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Charcoal"
+msgstr "Charcoal"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Copy the selected text to share this look."
+msgstr "Copy the selected text to share this look."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Color"
+msgstr "Color"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Comfortable"
+msgstr "Comfortable"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Compact"
+msgstr "Compact"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Controls"
+msgstr "Controls"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Copy my look"
+msgstr "Copy my look"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Corner roundness"
+msgstr "Corner roundness"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Current"
+msgstr "Current"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Dark"
+msgstr "Dark"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Density"
+msgstr "Density"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Dividers"
+msgstr "Dividers"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Filled"
+msgstr "Filled"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Flat"
+msgstr "Flat"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Forest green"
+msgstr "Forest green"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Heading font"
+msgstr "Heading font"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "High"
+msgstr "High"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "IBM Plex"
+msgstr "IBM Plex"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Icon stroke"
+msgstr "Icon stroke"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Indigo"
+msgstr "Indigo"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Layout"
+msgstr "Layout"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Light"
+msgstr "Light"
+
+#: src/features/style-lab/launcher.tsx
+msgctxt "styleLab"
+msgid "Loading Style lab…"
+msgstr "Loading Style lab…"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Medium"
+msgstr "Medium"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Navy"
+msgstr "Navy"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Noto Kufi Arabic"
+msgstr "Noto Kufi Arabic"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Normal"
+msgstr "Normal"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.option"
+msgid "Normal"
+msgstr "Normal"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Outline"
+msgstr "Outline"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Paste settings"
+msgstr "Paste settings"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Paste valid Style lab settings."
+msgstr "Paste valid Style lab settings."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Pill"
+msgstr "Pill"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Plain"
+msgstr "Plain"
+
+#: src/features/style-lab/panel.tsx
+#: src/features/style-lab/share-look.ts
+msgctxt "styleLab"
+msgid "Preset"
+msgstr "Preset"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Preset default"
+msgstr "Preset default"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Primary button"
+msgstr "Primary button"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Readex Pro"
+msgstr "Readex Pro"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Regular"
+msgstr "Regular"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Reset all"
+msgstr "Reset all"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Roomy"
+msgstr "Roomy"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Round"
+msgstr "Round"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Selected tabs"
+msgstr "Selected tabs"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Shared look or settings code"
+msgstr "Shared look or settings code"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Settings applied."
+msgstr "Settings applied."
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Copied"
+msgstr "Copied"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Sharp"
+msgstr "Sharp"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Sidebar style"
+msgstr "Sidebar style"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Soft"
+msgstr "Soft"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Soft fill"
+msgstr "Soft fill"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Soft shadow"
+msgstr "Soft shadow"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Solid"
+msgstr "Solid"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.option"
+msgid "Solid"
+msgstr "Solid"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Strong"
+msgstr "Strong"
+
+#: src/features/style-lab/launcher.tsx
+msgctxt "styleLab"
+msgid "Style lab"
+msgstr "Style lab"
+
+#: src/features/style-lab/launcher.tsx
+msgctxt "styleLab"
+msgid "Style lab could not load. Close it and try again."
+msgstr "Style lab could not load. Close it and try again."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Subtle"
+msgstr "Subtle"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Table and list rows"
+msgstr "Table and list rows"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Tag style"
+msgstr "Tag style"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Tajawal"
+msgstr "Tajawal"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Teal"
+msgstr "Teal"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Text contrast"
+msgstr "Text contrast"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Text size"
+msgstr "Text size"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Thin"
+msgstr "Thin"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Tinted"
+msgstr "Tinted"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Typography"
+msgstr "Typography"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Underline"
+msgstr "Underline"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Circle"
+msgstr "Circle"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Rounded square"
+msgstr "Rounded square"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "White"
+msgstr "White"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Warm"
+msgstr "Warm"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Cool"
+msgstr "Cool"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Green-tinted"
+msgstr "Green-tinted"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Same as page"
+msgstr "Same as page"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "White bar"
+msgstr "White bar"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Tinted bar"
+msgstr "Tinted bar"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Outlined"
+msgstr "Outlined"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Icons and labels"
+msgstr "Icons and labels"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Compact labels"
+msgstr "Compact labels"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Side marker"
+msgstr "Side marker"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Muted"
+msgstr "Muted"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Vivid"
+msgstr "Vivid"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Thick"
+msgstr "Thick"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Offset"
+msgstr "Offset"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Full"
+msgstr "Full"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Reduced"
+msgstr "Reduced"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "None"
+msgstr "None"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Appearance"
+msgstr "Appearance"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Custom accent"
+msgstr "Custom accent"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Page tint"
+msgstr "Page tint"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Status colors"
+msgstr "Status colors"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Base text size"
+msgstr "Base text size"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Line height"
+msgstr "Line height"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Latin letter spacing"
+msgstr "Latin letter spacing"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Page max width"
+msgstr "Page max width"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Sidebar width"
+msgstr "Sidebar width"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Navigation"
+msgstr "Navigation"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Sidebar labels"
+msgstr "Sidebar labels"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Item highlight"
+msgstr "Item highlight"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Header style"
+msgstr "Header style"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Search field style"
+msgstr "Search field style"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Surfaces"
+msgstr "Surfaces"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Corner radius"
+msgstr "Corner radius"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Shadow depth"
+msgstr "Shadow depth"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Fine border strength"
+msgstr "Fine border strength"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Control height"
+msgstr "Control height"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Avatar shape"
+msgstr "Avatar shape"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Icon container shape"
+msgstr "Icon container shape"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Focus ring"
+msgstr "Focus ring"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Motion"
+msgstr "Motion"
+
+#: src/features/style-lab/launcher.tsx
+msgctxt "styleLab"
+msgid "Style lab could not load. Try again."
+msgstr "Style lab could not load. Try again."
+
+#: src/features/style-lab/panel-window.tsx
+msgctxt "styleLab"
+msgid "Minimize Style lab"
+msgstr "Minimize Style lab"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Saved looks"
+msgstr "Saved looks"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Look name"
+msgstr "Look name"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Save look"
+msgstr "Save look"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Look saved."
+msgstr "Look saved."
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Choose a different name for this look."
+msgstr "Choose a different name for this look."
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Five looks saved. Remove one to save another."
+msgstr "Five looks saved. Remove one to save another."
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "This browser could not store your looks."
+msgstr "This browser could not store your looks."
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Select a look"
+msgstr "Select a look"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Apply look"
+msgstr "Apply look"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Remove look"
+msgstr "Remove look"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Look removed."
+msgstr "Look removed."
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "First look"
+msgstr "First look"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Second look"
+msgstr "Second look"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Compare looks"
+msgstr "Compare looks"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Showing the first look."
+msgstr "Showing the first look."
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Showing the second look."
+msgstr "Showing the second look."
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Search controls"
+msgstr "Search controls"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "No controls match your search."
+msgstr "No controls match your search."
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "This color fails WCAG AA contrast here. The preview uses an adjusted shade."
+msgstr "This color fails WCAG AA contrast here. The preview uses an adjusted shade."
+
+#: src/features/style-lab/panel-window.tsx
+msgctxt "styleLab"
+msgid "Dock Style lab"
+msgstr "Dock Style lab"
+
+#: src/features/style-lab/panel-window.tsx
+msgctxt "styleLab"
+msgid "Float Style lab"
+msgstr "Float Style lab"
+
+#: src/features/style-lab/panel-window.tsx
+msgctxt "styleLab"
+msgid "Resize docked Style lab"
+msgstr "Resize docked Style lab"
+
+#: src/features/style-lab/panel-window.tsx
+msgctxt "styleLab"
+msgid "Resize floating Style lab"
+msgstr "Resize floating Style lab"
+
+#: src/features/style-lab/looks-panel.tsx
+msgctxt "styleLab"
+msgid "Copy"
+msgstr "Copy"
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Applies a complete look to the interface."
+msgstr "Applies a complete look to the interface."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Switches the whole interface between light and dark."
+msgstr "Switches the whole interface between light and dark."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Colors primary actions, links, tags, and selections."
+msgstr "Colors primary actions, links, tags, and selections."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Uses your color for primary actions, links, tags, and selections."
+msgstr "Uses your color for primary actions, links, tags, and selections."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Colors the background behind the page content."
+msgstr "Colors the background behind the page content."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the contrast of secondary text and labels."
+msgstr "Changes the contrast of secondary text and labels."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Colors status labels in lists and notices."
+msgstr "Colors status labels in lists and notices."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes body text, labels, and control text across the interface."
+msgstr "Changes body text, labels, and control text across the interface."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes page titles and section headings."
+msgstr "Changes page titles and section headings."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Resizes body text, labels, and small interface text."
+msgstr "Resizes body text, labels, and small interface text."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Resizes body text and controls that use the body size."
+msgstr "Resizes body text and controls that use the body size."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes spacing between lines of body text."
+msgstr "Changes spacing between lines of body text."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes spacing between letters in the English interface."
+msgstr "Changes spacing between letters in the English interface."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the width of dashboard pages, forms, and settings together."
+msgstr "Changes the width of dashboard pages, forms, and settings together."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Resizes the expanded dashboard sidebar."
+msgstr "Resizes the expanded dashboard sidebar."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes spacing in cards, rows, menus, dialogs, and dashboard controls."
+msgstr "Changes spacing in cards, rows, menus, dialogs, and dashboard controls."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes dividers or stripes in tables and collection lists."
+msgstr "Changes dividers or stripes in tables and collection lists."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the dashboard sidebar and its navigation colors."
+msgstr "Changes the dashboard sidebar and its navigation colors."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the label size in the expanded sidebar."
+msgstr "Changes the label size in the expanded sidebar."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the active item in the dashboard sidebar."
+msgstr "Changes the active item in the dashboard sidebar."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Fills or outlines the search control in the header."
+msgstr "Fills or outlines the search control in the header."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Rounds the corners of cards, buttons, and fields."
+msgstr "Rounds the corners of cards, buttons, and fields."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Sets the corner radius of cards, buttons, and fields."
+msgstr "Sets the corner radius of cards, buttons, and fields."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the shadow on cards and raised controls."
+msgstr "Changes the shadow on cards and raised controls."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Fine-tunes the border contrast on panels and controls."
+msgstr "Fine-tunes the border contrast on panels and controls."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Resizes standard buttons, fields, and segmented controls."
+msgstr "Resizes standard buttons, fields, and segmented controls."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes tags and tag filters in documents and applications."
+msgstr "Changes tags and tag filters in documents and applications."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the selected tab or segment in view switches."
+msgstr "Changes the selected tab or segment in view switches."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the fill and border on enabled primary buttons."
+msgstr "Changes the fill and border on enabled primary buttons."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the stroke width of shared interface icons."
+msgstr "Changes the stroke width of shared interface icons."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the shape of account avatars."
+msgstr "Changes the shape of account avatars."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Rounds icon buttons and document icon tiles."
+msgstr "Rounds icon buttons and document icon tiles."
+
+#: src/features/style-lab/control-targets.ts
+msgctxt "styleLab.hint"
+msgid "Changes the outline shown when you tab to a control."
+msgstr "Changes the outline shown when you tab to a control."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Pure White"
+msgstr "Pure White"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Warm Paper"
+msgstr "Warm Paper"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Deep Forest"
+msgstr "Deep Forest"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Calm Mint"
+msgstr "Calm Mint"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Ink and Green"
+msgstr "Ink and Green"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab"
+msgid "Paper and Pine"
+msgstr "Paper and Pine"
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "The live Sirawise look and your app theme."
+msgstr "The live Sirawise look and your app theme."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "White surfaces and sidebar with slightly larger text."
+msgstr "White surfaces and sidebar with slightly larger text."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "Warm paper tones and Alexandria type."
+msgstr "Warm paper tones and Alexandria type."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "A dark green sidebar and underlined tabs."
+msgstr "A dark green sidebar and underlined tabs."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "A pale green sidebar and the largest text."
+msgstr "A pale green sidebar and the largest text."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "Dark ink, soft green tags, and green selected tabs."
+msgstr "Dark ink, soft green tags, and green selected tabs."
+
+#: src/features/style-lab/choices.ts
+msgctxt "styleLab.preset"
+msgid "Paper tones, pine green accents, and underlined tabs."
+msgstr "Paper tones, pine green accents, and underlined tabs."
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "This page"
+msgstr "This page"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Preview"
+msgstr "Preview"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "Not on this page."
+msgstr "Not on this page."
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "{count} of {total}"
+msgstr "{count} of {total}"
+
+#: src/features/style-lab/panel.tsx
+msgctxt "styleLab"
+msgid "What changed: {count} of {total} settings"
+msgstr "What changed: {count} of {total} settings"
+
+#: src/features/style-lab/panel-copy.ts
+msgctxt "styleLab"
+msgid "Loading preview…"
+msgstr "Loading preview…"
+
+#: src/features/style-lab/what-changed.tsx
+msgctxt "styleLab"
+msgid "What changed"
+msgstr "What changed"
+
+#: src/features/style-lab/what-changed.tsx
+msgctxt "styleLab"
+msgid "Your look matches Current."
+msgstr "Your look matches Current."
+
+#: src/features/style-lab/what-changed.tsx
+msgctxt "styleLab"
+msgid "Reset {title}"
+msgstr "Reset {title}"
+
+#: src/features/style-lab/what-changed.tsx
+msgctxt "styleLab"
+msgid "Reset"
+msgstr "Reset"
+
+#: src/features/style-lab/sample.tsx
+msgctxt "styleLab.preview"
+msgid "Applications"
+msgstr "Applications"
+
+#: src/features/style-lab/sample.tsx
+msgctxt "styleLab.preview"
+msgid "Design CV"
+msgstr "Design CV"
+
+#: src/features/style-lab/sample.tsx
+msgctxt "styleLab.preview"
+msgid "Project CV"
+msgstr "Project CV"
+
+#: src/features/style-lab/sample.tsx
+msgctxt "styleLab.preview"
+msgid "Draft"
+msgstr "Draft"
+
+#: src/features/style-lab/sample.tsx
+msgctxt "styleLab.preview"
+msgid "Ready"
+msgstr "Ready"
+
+#: src/features/style-lab/sample.tsx
+msgctxt "styleLab.preview"
+msgid "Secondary"
+msgstr "Secondary"
+
+#: src/features/style-lab/sample.tsx
+msgctxt "styleLab.preview"
+msgid "Typography"
+msgstr "Typography"
+
+#: src/features/style-lab/sample.tsx
+msgctxt "styleLab.preview"
+msgid "Preview views"
+msgstr "Preview views"
+
+#: src/features/style-lab/sample.tsx
+msgctxt "styleLab.preview"
+msgid "All"
+msgstr "All"
+
+msgctxt "styleLab.newOption"
+msgid "Saudi Green"
+msgstr "Saudi Green"
+
+msgctxt "styleLab.newOption"
+msgid "Desert Sand"
+msgstr "Desert Sand"
+
+msgctxt "styleLab.newOption"
+msgid "Royal Navy"
+msgstr "Royal Navy"
+
+msgctxt "styleLab.newOption"
+msgid "Teal Gulf"
+msgstr "Teal Gulf"
+
+msgctxt "styleLab.newOption"
+msgid "Charcoal and Gold"
+msgstr "Charcoal and Gold"
+
+msgctxt "styleLab.newOption"
+msgid "Olive"
+msgstr "Olive"
+
+msgctxt "styleLab.newOption"
+msgid "Main actions only"
+msgstr "Main actions only"
+
+msgctxt "styleLab.newOption"
+msgid "Actions and navigation"
+msgstr "Actions and navigation"
+
+msgctxt "styleLab.newOption"
+msgid "Add soft tints"
+msgstr "Add soft tints"
+
+msgctxt "styleLab.newOption"
+msgid "Warm"
+msgstr "Warm"
+
+msgctxt "styleLab.newOption"
+msgid "Neutral"
+msgstr "Neutral"
+
+msgctxt "styleLab.newOption"
+msgid "Cool"
+msgstr "Cool"
+
+msgctxt "styleLab.newOption"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "styleLab.newOption"
+msgid "More space"
+msgstr "More space"
+
+msgctxt "styleLab.newOption"
+msgid "Most space"
+msgstr "Most space"
+
+msgctxt "styleLab.newOption"
+msgid "Medium"
+msgstr "Medium"
+
+msgctxt "styleLab.newOption"
+msgid "Semibold"
+msgstr "Semibold"
+
+msgctxt "styleLab.newOption"
+msgid "Bold"
+msgstr "Bold"
+
+msgctxt "styleLab.newOption"
+msgid "Subtle"
+msgstr "Subtle"
+
+msgctxt "styleLab.newOption"
+msgid "Balanced"
+msgstr "Balanced"
+
+msgctxt "styleLab.newOption"
+msgid "Pronounced"
+msgstr "Pronounced"
+
+msgctxt "styleLab.newOption"
+msgid "Match app"
+msgstr "Match app"
+
+msgctxt "styleLab.newOption"
+msgid "Soft gray"
+msgstr "Soft gray"
+
+msgctxt "styleLab.newOption"
+msgid "Charcoal"
+msgstr "Charcoal"
+
+msgctxt "styleLab.newOption"
+msgid "Compact"
+msgstr "Compact"
+
+msgctxt "styleLab.newOption"
+msgid "Roomy"
+msgstr "Roomy"
+
+msgctxt "styleLab.newOption"
+msgid "Dividers"
+msgstr "Dividers"
+
+msgctxt "styleLab.newOption"
+msgid "Alternating"
+msgstr "Alternating"
+
+msgctxt "styleLab.newOption"
+msgid "Separate cards"
+msgstr "Separate cards"
+
+msgctxt "styleLab.newOption"
+msgid "Generous"
+msgstr "Generous"
+
+msgctxt "styleLab.newOption"
+msgid "Outline"
+msgstr "Outline"
+
+msgctxt "styleLab.newOption"
+msgid "Soft fill"
+msgstr "Soft fill"
+
+msgctxt "styleLab.newOption"
+msgid "Fill with outline"
+msgstr "Fill with outline"
+
+msgctxt "styleLab.newOption"
+msgid "Prominent"
+msgstr "Prominent"
+
+msgctxt "styleLab.newOption"
+msgid "None"
+msgstr "None"
+
+msgctxt "styleLab.newOption"
+msgid "Sand gold"
+msgstr "Sand gold"
+
+msgctxt "styleLab.newOption"
+msgid "Teal"
+msgstr "Teal"
+
+msgctxt "styleLab.newOption"
+msgid "Indigo"
+msgstr "Indigo"
+
+msgctxt "styleLab.newOption"
+msgid "Hugeicons"
+msgstr "Hugeicons"
+
+msgctxt "styleLab.newOption"
+msgid "Phosphor · Thin"
+msgstr "Phosphor · Thin"
+
+msgctxt "styleLab.newOption"
+msgid "Phosphor · Light"
+msgstr "Phosphor · Light"
+
+msgctxt "styleLab.newOption"
+msgid "Phosphor · Regular"
+msgstr "Phosphor · Regular"
+
+msgctxt "styleLab.newOption"
+msgid "Phosphor · Bold"
+msgstr "Phosphor · Bold"
+
+msgctxt "styleLab.newOption"
+msgid "Phosphor · Fill"
+msgstr "Phosphor · Fill"
+
+msgctxt "styleLab.newOption"
+msgid "Phosphor · Duotone"
+msgstr "Phosphor · Duotone"
+
+msgctxt "styleLab"
+msgid "Color palette"
+msgstr "Color palette"
+
+msgctxt "styleLab"
+msgid "Brand color coverage"
+msgstr "Brand color coverage"
+
+msgctxt "styleLab"
+msgid "Neutral color tone"
+msgstr "Neutral color tone"
+
+msgctxt "styleLab"
+msgid "Arabic line spacing"
+msgstr "Arabic line spacing"
+
+msgctxt "styleLab"
+msgid "Heading weight"
+msgstr "Heading weight"
+
+msgctxt "styleLab"
+msgid "Title size scale"
+msgstr "Title size scale"
+
+msgctxt "styleLab"
+msgid "CV editor backdrop"
+msgstr "CV editor backdrop"
+
+msgctxt "styleLab"
+msgid "Application row spacing"
+msgstr "Application row spacing"
+
+msgctxt "styleLab"
+msgid "Application row style"
+msgstr "Application row style"
+
+msgctxt "styleLab"
+msgid "Card padding"
+msgstr "Card padding"
+
+msgctxt "styleLab"
+msgid "Form field appearance"
+msgstr "Form field appearance"
+
+msgctxt "styleLab"
+msgid "Header height"
+msgstr "Header height"
+
+msgctxt "styleLab"
+msgid "Logo size"
+msgstr "Logo size"
+
+msgctxt "styleLab"
+msgid "Secondary accent"
+msgstr "Secondary accent"
+
+msgctxt "styleLab"
+msgid "Custom secondary accent"
+msgstr "Custom secondary accent"
+
+msgctxt "styleLab"
+msgid "Icon set"
+msgstr "Icon set"
+
+msgctxt "styleLab"
+msgid "Color and brand"
+msgstr "Color and brand"
+
+msgctxt "styleLab"
+msgid "Layout and workspace"
+msgstr "Layout and workspace"
+
+msgctxt "styleLab"
+msgid "Components"
+msgstr "Components"
+
+msgctxt "styleLab"
+msgid "Basic"
+msgstr "Basic"
+
+msgctxt "styleLab.hint"
+msgid "Sets the main, secondary, neutral, and status colors together."
+msgstr "Sets the main, secondary, neutral, and status colors together."
+
+msgctxt "styleLab.hint"
+msgid "Choose where your main color appears."
+msgstr "Choose where your main color appears."
+
+msgctxt "styleLab.hint"
+msgid "Changes gray surfaces, borders, and quiet text together."
+msgstr "Changes gray surfaces, borders, and quiet text together."
+
+msgctxt "styleLab.hint"
+msgid "Adds space between lines of Arabic interface text."
+msgstr "Adds space between lines of Arabic interface text."
+
+msgctxt "styleLab.hint"
+msgid "Changes the area around the CV page."
+msgstr "Changes the area around the CV page."
+
+msgctxt "styleLab.hint"
+msgid "Sets the space above and below each application row."
+msgstr "Sets the space above and below each application row."
+
+msgctxt "styleLab.hint"
+msgid "Adds lines, stripes, or separate cards to application rows."
+msgstr "Adds lines, stripes, or separate cards to application rows."
+
+msgctxt "styleLab.hint"
+msgid "Changes the space between card edges and their content."
+msgstr "Changes the space between card edges and their content."
+
+msgctxt "styleLab.hint"
+msgid "Sets the fill and border of inputs, lists, and text areas."
+msgstr "Sets the fill and border of inputs, lists, and text areas."
+
+msgctxt "styleLab.hint"
+msgid "Changes the height of the top bar."
+msgstr "Changes the height of the top bar."
+
+msgctxt "styleLab.hint"
+msgid "Changes the logo in the header, dashboard sidebar, and landing page."
+msgstr "Changes the logo in the header, dashboard sidebar, and landing page."
+
+msgctxt "styleLab.hint"
+msgid "Colors secondary highlights such as tags."
+msgstr "Colors secondary highlights such as tags."
+
+msgctxt "styleLab.hint"
+msgid "Choose an exact color for secondary highlights."
+msgstr "Choose an exact color for secondary highlights."
+
+msgctxt "styleLab.hint"
+msgid "Changes the icons used in the interface."
+msgstr "Changes the icons used in the interface."
+
+msgctxt "styleLab"
+msgid "Make the interface yours."
+msgstr "Make the interface yours."
+
+msgctxt "styleLab"
+msgid "Advanced"
+msgstr "Advanced"
+
+msgctxt "styleLab"
+msgid "Look and feel"
+msgstr "Look and feel"
+
+msgctxt "styleLab"
+msgid "Font pair"
+msgstr "Font pair"
+
+msgctxt "styleLab"
+msgid "Choose a heading and body font that work together."
+msgstr "Choose a heading and body font that work together."
+
+msgctxt "styleLab"
+msgid "Custom pair"
+msgstr "Custom pair"
+
+msgctxt "styleLab"
+msgid "Share"
+msgstr "Share"
+
+msgctxt "styleLab"
+msgid "Copy link"
+msgstr "Copy link"
+
+msgctxt "styleLab"
+msgid "Paste a look"
+msgstr "Paste a look"
+
+msgctxt "styleLab"
+msgid "Help me choose"
+msgstr "Help me choose"
+
+msgctxt "styleLab"
+msgid "Undo"
+msgstr "Undo"
+
+msgctxt "styleLab"
+msgid "Redo"
+msgstr "Redo"
+
+msgctxt "styleLab"
+msgid "Hold for before"
+msgstr "Hold for before"
+
+msgctxt "styleLab"
+msgid "Phone width"
+msgstr "Phone width"
+
+msgctxt "styleLab"
+msgid "Desktop width"
+msgstr "Desktop width"
+
+msgctxt "styleLab"
+msgid "Preview language"
+msgstr "Preview language"
+
+msgctxt "styleLab"
+msgid "The language did not change. Try again."
+msgstr "The language did not change. Try again."
+
+msgctxt "styleLab"
+msgid "Colors"
+msgstr "Colors"
+
+msgctxt "styleLab"
+msgid "Look and appearance"
+msgstr "Look and appearance"
+
+msgctxt "styleLab"
+msgid "of"
+msgstr "of"
+
+msgctxt "styleLab"
+msgid "Switch between the options to see the difference on this page."
+msgstr "Switch between the options to see the difference on this page."
+
+msgctxt "styleLab"
+msgid "Look A"
+msgstr "Look A"
+
+msgctxt "styleLab"
+msgid "Look B"
+msgstr "Look B"
+
+msgctxt "styleLab"
+msgid "Choose this look"
+msgstr "Choose this look"
+
+msgctxt "styleLab"
+msgid "No preference"
+msgstr "No preference"
+
+msgctxt "styleLab"
+msgid "Your guide results"
+msgstr "Your guide results"
+
+msgctxt "styleLab"
+msgid "You kept your original settings."
+msgstr "You kept your original settings."
+
+msgctxt "styleLab"
+msgid "Done"
+msgstr "Done"
+
+msgctxt "styleLab"
+msgid "Coordinated colors for light and dark."
+msgstr "Coordinated colors for light and dark."
+
+msgctxt "styleLab"
+msgid "Preset colors"
+msgstr "Preset colors"
+
+msgctxt "styleLab"
+msgid "Changed settings"
+msgstr "Changed settings"
+
+msgctxt "styleLab"
+msgid "Interface icons"
+msgstr "Interface icons"
+
+msgctxt "styleLab"
+msgid "This color is hard to read on this background. We use a slightly darker shade so text stays clear."
+msgstr "This color is hard to read on this background. We use a slightly darker shade so text stays clear."
+
+msgctxt "styleLab"
+msgid "This color is hard to read on this background. We use a slightly lighter shade so text stays clear."
+msgstr "This color is hard to read on this background. We use a slightly lighter shade so text stays clear."
+
+msgctxt "styleLab"
+msgid "Your color"
+msgstr "Your color"
+
+msgctxt "styleLab"
+msgid "Used color"
+msgstr "Used color"
+
+msgctxt "styleLab"
+msgid "Use the clear version"
+msgstr "Use the clear version"
+
+msgctxt "styleLab"
+msgid "Show my exact color (preview only)"
+msgstr "Show my exact color (preview only)"
+
+msgctxt "styleLab"
+msgid "Easy to read"
+msgstr "Easy to read"
+
+msgctxt "styleLab"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "styleLab"
+msgid "Hard to read"
+msgstr "Hard to read"
+
+msgctxt "styleLab"
+msgid "Close Style lab"
+msgstr "Close Style lab"
+
+msgctxt "styleLab.newOption"
+msgid "Burgundy"
+msgstr "Burgundy"
+
+msgctxt "styleLab.newOption"
+msgid "Najdi Terracotta"
+msgstr "Najdi Terracotta"
+
+msgctxt "styleLab.newOption"
+msgid "Red Sea Coral"
+msgstr "Red Sea Coral"
+
+msgctxt "styleLab.newOption"
+msgid "AlUla Sandstone"
+msgstr "AlUla Sandstone"
+
+msgctxt "styleLab.newOption"
+msgid "Oasis"
+msgstr "Oasis"
+
+msgctxt "styleLab.newOption"
+msgid "Midnight Blue"
+msgstr "Midnight Blue"
+
+msgctxt "styleLab"
+msgid "Try different looks here"
+msgstr "Try different looks here"
+
+msgctxt "styleLab"
+msgid "Hold to compare with before"
+msgstr "Hold to compare with before"
+
+msgctxt "styleLab"
+msgid "Compact text"
+msgstr "Compact text"
+
+msgctxt "styleLab"
+msgid "Standard text"
+msgstr "Standard text"
+
+msgctxt "styleLab"
+msgid "Larger text"
+msgstr "Larger text"
+
+msgctxt "styleLab"
+msgid "Largest text"
+msgstr "Largest text"
+
+msgctxt "styleLab"
+msgid "Shape"
+msgstr "Shape"
+
+msgctxt "styleLab"
+msgid "Surface"
+msgstr "Surface"
+
+msgctxt "styleLab"
+msgid "Type scale"
+msgstr "Type scale"
+
+msgctxt "styleLab"
+msgid "Custom"
+msgstr "Custom"
+
+msgctxt "styleLab"
+msgid "Changes card borders and shadows together."
+msgstr "Changes card borders and shadows together."
+
+msgctxt "styleLab"
+msgid "Changes text size, line spacing and title size together."
+msgstr "Changes text size, line spacing and title size together."
+
+
+msgctxt "styleLab.specimen"
+msgid "Open"
+msgstr "Open"
+
+msgctxt "styleLab.specimen"
+msgid "CV name"
+msgstr "CV name"
+
+msgctxt "styleLab.specimen"
+msgid "My experience"
+msgstr "My experience"
+
+msgctxt "styleLab.specimen"
+msgid "Design and research"
+msgstr "Design and research"
+
+msgctxt "styleLab.summary"
+msgid "Smaller text"
+msgstr "Smaller text"
+
+msgctxt "styleLab.summary"
+msgid "Standard text"
+msgstr "Standard text"
+
+msgctxt "styleLab.summary"
+msgid "Larger text"
+msgstr "Larger text"
+
+msgctxt "styleLab.summary"
+msgid "Close lines"
+msgstr "Close lines"
+
+msgctxt "styleLab.summary"
+msgid "Standard line spacing"
+msgstr "Standard line spacing"
+
+msgctxt "styleLab.summary"
+msgid "More space between lines"
+msgstr "More space between lines"
+
+msgctxt "styleLab.summary"
+msgid "Tight letters"
+msgstr "Tight letters"
+
+msgctxt "styleLab.summary"
+msgid "Standard letter spacing"
+msgstr "Standard letter spacing"
+
+msgctxt "styleLab.summary"
+msgid "Spaced letters"
+msgstr "Spaced letters"
+
+msgctxt "styleLab.summary"
+msgid "Narrow sidebar"
+msgstr "Narrow sidebar"
+
+msgctxt "styleLab.summary"
+msgid "Standard sidebar"
+msgstr "Standard sidebar"
+
+msgctxt "styleLab.summary"
+msgid "Wide sidebar"
+msgstr "Wide sidebar"
+
+msgctxt "styleLab.summary"
+msgid "Narrow page"
+msgstr "Narrow page"
+
+msgctxt "styleLab.summary"
+msgid "Standard page"
+msgstr "Standard page"
+
+msgctxt "styleLab.summary"
+msgid "Wide page"
+msgstr "Wide page"
+
+msgctxt "styleLab.summary"
+msgid "Short controls"
+msgstr "Short controls"
+
+msgctxt "styleLab.summary"
+msgid "Standard controls"
+msgstr "Standard controls"
+
+msgctxt "styleLab.summary"
+msgid "Tall controls"
+msgstr "Tall controls"
+
+msgctxt "styleLab.summary"
+msgid "Light shadow"
+msgstr "Light shadow"
+
+msgctxt "styleLab.summary"
+msgid "Medium shadow"
+msgstr "Medium shadow"
+
+msgctxt "styleLab.summary"
+msgid "Deep shadow"
+msgstr "Deep shadow"
+
+msgctxt "styleLab.summary"
+msgid "Light border"
+msgstr "Light border"
+
+msgctxt "styleLab.summary"
+msgid "Medium border"
+msgstr "Medium border"
+
+msgctxt "styleLab.summary"
+msgid "Strong border"
+msgstr "Strong border"
+
+msgctxt "styleLab.color"
+msgid "Gray"
+msgstr "Gray"
+
+msgctxt "styleLab.color"
+msgid "Pink or purple"
+msgstr "Pink or purple"
+
+msgctxt "styleLab.color"
+msgid "Yellow"
+msgstr "Yellow"
+
+msgctxt "styleLab.color"
+msgid "Orange or brown"
+msgstr "Orange or brown"
+
+msgctxt "styleLab.color"
+msgid "Red"
+msgstr "Red"
+
+msgctxt "styleLab.color"
+msgid "Teal"
+msgstr "Teal"
+
+msgctxt "styleLab.color"
+msgid "Green"
+msgstr "Green"
+
+msgctxt "styleLab.color"
+msgid "Purple"
+msgstr "Purple"
+
+msgctxt "styleLab.color"
+msgid "Blue"
+msgstr "Blue"
+
+msgctxt "styleLab.audit"
+msgid "Icon size"
+msgstr "Icon size"
+
+msgctxt "styleLab.audit"
+msgid "Dialog and popup surface"
+msgstr "Dialog and popup surface"
+
+msgctxt "styleLab.audit"
+msgid "Dialog and popup spacing"
+msgstr "Dialog and popup spacing"
+
+msgctxt "styleLab.audit"
+msgid "Toast style"
+msgstr "Toast style"
+
+msgctxt "styleLab.audit"
+msgid "Tooltip style"
+msgstr "Tooltip style"
+
+msgctxt "styleLab.audit"
+msgid "Dim behind dialogs"
+msgstr "Dim behind dialogs"
+
+msgctxt "styleLab.audit"
+msgid "Disabled look"
+msgstr "Disabled look"
+
+msgctxt "styleLab.audit"
+msgid "Badge and count size"
+msgstr "Badge and count size"
+
+msgctxt "styleLab.audit"
+msgid "Badge and count shape"
+msgstr "Badge and count shape"
+
+msgctxt "styleLab.audit"
+msgid "Progress ring size"
+msgstr "Progress ring size"
+
+msgctxt "styleLab.audit"
+msgid "Progress ring stroke"
+msgstr "Progress ring stroke"
+
+msgctxt "styleLab.audit"
+msgid "Account photo size"
+msgstr "Account photo size"
+
+msgctxt "styleLab.audit"
+msgid "Account photo frame"
+msgstr "Account photo frame"
+
+msgctxt "styleLab.audit"
+msgid "Calendar event colors"
+msgstr "Calendar event colors"
+
+msgctxt "styleLab.audit"
+msgid "Chart label size"
+msgstr "Chart label size"
+
+msgctxt "styleLab.audit"
+msgid "Scrollbars"
+msgstr "Scrollbars"
+
+msgctxt "styleLab.audit"
+msgid "Empty states"
+msgstr "Empty states"
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the size of interface icons."
+msgstr "Changes the size of interface icons."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the background of dialogs, sheets, popovers, and menus."
+msgstr "Changes the background of dialogs, sheets, popovers, and menus."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the padding and gaps in dialogs, sheets, popovers, and menus."
+msgstr "Changes the padding and gaps in dialogs, sheets, popovers, and menus."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes temporary messages to a dark background or a color that matches their status."
+msgstr "Changes temporary messages to a dark background or a color that matches their status."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the background and text colors of short tips."
+msgstr "Changes the background and text colors of short tips."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes how much the page dims behind an open dialog or sheet."
+msgstr "Changes how much the page dims behind an open dialog or sheet."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes how clearly you can read controls that are unavailable."
+msgstr "Changes how clearly you can read controls that are unavailable."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the text size and height of badges and count labels."
+msgstr "Changes the text size and height of badges and count labels."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the corners of badges and count labels."
+msgstr "Changes the corners of badges and count labels."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the diameter of progress rings."
+msgstr "Changes the diameter of progress rings."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the thickness of progress rings."
+msgstr "Changes the thickness of progress rings."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the size of photos in the account menu and profile settings."
+msgstr "Changes the size of photos in the account menu and profile settings."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the outline around photos in the account menu and profile settings."
+msgstr "Changes the outline around photos in the account menu and profile settings."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the colors for different interview types on the calendar."
+msgstr "Changes the colors for different interview types on the calendar."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the size of labels and numbers next to the insight bars."
+msgstr "Changes the size of labels and numbers next to the insight bars."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the width and contrast of scrollbars in scrollable areas."
+msgstr "Changes the width and contrast of scrollbars in scrollable areas."
+
+msgctxt "styleLab.auditHint"
+msgid "Changes the padding and gaps in panels that have no items to show."
+msgstr "Changes the padding and gaps in panels that have no items to show."
+
+msgctxt "styleLab.auditOption"
+msgid "Standard"
+msgstr "Standard"
+
+msgctxt "styleLab.auditOption"
+msgid "Small"
+msgstr "Small"
+
+msgctxt "styleLab.auditOption"
+msgid "Large"
+msgstr "Large"
+
+msgctxt "styleLab.auditOption"
+msgid "Raised surface"
+msgstr "Raised surface"
+
+msgctxt "styleLab.auditOption"
+msgid "Soft surface"
+msgstr "Soft surface"
+
+msgctxt "styleLab.auditOption"
+msgid "Follow density"
+msgstr "Follow density"
+
+msgctxt "styleLab.auditOption"
+msgid "Closer together"
+msgstr "Closer together"
+
+msgctxt "styleLab.auditOption"
+msgid "More breathing room"
+msgstr "More breathing room"
+
+msgctxt "styleLab.auditOption"
+msgid "Neutral dark"
+msgstr "Neutral dark"
+
+msgctxt "styleLab.auditOption"
+msgid "Match the status"
+msgstr "Match the status"
+
+msgctxt "styleLab.auditOption"
+msgid "Dark"
+msgstr "Dark"
+
+msgctxt "styleLab.auditOption"
+msgid "Light"
+msgstr "Light"
+
+msgctxt "styleLab.auditOption"
+msgid "Light dim"
+msgstr "Light dim"
+
+msgctxt "styleLab.auditOption"
+msgid "Strong dim"
+msgstr "Strong dim"
+
+msgctxt "styleLab.auditOption"
+msgid "Softer"
+msgstr "Softer"
+
+msgctxt "styleLab.auditOption"
+msgid "Clearer"
+msgstr "Clearer"
+
+msgctxt "styleLab.auditOption"
+msgid "Rounded square"
+msgstr "Rounded square"
+
+msgctxt "styleLab.auditOption"
+msgid "Bold"
+msgstr "Bold"
+
+msgctxt "styleLab.auditOption"
+msgid "Accent outline"
+msgstr "Accent outline"
+
+msgctxt "styleLab.auditOption"
+msgid "Original mix"
+msgstr "Original mix"
+
+msgctxt "styleLab.auditOption"
+msgid "Coastal"
+msgstr "Coastal"
+
+msgctxt "styleLab.auditOption"
+msgid "Desert"
+msgstr "Desert"
+
+msgctxt "styleLab.auditOption"
+msgid "Thin"
+msgstr "Thin"
+
+msgctxt "styleLab.auditOption"
+msgid "More visible"
+msgstr "More visible"
+
+msgctxt "styleLab.auditOption"
+msgid "Compact"
+msgstr "Compact"
+
+msgctxt "styleLab.auditOption"
+msgid "Color-blind friendly"
+msgstr "Color-blind friendly"
+
+msgctxt "styleLab.audit"
+msgid "Reading presets"
+msgstr "Reading presets"
+
+msgctxt "styleLab.audit"
+msgid "Easier to read"
+msgstr "Easier to read"
+
+msgctxt "styleLab.auditHint"
+msgid "Easier to read makes text larger, increases contrast, and reduces motion. Standard restores these three settings."
+msgstr "Easier to read makes text larger, increases contrast, and reduces motion. Standard restores these three settings."
+
+msgctxt "styleLab.audit"
+msgid "Interview"
+msgstr "Interview"
+
+msgctxt "styleLab.audit"
+msgid "Compare light and dark"
+msgstr "Compare light and dark"
+
+msgctxt "styleLab"
+msgid "Preview width"
+msgstr "Preview width"
+
+msgctxt "styleLab"
+msgid "Tablet width"
+msgstr "Tablet width"
+
+msgctxt "styleLab"
+msgid "Changes the corners of cards, buttons, fields, and checkboxes."
+msgstr "Changes the corners of cards, buttons, fields, and checkboxes."
+
+msgctxt "styleLab"
+msgid "Changes spacing in cards, rows, popups, menus, loading placeholders, and mobile tabs."
+msgstr "Changes spacing in cards, rows, popups, menus, loading placeholders, and mobile tabs."
+
+msgctxt "styleLab.hint"
+msgid "Changes the weight of headings, field labels, buttons, and table headings."
+msgstr "Changes the weight of headings, field labels, buttons, and table headings."
+
+msgctxt "styleLab.hint"
+msgid "Changes the size of page, section, and landing titles."
+msgstr "Changes the size of page, section, and landing titles."
+
+msgctxt "styleLab.hint"
+msgid "Changes the background of page headers and the editor toolbar."
+msgstr "Changes the background of page headers and the editor toolbar."
+
+msgctxt "styleLab.hint"
+msgid "Changes the background, border, and shadow of shared cards and editor side panels."
+msgstr "Changes the background, border, and shadow of shared cards and editor side panels."
+
+msgctxt "styleLab.hint"
+msgid "Changes border contrast on panels and the outline thickness of checkboxes and sliders."
+msgstr "Changes border contrast on panels and the outline thickness of checkboxes and sliders."
+
+msgctxt "styleLab.hint"
+msgid "Hover over or choose a card to try its motion on the page."
+msgstr "Hover over or choose a card to try its motion on the page."
+
+
+msgctxt "styleLab.audit"
+msgid "Arabic"
+msgstr "Arabic"
+
+msgctxt "styleLab.audit"
+msgid "English"
+msgstr "English"
+
+msgctxt "styleLab.gallery"
+msgid "Preview target"
+msgstr "Preview target"
+
+msgctxt "styleLab.gallery"
+msgid "This page"
+msgstr "This page"
+
+msgctxt "styleLab.gallery"
+msgid "Component gallery"
+msgstr "Component gallery"
+
+msgctxt "styleLab.gallery"
+msgid "Not on this page, view in gallery"
+msgstr "Not on this page, view in gallery"
+
+msgctxt "styleLab.gallery"
+msgid "Back to {pageName}"
+msgstr "Back to {pageName}"
+
+msgctxt "styleLab.gallery"
+msgid "Save current look"
+msgstr "Save current look"
+
+msgctxt "styleLab.gallery"
+msgid "Delete"
+msgstr "Delete"
+
+msgctxt "styleLab.gallery"
+msgid "Delete “{lookName}”?"
+msgstr "Delete “{lookName}”?"
+
+msgctxt "styleLab.option"
+msgid "Preset default (same as Standard)"
+msgstr "Preset default (same as Standard)"

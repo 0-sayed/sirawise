@@ -3,6 +3,206 @@
 	"policy": "Exact file, AST/property or CSS selector, literal, kind and maximum count. No source is exempt. Remove stale entries after approved edits.",
 	"entries": [
 		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:\"astra-pick\"/property:preset",
+			"literal": "Ink and Green",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized preset copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:presetDescriptions/property:message/property:\"clean-white\"",
+			"literal": "White surfaces and sidebar with slightly larger text.",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized preset copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:presetDescriptions/property:message/property:\"opus-pick\"",
+			"literal": "A dark green sidebar and underlined tabs.",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized preset copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:presetDescriptions/property:message/property:\"sol-pick\"",
+			"literal": "A pale green sidebar and the largest text.",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized preset copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:presetDescriptions/property:message/property:\"astra-pick\"",
+			"literal": "Dark ink, soft green tags, and green selected tabs.",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized preset copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:presetDescriptions/property:message/property:\"neon-pick\"",
+			"literal": "Paper tones, pine green accents, and underlined tabs.",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized preset copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/control-targets.test.ts",
+			"context": "const:look/property:customAccent",
+			"literal": "#28583e",
+			"kind": "color",
+			"count": 1,
+			"reason": "Synthetic color used to test differences from Current."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/control-targets.test.ts",
+			"context": "module",
+			"literal": "#28583e",
+			"kind": "color",
+			"count": 1,
+			"reason": "Synthetic color used to test differences from Current."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/panel-window.tsx",
+			"context": "function:StyleLabWindow/const:floating/property:width",
+			"literal": "400",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "This value defines the initial floating window size."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/panel-window.tsx",
+			"context": "function:StyleLabWindow/const:dockStyle/property:\"--lab-dock-width\"",
+			"literal": "${layout.dockWidth}px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "This layout variable applies the user-selected dock width."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/share-look.test.ts",
+			"context": "const:text/property:accent",
+			"literal": "teal",
+			"kind": "color",
+			"count": 1,
+			"reason": "This fixture checks the literal color in the shared plain text."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/share-look.test.ts",
+			"context": "const:text/property:customAccent",
+			"literal": "#129abc",
+			"kind": "color",
+			"count": 1,
+			"reason": "This fixture checks the literal color in the shared plain text."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/share-look.test.ts",
+			"context": "module",
+			"literal": "(#83cec5)",
+			"kind": "color",
+			"count": 1,
+			"reason": "This fixture checks the literal color in the shared plain text."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/share-look.test.ts",
+			"context": "module",
+			"literal": "#129ABC",
+			"kind": "color",
+			"count": 1,
+			"reason": "This fixture checks the literal color in the shared plain text."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/share-look.test.ts",
+			"context": "module",
+			"literal": "(#201b16)",
+			"kind": "color",
+			"count": 1,
+			"reason": "This fixture checks the literal color in the shared plain text."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/share-look.ts",
+			"context": "const:pageSwatches/property:white",
+			"literal": "#ffffff",
+			"kind": "color",
+			"count": 1,
+			"reason": "This swatch matches the CSS palette for plain-text sharing."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/share-look.ts",
+			"context": "const:pageSwatches/property:white",
+			"literal": "#161819",
+			"kind": "color",
+			"count": 1,
+			"reason": "This swatch matches the CSS palette for plain-text sharing."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/share-look.ts",
+			"context": "const:pageSwatches/property:warm",
+			"literal": "#f6f0e6",
+			"kind": "color",
+			"count": 1,
+			"reason": "This swatch matches the CSS palette for plain-text sharing."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/share-look.ts",
+			"context": "const:pageSwatches/property:warm",
+			"literal": "#201b16",
+			"kind": "color",
+			"count": 1,
+			"reason": "This swatch matches the CSS palette for plain-text sharing."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/share-look.ts",
+			"context": "const:pageSwatches/property:cool",
+			"literal": "#edf2f7",
+			"kind": "color",
+			"count": 1,
+			"reason": "This swatch matches the CSS palette for plain-text sharing."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/share-look.ts",
+			"context": "const:pageSwatches/property:cool",
+			"literal": "#171e26",
+			"kind": "color",
+			"count": 1,
+			"reason": "This swatch matches the CSS palette for plain-text sharing."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/share-look.ts",
+			"context": "const:pageSwatches/property:green",
+			"literal": "#edf4ec",
+			"kind": "color",
+			"count": 1,
+			"reason": "This swatch matches the CSS palette for plain-text sharing."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/share-look.ts",
+			"context": "const:pageSwatches/property:green",
+			"literal": "#172019",
+			"kind": "color",
+			"count": 1,
+			"reason": "This swatch matches the CSS palette for plain-text sharing."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/preferences.test.ts",
+			"context": "const:yellow",
+			"literal": "#ffff00",
+			"kind": "color",
+			"count": 1,
+			"reason": "Synthetic input for the custom accent contrast test."
+		},
+		{
+			"file": "apps/web/src/features/resume/guided/start-sample.ts",
+			"context": "function:startSample",
+			"literal": "#2e6b46",
+			"kind": "color",
+			"count": 1,
+			"reason": "Approved example PDF accent. The document renderer does not use interface tokens."
+		},
+		{
 			"file": "apps/web/src/features/resume/editor/check/review-values.test.ts",
 			"context": "module",
 			"literal": "rgba(0, 0, 0, 1)",
@@ -5140,22 +5340,6 @@
 		},
 		{
 			"file": "apps/web/src/features/resume/editor/chrome.tsx",
-			"context": "function:CanvasStatusPill/jsx:span@className",
-			"literal": "text-[13px]",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/chrome.tsx",
-			"context": "function:ZoomBar/jsx:div@className",
-			"literal": "bottom-[18px]",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/chrome.tsx",
 			"context": "function:ZoomBar/jsx:span@className",
 			"literal": "text-xs",
 			"kind": "typography",
@@ -5420,26 +5604,10 @@
 		},
 		{
 			"file": "apps/web/src/features/resume/editor/design/style-groups.tsx",
-			"context": "function:PageGroup/jsx:label@className",
-			"literal": "text-[13px]",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/design/style-groups.tsx",
 			"context": "function:PageGroup/jsx:span@className",
 			"literal": "text-[13px]",
 			"kind": "typography",
 			"count": 2,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/design/style-groups.tsx",
-			"context": "function:PageGroup/jsx:span@className",
-			"literal": "text-xs",
-			"kind": "typography",
-			"count": 1,
 			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
 		},
 		{
@@ -5635,14 +5803,6 @@
 			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
 		},
 		{
-			"file": "apps/web/src/features/resume/editor/proposals/proposal-list.tsx",
-			"context": "function:ProposalItem/jsx:span@className",
-			"literal": "text-[11px]",
-			"kind": "typography",
-			"count": 2,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
 			"file": "apps/web/src/features/resume/editor/proposals/proposals.test.ts",
 			"context": "module",
 			"literal": "data-color=\"#d4efd9\">Introduced",
@@ -5671,22 +5831,6 @@
 			"context": "const:OLD_TEXT_COLOR",
 			"literal": "#7d7b73",
 			"kind": "color",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/save-status.tsx",
-			"context": "function:SaveStatus/jsx:span@className",
-			"literal": "leading-4",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/save-status.tsx",
-			"context": "function:SaveStatus/jsx:span@className",
-			"literal": "text-xs",
-			"kind": "typography",
 			"count": 1,
 			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
 		},
@@ -5863,14 +6007,6 @@
 			"context": "function:EntryCard/const:fields/jsx:p@className",
 			"literal": "text-xs",
 			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/write/entry-card.tsx",
-			"context": "function:EntryCard/jsx:div@className",
-			"literal": "rounded-[10px]",
-			"kind": "geometry",
 			"count": 1,
 			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
 		},
@@ -6134,14 +6270,6 @@
 			"file": "apps/web/src/features/resume/editor/write/rich-text-editor.tsx",
 			"context": "function:RichTextEditor/const:editor/property:class/property:attributes/property:editorProps",
 			"literal": "text-sm",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/write/rich-text-editor.tsx",
-			"context": "function:RichTextEditor/const:toolbarButtons/jsx:button@className",
-			"literal": "text-xs",
 			"kind": "typography",
 			"count": 1,
 			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
@@ -6460,62 +6588,6 @@
 		},
 		{
 			"file": "apps/web/src/features/resume/public/public-resume.tsx",
-			"context": "function:PublicResumePage/const:credit/jsx:footer@className",
-			"literal": "text-sm",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/public/public-resume.tsx",
-			"context": "function:PublicResumePage/const:download/jsx:Button@className",
-			"literal": "h-12",
-			"kind": "control-override",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/public/public-resume.tsx",
-			"context": "function:PublicResumePage/const:download/jsx:Button@className",
-			"literal": "text-base",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/public/public-resume.tsx",
-			"context": "function:PublicResumePage/jsx:Button@className",
-			"literal": "h-12",
-			"kind": "control-override",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/public/public-resume.tsx",
-			"context": "function:PublicResumePage/jsx:Button@className",
-			"literal": "size-12",
-			"kind": "control-override",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/public/public-resume.tsx",
-			"context": "function:PublicResumePage/jsx:div@className",
-			"literal": "bg-white",
-			"kind": "color",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/public/public-resume.tsx",
-			"context": "function:PublicResumePage/jsx:div@className",
-			"literal": "max-w-[860px]",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/public/public-resume.tsx",
 			"context": "function:PublicResumePage/jsx:div@className",
 			"literal": "pb-[max(1.5rem,env(safe-area-inset-bottom))]",
 			"kind": "geometry",
@@ -6532,55 +6604,7 @@
 		},
 		{
 			"file": "apps/web/src/features/resume/public/public-resume.tsx",
-			"context": "function:PublicResumePage/jsx:h1@className",
-			"literal": "leading-6",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/public/public-resume.tsx",
-			"context": "function:PublicResumePage/jsx:h1@className",
-			"literal": "text-xl",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/public/public-resume.tsx",
 			"context": "function:PublicResumePage/jsx:p@className",
-			"literal": "text-sm",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/public/public-resume.tsx",
-			"context": "function:PublicResumePage/jsx:p@className",
-			"literal": "text-xs",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/public/public-resume.tsx",
-			"context": "function:SharedResumeUnavailable/jsx:h1@className",
-			"literal": "leading-8",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/public/public-resume.tsx",
-			"context": "function:SharedResumeUnavailable/jsx:h1@className",
-			"literal": "text-[26px]",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/public/public-resume.tsx",
-			"context": "function:SharedResumeUnavailable/jsx:p@className",
 			"literal": "text-sm",
 			"kind": "typography",
 			"count": 1,
@@ -6708,14 +6732,6 @@
 		},
 		{
 			"file": "apps/web/src/features/resume/share/download-tab.tsx",
-			"context": "function:FormatRadioGroup/jsx:Radio.Root@className",
-			"literal": "rounded-[10px]",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/share/download-tab.tsx",
 			"context": "function:FormatRadioGroup/jsx:span@className",
 			"literal": "border-[1.5px]",
 			"kind": "geometry",
@@ -6725,40 +6741,8 @@
 		{
 			"file": "apps/web/src/features/resume/share/download-tab.tsx",
 			"context": "function:FormatRadioGroup/jsx:span@className",
-			"literal": "leading-[18px]",
-			"kind": "typography",
-			"count": 2,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/share/download-tab.tsx",
-			"context": "function:FormatRadioGroup/jsx:span@className",
 			"literal": "size-[18px]",
 			"kind": "geometry",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/share/download-tab.tsx",
-			"context": "function:FormatRadioGroup/jsx:span@className",
-			"literal": "text-[11px]",
-			"kind": "typography",
-			"count": 2,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/share/download-tab.tsx",
-			"context": "function:FormatRadioGroup/jsx:span@className",
-			"literal": "text-[13px]",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/share/download-tab.tsx",
-			"context": "function:FormatRadioGroup/jsx:span@className",
-			"literal": "text-sm",
-			"kind": "typography",
 			"count": 1,
 			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
 		},
@@ -7851,14 +7835,6 @@
 			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
 		},
 		{
-			"file": "apps/web/src/routes/builder/letter/-components/letter-shell.tsx",
-			"context": "function:TabletBody/jsx:TabsContent@className",
-			"literal": "w-[380px]",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
 			"file": "apps/web/src/routes/builder/letter/-components/share-sheet.tsx",
 			"context": "function:LetterShareSheet/jsx:SheetContent@className",
 			"literal": "h-[calc(100svh-1.5rem)]",
@@ -7972,22 +7948,6 @@
 		},
 		{
 			"file": "apps/web/src/routes/builder/letter/-components/write-panel.tsx",
-			"context": "function:Section/jsx:h2@className",
-			"literal": "text-xs",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
-			"file": "apps/web/src/routes/builder/letter/-components/write-panel.tsx",
-			"context": "function:Section/jsx:h2@className",
-			"literal": "tracking-[0.04em]",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
-			"file": "apps/web/src/routes/builder/letter/-components/write-panel.tsx",
 			"context": "function:ToSection/jsx:p@className",
 			"literal": "text-xs",
 			"kind": "typography",
@@ -8007,70 +7967,6 @@
 			"context": "function:ToSection/jsx:RichTextEditor@heightClassName",
 			"literal": "min-h-[64px]",
 			"kind": "geometry",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
-			"file": "apps/web/src/routes/dashboard/career/knowledge/route.tsx",
-			"context": "function:KnowledgeLayout/jsx:Link@className",
-			"literal": "h-[30px]",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
-			"file": "apps/web/src/routes/dashboard/career/knowledge/route.tsx",
-			"context": "function:KnowledgeLayout/jsx:Link@className",
-			"literal": "md:text-sm",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
-			"file": "apps/web/src/routes/dashboard/career/knowledge/route.tsx",
-			"context": "function:KnowledgeLayout/jsx:Link@className",
-			"literal": "text-[13px]",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
-			"file": "apps/web/src/routes/dashboard/career/knowledge/route.tsx",
-			"context": "function:KnowledgeLayout/jsx:nav@className",
-			"literal": "p-[3px]",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
-			"file": "apps/web/src/routes/dashboard/career/knowledge/route.tsx",
-			"context": "function:KnowledgeLayout/jsx:nav@className",
-			"literal": "rounded-[9px]",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
-			"file": "apps/web/src/routes/dashboard/career/knowledge/route.tsx",
-			"context": "function:KnowledgeLayout/jsx:p@className",
-			"literal": "leading-[17px]",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
-			"file": "apps/web/src/routes/dashboard/career/knowledge/route.tsx",
-			"context": "function:KnowledgeLayout/jsx:p@className",
-			"literal": "text-xs",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
-			"file": "apps/web/src/routes/dashboard/career/knowledge/route.tsx",
-			"context": "function:KnowledgeLayout/jsx:span@className",
-			"literal": "text-xs",
-			"kind": "typography",
 			"count": 1,
 			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
 		},
@@ -8103,22 +7999,6 @@
 			"context": "const:badgeVariants",
 			"literal": "[&>[data-slot=icon]]:text-[15px]!",
 			"kind": "typography",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
-			"file": "packages/ui/src/components/checkbox.tsx",
-			"context": "function:Checkbox/jsx:CheckboxPrimitive.Root@className",
-			"literal": "border-[1.5px]",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
-			"file": "packages/ui/src/components/checkbox.tsx",
-			"context": "function:Checkbox/jsx:CheckboxPrimitive.Root@className",
-			"literal": "rounded-[5px]",
-			"kind": "geometry",
 			"count": 1,
 			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
 		},
@@ -8291,14 +8171,6 @@
 			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
 		},
 		{
-			"file": "packages/ui/src/components/slider.tsx",
-			"context": "function:Slider/jsx:SliderPrimitive.Thumb@className",
-			"literal": "bg-white",
-			"kind": "color",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
 			"file": "packages/ui/src/components/spinner.tsx",
 			"context": "function:Spinner/jsx:span@className",
 			"literal": "text-[length:100cqmin]",
@@ -8311,14 +8183,6 @@
 			"context": "function:Swap/const:layer",
 			"literal": "blur-[2px]",
 			"kind": "geometry",
-			"count": 1,
-			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
-		},
-		{
-			"file": "packages/ui/src/components/switch.tsx",
-			"context": "const:thumbClassName",
-			"literal": "bg-white",
-			"kind": "color",
 			"count": 1,
 			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
 		},
@@ -8364,31 +8228,31 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--brand-primary-hover",
-			"literal": "#206133",
+			"context": ":root, [data-style-lab-mode]/--brand-primary-hover",
+			"literal": "#2c6140",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--accent-soft",
-			"literal": "#dcf2df",
+			"context": ":root, [data-style-lab-mode]/--accent-soft",
+			"literal": "#e4f0e4",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--accent-text",
-			"literal": "#195c2e",
+			"context": ":root, [data-style-lab-mode]/--accent-text",
+			"literal": "#1d5a2e",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--brand-mark-light-tick",
+			"context": ":root, [data-style-lab-mode]/--brand-mark-light-tick",
 			"literal": "#337344",
 			"kind": "color",
 			"count": 1,
@@ -8420,7 +8284,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--bg",
+			"context": ":root, [data-style-lab-mode]/--style-default-page",
 			"literal": "#f1f0eb",
 			"kind": "color",
 			"count": 1,
@@ -8428,7 +8292,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--brand-panel",
+			"context": ":root, [data-style-lab-mode]/--brand-panel",
 			"literal": "#193b24",
 			"kind": "color",
 			"count": 1,
@@ -8436,7 +8300,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--danger-soft",
+			"context": ":root, [data-style-lab-mode]/--danger-soft",
 			"literal": "#ffe7e4",
 			"kind": "color",
 			"count": 1,
@@ -8444,25 +8308,17 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--danger-text",
-			"literal": "#a92321",
+			"context": ":root, [data-style-lab-mode]/--danger-text",
+			"literal": "#a62d32",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--danger",
+			"context": ":root, [data-style-lab-mode]/--danger",
 			"literal": "#ba3630",
 			"kind": "color",
-			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--dashboard-gutter",
-			"literal": "18px",
-			"kind": "geometry",
 			"count": 1,
 			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
 		},
@@ -8484,7 +8340,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--hover",
+			"context": ":root, [data-style-lab-mode]/--hover",
 			"literal": "oklch(0.22 0.01 95 / 0.05)",
 			"kind": "color",
 			"count": 1,
@@ -8492,7 +8348,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--info-soft",
+			"context": ":root, [data-style-lab-mode]/--info-soft",
 			"literal": "#e0f1ff",
 			"kind": "color",
 			"count": 1,
@@ -8500,7 +8356,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--info-text",
+			"context": ":root, [data-style-lab-mode]/--info-text",
 			"literal": "#1d5b92",
 			"kind": "color",
 			"count": 1,
@@ -8508,23 +8364,23 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--ink-2",
-			"literal": "#4f4d47",
+			"context": ":root, [data-style-lab-mode]/--ink-2-base",
+			"literal": "#62665b",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--ink-3",
-			"literal": "#66655e",
+			"context": ":root, [data-style-lab-mode]/--ink-3",
+			"literal": "#6a6c63",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--brand-mark-light-ink",
+			"context": ":root, [data-style-lab-mode]/--brand-mark-light-ink",
 			"literal": "#1c1b15",
 			"kind": "color",
 			"count": 1,
@@ -8532,15 +8388,15 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--line-1",
-			"literal": "#ecebe6",
+			"context": ":root, [data-style-lab-mode]/--line-1",
+			"literal": "#e6e4de",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--line-2",
+			"context": ":root, [data-style-lab-mode]/--line-2",
 			"literal": "#8a8982",
 			"kind": "color",
 			"count": 1,
@@ -8548,15 +8404,15 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--line",
-			"literal": "#dddcd6",
+			"context": ":root, [data-style-lab-mode]/--line",
+			"literal": "#d9dbd2",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--on-accent",
+			"context": ":root, [data-style-lab-mode]/--on-accent",
 			"literal": "#f7fef8",
 			"kind": "color",
 			"count": 1,
@@ -8564,7 +8420,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--on-brand",
+			"context": ":root, [data-style-lab-mode]/--on-brand",
 			"literal": "#f3f8f1",
 			"kind": "color",
 			"count": 1,
@@ -8572,7 +8428,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--on-danger",
+			"context": ":root, [data-style-lab-mode]/--on-danger",
 			"literal": "#ffffff",
 			"kind": "color",
 			"count": 1,
@@ -8580,7 +8436,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--paper-ink",
+			"context": ":root, [data-style-lab-mode]/--paper-ink",
 			"literal": "#20231f",
 			"kind": "color",
 			"count": 1,
@@ -8588,7 +8444,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--paper",
+			"context": ":root, [data-style-lab-mode]/--paper",
 			"literal": "#ffffff",
 			"kind": "color",
 			"count": 1,
@@ -8596,7 +8452,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--press",
+			"context": ":root, [data-style-lab-mode]/--press",
 			"literal": "oklch(0.22 0.01 95 / 0.09)",
 			"kind": "color",
 			"count": 1,
@@ -8604,47 +8460,31 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--raised",
-			"literal": "#ffffff",
+			"context": ":root, [data-style-lab-mode]/--scrim",
+			"literal": "rgb(28 27 21 / 45%)",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--scrim-sheet",
-			"literal": "oklch(0.2 0.01 95 / 0.18)",
+			"context": ":root, [data-style-lab-mode]/--shadow-1",
+			"literal": "0 1px 2px rgb(28 27 21 / 5%)",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--scrim",
-			"literal": "#1c1b1573",
+			"context": ":root, [data-style-lab-mode]/--shadow-2",
+			"literal": "0 8px 20px rgb(28 27 21 / 10%)",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--shadow-1",
-			"literal": "0 1px 2px oklch(0.2 0.01 95 / 0.07)",
-			"kind": "color",
-			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--shadow-2",
-			"literal": "0 1px 2px oklch(0.2 0.01 95 / 0.06), 0 10px 28px -8px oklch(0.2 0.01 95 / 0.18)",
-			"kind": "color",
-			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--shadow-3",
+			"context": ":root, [data-style-lab-mode]/--shadow-3",
 			"literal": "0 2px 6px oklch(0.2 0.01 95 / 0.08), 0 28px 64px -16px oklch(0.2 0.01 95 / 0.3)",
 			"kind": "color",
 			"count": 1,
@@ -8652,7 +8492,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--shadow-page",
+			"context": ":root, [data-style-lab-mode]/--shadow-page",
 			"literal": "0 1px 2px oklch(0.2 0.01 95 / 0.08), 0 12px 36px -12px oklch(0.2 0.01 95 / 0.25)",
 			"kind": "color",
 			"count": 1,
@@ -8804,7 +8644,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--stage-applied",
+			"context": ":root, [data-style-lab-mode]/--stage-applied",
 			"literal": "oklch(0.64 0.11 250)",
 			"kind": "color",
 			"count": 1,
@@ -8812,7 +8652,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--stage-closed",
+			"context": ":root, [data-style-lab-mode]/--stage-closed",
 			"literal": "oklch(0.64 0.11 27)",
 			"kind": "color",
 			"count": 1,
@@ -8820,7 +8660,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--stage-interview",
+			"context": ":root, [data-style-lab-mode]/--stage-interview",
 			"literal": "oklch(0.64 0.11 80)",
 			"kind": "color",
 			"count": 1,
@@ -8828,7 +8668,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--stage-offer",
+			"context": ":root, [data-style-lab-mode]/--stage-offer",
 			"literal": "oklch(0.64 0.11 150)",
 			"kind": "color",
 			"count": 1,
@@ -8836,7 +8676,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--stage-saved",
+			"context": ":root, [data-style-lab-mode]/--stage-saved",
 			"literal": "oklch(0.64 0.02 95)",
 			"kind": "color",
 			"count": 1,
@@ -8844,7 +8684,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--stage-screening",
+			"context": ":root, [data-style-lab-mode]/--stage-screening",
 			"literal": "oklch(0.64 0.11 200)",
 			"kind": "color",
 			"count": 1,
@@ -8852,7 +8692,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--sunken",
+			"context": ":root, [data-style-lab-mode]/--sunken",
 			"literal": "#e7e6e0",
 			"kind": "color",
 			"count": 1,
@@ -8860,15 +8700,15 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--surface",
-			"literal": "#faf9f6",
+			"context": ":root, [data-style-lab-mode]/--surface",
+			"literal": "#ffffff",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--warn-soft",
+			"context": ":root, [data-style-lab-mode]/--warn-soft",
 			"literal": "#fcedcd",
 			"kind": "color",
 			"count": 1,
@@ -8876,7 +8716,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--warn-text",
+			"context": ":root, [data-style-lab-mode]/--warn-text",
 			"literal": "#81520a",
 			"kind": "color",
 			"count": 1,
@@ -8884,7 +8724,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--warn",
+			"context": ":root, [data-style-lab-mode]/--warn",
 			"literal": "#d29922",
 			"kind": "color",
 			"count": 1,
@@ -8916,7 +8756,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--brand-mark-dark-tick",
+			"context": ":root, [data-style-lab-mode]/--brand-mark-dark-tick",
 			"literal": "#6fc082",
 			"kind": "color",
 			"count": 1,
@@ -8924,7 +8764,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ".dark/--bg",
+			"context": ".dark/--style-default-page",
 			"literal": "#100f0c",
 			"kind": "color",
 			"count": 1,
@@ -8988,7 +8828,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ".dark/--ink-2",
+			"context": ".dark/--ink-2-base",
 			"literal": "#bcbab5",
 			"kind": "color",
 			"count": 1,
@@ -8997,14 +8837,14 @@
 		{
 			"file": "packages/ui/src/styles/globals.css",
 			"context": ".dark/--ink-3",
-			"literal": "#979590",
+			"literal": "#a9aca0",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--brand-mark-dark-ink",
+			"context": ":root, [data-style-lab-mode]/--brand-mark-dark-ink",
 			"literal": "#efeeeb",
 			"kind": "color",
 			"count": 1,
@@ -9013,10 +8853,10 @@
 		{
 			"file": "packages/ui/src/styles/globals.css",
 			"context": ".dark/--line-1",
-			"literal": "#27261f",
+			"literal": "#393b32",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
@@ -9092,14 +8932,6 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ".dark/--scrim-sheet",
-			"literal": "oklch(0 0 0 / 0.5)",
-			"kind": "color",
-			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
 			"context": ".dark/--scrim",
 			"literal": "#0000009e",
 			"kind": "color",
@@ -9117,10 +8949,10 @@
 		{
 			"file": "packages/ui/src/styles/globals.css",
 			"context": ".dark/--shadow-2",
-			"literal": "0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px -8px oklch(0 0 0 / 0.55)",
+			"literal": "0 8px 20px rgb(0 0 0 / 45%)",
 			"kind": "color",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
@@ -9212,15 +9044,15 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": "@theme/--radius-2xl",
-			"literal": "16px",
+			"context": "@theme/--radius-base-2xl",
+			"literal": "14px",
 			"kind": "geometry",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": "@theme/--radius-3xl",
+			"context": "@theme/--radius-base-3xl",
 			"literal": "18px",
 			"kind": "geometry",
 			"count": 1,
@@ -9228,7 +9060,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": "@theme/--radius-4xl",
+			"context": "@theme/--radius-base-4xl",
 			"literal": "24px",
 			"kind": "geometry",
 			"count": 1,
@@ -9236,7 +9068,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": "@theme/--radius-lg",
+			"context": "@theme/--radius-base-lg",
 			"literal": "10px",
 			"kind": "geometry",
 			"count": 1,
@@ -9244,7 +9076,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": "@theme/--radius-md",
+			"context": "@theme/--radius-base-md",
 			"literal": "8px",
 			"kind": "geometry",
 			"count": 1,
@@ -9252,7 +9084,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": "@theme/--radius-sm",
+			"context": "@theme/--radius-base-sm",
 			"literal": "6px",
 			"kind": "geometry",
 			"count": 1,
@@ -9260,7 +9092,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": "@theme/--radius-xl",
+			"context": "@theme/--radius-base-xl",
 			"literal": "12px",
 			"kind": "geometry",
 			"count": 1,
@@ -9293,10 +9125,10 @@
 		{
 			"file": "packages/ui/src/styles/globals.css",
 			"context": "@utility type-display-s/line-height",
-			"literal": "48px",
+			"literal": "1.25",
 			"kind": "typography",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
@@ -9309,10 +9141,10 @@
 		{
 			"file": "packages/ui/src/styles/globals.css",
 			"context": "@utility type-display/line-height",
-			"literal": "70px",
+			"literal": "1.25",
 			"kind": "typography",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
@@ -9321,22 +9153,6 @@
 			"kind": "geometry",
 			"count": 1,
 			"reason": "Shared landing display size (S01 hero only, owner landing redesign 2026-11-15): fluid between 40px and 64px so the Arabic headline keeps two lines beside the hero CV at 1440."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": "@utility type-input/font-size",
-			"literal": "16px",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": "@utility type-input/line-height",
-			"literal": "26px",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
@@ -9356,139 +9172,51 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": "@utility type-mobile-nav/line-height",
-			"literal": "20px",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": "@utility type-section/font-size",
-			"literal": "19px",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
 			"context": "@utility type-section/line-height",
-			"literal": "29px",
+			"literal": "1.35",
 			"kind": "typography",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": "@utility type-title-s/font-size",
-			"literal": "24px",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
 			"context": "@utility type-title-s/line-height",
-			"literal": "36px",
+			"literal": "1.25",
 			"kind": "typography",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": "@utility type-title/font-size",
-			"literal": "32px",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
 			"context": "@utility type-title/line-height",
-			"literal": "48px",
+			"literal": "1.25",
 			"kind": "typography",
 			"count": 1,
-			"reason": "Reviewed shared brand, type, spacing and layout token definition (D35 / audit A)."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
 			"context": ":root/--dashboard-content-width",
-			"literal": "1120px",
+			"literal": "1040px",
 			"kind": "geometry",
 			"count": 1,
-			"reason": "Owner-approved shared density tokens (2026-11-09): anchored 1120/720/640 widths and script-aware Arabic readability roles."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--dashboard-form-width",
-			"literal": "640px",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Owner-approved shared density tokens (2026-11-09): anchored 1120/720/640 widths and script-aware Arabic readability roles."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root:lang(ar)/--type-body-size",
-			"literal": "16px",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Owner-approved shared density tokens (2026-11-09): anchored 1120/720/640 widths and script-aware Arabic readability roles."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root:lang(ar)/--type-body-line",
-			"literal": "26px",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Owner-approved shared density tokens (2026-11-09): anchored 1120/720/640 widths and script-aware Arabic readability roles."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root:lang(ar)/--type-label-size",
-			"literal": "16px",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Owner-approved shared density tokens (2026-11-09): anchored 1120/720/640 widths and script-aware Arabic readability roles."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root:lang(ar)/--type-label-line",
-			"literal": "26px",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Owner-approved shared density tokens (2026-11-09): anchored 1120/720/640 widths and script-aware Arabic readability roles."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root:lang(ar)/--type-metadata-size",
-			"literal": "14px",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Owner-approved shared density tokens (2026-11-09): anchored 1120/720/640 widths and script-aware Arabic readability roles."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root:lang(ar)/--type-metadata-line",
-			"literal": "24px",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Owner-approved shared density tokens (2026-11-09): anchored 1120/720/640 widths and script-aware Arabic readability roles."
+			"reason": "D44 shared dashboard canvas width from approved S13. The header and page use the same limit."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
 			"context": ":root/--type-body-size",
-			"literal": "14px",
+			"literal": "16px",
 			"kind": "geometry",
 			"count": 1,
-			"reason": "Owner-approved shared density tokens (2026-11-09): anchored 1120/720/640 widths and script-aware Arabic readability roles."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
 			"context": ":root/--type-body-line",
-			"literal": "23px",
+			"literal": "24px",
 			"kind": "geometry",
 			"count": 1,
-			"reason": "Owner-approved shared density tokens (2026-11-09): anchored 1120/720/640 widths and script-aware Arabic readability roles."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
@@ -9509,10 +9237,10 @@
 		{
 			"file": "packages/ui/src/styles/globals.css",
 			"context": ":root/--type-metadata-size",
-			"literal": "12px",
+			"literal": "13px",
 			"kind": "geometry",
 			"count": 1,
-			"reason": "Owner-approved shared density tokens (2026-11-09): anchored 1120/720/640 widths and script-aware Arabic readability roles."
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
@@ -9564,14 +9292,6 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--dashboard-settings-width",
-			"literal": "720px",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Preserve approved shared settings form width without per-screen geometry overrides (T009 final validation)."
-		},
-		{
-			"file": "packages/ui/src/styles/globals.css",
 			"context": ":root/--type-sidebar-count-size",
 			"literal": "11px",
 			"kind": "geometry",
@@ -9604,7 +9324,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--career-teal-soft",
+			"context": ":root, [data-style-lab-mode]/--career-teal-soft",
 			"literal": "#d9eeeb",
 			"kind": "color",
 			"count": 1,
@@ -9612,7 +9332,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--career-teal",
+			"context": ":root, [data-style-lab-mode]/--career-teal",
 			"literal": "#155c57",
 			"kind": "color",
 			"count": 1,
@@ -9780,7 +9500,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--calendar-technical-ink",
+			"context": ":root, [data-style-lab-mode]/--calendar-technical-ink",
 			"literal": "#5c3aac",
 			"kind": "color",
 			"count": 1,
@@ -9788,7 +9508,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--calendar-technical-surface",
+			"context": ":root, [data-style-lab-mode]/--calendar-technical-surface",
 			"literal": "#eee7fb",
 			"kind": "color",
 			"count": 1,
@@ -9812,7 +9532,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--diagram-paper-blue",
+			"context": ":root, [data-style-lab-mode]/--diagram-paper-blue",
 			"literal": "#e0f1ff",
 			"kind": "color",
 			"count": 1,
@@ -9820,7 +9540,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--diagram-paper-teal",
+			"context": ":root, [data-style-lab-mode]/--diagram-paper-teal",
 			"literal": "#d9eeeb",
 			"kind": "color",
 			"count": 1,
@@ -9828,7 +9548,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--diagram-paper-green",
+			"context": ":root, [data-style-lab-mode]/--diagram-paper-green",
 			"literal": "#dcf2df",
 			"kind": "color",
 			"count": 1,
@@ -9836,7 +9556,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--diagram-paper-gold",
+			"context": ":root, [data-style-lab-mode]/--diagram-paper-gold",
 			"literal": "#fcedcd",
 			"kind": "color",
 			"count": 1,
@@ -9844,7 +9564,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--diagram-paper-muted",
+			"context": ":root, [data-style-lab-mode]/--diagram-paper-muted",
 			"literal": "#4f4d47",
 			"kind": "color",
 			"count": 1,
@@ -9852,7 +9572,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--diagram-paper-blue-ink",
+			"context": ":root, [data-style-lab-mode]/--diagram-paper-blue-ink",
 			"literal": "#1d5b92",
 			"kind": "color",
 			"count": 1,
@@ -9860,7 +9580,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--diagram-paper-teal-ink",
+			"context": ":root, [data-style-lab-mode]/--diagram-paper-teal-ink",
 			"literal": "#155c57",
 			"kind": "color",
 			"count": 1,
@@ -9868,7 +9588,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--diagram-paper-green-ink",
+			"context": ":root, [data-style-lab-mode]/--diagram-paper-green-ink",
 			"literal": "#195c2e",
 			"kind": "color",
 			"count": 1,
@@ -9876,11 +9596,75 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root/--diagram-paper-gold-ink",
+			"context": ":root, [data-style-lab-mode]/--diagram-paper-gold-ink",
 			"literal": "#81520a",
 			"kind": "color",
 			"count": 1,
 			"reason": "Shared semantic diagram role from the owner-approved ATS CV map. White document paper keeps this light palette in both interface themes (2026-11-19). No call-site color allowance."
+		},
+		{
+			"file": "packages/ui/src/styles/globals.css",
+			"context": ":root, [data-style-lab-mode]/--stage",
+			"literal": "#e9ece4",
+			"kind": "color",
+			"count": 1,
+			"reason": "D44 shared Sirawise 2.0 interface token."
+		},
+		{
+			"file": "packages/ui/src/styles/globals.css",
+			"context": ":root, [data-style-lab-mode]/--chrome",
+			"literal": "#faf9f5",
+			"kind": "color",
+			"count": 1,
+			"reason": "D44 shared Sirawise 2.0 interface token."
+		},
+		{
+			"file": "packages/ui/src/styles/globals.css",
+			"context": ":root, [data-style-lab-mode]/--ink",
+			"literal": "#20231d",
+			"kind": "color",
+			"count": 1,
+			"reason": "D44 shared Sirawise 2.0 interface token."
+		},
+		{
+			"file": "packages/ui/src/styles/globals.css",
+			"context": ":root, [data-style-lab-mode]/--brand-primary",
+			"literal": "#2e6b46",
+			"kind": "color",
+			"count": 1,
+			"reason": "D44 shared Sirawise 2.0 interface token."
+		},
+		{
+			"file": "packages/ui/src/styles/globals.css",
+			"context": ":root, [data-style-lab-mode]/--secondary-hover",
+			"literal": "#dcede0",
+			"kind": "color",
+			"count": 1,
+			"reason": "D44 shared Sirawise 2.0 interface token."
+		},
+		{
+			"file": "packages/ui/src/styles/globals.css",
+			"context": ".dark/--stage",
+			"literal": "#21241e",
+			"kind": "color",
+			"count": 1,
+			"reason": "D44 shared Sirawise 2.0 interface token."
+		},
+		{
+			"file": "packages/ui/src/styles/globals.css",
+			"context": ".dark/--chrome",
+			"literal": "#191b16",
+			"kind": "color",
+			"count": 1,
+			"reason": "D44 shared Sirawise 2.0 interface token."
+		},
+		{
+			"file": "packages/ui/src/styles/globals.css",
+			"context": ".dark/--secondary-hover",
+			"literal": "#25442b",
+			"kind": "color",
+			"count": 1,
+			"reason": "D44 shared Sirawise 2.0 interface token."
 		},
 		{
 			"file": "apps/web/src/features/resume/editor/check/actions.navigation.test.tsx",
@@ -10137,6 +9921,3398 @@
 			"count": 1,
 			"literal": "We use account data to run your account. We use CV data to create and export your CV. During the pilot, we store the app, database, files and backups on a Contabo VPS in Portsmouth, United Kingdom. We plan to move hosting to Saudi Arabia later. AI is optional. Give consent once for this processing notice. If the notice changes, we ask again. For CV review, import, translation and cover letters, we send only the necessary text. This can include CV passages, job descriptions, your answers, and language or length choices. We exclude contact details and original files. OpenRouter routes requests to Microsoft Azure and Together AI for processing outside Saudi Arabia. We request zero data retention and block data collection for training. Provider terms govern how they handle data. You can withdraw consent in Settings.",
 			"reason": "Azure names an AI processor in the copy deck. It does not specify an interface color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"clean-white\"], [data-style-lab-specimen][data-style-preset=\"clean-white\"]/--ink",
+			"literal": "#191f1b",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"clean-white\"], [data-style-lab-specimen][data-style-preset=\"clean-white\"]/--ink-2-base",
+			"literal": "#4f5952",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"clean-white\"], [data-style-lab-specimen][data-style-preset=\"clean-white\"]/--line",
+			"literal": "#d9ded9",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"clean-white\"], [data-style-lab-specimen][data-style-preset=\"clean-white\"]/--app-sidebar",
+			"literal": "272px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"warm-paper\"], [data-style-lab-specimen][data-style-preset=\"warm-paper\"]/--lab-preset-page",
+			"literal": "#fbfaf7",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"warm-paper\"], [data-style-lab-specimen][data-style-preset=\"warm-paper\"]/--ink",
+			"literal": "#25221c",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"warm-paper\"], [data-style-lab-specimen][data-style-preset=\"warm-paper\"]/--ink-2-base",
+			"literal": "#575147",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"warm-paper\"], [data-style-lab-specimen][data-style-preset=\"warm-paper\"]/--line",
+			"literal": "#e1dacf",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"warm-paper\"], [data-style-lab-specimen][data-style-preset=\"warm-paper\"]/--app-sidebar",
+			"literal": "280px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--ink",
+			"literal": "#17201a",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--ink-2-base",
+			"literal": "#4b564f",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--app-sidebar",
+			"literal": "264px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--app-sidebar-bg",
+			"literal": "#133222",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"sol-pick\"], [data-style-lab-specimen][data-style-preset=\"sol-pick\"]/--lab-preset-page",
+			"literal": "#f6faf6",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"sol-pick\"], [data-style-lab-specimen][data-style-preset=\"sol-pick\"]/--ink",
+			"literal": "#15251b",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"sol-pick\"], [data-style-lab-specimen][data-style-preset=\"sol-pick\"]/--ink-2-base",
+			"literal": "#46594c",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"sol-pick\"], [data-style-lab-specimen][data-style-preset=\"sol-pick\"]/--line",
+			"literal": "#d3e0d5",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"sol-pick\"], [data-style-lab-specimen][data-style-preset=\"sol-pick\"]/--accent",
+			"literal": "#245d3d",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"sol-pick\"], [data-style-lab-specimen][data-style-preset=\"sol-pick\"]/--accent-hover",
+			"literal": "#1b4c30",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"sol-pick\"], [data-style-lab-specimen][data-style-preset=\"sol-pick\"]/--accent-soft",
+			"literal": "#e4f0e6",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"sol-pick\"], [data-style-lab-specimen][data-style-preset=\"sol-pick\"]/--accent-text",
+			"literal": "#164b2e",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"sol-pick\"], [data-style-lab-specimen][data-style-preset=\"sol-pick\"]/--app-sidebar",
+			"literal": "288px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"sol-pick\"], [data-style-lab-specimen][data-style-preset=\"sol-pick\"]/--style-body-leading",
+			"literal": "2px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-text-size=\"large\"], [data-style-lab-specimen][data-style-text-size=\"large\"]/--style-text-increase",
+			"literal": "1px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-text-size=\"larger\"], [data-style-lab-specimen][data-style-text-size=\"larger\"]/--style-text-increase",
+			"literal": "2px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is([data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"sol-pick\"])/--style-segment-track-line",
+			"literal": "inset 0 0 0 1px var(--line-2)",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is([data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"sol-pick\"])/--style-segment-shadow",
+			"literal": "inset 0 0 0 1px var(--accent)",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is([data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"sol-pick\"])/--type-body-base",
+			"literal": "17px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is([data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"sol-pick\"])/--type-label-base",
+			"literal": "15px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is([data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"sol-pick\"])/--type-metadata-base",
+			"literal": "14px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is([data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"sol-pick\"])/--type-control-compact-size",
+			"literal": "14px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is([data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"sol-pick\"])/--control-height",
+			"literal": "46px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is([data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"sol-pick\"])/--control-height-lg",
+			"literal": "50px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is([data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"sol-pick\"])/--style-title-size",
+			"literal": "36px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is([data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"sol-pick\"])/--style-title-small-size",
+			"literal": "26px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is([data-style-preset=\"astra-pick\"], [data-style-preset=\"neon-pick\"], [data-style-preset=\"opus-pick\"])/--style-group-marker",
+			"literal": "3px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--app-sidebar-bg",
+			"literal": "#f0f5f1",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--sunken",
+			"literal": "#f3f6f4",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--stage",
+			"literal": "#eaf1ec",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--line",
+			"literal": "#d4ded7",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--line-1",
+			"literal": "#e4ebe6",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--line-2",
+			"literal": "#6c7c71",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--ink",
+			"literal": "#172720",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--ink-2-base",
+			"literal": "#3d5045",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--ink-3",
+			"literal": "#506257",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--accent-soft",
+			"literal": "#dfefe3",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--accent-text",
+			"literal": "#194d30",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--warn-text",
+			"literal": "#70480c",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--warn-soft",
+			"literal": "#fff2da",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--danger",
+			"literal": "#a02f33",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--info-text",
+			"literal": "#21577c",
+			"kind": "color",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--app-sidebar",
+			"literal": "264px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--app-nav-icon",
+			"literal": "22px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--type-body-base",
+			"literal": "17px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--type-label-line-base",
+			"literal": "26px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--type-metadata-base",
+			"literal": "15px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--style-card-radius",
+			"literal": "14px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--style-title-size",
+			"literal": "36px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"astra-pick\"]/--style-title-small-size",
+			"literal": "26px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Ink and green development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--app-sidebar-bg",
+			"literal": "#f7f6f2",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--sunken",
+			"literal": "#f2f1ec",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--stage",
+			"literal": "#ecebe5",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--line",
+			"literal": "#dcdad2",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--line-1",
+			"literal": "#eceae3",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--line-2",
+			"literal": "#7b7970",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--ink",
+			"literal": "#171916",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--ink-2-base",
+			"literal": "#4c4f49",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--ink-3",
+			"literal": "#63665e",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--accent-soft",
+			"literal": "#e6f2ea",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--accent-text",
+			"literal": "#1c5232",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--warn-text",
+			"literal": "#8c4711",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--warn-soft",
+			"literal": "#fcf2e6",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--danger",
+			"literal": "#b42318",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--danger-soft",
+			"literal": "#fef1f0",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--info-text",
+			"literal": "#1d5678",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--info-soft",
+			"literal": "#eef5f8",
+			"kind": "color",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--app-sidebar",
+			"literal": "272px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--app-rail",
+			"literal": "72px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--type-body-base",
+			"literal": "16.5px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--type-body-line-base",
+			"literal": "26px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--type-label-base",
+			"literal": "15px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--type-label-line-base",
+			"literal": "23px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--type-metadata-base",
+			"literal": "14px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--type-metadata-line-base",
+			"literal": "21px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--style-count-size",
+			"literal": "13px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--control-height-lg",
+			"literal": "46px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--style-card-radius",
+			"literal": "14px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"neon-pick\"]/--style-segment-track-line",
+			"literal": "inset 0 0 0 1px var(--line)",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Paper and Pine development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--app-sidebar-ink",
+			"literal": "#e8f0ea",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--app-sidebar-muted",
+			"literal": "#a9bfb0",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--app-sidebar-active",
+			"literal": "#1f4a32",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--sunken",
+			"literal": "#f3f6f4",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--stage",
+			"literal": "#eef2ef",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--line",
+			"literal": "#e1e6e2",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--line-1",
+			"literal": "#edf1ee",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--line-2",
+			"literal": "#8a938d",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--ink-3",
+			"literal": "#66706a",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--accent-hover",
+			"literal": "#245739",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--accent-soft",
+			"literal": "#e6f0e9",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--accent-text",
+			"literal": "#1d5a2e",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--warn-text",
+			"literal": "#7a5a12",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--warn-soft",
+			"literal": "#fbf3dc",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--danger",
+			"literal": "#b4372f",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--danger-soft",
+			"literal": "#fbeceb",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--info-text",
+			"literal": "#1d5b92",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--info-soft",
+			"literal": "#e9f1f9",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--type-body-line-base",
+			"literal": "26px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--type-label-base",
+			"literal": "15px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--type-label-line-base",
+			"literal": "22px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--type-metadata-base",
+			"literal": "14px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--style-title-size",
+			"literal": "36px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--style-section-size",
+			"literal": "22px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--style-focus-offset",
+			"literal": "2px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-preset=\"opus-pick\"]/--style-card-shadow",
+			"literal": "0 1px 2px rgb(0 0 0 / 4%)",
+			"kind": "color",
+			"count": 1,
+			"reason": "Forest Rail development preset token."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is([data-style-preset=\"neon-pick\"], [data-style-preset=\"opus-pick\"])/--style-view-underline",
+			"literal": "2px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token from the development style opinion presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is( [data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"opus-pick\"], [data-style-preset=\"sol-pick\"], [data-style-preset=\"astra-pick\"], [data-style-preset=\"neon-pick\"], [data-style-text-size=\"large\"], [data-style-text-size=\"larger\"] )/--type-body-size",
+			"literal": "calc(var(--type-body-base, var(--space-16)) + var(--style-text-increase, 0px))",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is( [data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"opus-pick\"], [data-style-preset=\"sol-pick\"], [data-style-preset=\"astra-pick\"], [data-style-preset=\"neon-pick\"], [data-style-text-size=\"large\"], [data-style-text-size=\"larger\"] )/--type-body-line",
+			"literal": "calc(\n\t\tvar(--type-body-line-base, var(--space-24)) + var(--style-text-increase, 0px) * 2 + var(--style-body-leading, 0px)\n\t)",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is( [data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"opus-pick\"], [data-style-preset=\"sol-pick\"], [data-style-preset=\"astra-pick\"], [data-style-preset=\"neon-pick\"], [data-style-text-size=\"large\"], [data-style-text-size=\"larger\"] )/--type-label-size",
+			"literal": "calc(var(--type-label-base, 14px) + var(--style-text-increase, 0px))",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is( [data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"opus-pick\"], [data-style-preset=\"sol-pick\"], [data-style-preset=\"astra-pick\"], [data-style-preset=\"neon-pick\"], [data-style-text-size=\"large\"], [data-style-text-size=\"larger\"] )/--type-label-line",
+			"literal": "calc(var(--type-label-line-base, 22px) + var(--style-text-increase, 0px) * 2)",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is( [data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"opus-pick\"], [data-style-preset=\"sol-pick\"], [data-style-preset=\"astra-pick\"], [data-style-preset=\"neon-pick\"], [data-style-text-size=\"large\"], [data-style-text-size=\"larger\"] )/--type-metadata-size",
+			"literal": "calc(var(--type-metadata-base, 13px) + var(--style-text-increase, 0px))",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the development style presets."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:is( [data-style-preset=\"clean-white\"], [data-style-preset=\"warm-paper\"], [data-style-preset=\"opus-pick\"], [data-style-preset=\"sol-pick\"], [data-style-preset=\"astra-pick\"], [data-style-preset=\"neon-pick\"], [data-style-text-size=\"large\"], [data-style-text-size=\"larger\"] )/--type-metadata-line",
+			"literal": "calc(var(--type-metadata-line-base, var(--space-20)) + var(--style-text-increase, 0px) * 2)",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token from the development style opinion presets."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:\"clean-white\"/property:preset",
+			"literal": "Pure White",
+			"kind": "color",
+			"count": 1,
+			"reason": "Text label for a named Style lab preset."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:brand/property:accent",
+			"literal": "Brand green",
+			"kind": "color",
+			"count": 1,
+			"reason": "Text label for a named Style lab palette."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:forest/property:accent",
+			"literal": "Forest green",
+			"kind": "color",
+			"count": 1,
+			"reason": "Text label for a named Style lab palette."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:teal/property:accent",
+			"literal": "Teal",
+			"kind": "color",
+			"count": 1,
+			"reason": "Text label for a named Style lab palette."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:navy/property:accent",
+			"literal": "Navy",
+			"kind": "color",
+			"count": 1,
+			"reason": "Text label for a named Style lab palette."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:indigo/property:accent",
+			"literal": "Indigo",
+			"kind": "color",
+			"count": 1,
+			"reason": "Text label for a named Style lab palette."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"brand\"], [data-style-lab-specimen][data-style-accent=\"brand\"]/--lab-accent-dark",
+			"literal": "#82cd9c",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"forest\"], [data-style-lab-specimen][data-style-accent=\"forest\"]/--lab-accent",
+			"literal": "#28583e",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"forest\"], [data-style-lab-specimen][data-style-accent=\"forest\"]/--lab-accent-hover",
+			"literal": "#1e4932",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"forest\"], [data-style-lab-specimen][data-style-accent=\"forest\"]/--lab-accent-dark",
+			"literal": "#91c9a4",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"teal\"], [data-style-lab-specimen][data-style-accent=\"teal\"]/--lab-accent",
+			"literal": "#255e59",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"teal\"], [data-style-lab-specimen][data-style-accent=\"teal\"]/--lab-accent-hover",
+			"literal": "#194f4a",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"teal\"], [data-style-lab-specimen][data-style-accent=\"teal\"]/--lab-accent-dark",
+			"literal": "#83cec5",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"navy\"], [data-style-lab-specimen][data-style-accent=\"navy\"]/--lab-accent",
+			"literal": "#304f70",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"navy\"], [data-style-lab-specimen][data-style-accent=\"navy\"]/--lab-accent-hover",
+			"literal": "#24425f",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"navy\"], [data-style-lab-specimen][data-style-accent=\"navy\"]/--lab-accent-dark",
+			"literal": "#a2c4ea",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"indigo\"], [data-style-lab-specimen][data-style-accent=\"indigo\"]/--lab-accent",
+			"literal": "#514b7b",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"indigo\"], [data-style-lab-specimen][data-style-accent=\"indigo\"]/--lab-accent-hover",
+			"literal": "#413b69",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"indigo\"], [data-style-lab-specimen][data-style-accent=\"indigo\"]/--lab-accent-dark",
+			"literal": "#bfb6f1",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"charcoal\"], [data-style-lab-specimen][data-style-accent=\"charcoal\"]/--lab-accent",
+			"literal": "#414a48",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"charcoal\"], [data-style-lab-specimen][data-style-accent=\"charcoal\"]/--lab-accent-hover",
+			"literal": "#323b39",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-accent=\"charcoal\"], [data-style-lab-specimen][data-style-accent=\"charcoal\"]/--lab-accent-dark",
+			"literal": "#b9cac4",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-sidebar=\"dark\"], [data-style-lab-specimen][data-style-sidebar=\"dark\"]/--app-sidebar-bg",
+			"literal": "#172a24",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-sidebar=\"dark\"], [data-style-lab-specimen][data-style-sidebar=\"dark\"]/--app-sidebar-ink",
+			"literal": "#f0f5f1",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-sidebar=\"dark\"], [data-style-lab-specimen][data-style-sidebar=\"dark\"]/--app-sidebar-muted",
+			"literal": "#bed1c7",
+			"kind": "color",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-selection=\"pill\"], [data-style-lab-specimen][data-style-selection=\"pill\"]/--lab-selection-shadow",
+			"literal": "inset 0 0 0 1px var(--accent)",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared token for the Style lab palette or selection override."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:white/property:pageTint",
+			"literal": "White",
+			"kind": "color",
+			"count": 1,
+			"reason": "This is a translated label for a Style lab choice."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:white/property:header",
+			"literal": "White bar",
+			"kind": "color",
+			"count": 1,
+			"reason": "This is a translated label for a Style lab choice."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--lab-preset-page",
+			"literal": "#141916",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--surface",
+			"literal": "#202620",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--raised",
+			"literal": "#283029",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--chrome",
+			"literal": "#1b211c",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--stage",
+			"literal": "#171e19",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--sunken",
+			"literal": "#121712",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--line-1",
+			"literal": "#333d35",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--line",
+			"literal": "#3b483e",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--line-2",
+			"literal": "#849188",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--ink",
+			"literal": "#f0f3ed",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--ink-2-base",
+			"literal": "#c1ccc3",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--ink-3",
+			"literal": "#b1c0b6",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--accent",
+			"literal": "#92d4a5",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--accent-hover",
+			"literal": "#a7dfb7",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--accent-soft",
+			"literal": "#253b2c",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--accent-text",
+			"literal": "#ade8bd",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--on-accent",
+			"literal": "#101910",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--secondary-hover",
+			"literal": "#304734",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--danger",
+			"literal": "#f4a39d",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--danger-text",
+			"literal": "#ffc3bd",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--danger-soft",
+			"literal": "#432522",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--on-danger",
+			"literal": "#241211",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--warn-text",
+			"literal": "#f5cf84",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--warn-soft",
+			"literal": "#352913",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--info-text",
+			"literal": "#add4f2",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset]/--info-soft",
+			"literal": "#1b3246",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset=\"clean-white\"], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset=\"clean-white\"]/--lab-preset-page",
+			"literal": "#141619",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset=\"clean-white\"], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset=\"clean-white\"]/--chrome",
+			"literal": "#1c2024",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset=\"warm-paper\"], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset=\"warm-paper\"]/--lab-preset-page",
+			"literal": "#1a1712",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset=\"warm-paper\"], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset=\"warm-paper\"]/--surface",
+			"literal": "#252018",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset=\"warm-paper\"], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset=\"warm-paper\"]/--chrome",
+			"literal": "#231e16",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset=\"opus-pick\"]:where(:not([data-style-sidebar])), [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset=\"opus-pick\"]:where( :not([data-style-sidebar]) )/--app-sidebar-bg",
+			"literal": "#133222",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset=\"opus-pick\"]:where(:not([data-style-sidebar])), [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset=\"opus-pick\"]:where( :not([data-style-sidebar]) )/--app-sidebar-active",
+			"literal": "#1f4a32",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset=\"sol-pick\"]:where(:not([data-style-sidebar])), [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset=\"sol-pick\"]:where( :not([data-style-sidebar]) )/--app-sidebar-bg",
+			"literal": "#22382a",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset=\"neon-pick\"], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset=\"neon-pick\"]/--lab-preset-page",
+			"literal": "#191a15",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset=\"neon-pick\"], [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset=\"neon-pick\"]/--chrome",
+			"literal": "#21221a",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where(.dark)[data-style-preset=\"astra-pick\"]:where(:not([data-style-sidebar])), [data-style-lab-specimen]:where([data-specimen-night=\"true\"])[data-style-preset=\"astra-pick\"]:where( :not([data-style-sidebar]) )/--app-sidebar-bg",
+			"literal": "#1e3027",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-page-tint=\"warm\"], [data-style-lab-specimen][data-style-page-tint=\"warm\"]/--lab-tinted-page",
+			"literal": "#f6f0e6",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-page-tint=\"cool\"], [data-style-lab-specimen][data-style-page-tint=\"cool\"]/--lab-tinted-page",
+			"literal": "#edf2f7",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-page-tint=\"green\"], [data-style-lab-specimen][data-style-page-tint=\"green\"]/--lab-tinted-page",
+			"literal": "#edf4ec",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark[data-style-page-tint=\"white\"], [data-style-lab-specimen][data-specimen-night=\"true\"][data-style-page-tint=\"white\"]/--lab-tinted-page",
+			"literal": "#161819",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark[data-style-page-tint=\"warm\"], [data-style-lab-specimen][data-specimen-night=\"true\"][data-style-page-tint=\"warm\"]/--lab-tinted-page",
+			"literal": "#201b16",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark[data-style-page-tint=\"cool\"], [data-style-lab-specimen][data-specimen-night=\"true\"][data-style-page-tint=\"cool\"]/--lab-tinted-page",
+			"literal": "#171e26",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark[data-style-page-tint=\"green\"], [data-style-lab-specimen][data-specimen-night=\"true\"][data-style-page-tint=\"green\"]/--lab-tinted-page",
+			"literal": "#172019",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root:where( [data-style-sidebar=\"dark\"], [data-style-preset=\"opus-pick\"]:not([data-style-sidebar]) )[data-style-sidebar-highlight] .app-sidebar-appearance/--lab-nav-solid-ink",
+			"literal": "#101910",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-status-colors=\"muted\"], [data-style-lab-specimen][data-style-status-colors=\"muted\"]/--lab-status-success",
+			"literal": "#30573d",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-status-colors=\"muted\"], [data-style-lab-specimen][data-style-status-colors=\"muted\"]/--lab-status-danger",
+			"literal": "#9a3e3a",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-status-colors=\"muted\"], [data-style-lab-specimen][data-style-status-colors=\"muted\"]/--lab-status-warn",
+			"literal": "#775112",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-status-colors=\"muted\"], [data-style-lab-specimen][data-style-status-colors=\"muted\"]/--lab-status-info",
+			"literal": "#315c79",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-status-colors=\"vivid\"], [data-style-lab-specimen][data-style-status-colors=\"vivid\"]/--lab-status-success",
+			"literal": "#096033",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-status-colors=\"vivid\"], [data-style-lab-specimen][data-style-status-colors=\"vivid\"]/--lab-status-danger",
+			"literal": "#a12429",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-status-colors=\"vivid\"], [data-style-lab-specimen][data-style-status-colors=\"vivid\"]/--lab-status-warn",
+			"literal": "#834900",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-status-colors=\"vivid\"], [data-style-lab-specimen][data-style-status-colors=\"vivid\"]/--lab-status-info",
+			"literal": "#175a8a",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark[data-style-status-colors=\"muted\"], [data-style-lab-specimen][data-specimen-night=\"true\"][data-style-status-colors=\"muted\"]/--lab-status-success",
+			"literal": "#acd5b7",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark[data-style-status-colors=\"muted\"], [data-style-lab-specimen][data-specimen-night=\"true\"][data-style-status-colors=\"muted\"]/--lab-status-danger",
+			"literal": "#efb0ad",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark[data-style-status-colors=\"muted\"], [data-style-lab-specimen][data-specimen-night=\"true\"][data-style-status-colors=\"muted\"]/--lab-status-warn",
+			"literal": "#e3c389",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark[data-style-status-colors=\"muted\"], [data-style-lab-specimen][data-specimen-night=\"true\"][data-style-status-colors=\"muted\"]/--lab-status-info",
+			"literal": "#aecce2",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark[data-style-status-colors=\"vivid\"], [data-style-lab-specimen][data-specimen-night=\"true\"][data-style-status-colors=\"vivid\"]/--lab-status-success",
+			"literal": "#8feab1",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark[data-style-status-colors=\"vivid\"], [data-style-lab-specimen][data-specimen-night=\"true\"][data-style-status-colors=\"vivid\"]/--lab-status-danger",
+			"literal": "#ffa6a6",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark[data-style-status-colors=\"vivid\"], [data-style-lab-specimen][data-specimen-night=\"true\"][data-style-status-colors=\"vivid\"]/--lab-status-warn",
+			"literal": "#ffcd74",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark[data-style-status-colors=\"vivid\"], [data-style-lab-specimen][data-specimen-night=\"true\"][data-style-status-colors=\"vivid\"]/--lab-status-info",
+			"literal": "#95d4ff",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared palette token defines a Style lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-focus-ring=\"thin\"], [data-style-lab-specimen][data-style-focus-ring=\"thin\"]/--lab-focus-width",
+			"literal": "1px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "This value defines a shared Style lab focus indicator."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-focus-ring=\"thin\"], [data-style-lab-specimen][data-style-focus-ring=\"thin\"]/--lab-focus-offset",
+			"literal": "2px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "This value defines a shared Style lab focus indicator."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-focus-ring=\"thick\"], [data-style-lab-specimen][data-style-focus-ring=\"thick\"]/--lab-focus-width",
+			"literal": "3px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "This value defines a shared Style lab focus indicator."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-focus-ring=\"thick\"], [data-style-lab-specimen][data-style-focus-ring=\"thick\"]/--lab-focus-offset",
+			"literal": "2px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "This value defines a shared Style lab focus indicator."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-focus-ring=\"offset\"], [data-style-lab-specimen][data-style-focus-ring=\"offset\"]/--lab-focus-width",
+			"literal": "2px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "This value defines a shared Style lab focus indicator."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-fine-shadow], [data-style-lab-specimen][data-style-fine-shadow]/--shadow-1",
+			"literal": "0 1px 2px rgb(0 0 0 / var(--lab-shadow))",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared shadow token uses the Style lab depth control."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-fine-shadow], [data-style-lab-specimen][data-style-fine-shadow]/--shadow-2",
+			"literal": "0 var(--space-8) var(--space-20) rgb(0 0 0 / var(--lab-shadow))",
+			"kind": "color",
+			"count": 1,
+			"reason": "This shared shadow token uses the Style lab depth control."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:\"saudi-green\"/property:palette",
+			"literal": "Saudi Green",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized Style Lab copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:\"royal-navy\"/property:palette",
+			"literal": "Royal Navy",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized Style Lab copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:\"teal-gulf\"/property:palette",
+			"literal": "Teal Gulf",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized Style Lab copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:\"charcoal-gold\"/property:palette",
+			"literal": "Charcoal and Gold",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized Style Lab copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:olive/property:palette",
+			"literal": "Olive",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized Style Lab copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:gray/property:editorBackdrop",
+			"literal": "Soft gray",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized Style Lab copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:sand/property:secondaryAccent",
+			"literal": "Sand gold",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized Style Lab copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:teal/property:secondaryAccent",
+			"literal": "Teal",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized Style Lab copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:indigo/property:secondaryAccent",
+			"literal": "Indigo",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized Style Lab copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/control-targets.ts",
+			"context": "const:controlTargets/property:message/property:hint/property:neutralTone",
+			"literal": "Changes gray surfaces, borders, and quiet text together.",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized Style Lab copy describes the appearance."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/interaction.test.ts",
+			"context": "const:look/property:customAccent",
+			"literal": "#115e59",
+			"kind": "color",
+			"count": 1,
+			"reason": "Synthetic Style Lab color fixture."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/interaction.test.ts",
+			"context": "property:accent",
+			"literal": "teal",
+			"kind": "color",
+			"count": 1,
+			"reason": "Synthetic Style Lab color fixture."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/interaction.test.ts",
+			"context": "const:initial/property:customAccent",
+			"literal": "#115e59",
+			"kind": "color",
+			"count": 1,
+			"reason": "Synthetic Style Lab color fixture."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:accentSwatches/property:brand",
+			"literal": "#2e6b46",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:accentSwatches/property:brand",
+			"literal": "#82cd9c",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:accentSwatches/property:forest",
+			"literal": "#28583e",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:accentSwatches/property:forest",
+			"literal": "#91c9a4",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:accentSwatches/property:teal",
+			"literal": "#255e59",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:accentSwatches/property:teal",
+			"literal": "#83cec5",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:accentSwatches/property:navy",
+			"literal": "#304f70",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:accentSwatches/property:navy",
+			"literal": "#a2c4ea",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:accentSwatches/property:indigo",
+			"literal": "#514b7b",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:accentSwatches/property:indigo",
+			"literal": "#bfb6f1",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:accentSwatches/property:charcoal",
+			"literal": "#414a48",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:accentSwatches/property:charcoal",
+			"literal": "#b9cac4",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:red",
+			"literal": "#fee2e2",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:red",
+			"literal": "#fca5a5",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:red",
+			"literal": "#ef4444",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:red",
+			"literal": "#dc2626",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:red",
+			"literal": "#b91c1c",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:red",
+			"literal": "#7f1d1d",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:orange",
+			"literal": "#ffedd5",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:orange",
+			"literal": "#fdba74",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:orange",
+			"literal": "#f97316",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:orange",
+			"literal": "#ea580c",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:orange",
+			"literal": "#c2410c",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:orange",
+			"literal": "#7c2d12",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:amber",
+			"literal": "#fef3c7",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:amber",
+			"literal": "#fcd34d",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:amber",
+			"literal": "#f59e0b",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:amber",
+			"literal": "#d97706",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:amber",
+			"literal": "#b45309",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:amber",
+			"literal": "#78350f",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:lime",
+			"literal": "#ecfccb",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:lime",
+			"literal": "#bef264",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:lime",
+			"literal": "#84cc16",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:lime",
+			"literal": "#65a30d",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:lime",
+			"literal": "#4d7c0f",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:lime",
+			"literal": "#365314",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:emerald",
+			"literal": "#d1fae5",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:emerald",
+			"literal": "#6ee7b7",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:emerald",
+			"literal": "#10b981",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:emerald",
+			"literal": "#059669",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:emerald",
+			"literal": "#047857",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:emerald",
+			"literal": "#064e3b",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:teal",
+			"literal": "#ccfbf1",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:teal",
+			"literal": "#5eead4",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:teal",
+			"literal": "#14b8a6",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:teal",
+			"literal": "#0d9488",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:teal",
+			"literal": "#0f766e",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:teal",
+			"literal": "#134e4a",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:sky",
+			"literal": "#e0f2fe",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:sky",
+			"literal": "#7dd3fc",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:sky",
+			"literal": "#0ea5e9",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:sky",
+			"literal": "#0284c7",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:sky",
+			"literal": "#0369a1",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:sky",
+			"literal": "#0c4a6e",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:blue",
+			"literal": "#dbeafe",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:blue",
+			"literal": "#93c5fd",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:blue",
+			"literal": "#3b82f6",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:blue",
+			"literal": "#2563eb",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:blue",
+			"literal": "#1d4ed8",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:blue",
+			"literal": "#1e3a8a",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:indigo",
+			"literal": "#e0e7ff",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:indigo",
+			"literal": "#a5b4fc",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:indigo",
+			"literal": "#6366f1",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:indigo",
+			"literal": "#4f46e5",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:indigo",
+			"literal": "#4338ca",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:indigo",
+			"literal": "#312e81",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:purple",
+			"literal": "#f3e8ff",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:purple",
+			"literal": "#d8b4fe",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:purple",
+			"literal": "#a855f7",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:purple",
+			"literal": "#9333ea",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:purple",
+			"literal": "#7e22ce",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:hueSwatches/property:purple",
+			"literal": "#581c87",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:secondaryColors/property:teal",
+			"literal": "teal",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:secondaryColors/property:indigo",
+			"literal": "indigo",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:warm",
+			"literal": "#fff7ed",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:warm",
+			"literal": "#f7eee4",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:warm",
+			"literal": "#e9ddce",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:warm",
+			"literal": "#cbbba8",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:warm",
+			"literal": "#ad9075",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:warm",
+			"literal": "#84705e",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:warm",
+			"literal": "#695443",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:warm",
+			"literal": "#514033",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:warm",
+			"literal": "#30241c",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:warm",
+			"literal": "#251c16",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:warm",
+			"literal": "#170f0a",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:neutral",
+			"literal": "#fdfdfd",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:neutral",
+			"literal": "#f4f4f4",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:neutral",
+			"literal": "#e5e5e5",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:neutral",
+			"literal": "#c3c3c3",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:neutral",
+			"literal": "#999999",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:neutral",
+			"literal": "#747474",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:neutral",
+			"literal": "#595959",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:neutral",
+			"literal": "#414141",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:neutral",
+			"literal": "#252525",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:neutral",
+			"literal": "#1a1a1a",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:neutral",
+			"literal": "#111111",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:cool",
+			"literal": "#eef5ff",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:cool",
+			"literal": "#e9f1fa",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:cool",
+			"literal": "#dbe7f5",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:cool",
+			"literal": "#b4c4d7",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:cool",
+			"literal": "#8ca4c0",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:cool",
+			"literal": "#607691",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:cool",
+			"literal": "#475d78",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:cool",
+			"literal": "#354c67",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:cool",
+			"literal": "#1c2a3c",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:cool",
+			"literal": "#131e2c",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:neutralRamps/property:cool",
+			"literal": "#0a121f",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"saudi-green\"",
+			"literal": "red",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"saudi-green\"",
+			"literal": "blue",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"desert-sand\"",
+			"literal": "teal",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"desert-sand\"",
+			"literal": "orange",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"desert-sand\"",
+			"literal": "red",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"royal-navy\"",
+			"literal": "blue",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"royal-navy\"",
+			"literal": "red",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"royal-navy\"",
+			"literal": "indigo",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"teal-gulf\"",
+			"literal": "teal",
+			"kind": "color",
+			"count": 2,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"teal-gulf\"",
+			"literal": "red",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"charcoal-gold\"",
+			"literal": "#3f3f46",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"charcoal-gold\"",
+			"literal": "#d4d4d8",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"charcoal-gold\"",
+			"literal": "orange",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"charcoal-gold\"",
+			"literal": "red",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"charcoal-gold\"",
+			"literal": "blue",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:olive",
+			"literal": "lime",
+			"kind": "color",
+			"count": 2,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:olive",
+			"literal": "red",
+			"kind": "color",
+			"count": 1,
+			"reason": "Source values and hue names for locally applied Style Lab palettes."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/panel-window.tsx",
+			"context": "function:StyleLabWindow/const:floating/property:height",
+			"literal": "756",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Localized Style Lab copy describes the appearance."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark:is([data-style-status-colors], [data-style-palette]), [data-style-lab-mode][data-specimen-night=\"true\"]:is([data-style-status-colors], [data-style-palette])/--on-danger",
+			"literal": "#19110e",
+			"kind": "color",
+			"count": 1,
+			"reason": "Client-selected token defined in the shared Style Lab preset layer."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-editor-backdrop=\"gray\"], [data-style-lab-specimen][data-style-editor-backdrop=\"gray\"]/--lab-cv-desk",
+			"literal": "#e4e4e7",
+			"kind": "color",
+			"count": 1,
+			"reason": "Client-selected token defined in the shared Style Lab preset layer."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root.dark[data-style-editor-backdrop=\"gray\"], [data-style-lab-specimen][data-specimen-night=\"true\"][data-style-editor-backdrop=\"gray\"]/--lab-cv-desk",
+			"literal": "#3f3f46",
+			"kind": "color",
+			"count": 1,
+			"reason": "Client-selected token defined in the shared Style Lab preset layer."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":root[data-style-editor-backdrop=\"charcoal\"], [data-style-lab-specimen][data-style-editor-backdrop=\"charcoal\"]/--lab-cv-desk",
+			"literal": "#27272a",
+			"kind": "color",
+			"count": 1,
+			"reason": "Client-selected token defined in the shared Style Lab preset layer."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": "@media screen > [data-style-lab-width=\"phone\"]/--lab-preview-width",
+			"literal": "390px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Client-selected token defined in the shared Style Lab preset layer."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/basic-look.ts",
+			"context": "const:typeScales/property:lineHeight/property:compact",
+			"literal": "1.5",
+			"kind": "typography",
+			"count": 1,
+			"reason": "Safe line heights in the grouped Style Lab text choices."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/basic-look.ts",
+			"context": "const:typeScales/property:lineHeight/property:standard",
+			"literal": "1.65",
+			"kind": "typography",
+			"count": 1,
+			"reason": "Safe line heights in the grouped Style Lab text choices."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/basic-look.ts",
+			"context": "const:typeScales/property:lineHeight/property:large",
+			"literal": "1.8",
+			"kind": "typography",
+			"count": 1,
+			"reason": "Safe line heights in the grouped Style Lab text choices."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:\"red-sea-coral\"/property:palette",
+			"literal": "Red Sea Coral",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized name for a Style Lab palette."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/choices.ts",
+			"context": "const:choices/property:message/property:\"midnight-blue\"/property:palette",
+			"literal": "Midnight Blue",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized name for a Style Lab palette."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:rose",
+			"literal": "#ffe4e6",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:rose",
+			"literal": "#fda4af",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:rose",
+			"literal": "#f43f5e",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:rose",
+			"literal": "#e11d48",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:rose",
+			"literal": "#be123c",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:rose",
+			"literal": "#881337",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:pink",
+			"literal": "#fce7f3",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:pink",
+			"literal": "#f9a8d4",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:pink",
+			"literal": "#ec4899",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:pink",
+			"literal": "#db2777",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:pink",
+			"literal": "#be185d",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:pink",
+			"literal": "#831843",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:green",
+			"literal": "#dcfce7",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:green",
+			"literal": "#86efac",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:green",
+			"literal": "#22c55e",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:green",
+			"literal": "#16a34a",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:green",
+			"literal": "#15803d",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:extraPaletteHues/property:green",
+			"literal": "#14532d",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:burgundy",
+			"literal": "pink",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:burgundy",
+			"literal": "red",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:burgundy",
+			"literal": "purple",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"najdi-terracotta\"",
+			"literal": "orange",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"najdi-terracotta\"",
+			"literal": "teal",
+			"kind": "color",
+			"count": 2,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"najdi-terracotta\"",
+			"literal": "green",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"red-sea-coral\"",
+			"literal": "red",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"alula-sandstone\"",
+			"literal": "purple",
+			"kind": "color",
+			"count": 2,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"alula-sandstone\"",
+			"literal": "lime",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"alula-sandstone\"",
+			"literal": "orange",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"alula-sandstone\"",
+			"literal": "red",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:oasis",
+			"literal": "green",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:oasis",
+			"literal": "orange",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:oasis",
+			"literal": "red",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:oasis",
+			"literal": "teal",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"midnight-blue\"",
+			"literal": "indigo",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"midnight-blue\"",
+			"literal": "teal",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/palettes.ts",
+			"context": "const:palettes/property:\"midnight-blue\"",
+			"literal": "blue",
+			"kind": "color",
+			"count": 1,
+			"reason": "Tailwind MIT palette values used for local appearance previews."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": "[data-style-lab-option-label]/line-height",
+			"literal": "1.35",
+			"kind": "typography",
+			"count": 1,
+			"reason": "Shared Style Lab preview geometry and locally applied tokens."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": "[data-style-specimen-font], [data-style-specimen-heading]/line-height",
+			"literal": "1.5",
+			"kind": "typography",
+			"count": 1,
+			"reason": "Shared Style Lab preview geometry and locally applied tokens."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": "[data-style-specimen-type]/font-size",
+			"literal": "var(--specimen-size, calc(var(--type-body-size) + var(--style-text-increase, 0px)))",
+			"kind": "typography",
+			"count": 1,
+			"reason": "Shared Style Lab preview geometry and locally applied tokens."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": "[data-style-specimen-control], [data-style-specimen-icon]/line-height",
+			"literal": "1.3",
+			"kind": "typography",
+			"count": 1,
+			"reason": "Shared Style Lab preview geometry and locally applied tokens."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": "[data-style-lab-specimen=\"sidebarLabels\"] [data-style-specimen-workspace] > :nth-child(2)::before, [data-style-lab-specimen=\"sidebarHighlight\"] [data-style-specimen-workspace] > :nth-child(2)::before/margin",
+			"literal": "var(--space-4) 1px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Shared Style Lab preview geometry and locally applied tokens."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/style-summary.tsx",
+			"context": "function:colorName/property:message",
+			"literal": "Gray",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized name for a Style Lab color."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/style-summary.tsx",
+			"context": "function:colorName/property:message",
+			"literal": "Pink or purple",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized name for a Style Lab color."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/style-summary.tsx",
+			"context": "function:colorName/property:message",
+			"literal": "Yellow",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized name for a Style Lab color."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/style-summary.tsx",
+			"context": "function:colorName/property:message",
+			"literal": "Orange or brown",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized name for a Style Lab color."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/style-summary.tsx",
+			"context": "function:colorName/property:message",
+			"literal": "Red",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized name for a Style Lab color."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/style-summary.tsx",
+			"context": "function:colorName/property:message",
+			"literal": "Teal",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized name for a Style Lab color."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/style-summary.tsx",
+			"context": "function:colorName/property:message",
+			"literal": "Green",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized name for a Style Lab color."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/style-summary.tsx",
+			"context": "function:colorName/property:message",
+			"literal": "Purple",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized name for a Style Lab color."
+		},
+		{
+			"file": "apps/web/src/features/style-lab/style-summary.tsx",
+			"context": "function:colorName/property:message",
+			"literal": "Blue",
+			"kind": "color",
+			"count": 1,
+			"reason": "Localized name for a Style Lab color."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":is(:root, [data-style-lab-mode])[data-style-status-colors=\"accessible\"]/--lab-status-success",
+			"literal": "#00583f",
+			"kind": "color",
+			"count": 1,
+			"reason": "Named status palette uses distinct colors in each theme and retains the existing status labels and icons."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":is(:root, [data-style-lab-mode])[data-style-status-colors=\"accessible\"]/--lab-status-danger",
+			"literal": "#84391b",
+			"kind": "color",
+			"count": 1,
+			"reason": "Named status palette uses distinct colors in each theme and retains the existing status labels and icons."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":is(:root, [data-style-lab-mode])[data-style-status-colors=\"accessible\"]/--lab-status-warn",
+			"literal": "#635300",
+			"kind": "color",
+			"count": 1,
+			"reason": "Named status palette uses distinct colors in each theme and retains the existing status labels and icons."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":is(:root, [data-style-lab-mode])[data-style-status-colors=\"accessible\"]/--lab-status-info",
+			"literal": "#164e82",
+			"kind": "color",
+			"count": 1,
+			"reason": "Named status palette uses distinct colors in each theme and retains the existing status labels and icons."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":is(:root, [data-style-lab-mode]).dark[data-style-status-colors=\"accessible\"]/--lab-status-success",
+			"literal": "#73e2bd",
+			"kind": "color",
+			"count": 1,
+			"reason": "Named status palette uses distinct colors in each theme and retains the existing status labels and icons."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":is(:root, [data-style-lab-mode]).dark[data-style-status-colors=\"accessible\"]/--lab-status-danger",
+			"literal": "#ffb59a",
+			"kind": "color",
+			"count": 1,
+			"reason": "Named status palette uses distinct colors in each theme and retains the existing status labels and icons."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":is(:root, [data-style-lab-mode]).dark[data-style-status-colors=\"accessible\"]/--lab-status-warn",
+			"literal": "#f9db78",
+			"kind": "color",
+			"count": 1,
+			"reason": "Named status palette uses distinct colors in each theme and retains the existing status labels and icons."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": ":is(:root, [data-style-lab-mode]).dark[data-style-status-colors=\"accessible\"]/--lab-status-info",
+			"literal": "#9bcbff",
+			"kind": "color",
+			"count": 1,
+			"reason": "Named status palette uses distinct colors in each theme and retains the existing status labels and icons."
+		},
+		{
+			"file": "packages/ui/src/styles/style-presets.css",
+			"context": "@media screen > [data-style-lab-width=\"tablet\"]/--lab-preview-width",
+			"literal": "768px",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "The tablet preview needs a fixed reference viewport width."
 		}
 	]
 }

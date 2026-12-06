@@ -129,20 +129,25 @@ test("Arabic form helper and validation messages use the shared readable metadat
 	await page.goto("/auth/login?locale=ar-SA");
 	const helper = page.locator('[data-slot="form-description"]').first();
 	await expect(helper).toBeVisible();
-	await expect(helper).toHaveCSS("font-size", "14px");
-	await expect(helper).toHaveCSS("line-height", "24px");
-	await expect(helper).toHaveCSS("font-weight", "500");
+	await expect(helper).toHaveCSS("font-size", "13px");
+	await expect(helper).toHaveCSS("line-height", "20px");
+	await expect(helper).toHaveCSS("font-weight", "400");
 	await page.locator('input[name="identifier"]').fill("synthetic-validation-only");
 	await page.locator('form button[type="submit"]').click();
 	const message = page.locator('[data-slot="form-message"]').first();
 	await expect(message).toBeVisible();
-	await expect(message).toHaveCSS("font-size", "14px");
-	await expect(message).toHaveCSS("line-height", "24px");
+	await expect(message).toHaveCSS("font-size", "13px");
+	await expect(message).toHaveCSS("line-height", "20px");
 });
 
 test("document cards follow the page heading without skipping a level", async ({ authPage: page }, testInfo) => {
 	const name = await createSampleResumeFromDashboard(page, testInfo);
 	await page.goto("/dashboard?locale=ar-SA");
+	// D36 (P3): A section heading groups the cards on the workspace view.
+	const section = page.getByRole("region", { name: "سيرك الذاتية", exact: true });
+	await expect(section.getByRole("heading", { level: 2 })).toHaveCount(1);
+	await expect(section.getByRole("heading", { level: 3, name, exact: true })).toBeVisible();
+	await page.goto("/dashboard?type=resume&locale=ar-SA");
 	await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
 });
 
@@ -153,11 +158,10 @@ test("document metadata gives full Arabic relative time its own wrapping line", 
 	await page.clock.setFixedTime(new Date(Date.now() + 3 * 60 * 60 * 1000));
 	for (const width of [1280, 1440, 1920, 390]) {
 		await page.setViewportSize({ width, height: 900 });
-		await page.goto("/dashboard?locale=ar-SA");
-		const meta = page
-			.getByRole("heading", { level: 2, name, exact: true })
-			.locator("..")
-			.locator('[data-slot="document-meta"]');
+		// D36 (P3): The featured workspace CV uses a full date. Compact CV cards retain relative time.
+		await page.goto("/dashboard?type=resume&locale=ar-SA");
+		const card = page.getByRole("article", { name, exact: true });
+		const meta = card.locator('[data-slot="document-meta"]');
 		await expect(meta).toContainText("3");
 		await settleScreen(page);
 		await expect(meta).toHaveCSS("white-space", "normal");
@@ -165,7 +169,7 @@ test("document metadata gives full Arabic relative time its own wrapping line", 
 		expect(fullText).toMatch(/3 ساعات/);
 		expect(fullText).not.toMatch(/سيرة ذاتية/);
 		await expect(meta).not.toHaveCSS("text-overflow", "ellipsis");
-		const heading = page.getByRole("heading", { level: 2, name, exact: true });
+		const heading = card.getByRole("heading", { level: 2, name, exact: true });
 		const [titleBox, timeBox] = await Promise.all([heading.boundingBox(), meta.boundingBox()]);
 		expect(timeBox?.y).toBeGreaterThanOrEqual((titleBox?.y ?? 0) + (titleBox?.height ?? 0));
 	}

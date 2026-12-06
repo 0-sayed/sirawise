@@ -5,6 +5,8 @@
 	"private": true,
 	"exports": {
 		"./globals.css": "./src/styles/globals.css",
+		"./phosphor-regular.css": "./src/styles/phosphor-regular.css",
+		"./style-presets.css": "./src/styles/style-presets.css",
 		"./components/*": "./src/components/*.tsx",
 		"./hooks/*": "./src/hooks/*.tsx",
 		"./postcss.config": "./postcss.config.mjs"
@@ -19,7 +21,8 @@
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
-		"@phosphor-icons/react": "^2.1.10",
+		"@hugeicons/core-free-icons": "catalog:",
+		"@hugeicons/react": "catalog:",
 		"@phosphor-icons/web": "^2.1.2",
 		"@reactive-resume/utils": "workspace:*",
 		"class-variance-authority": "^0.7.1",

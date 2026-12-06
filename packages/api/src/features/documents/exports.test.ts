@@ -44,7 +44,7 @@ beforeEach(() => {
 	const data = structuredClone(defaultResumeData);
 	data.basics.name = "Ada Lovelace";
 	data.summary.content = "<p>Builds analytical engines.</p>";
-	getResume.mockResolvedValue({ id: "resume-1", name: "Ada", data });
+	getResume.mockResolvedValue({ id: "resume-1", name: "Ada", updatedAt: new Date(1), data });
 });
 
 afterEach(() => vi.unstubAllEnvs());
@@ -108,5 +108,13 @@ it("blocks Word for unsupported templates and cover letters even with production
 		code: "FORBIDDEN",
 	});
 	expect(getLetter).toHaveBeenCalledWith({ id: "letter-1", userId: "owner" });
+	expect(buildDocx).not.toHaveBeenCalled();
+});
+
+it("rejects a Word export when the requested revision is no longer saved", async () => {
+	config.FLAG_ENABLE_DOCX_EXPORT = true;
+	await expect(
+		call(documentExports.resume, { id: "resume-1", format: "docx", revision: new Date(0).toISOString() }, { context }),
+	).rejects.toMatchObject({ code: "CONFLICT" });
 	expect(buildDocx).not.toHaveBeenCalled();
 });

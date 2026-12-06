@@ -1125,8 +1125,13 @@ export function useResumeCleanup() {
 	const reset = useResumeStore((state) => state.reset);
 
 	useBlocker({
-		shouldBlockFn: async ({ next }) => {
-			if (!resumeId || ("resumeId" in next.params && next.params.resumeId === resumeId)) return false;
+		shouldBlockFn: async ({ current, next }) => {
+			if (!resumeId) return false;
+			if ("resumeId" in next.params && next.params.resumeId === resumeId) {
+				const guidedRoute = "/builder/$resumeId/guided/";
+				const guidedTransition = current.routeId.startsWith(guidedRoute) || next.routeId.startsWith(guidedRoute);
+				if (!guidedTransition || current.pathname === next.pathname) return false;
+			}
 			return !(await savePendingChanges(resumeId));
 		},
 		enableBeforeUnload: () => !!resumeId && (runtimes.get(resumeId)?.hasPendingLocalChanges ?? false),

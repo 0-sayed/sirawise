@@ -1,12 +1,16 @@
 import { readFileSync } from "node:fs";
 import { rm } from "node:fs/promises";
+import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expect, it } from "vite-plus/test";
+import { expect, it, vi } from "vite-plus/test";
 import {
 	ciBrowserEnvironment,
 	ciBrowserWorkers,
 	ciBrowserTestCommand,
+	cleanupCiBrowserRun,
 	createCiBrowserDirectory,
+	pruneStaleCiBrowserRuns,
+	requireCiBrowserDiskSpace,
 } from "./ci-browser.mjs";
 
 it("keeps Chromium singleton sockets within the Unix path limit inside the repository", async () => {
@@ -166,4 +170,159 @@ it("passes only an explicitly requested public evidence directory to browser chi
 			.E2E_PUBLIC_EVIDENCE_DIR,
 	).toBe("/owner/evidence");
 	expect(ciBrowserEnvironment(fixture)).not.toHaveProperty("E2E_PUBLIC_EVIDENCE_DIR");
+});
+
+const runDirectory = new URL("../../.cache/b-abc123", import.meta.url).pathname;
+
+it("drops the run database, its runtime role and its artifact directory after a passing run", async () => {
+	const statements = [];
+	const removed = [];
+	await cleanupCiBrowserRun({
+		query: async (sql) => statements.push(sql),
+		remove: async (path, options) => removed.push([path, options]),
+		database: "ci_browser_1_abc123",
+		role: "ci_browser_runtime_1_abc123",
+		directory: runDirectory,
+	});
+	expect(statements).toEqual([
+		'DROP DATABASE IF EXISTS "ci_browser_1_abc123" WITH (FORCE)',
+		'DROP ROLE IF EXISTS "ci_browser_runtime_1_abc123"',
+	]);
+	expect(removed).toEqual([[runDirectory, { recursive: true, force: true }]]);
+});
+
+it.each([
+	["sirawise", "ci_browser_runtime_1_abc123"],
+	["ci_browser_1_abc123", "postgres"],
+])("refuses to drop database %s or role %s outside the CI browser naming", async (database, role) => {
+	const statements = [];
+	await expect(
+		cleanupCiBrowserRun({
+			query: async (sql) => statements.push(sql),
+			remove: async () => {},
+			database,
+			role,
+			directory: runDirectory,
+		}),
+	).rejects.toThrow();
+	expect(statements).toEqual([]);
+});
+
+it("refuses to clean up mismatched run resources or paths outside the run cache", async () => {
+	const run = {
+		database: "ci_browser_1_abc123",
+		role: "ci_browser_runtime_1_abc123",
+		directory: runDirectory,
+	};
+	const statements = [];
+	const query = async (sql) => statements.push(sql);
+	const remove = async () => {};
+	await expect(cleanupCiBrowserRun({ ...run, query, remove, role: "ci_browser_runtime_2_abc123" })).rejects.toThrow();
+	await expect(cleanupCiBrowserRun({ ...run, query, remove, directory: "/tmp/b-abc123" })).rejects.toThrow();
+	expect(statements).toEqual([]);
+});
+
+it("prunes expired runner resources and preserves active, newer and unrelated resources", async () => {
+	const now = 2_000_000_000_000;
+	const expired = now - 7_200_001;
+	const stale = `ci_browser_${expired}_abc123`;
+	const active = `ci_browser_${expired}_def456`;
+	const fresh = `ci_browser_${now - 7_000_000}_aabbcc`;
+	const orphan = `ci_browser_runtime_${expired}_aabbcc`;
+	const removed = vi.fn();
+	const query = vi.fn(async (sql) => {
+		if (sql.includes("pg_database"))
+			return { rows: [{ name: stale }, { name: active, active: true }, { name: fresh }, { name: "ci_browser_other" }] };
+		if (sql.includes("pg_roles")) return { rows: [{ name: orphan }, { name: "ci_browser_runtime_customer" }] };
+		return { rows: [] };
+	});
+	const folders = {
+		"b-abc123": { time: expired, markers: [stale] },
+		"b-def456": { time: expired, markers: [active] },
+		"b-fedcba": { time: expired, markers: [] },
+		"b-654321": { time: now, markers: [] },
+		"b-other": { time: expired, markers: [] },
+		"b-000000": { time: expired, markers: [], directory: false },
+	};
+	const list = async (path) => {
+		const folder = folders[basename(path)];
+		return folder
+			? folder.markers
+			: Object.entries(folders).map(([name, entry]) => ({ name, isDirectory: () => entry.directory !== false }));
+	};
+	await pruneStaleCiBrowserRuns({
+		query,
+		list,
+		stat: async (path) => ({ mtimeMs: folders[basename(path)].time }),
+		remove: removed,
+		now,
+	});
+	expect(query.mock.calls.map(([sql]) => sql).filter((sql) => sql.startsWith("DROP"))).toEqual([
+		`DROP DATABASE IF EXISTS "${stale}"`,
+		`DROP ROLE IF EXISTS "${orphan}"`,
+	]);
+	expect(removed.mock.calls.map(([path]) => basename(path))).toEqual(["b-abc123"]);
+});
+
+it("preserves the role and artifacts when a database gains connections during cleanup", async () => {
+	const now = 2_000_000_000_000;
+	const id = `${now - 90_000_000}_abc123`;
+	const database = `ci_browser_${id}`;
+	const role = `ci_browser_runtime_${id}`;
+	const query = vi.fn(async (sql) => {
+		if (sql.includes("pg_database")) return { rows: [{ name: database }] };
+		if (sql.includes("pg_roles")) return { rows: [{ name: role }] };
+		throw Object.assign(new Error("Database in use"), { code: "55006" });
+	});
+	await pruneStaleCiBrowserRuns({ query, list: async () => [], now });
+	expect(query).toHaveBeenCalledWith(`DROP DATABASE IF EXISTS "${database}"`);
+	expect(query).not.toHaveBeenCalledWith(`DROP ROLE IF EXISTS "${role}"`);
+});
+
+it("retains only the two newest inactive runs, including artifacts without a database", async () => {
+	const now = 2_000_000_000_000;
+	const [newest, second, older, active] = [1, 2, 3, 4].map((age) => `${now - age}_abc123`);
+	const db = (id) => `ci_browser_${id}`;
+	const role = (id) => `ci_browser_runtime_${id}`;
+	const query = vi.fn(async (sql) => {
+		if (sql.includes("pg_database")) return { rows: [{ name: db(older) }, { name: db(active), active: true }] };
+		if (sql.includes("pg_roles")) return { rows: [{ name: role(second) }, { name: role(older) }] };
+		return { rows: [] };
+	});
+	const folders = { "b-111111": newest, "b-222222": second, "b-333333": older, "b-444444": active };
+	const list = async (path) =>
+		folders[basename(path)]
+			? [db(folders[basename(path)])]
+			: Object.keys(folders).map((name) => ({ name, isDirectory: () => true }));
+	const remove = vi.fn();
+	await pruneStaleCiBrowserRuns({ query, list, stat: async () => ({ mtimeMs: now }), remove, now });
+	expect(query.mock.calls.map(([sql]) => sql).filter((sql) => sql.startsWith("DROP"))).toEqual([
+		`DROP DATABASE IF EXISTS "${db(older)}"`,
+		`DROP ROLE IF EXISTS "${role(older)}"`,
+	]);
+	expect(remove.mock.calls.map(([path]) => basename(path))).toEqual(["b-333333"]);
+});
+
+it("checks space available to the repository user and names the cache on failure", async () => {
+	const space = vi.fn(async () => ({ bsize: 1000, bavail: 1_999_999, bfree: 3_000_000 }));
+	await expect(requireCiBrowserDiskSpace(space)).rejects.toThrow(/1\.999 GB.*2 GB.*\.cache/);
+	expect(space).toHaveBeenCalledWith(fileURLToPath(new URL("../../", import.meta.url)));
+	await expect(requireCiBrowserDiskSpace(async () => ({ bsize: 1000, bavail: 2_000_000 }))).resolves.toBeUndefined();
+});
+
+it("counts unmarked folders against the two-run budget when no runner is active", async () => {
+	const now = 2_000_000_000_000;
+	const database = `ci_browser_${now - 2}_abc123`;
+	const folders = { "b-111111": now - 1, "b-222222": now - 3, "b-333333": now - 4 };
+	const list = async (path) =>
+		folders[basename(path)] ? [] : Object.keys(folders).map((name) => ({ name, isDirectory: () => true }));
+	const remove = vi.fn();
+	await pruneStaleCiBrowserRuns({
+		query: async (sql) => ({ rows: sql.includes("pg_database") ? [{ name: database }] : [] }),
+		list,
+		stat: async (path) => ({ mtimeMs: folders[basename(path)] }),
+		remove,
+		now,
+	});
+	expect(remove.mock.calls.map(([path]) => basename(path))).toEqual(["b-222222", "b-333333"]);
 });

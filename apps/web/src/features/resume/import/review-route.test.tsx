@@ -21,8 +21,14 @@ const mocks = vi.hoisted(() => ({
 	markNew: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
-	Link: ({ to, replace: _replace, children, ...props }: ComponentProps<"a"> & { to: string; replace?: boolean }) => (
-		<a href={to} {...props}>
+	Link: ({
+		to,
+		replace: _replace,
+		search,
+		children,
+		...props
+	}: ComponentProps<"a"> & { to: string; replace?: boolean; search?: Record<string, string> }) => (
+		<a href={search ? `${to}?${new URLSearchParams(search)}` : to} {...props}>
 			{children}
 		</a>
 	),
@@ -208,7 +214,9 @@ it.each(["en-US", "ar-SA"] as const)(
 		i18n.loadAndActivate(await getUiLocaleMessages(locale));
 		mocks.draft = null;
 		render(page());
-		const recovery = screen.getByRole("link");
+		const recovery = screen.getByRole("link", {
+			name: locale === "ar-SA" ? "اختر ملفًا آخر" : "Choose another file",
+		});
 		const alert = recovery.closest('[data-slot="alert"]');
 		expect(alert?.querySelector('[data-slot="alert-title"]')).toHaveTextContent(
 			locale === "ar-SA" ? "راجع المعلومات المستوردة" : "Review imported information",
@@ -219,8 +227,10 @@ it.each(["en-US", "ar-SA"] as const)(
 				: "This import review has expired or is unavailable on this device. Choose your file again.",
 		);
 		expect(recovery).toBeEnabled();
-		expect(recovery).toHaveAttribute("href", "/dashboard");
-		fireEvent.click(recovery);
+		expect(recovery).toHaveAttribute("href", `/dashboard?cvIntent=improve&locale=${locale}`);
+		const back = alert?.querySelector('[data-slot="back-navigation"]');
+		if (!back) throw new Error("Missing back navigation");
+		fireEvent.click(back);
 		await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/dashboard", replace: true }));
 	},
 );

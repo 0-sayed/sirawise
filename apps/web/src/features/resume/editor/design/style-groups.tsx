@@ -272,7 +272,6 @@ export function ColorGroup() {
 /** Page: paper, language (section titles and date words), margins, icons and link underlines. */
 export function PageGroup() {
 	const { metadata, write } = useDesign();
-	const languageId = useId();
 	if (!metadata) return null;
 
 	const { page } = metadata;
@@ -314,28 +313,7 @@ export function PageGroup() {
 				</SegmentedControl>
 			</div>
 
-			<div className="grid gap-2">
-				<label htmlFor={languageId} className="text-[13px] font-medium">
-					<Trans>Language</Trans>
-				</label>
-				<Combobox
-					id={languageId}
-					options={getLocaleOptions()}
-					value={page.locale}
-					onValueChange={(locale) =>
-						write(
-							"locale",
-							(draft) => {
-								draft.page.locale = (locale ?? "en-US") as string;
-							},
-							true,
-						)
-					}
-				/>
-				<span className="text-xs text-ink-3">
-					<Trans>Changes section titles and date words only, not your content.</Trans>
-				</span>
-			</div>
+			<DocumentLanguageField />
 
 			<div className="grid gap-2">
 				<span className="text-[13px] font-medium">
@@ -388,6 +366,40 @@ export function PageGroup() {
 					}
 				/>
 			</div>
+		</div>
+	);
+}
+
+/** The document locale only controls how the saved data is rendered. */
+export function DocumentLanguageField({ guided = false }: { guided?: boolean }) {
+	const { metadata, write } = useDesign();
+	const languageId = useId();
+	if (!metadata) return null;
+
+	return (
+		<div className="grid gap-2">
+			<label htmlFor={languageId} className="type-label">
+				{guided ? <Trans>CV language</Trans> : <Trans>Language</Trans>}
+			</label>
+			<Combobox
+				id={languageId}
+				options={getLocaleOptions()}
+				value={metadata.page.locale}
+				onValueChange={(locale) =>
+					write(
+						"locale",
+						(draft) => {
+							draft.page.locale = (locale ?? "en-US") as string;
+						},
+						true,
+					)
+				}
+			/>
+			{!guided && (
+				<span className="type-metadata text-ink-3">
+					<Trans>Changes section titles and date words only, not your content.</Trans>
+				</span>
+			)}
 		</div>
 	);
 }

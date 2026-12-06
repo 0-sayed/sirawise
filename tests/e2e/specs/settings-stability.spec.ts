@@ -70,14 +70,14 @@ function recordTabs() {
 }
 
 for (const locale of ["ar-SA", "en-US"] as const) {
-	for (const width of [1280, 1440]) {
+	for (const width of [1366, 1440]) {
 		test(`${locale} ${width} settings tabs have no frame size delta`, async ({ authPage: page, baseURL }, info) => {
 			await page.request.post("/api/auth/update-user", {
 				headers: { origin: baseURL ?? "http://localhost:3030" },
 				data: { uiLocale: locale },
 			});
 			await page.context().addCookies([{ name: "locale", value: locale, url: baseURL ?? "http://localhost:3030" }]);
-			await page.setViewportSize({ width, height: 1024 });
+			await page.setViewportSize({ width, height: width === 1366 ? 768 : 900 });
 			await page.goto(`/dashboard?locale=${locale}`);
 			await page.evaluate(recordTabs);
 			await page.locator('header [data-slot="header-account"]').click();
@@ -87,6 +87,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				await document.fonts.ready;
 				await new Promise<void>((resolve) => setTimeout(resolve, 450));
 			});
+			expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(width === 1366 ? 768 : 900);
 			const frames = await page.evaluate(() =>
 				(
 					globalThis as typeof globalThis & {

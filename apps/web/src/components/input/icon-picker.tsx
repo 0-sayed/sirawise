@@ -1,15 +1,16 @@
 import type { IconName } from "@reactive-resume/schema/icons";
 import type { CellComponentProps } from "react-window";
 import { t } from "@lingui/core/macro";
-import { ProhibitIcon } from "@phosphor-icons/react";
 import Fuse from "fuse.js";
 import { useState } from "react";
 import { Grid } from "react-window";
 import { icons } from "@reactive-resume/schema/icons";
 import { Button } from "@reactive-resume/ui/components/button";
+import { Icon } from "@reactive-resume/ui/components/icon";
 import { Input } from "@reactive-resume/ui/components/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@reactive-resume/ui/components/popover";
 import { cn } from "@reactive-resume/utils/style";
+import "@reactive-resume/ui/phosphor-regular.css";
 
 const columnCount = 8;
 const columnWidth = 36;
@@ -62,7 +63,7 @@ function IconCellComponent({ columnIndex, rowIndex, style, icons, onChange }: Ic
 			}}
 			className="flex size-full items-center justify-center hover:bg-hover"
 		>
-			{icon ? <i className={cn("ph text-base", `ph-${icon}`)} /> : <ProhibitIcon />}
+			{icon ? <i className={cn("ph text-base", `ph-${icon}`)} /> : <Icon name="prohibit" size={16} />}
 		</button>
 	);
 }

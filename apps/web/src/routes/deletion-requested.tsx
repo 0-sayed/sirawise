@@ -5,6 +5,7 @@ export const Route = createFileRoute("/deletion-requested")({ component: Deletio
 function DeletionRequestedPage() {
 	return (
 		<PublicShell
+			focused
 			statusPage
 			title={<Trans context="privacy.deletion.requestedTitle">We received your account deletion request</Trans>}
 		>

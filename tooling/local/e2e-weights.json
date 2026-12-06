@@ -271,7 +271,7 @@
 			"seconds": 16.806,
 			"tests": 12
 		},
-		"round4-refinements.spec.ts": {
+		"dashboard-shell-interactions.spec.ts": {
 			"seconds": 16.8,
 			"tests": 6
 		},
@@ -331,7 +331,7 @@
 			"seconds": 69.7,
 			"tests": 8
 		},
-		"t004-owner-followups.spec.ts": {
+		"import-review-editor-navigation.spec.ts": {
 			"seconds": 25.1,
 			"tests": 4
 		},

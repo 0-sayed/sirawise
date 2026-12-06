@@ -9,6 +9,7 @@ function Textarea({ className, size = "default", ...props }: TextareaProps) {
 	return (
 		<textarea
 			data-slot="textarea"
+			data-style-part="field shadow"
 			data-size={size}
 			className={cn(
 				inputSurfaceClassName,

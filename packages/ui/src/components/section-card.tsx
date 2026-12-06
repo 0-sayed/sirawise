@@ -3,21 +3,24 @@ import { cn } from "@reactive-resume/utils/style";
 
 /** Shared dashboard sections size to content without shrinking interactive hit areas. */
 function SectionCard({
+	as: Element = "section",
 	className,
 	variant = "default",
 	tone = "default",
 	...props
 }: ComponentProps<"section"> & {
+	as?: "section" | "article" | "figure";
 	variant?: "default" | "flush" | "compact" | "spacious";
 	tone?: "default" | "highlight";
 }) {
 	return (
-		<section
+		<Element
 			data-slot="section-card"
+			data-style-part="card"
 			data-variant={variant}
 			data-tone={tone}
 			className={cn(
-				"group/section-card grid content-start rounded-xl border border-line bg-surface",
+				"group/section-card grid content-start rounded-2xl border border-line bg-surface",
 				variant === "flush"
 					? "divide-y divide-line"
 					: variant === "compact"
@@ -86,7 +89,7 @@ function SectionCardRow({
 		<article
 			data-slot="section-card-row"
 			className={cn(
-				"group flex gap-2 px-2",
+				"collection-list-row group flex gap-2 px-2",
 				density === "compact" ? "py-1" : "py-2",
 				align === "start" ? "items-start" : "items-center",
 				variant === "plain" ? "border-b border-line last:border-0" : "rounded-md border border-line bg-raised",

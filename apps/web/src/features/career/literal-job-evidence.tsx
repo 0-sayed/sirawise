@@ -124,7 +124,7 @@ export function LiteralJobEvidence({ report, resumeId, passages }: LiteralJobEvi
 	const titleId = useId();
 	return (
 		<SectionCard aria-labelledby={titleId} className="min-w-0 text-start">
-			<header className="grid gap-1">
+			<header className="grid gap-1 rounded-lg bg-accent-soft p-3 text-ink">
 				<SectionCardTitle as="h2" id={titleId}>
 					{copy("jobs.coverage.title")}
 				</SectionCardTitle>

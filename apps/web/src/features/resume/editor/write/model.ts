@@ -320,21 +320,26 @@ function ensurePlaced(draft: WritableDraft<ResumeData>, id: string) {
 	pages[pages.length - 1]?.main.push(id);
 }
 
+/** Appends an entry without changing the section's visibility or existing fields. */
+export function appendBuiltinEntry(draft: WritableDraft<ResumeData>, type: SectionType, entry: Entry) {
+	ensurePlaced(draft, type);
+	(draft.sections[type].items as Entry[]).push(entry);
+}
+
 /**
  * Add section: shows the section, places it if needed and gives it one draft entry to fill in. Returns the
  * new entry's id (none for the summary, which is one rich text).
  */
 export function addBuiltinSection(draft: WritableDraft<ResumeData>, type: "summary" | SectionType): string | null {
-	ensurePlaced(draft, type);
 	if (type === "summary") {
+		ensurePlaced(draft, type);
 		draft.summary.hidden = false;
 		return null;
 	}
 
-	const section = draft.sections[type];
-	section.hidden = false;
+	draft.sections[type].hidden = false;
 	const entry = createEntry(type);
-	(section.items as Entry[]).push(entry);
+	appendBuiltinEntry(draft, type, entry);
 	return entry.id;
 }
 

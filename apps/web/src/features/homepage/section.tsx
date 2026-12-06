@@ -39,7 +39,7 @@ export function DecisionBadge() {
 	const copy = usePublicCopy();
 	return (
 		<Badge variant="warn">
-			<Icon name="hourglass" size={12} />
+			<Icon name="hourglass" />
 			{copy("landing.example.pending")}
 		</Badge>
 	);

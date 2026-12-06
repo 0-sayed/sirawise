@@ -96,11 +96,11 @@ function TwoFactorVerificationPage({ backupCode = false }: TwoFactorVerification
 	return (
 		<>
 			<AuthErrorSummary message={errorMessage} />
-			<div className="space-y-1 text-center">
+			<div className="grid gap-2 text-center">
 				<AuthHeading>
 					{backupCode ? <Trans>Verify with a Backup Code</Trans> : <Trans>Two-Factor Authentication</Trans>}
 				</AuthHeading>
-				<div className="text-ink-3">
+				<div className="type-body text-ink-2">
 					{backupCode ? (
 						<Trans>Enter one of your saved backup codes to access your account</Trans>
 					) : (
@@ -110,7 +110,7 @@ function TwoFactorVerificationPage({ backupCode = false }: TwoFactorVerification
 			</div>
 
 			<form
-				className="grid gap-6"
+				className="grid gap-4"
 				onSubmit={(event) => {
 					event.preventDefault();
 					event.stopPropagation();

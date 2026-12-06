@@ -56,6 +56,7 @@ test("real HTTP and restricted PostgreSQL deny foreign master, CV and file acces
 		}
 
 		expect((await other.get(`/api/openapi/resumes/${resumeId}`)).status()).toBe(404);
+		expect((await other.get(`/api/openapi/resumes/${resumeId}/exports/docx`)).status()).toBe(404);
 		expect(
 			(
 				await other.delete(`/api/openapi/resumes/${resumeId}`, {

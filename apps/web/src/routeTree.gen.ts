@@ -36,6 +36,7 @@ import { Route as AuthVerify2faRouteImport } from "./routes/auth/verify-2fa";
 import { Route as AuthVerify2faBackupRouteImport } from "./routes/auth/verify-2fa-backup";
 import { Route as AuthVerifyEmailRouteImport } from "./routes/auth/verify-email";
 import { Route as BuilderResumeIdRouteRouteImport } from "./routes/builder/$resumeId/route";
+import { Route as CvStartRouteImport } from "./routes/cv/start";
 import { Route as DashboardIndexRouteImport } from "./routes/dashboard/index";
 import { Route as DashboardAtsGuideRouteImport } from "./routes/dashboard/ats-guide";
 import { Route as DashboardCareerRouteRouteImport } from "./routes/dashboard/career/route";
@@ -64,6 +65,8 @@ import { Route as DashboardSettingsJobSearchRouteImport } from "./routes/dashboa
 import { Route as DashboardSettingsPreferencesRouteImport } from "./routes/dashboard/settings/preferences";
 import { Route as DashboardSettingsPrivacyRouteImport } from "./routes/dashboard/settings/privacy";
 import { Route as DashboardSettingsProfileRouteImport } from "./routes/dashboard/settings/profile";
+import { Route as BuilderResumeIdGuidedIndexRouteImport } from "./routes/builder/$resumeId/guided.index";
+import { Route as BuilderResumeIdGuidedStepRouteImport } from "./routes/builder/$resumeId/guided.$step";
 import { Route as DashboardApplicationsApplicationIdChar123TabChar125RouteImport } from "./routes/dashboard/applications/$applicationId.{-$tab}";
 import { Route as DashboardCareerCoachChar123ConversationIdChar125RouteImport } from "./routes/dashboard/career/coach.{-$conversationId}";
 import { Route as DashboardCareerKnowledgeFactsRouteImport } from "./routes/dashboard/career/knowledge/facts";
@@ -205,6 +208,11 @@ const AuthVerifyEmailRoute = AuthVerifyEmailRouteImport.update({
 const BuilderResumeIdRouteRoute = BuilderResumeIdRouteRouteImport.update({
   id: "/builder/$resumeId",
   path: "/builder/$resumeId",
+  getParentRoute: () => rootRouteImport,
+} as any);
+const CvStartRoute = CvStartRouteImport.update({
+  id: "/cv/start",
+  path: "/cv/start",
   getParentRoute: () => rootRouteImport,
 } as any);
 const DashboardIndexRoute = DashboardIndexRouteImport.update({
@@ -359,6 +367,18 @@ const DashboardSettingsProfileRoute =
     path: "/profile",
     getParentRoute: () => DashboardSettingsRouteRoute,
   } as any);
+const BuilderResumeIdGuidedIndexRoute =
+  BuilderResumeIdGuidedIndexRouteImport.update({
+    id: "/guided/",
+    path: "/guided/",
+    getParentRoute: () => BuilderResumeIdRouteRoute,
+  } as any);
+const BuilderResumeIdGuidedStepRoute =
+  BuilderResumeIdGuidedStepRouteImport.update({
+    id: "/guided/$step",
+    path: "/guided/$step",
+    getParentRoute: () => BuilderResumeIdRouteRoute,
+  } as any);
 const DashboardApplicationsApplicationIdChar123TabChar125Route =
   DashboardApplicationsApplicationIdChar123TabChar125RouteImport.update({
     id: "/applications/$applicationId/{-$tab}",
@@ -435,6 +455,7 @@ export interface FileRoutesByFullPath {
   "/auth/verify-2fa": typeof AuthVerify2faRoute;
   "/auth/verify-2fa-backup": typeof AuthVerify2faBackupRoute;
   "/auth/verify-email": typeof AuthVerifyEmailRoute;
+  "/cv/start": typeof CvStartRoute;
   "/dashboard/ats-guide": typeof DashboardAtsGuideRoute;
   "/dashboard/cover-letters": typeof DashboardCoverLettersRoute;
   "/dashboard/review-guide": typeof DashboardReviewGuideRoute;
@@ -463,12 +484,14 @@ export interface FileRoutesByFullPath {
   "/dashboard/career/": typeof DashboardCareerIndexRoute;
   "/dashboard/resumes/": typeof DashboardResumesIndexRoute;
   "/dashboard/settings/": typeof DashboardSettingsIndexRoute;
+  "/builder/$resumeId/guided/$step": typeof BuilderResumeIdGuidedStepRoute;
   "/dashboard/applications/$applicationId/{-$tab}": typeof DashboardApplicationsApplicationIdChar123TabChar125Route;
   "/dashboard/career/coach/{-$conversationId}": typeof DashboardCareerCoachChar123ConversationIdChar125Route;
   "/dashboard/career/knowledge/facts": typeof DashboardCareerKnowledgeFactsRoute;
   "/dashboard/career/knowledge/preferences": typeof DashboardCareerKnowledgePreferencesRoute;
   "/dashboard/resumes/$resumeId/job": typeof DashboardResumesResumeIdJobRoute;
   "/dashboard/resumes/$resumeId/languages": typeof DashboardResumesResumeIdLanguagesRoute;
+  "/builder/$resumeId/guided/": typeof BuilderResumeIdGuidedIndexRoute;
   "/dashboard/settings/authentication/": typeof DashboardSettingsAuthenticationIndexRoute;
   "/dashboard/career/knowledge/stories/{-$storyId}": typeof DashboardCareerKnowledgeStoriesChar123StoryIdChar125Route;
 }
@@ -492,6 +515,7 @@ export interface FileRoutesByTo {
   "/auth/verify-2fa": typeof AuthVerify2faRoute;
   "/auth/verify-2fa-backup": typeof AuthVerify2faBackupRoute;
   "/auth/verify-email": typeof AuthVerifyEmailRoute;
+  "/cv/start": typeof CvStartRoute;
   "/dashboard/ats-guide": typeof DashboardAtsGuideRoute;
   "/dashboard/cover-letters": typeof DashboardCoverLettersRoute;
   "/dashboard/review-guide": typeof DashboardReviewGuideRoute;
@@ -521,12 +545,14 @@ export interface FileRoutesByTo {
   "/dashboard/career": typeof DashboardCareerIndexRoute;
   "/dashboard/resumes": typeof DashboardResumesIndexRoute;
   "/dashboard/settings": typeof DashboardSettingsIndexRoute;
+  "/builder/$resumeId/guided/$step": typeof BuilderResumeIdGuidedStepRoute;
   "/dashboard/applications/$applicationId/{-$tab}": typeof DashboardApplicationsApplicationIdChar123TabChar125Route;
   "/dashboard/career/coach/{-$conversationId}": typeof DashboardCareerCoachChar123ConversationIdChar125Route;
   "/dashboard/career/knowledge/facts": typeof DashboardCareerKnowledgeFactsRoute;
   "/dashboard/career/knowledge/preferences": typeof DashboardCareerKnowledgePreferencesRoute;
   "/dashboard/resumes/$resumeId/job": typeof DashboardResumesResumeIdJobRoute;
   "/dashboard/resumes/$resumeId/languages": typeof DashboardResumesResumeIdLanguagesRoute;
+  "/builder/$resumeId/guided": typeof BuilderResumeIdGuidedIndexRoute;
   "/dashboard/settings/authentication": typeof DashboardSettingsAuthenticationIndexRoute;
   "/dashboard/career/knowledge/stories/{-$storyId}": typeof DashboardCareerKnowledgeStoriesChar123StoryIdChar125Route;
 }
@@ -558,6 +584,7 @@ export interface FileRoutesById {
   "/auth/verify-2fa": typeof AuthVerify2faRoute;
   "/auth/verify-2fa-backup": typeof AuthVerify2faBackupRoute;
   "/auth/verify-email": typeof AuthVerifyEmailRoute;
+  "/cv/start": typeof CvStartRoute;
   "/dashboard/ats-guide": typeof DashboardAtsGuideRoute;
   "/dashboard/cover-letters": typeof DashboardCoverLettersRoute;
   "/dashboard/review-guide": typeof DashboardReviewGuideRoute;
@@ -587,12 +614,14 @@ export interface FileRoutesById {
   "/dashboard/career/": typeof DashboardCareerIndexRoute;
   "/dashboard/resumes/": typeof DashboardResumesIndexRoute;
   "/dashboard/settings/": typeof DashboardSettingsIndexRoute;
+  "/builder/$resumeId/guided/$step": typeof BuilderResumeIdGuidedStepRoute;
   "/dashboard/applications/$applicationId/{-$tab}": typeof DashboardApplicationsApplicationIdChar123TabChar125Route;
   "/dashboard/career/coach/{-$conversationId}": typeof DashboardCareerCoachChar123ConversationIdChar125Route;
   "/dashboard/career/knowledge/facts": typeof DashboardCareerKnowledgeFactsRoute;
   "/dashboard/career/knowledge/preferences": typeof DashboardCareerKnowledgePreferencesRoute;
   "/dashboard/resumes/$resumeId/job": typeof DashboardResumesResumeIdJobRoute;
   "/dashboard/resumes/$resumeId/languages": typeof DashboardResumesResumeIdLanguagesRoute;
+  "/builder/$resumeId/guided/": typeof BuilderResumeIdGuidedIndexRoute;
   "/dashboard/settings/authentication/": typeof DashboardSettingsAuthenticationIndexRoute;
   "/dashboard/career/knowledge/stories/{-$storyId}": typeof DashboardCareerKnowledgeStoriesChar123StoryIdChar125Route;
 }
@@ -625,6 +654,7 @@ export interface FileRouteTypes {
     | "/auth/verify-2fa"
     | "/auth/verify-2fa-backup"
     | "/auth/verify-email"
+    | "/cv/start"
     | "/dashboard/ats-guide"
     | "/dashboard/cover-letters"
     | "/dashboard/review-guide"
@@ -653,12 +683,14 @@ export interface FileRouteTypes {
     | "/dashboard/career/"
     | "/dashboard/resumes/"
     | "/dashboard/settings/"
+    | "/builder/$resumeId/guided/$step"
     | "/dashboard/applications/$applicationId/{-$tab}"
     | "/dashboard/career/coach/{-$conversationId}"
     | "/dashboard/career/knowledge/facts"
     | "/dashboard/career/knowledge/preferences"
     | "/dashboard/resumes/$resumeId/job"
     | "/dashboard/resumes/$resumeId/languages"
+    | "/builder/$resumeId/guided/"
     | "/dashboard/settings/authentication/"
     | "/dashboard/career/knowledge/stories/{-$storyId}";
   fileRoutesByTo: FileRoutesByTo;
@@ -682,6 +714,7 @@ export interface FileRouteTypes {
     | "/auth/verify-2fa"
     | "/auth/verify-2fa-backup"
     | "/auth/verify-email"
+    | "/cv/start"
     | "/dashboard/ats-guide"
     | "/dashboard/cover-letters"
     | "/dashboard/review-guide"
@@ -711,12 +744,14 @@ export interface FileRouteTypes {
     | "/dashboard/career"
     | "/dashboard/resumes"
     | "/dashboard/settings"
+    | "/builder/$resumeId/guided/$step"
     | "/dashboard/applications/$applicationId/{-$tab}"
     | "/dashboard/career/coach/{-$conversationId}"
     | "/dashboard/career/knowledge/facts"
     | "/dashboard/career/knowledge/preferences"
     | "/dashboard/resumes/$resumeId/job"
     | "/dashboard/resumes/$resumeId/languages"
+    | "/builder/$resumeId/guided"
     | "/dashboard/settings/authentication"
     | "/dashboard/career/knowledge/stories/{-$storyId}";
   id:
@@ -747,6 +782,7 @@ export interface FileRouteTypes {
     | "/auth/verify-2fa"
     | "/auth/verify-2fa-backup"
     | "/auth/verify-email"
+    | "/cv/start"
     | "/dashboard/ats-guide"
     | "/dashboard/cover-letters"
     | "/dashboard/review-guide"
@@ -776,12 +812,14 @@ export interface FileRouteTypes {
     | "/dashboard/career/"
     | "/dashboard/resumes/"
     | "/dashboard/settings/"
+    | "/builder/$resumeId/guided/$step"
     | "/dashboard/applications/$applicationId/{-$tab}"
     | "/dashboard/career/coach/{-$conversationId}"
     | "/dashboard/career/knowledge/facts"
     | "/dashboard/career/knowledge/preferences"
     | "/dashboard/resumes/$resumeId/job"
     | "/dashboard/resumes/$resumeId/languages"
+    | "/builder/$resumeId/guided/"
     | "/dashboard/settings/authentication/"
     | "/dashboard/career/knowledge/stories/{-$storyId}";
   fileRoutesById: FileRoutesById;
@@ -797,6 +835,7 @@ export interface RootRouteChildren {
   PrivacyAndTermsRoute: typeof PrivacyAndTermsRoute;
   BuilderResumeIdRouteRoute: typeof BuilderResumeIdRouteRouteWithChildren;
   UsernameSlugRoute: typeof UsernameSlugRoute;
+  CvStartRoute: typeof CvStartRoute;
   TemplatesSplatRoute: typeof TemplatesSplatRoute;
   BuilderLetterCoverLetterIdRoute: typeof BuilderLetterCoverLetterIdRoute;
 }
@@ -990,6 +1029,13 @@ declare module "@tanstack/react-router" {
       path: "/builder/$resumeId";
       fullPath: "/builder/$resumeId";
       preLoaderRoute: typeof BuilderResumeIdRouteRouteImport;
+      parentRoute: typeof rootRouteImport;
+    };
+    "/cv/start": {
+      id: "/cv/start";
+      path: "/cv/start";
+      fullPath: "/cv/start";
+      preLoaderRoute: typeof CvStartRouteImport;
       parentRoute: typeof rootRouteImport;
     };
     "/dashboard/": {
@@ -1187,6 +1233,20 @@ declare module "@tanstack/react-router" {
       fullPath: "/dashboard/settings/profile";
       preLoaderRoute: typeof DashboardSettingsProfileRouteImport;
       parentRoute: typeof DashboardSettingsRouteRoute;
+    };
+    "/builder/$resumeId/guided/": {
+      id: "/builder/$resumeId/guided/";
+      path: "/guided";
+      fullPath: "/builder/$resumeId/guided/";
+      preLoaderRoute: typeof BuilderResumeIdGuidedIndexRouteImport;
+      parentRoute: typeof BuilderResumeIdRouteRoute;
+    };
+    "/builder/$resumeId/guided/$step": {
+      id: "/builder/$resumeId/guided/$step";
+      path: "/guided/$step";
+      fullPath: "/builder/$resumeId/guided/$step";
+      preLoaderRoute: typeof BuilderResumeIdGuidedStepRouteImport;
+      parentRoute: typeof BuilderResumeIdRouteRoute;
     };
     "/dashboard/applications/$applicationId/{-$tab}": {
       id: "/dashboard/applications/$applicationId/{-$tab}";
@@ -1430,10 +1490,14 @@ const DashboardRouteRouteWithChildren = DashboardRouteRoute._addFileChildren(
 
 interface BuilderResumeIdRouteRouteChildren {
   BuilderResumeIdIndexRoute: typeof BuilderResumeIdIndexRoute;
+  BuilderResumeIdGuidedStepRoute: typeof BuilderResumeIdGuidedStepRoute;
+  BuilderResumeIdGuidedIndexRoute: typeof BuilderResumeIdGuidedIndexRoute;
 }
 
 const BuilderResumeIdRouteRouteChildren: BuilderResumeIdRouteRouteChildren = {
   BuilderResumeIdIndexRoute: BuilderResumeIdIndexRoute,
+  BuilderResumeIdGuidedStepRoute: BuilderResumeIdGuidedStepRoute,
+  BuilderResumeIdGuidedIndexRoute: BuilderResumeIdGuidedIndexRoute,
 };
 
 const BuilderResumeIdRouteRouteWithChildren =
@@ -1450,6 +1514,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyAndTermsRoute: PrivacyAndTermsRoute,
   BuilderResumeIdRouteRoute: BuilderResumeIdRouteRouteWithChildren,
   UsernameSlugRoute: UsernameSlugRoute,
+  CvStartRoute: CvStartRoute,
   TemplatesSplatRoute: TemplatesSplatRoute,
   BuilderLetterCoverLetterIdRoute: BuilderLetterCoverLetterIdRoute,
 };

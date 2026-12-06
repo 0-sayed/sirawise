@@ -21,8 +21,9 @@ for (const locale of ["ar-SA", "en-US"] as const)
 				expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 				expect(
 					await page.evaluate(
-						(family) => document.fonts.check(`14px "${family}"`),
-						locale === "ar-SA" ? "Noto Sans Arabic" : "Noto Sans",
+						(family) =>
+							document.fonts.check(`14px "${family}"`, family === "IBM Plex Sans Arabic" ? "العربية" : "Resume"),
+						locale === "ar-SA" ? "IBM Plex Sans Arabic" : "IBM Plex Sans",
 					),
 				).toBe(true);
 				await page.screenshot({ path: info.outputPath(`${screen}.png`), fullPage: true });
@@ -127,8 +128,9 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 			expect(
 				await page.evaluate(
-					(family) => document.fonts.check(`14px "${family}"`),
-					locale === "ar-SA" ? "Noto Sans Arabic" : "Noto Sans",
+					(family) =>
+						document.fonts.check(`14px "${family}"`, family === "IBM Plex Sans Arabic" ? "العربية" : "Resume"),
+					locale === "ar-SA" ? "IBM Plex Sans Arabic" : "IBM Plex Sans",
 				),
 			).toBe(true);
 			await page.screenshot({ path: info.outputPath("tailoring-proposals.png"), fullPage: true });

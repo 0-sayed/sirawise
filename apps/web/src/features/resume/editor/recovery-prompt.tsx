@@ -22,11 +22,11 @@ export function RecoveryPrompt() {
 				</p>
 			</AlertDescription>
 			<AlertActions>
-				<Button onClick={restore}>
-					<Trans>Restore local changes</Trans>
-				</Button>
 				<Button variant="secondary" onClick={discard}>
 					<Trans>Discard local changes</Trans>
+				</Button>
+				<Button onClick={restore}>
+					<Trans>Restore local changes</Trans>
 				</Button>
 			</AlertActions>
 		</Alert>

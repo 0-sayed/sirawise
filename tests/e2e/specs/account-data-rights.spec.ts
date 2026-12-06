@@ -77,6 +77,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await expect(page).toHaveURL(/#data-export$/);
 			const evidence = await captureUiEvidence(page, info, `privacy-${locale}-${width}-none`, locale);
 			if (width === 1440) {
+				expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(1024);
 				await page.goto(`/dashboard/settings/account?locale=${locale}`);
 				const peer = await captureUiEvidence(page, info, `settings-account-${locale}-${width}`, locale);
 				expect(evidence.content?.x).toBeCloseTo(peer.content?.x ?? -1, 0);

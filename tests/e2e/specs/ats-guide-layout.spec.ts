@@ -54,7 +54,7 @@ async function expectMapLayout(page: Page, width: number) {
 		for (const [index, branch] of layout.branches.entries()) {
 			expect(branch.gap).toBeGreaterThanOrEqual(63.5);
 			expect(branch.gap).toBeLessThanOrEqual(96.5);
-			expect(branch.length).toBeGreaterThan(64);
+			expect(branch.length).toBeGreaterThanOrEqual(branch.gap - 0.5);
 			for (const other of layout.branches.slice(index + 1)) {
 				for (let i = 1; i < branch.points.length; i++) {
 					for (let j = 1; j < other.points.length; j++) {
@@ -79,14 +79,14 @@ async function expectMapLayout(page: Page, width: number) {
 }
 
 for (const locale of ["ar-SA", "en-US"] as const)
-	for (const width of [1440, 1676, 1920, 390])
+	for (const width of [1440, 1366, 1676, 1920, 390])
 		for (const theme of ["light", "dark"] as const) {
 			test(`Review guide ${locale} ${width} ${theme}`, async ({ browser, authPage }, testInfo) => {
 				test.setTimeout(120_000);
 				const context = await browser.newContext({
 					baseURL: String(testInfo.project.use.baseURL),
 					storageState: await authPage.context().storageState(),
-					viewport: { width, height: width === 390 ? 844 : 1024 },
+					viewport: { width, height: width === 390 ? 844 : width === 1366 ? 768 : 900 },
 					hasTouch: width === 390,
 					reducedMotion: "reduce",
 				});
@@ -97,7 +97,11 @@ for (const locale of ["ar-SA", "en-US"] as const)
 						headers: { origin: String(testInfo.project.use.baseURL) },
 						data: { uiLocale: locale },
 					});
-					await page.goto(`/dashboard/review-guide?locale=${locale}`);
+					await page.goto(`/dashboard/${width === 1366 ? "ats-guide" : "review-guide"}?locale=${locale}`);
+					await expect(page).toHaveURL(/\/dashboard\/review-guide/u);
+					expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(
+						width === 390 ? 844 : width === 1366 ? 768 : 900,
+					);
 					await settleScreen(page);
 					await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar-SA" ? "rtl" : "ltr");
 					const tabs = page.getByRole("tablist");

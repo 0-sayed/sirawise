@@ -10,6 +10,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { isResumeDocxEligible } from "@reactive-resume/resume/export-sections";
 import { ActionFeedback } from "@reactive-resume/ui/components/action-feedback";
 import { Alert, AlertTitle, AlertDescription, AlertActions } from "@reactive-resume/ui/components/alert";
+import { Badge } from "@reactive-resume/ui/components/badge";
 import { Button } from "@reactive-resume/ui/components/button";
 import { EditorPanelBody, EditorPanelFooter } from "@reactive-resume/ui/components/editor-panel";
 import { Icon } from "@reactive-resume/ui/components/icon";
@@ -22,14 +23,12 @@ import {
 import { Spinner } from "@reactive-resume/ui/components/spinner";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
-import { downloadWithAnchor } from "@reactive-resume/utils/file";
 import { useCurrentResume, useResumeStore } from "@/features/resume/builder/draft";
 import { useReadiness } from "@/features/resume/editor/check/use-readiness";
 import { useExportHistoryScroll } from "@/features/resume/editor/export-history-scroll";
 import { useEditorStore } from "@/features/resume/editor/store";
 import {
-	createExportFile,
-	downloadWordExport,
+	downloadResumeFile,
 	getDefaultFileName,
 	normalizeExportFileNameStem,
 	sanitizeFileName,
@@ -46,7 +45,7 @@ export type DownloadFormat<Id extends string = ExportFormat> = {
 	disabled?: boolean;
 };
 
-type WordAvailability = "available" | "ineligible" | "gated";
+export type WordAvailability = "available" | "ineligible" | "gated";
 
 export const getExportFormats = (word: WordAvailability = "gated"): DownloadFormat<"pdf" | "docx">[] => [
 	{
@@ -102,29 +101,26 @@ export function FormatRadioGroup<Id extends string>({ formats, value, onChange, 
 					key={option.id}
 					value={option.id}
 					disabled={option.disabled}
-					className="group/format flex cursor-pointer items-start gap-3 rounded-[10px] border border-line p-3 text-start transition-colors duration-quick hover:border-line-2 data-checked:border-accent data-checked:bg-accent-soft data-disabled:cursor-not-allowed data-disabled:opacity-45"
+					className="group/format flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface p-3 text-start transition-colors duration-quick hover:border-line-2 data-checked:border-accent data-checked:bg-accent-soft data-disabled:cursor-not-allowed data-disabled:opacity-45"
 				>
 					<span className="grid size-9 shrink-0 place-items-center rounded-lg bg-sunken text-ink-2">
 						<Icon name={option.icon} size={22} />
 					</span>
 					<span className="grid min-w-0 flex-1 gap-0.5">
 						<span className="flex flex-wrap items-center gap-2">
-							<span className="text-sm font-semibold">{option.label}</span>
+							<span className="type-label">{option.label}</span>
 							{(option.id !== "docx" || value === "docx") && (
-								<span
-									dir="ltr"
-									className="font-mono text-[11px] font-medium text-ink-3 group-data-checked/format:text-ink-2"
-								>
+								<span dir="ltr" className="type-metadata font-mono text-ink-3 group-data-checked/format:text-ink-2">
 									{option.extension}
 								</span>
 							)}
 							{option.id === "pdf" && (
-								<span className="rounded bg-accent-soft px-1.5 text-[11px] leading-[18px] font-semibold text-accent-text">
+								<Badge variant="accent" shape="tag">
 									<Trans>Best for applying</Trans>
-								</span>
+								</Badge>
 							)}
 						</span>
-						<span className="text-[13px] leading-[18px] text-ink-2">{option.description}</span>
+						<span className="type-metadata text-ink-2">{option.description}</span>
 					</span>
 					<span className="mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full border-[1.5px] border-line-2 group-data-checked/format:border-accent">
 						<span className="size-2 rounded-full bg-accent opacity-0 group-data-checked/format:opacity-100" />
@@ -164,7 +160,7 @@ export function FileNameField({ value, extension, hint, onChange, onBlur }: File
 					<InputGroupText dir="ltr">{extension}</InputGroupText>
 				</InputGroupAddon>
 			</InputGroup>
-			<span id={`${id}-hint`} className="type-caption text-ink-2">
+			<span id={`${id}-hint`} className="type-metadata text-ink-2">
 				{hint}
 			</span>
 		</div>
@@ -341,18 +337,8 @@ export function DownloadTab({ onReview }: { onReview: () => void }) {
 		inFlight.current = true;
 		setState("busy");
 		try {
-			if (as === "docx") {
-				if (!(await downloadWordExport(resume, fileName, () => active.current))) return;
-			} else {
-				const blob = await createExportFile(resume, "pdf");
-				if (!active.current) return;
-				if (useResumeStore.getState().saveStatus === "conflict") {
-					setState("idle");
-					return;
-				}
-				downloadWithAnchor(blob, fileName);
-			}
-			if (active.current) setState("done");
+			const downloaded = await downloadResumeFile(resume, as, fileName, () => active.current);
+			if (active.current) setState(downloaded ? "done" : "idle");
 		} catch (error) {
 			if (active.current) {
 				setState("error");

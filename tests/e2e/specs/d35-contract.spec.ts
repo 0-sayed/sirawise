@@ -1,6 +1,6 @@
 import { registerViaApi } from "../fixtures/auth";
+import { expectInterfaceIcon } from "../fixtures/interface-icon";
 import { capturedAuthLink } from "../fixtures/mail";
-import phosphor from "../fixtures/phosphor-regular.json";
 import { expect, test } from "../fixtures/test";
 
 for (const width of [1440, 390]) {
@@ -22,26 +22,14 @@ for (const width of [1440, 390]) {
 					return status !== null && !!(element.compareDocumentPosition(status) & Node.DOCUMENT_POSITION_FOLLOWING);
 				}),
 			).toBe(true);
-			await expect(notice.locator("svg")).toBeVisible();
-			expect(
-				await notice.locator("svg path").evaluateAll((paths) => paths.map((path) => path.getAttribute("d"))),
-			).toEqual(phosphor.paths[icon]);
+			await expectInterfaceIcon(notice, icon);
 		});
 	test(`D35 expired verification shows the clock glyph at ${width}`, async ({ page, context, baseURL }) => {
 		await context.addCookies([{ name: "locale", value: "ar-SA", url: baseURL ?? "http://localhost:3000" }]);
 		await page.setViewportSize({ width, height: width === 390 ? 844 : 1024 });
 		await page.goto("/auth/verify-email?email=clock%40example.test&error=TOKEN_EXPIRED");
 		await expect(page.getByRole("heading", { name: "انتهت صلاحية الرابط", exact: true })).toBeVisible();
-		const svg = page
-			.locator("main > div")
-			.filter({ has: page.locator("svg") })
-			.first()
-			.locator("svg")
-			.first();
-		await expect(svg).toBeVisible();
-		expect(await svg.locator("path").evaluateAll((paths) => paths.map((path) => path.getAttribute("d")))).toEqual(
-			phosphor.paths.clock,
-		);
+		await expectInterfaceIcon(page.locator("main"), "clock");
 	});
 }
 for (const locale of ["ar-SA", "en-US"] as const) {
@@ -61,6 +49,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					await page.getByRole("button", { name, exact: true }).click();
 					const dialog = page.getByRole("dialog");
 					await expect(dialog).toBeVisible();
+					await expect(dialog).toHaveCSS("background-color", "rgb(255, 255, 255)");
 					await expect(dialog.getByRole("button", { name: /Switch interface|تغيير الواجهة/ })).toHaveCount(0);
 					await dialog.getByRole("button", { name: ar ? "إغلاق" : "Close", exact: true }).click();
 					await expect(dialog).not.toBeVisible();

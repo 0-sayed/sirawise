@@ -14,6 +14,9 @@ const registry = {
 	followUpDismissed: { key: "applications-follow-up-dismissed", scope: "personal" },
 	voice: { key: "career-voice-settings", scope: "device" },
 	documentsView: { key: "documents-view", scope: "device" },
+	styleLab: { key: "sirawise:style-lab", scope: "device" },
+	styleLabLooks: { key: "sirawise:style-lab-looks", scope: "device" },
+	styleLabWindow: { key: "sirawise:style-lab-window", scope: "device" },
 	applicationGroups: { key: "applications-collapsed-groups", scope: "device" },
 	sidebar: { prefix: "master-cv:sidebar:", scope: "device" },
 	checkIntroduction: { prefix: "master-cv:check-introduction:", scope: "device" },
@@ -29,6 +32,7 @@ export function storageKey(
 ): RegisteredStorageKey {
 	const [name, suffix = "", documentId] = args;
 	const entry = registry[name];
+	if (!entry) throw new Error("Unregistered browser storage name");
 	if (entry.scope === "owner") {
 		if (!suffix || suffix === "anonymous" || suffix.includes(":") || !documentId)
 			throw new Error("Owner-scoped storage requires an authenticated owner and document");

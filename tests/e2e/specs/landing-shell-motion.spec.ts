@@ -8,7 +8,7 @@ type LandingWindow = typeof globalThis & {
 };
 
 for (const locale of ["ar-SA", "en-US"] as const) {
-	test(`${locale} the landing hero CTA and history never overlap shells in either theme`, async ({
+	test(`${locale} navigation from the landing and history never overlap shells in either theme`, async ({
 		authPage: page,
 		baseURL,
 	}, info) => {
@@ -40,17 +40,25 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await page.goto("/");
 			await settleScreen(page);
 			const documentId = await page.evaluate(() => performance.timeOrigin);
-			// Click the hero itself, rather than the header's CTA with the same destination.
-			const cta = page
-				.locator("main")
-				.getByRole("link", {
-					name: locale === "ar-SA" ? "يلا، ابدأ مجانًا" : "Start free",
-					exact: true,
-				})
-				.first();
+			const create = page.locator('[data-slot="cv-entry-actions"] a[href*="cvIntent=create"]');
+			await create.click();
+			await expect(page).toHaveURL(/\/cv\/start\?.*cvIntent=create/);
+			await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
+			await settleScreen(page);
+			await page.goBack();
+			await expect(page).toHaveURL(`${baseURL}/`);
+			await settleScreen(page);
+			const cta = page.getByRole("banner").getByRole("link", {
+				name: locale === "ar-SA" ? "افتح مساحة عملي" : "Open my workspace",
+				exact: true,
+			});
 			await expect(cta).toBeVisible();
+			await expect(page.locator('section[aria-labelledby="cta-title"] a')).toHaveAttribute(
+				"href",
+				(await cta.getAttribute("href")) ?? "",
+			);
 			await cta.click();
-			await expect(page).toHaveURL(/\/dashboard$/u);
+			await expect(page).toHaveURL(`${baseURL}/dashboard?locale=${locale}`);
 			await expect(page.locator("main h1")).toBeVisible();
 			await settleScreen(page);
 			await page.goBack();
@@ -58,7 +66,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await expect(cta).toBeVisible();
 			await settleScreen(page);
 			await page.goForward();
-			await expect(page).toHaveURL(/\/dashboard$/u);
+			await expect(page).toHaveURL(`${baseURL}/dashboard?locale=${locale}`);
 			await expect(page.locator("main h1")).toBeVisible();
 			await settleScreen(page);
 			expect(await page.evaluate(() => performance.timeOrigin)).toBe(documentId);

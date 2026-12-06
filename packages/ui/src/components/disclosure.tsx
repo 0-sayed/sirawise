@@ -11,7 +11,7 @@ function Disclosure({ className, actions, ...props }: ComponentProps<"details"> 
 				<details
 					data-slot="disclosure"
 					className={cn(
-						"group/disclosure has-[>summary:focus-visible]:outline-focus relative open:outline open:outline-accent has-[>summary:focus-visible]:outline-2 has-[>summary:focus-visible]:outline-offset-2",
+						"group/disclosure relative open:outline open:outline-accent has-[>summary:focus-visible]:focus-outline",
 						className,
 					)}
 					{...props}

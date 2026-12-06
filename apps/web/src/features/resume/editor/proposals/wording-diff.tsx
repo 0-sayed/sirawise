@@ -60,25 +60,25 @@ export function WordingDiff({ before, after, mode, locale }: WordingDiffProps) {
 
 	if (kind === "rewrite")
 		return (
-			<>
-				<Badge>{copy("review.diff.rewrite")}</Badge>
-				<dl className="grid gap-2 wrap-anywhere">
+			<div className="@container grid gap-2">
+				<Badge className="justify-self-start">{copy("review.diff.rewrite")}</Badge>
+				<dl className="grid gap-2 wrap-anywhere @xs:grid-cols-2">
 					{beforeText && (
-						<div className="text-ink-2">
+						<div className="min-w-0 rounded-lg bg-chrome p-3 text-ink-2">
 							<dt className="type-label">{copy("review.diff.original")}</dt>
 							<dd>
 								<p dir="auto">{beforeText}</p>
 							</dd>
 						</div>
 					)}
-					<div className="text-ink">
+					<div className="min-w-0 rounded-lg bg-accent-soft p-3 text-ink">
 						<dt className="type-label">{copy("review.diff.proposed")}</dt>
 						<dd>
 							<p dir="auto">{afterText}</p>
 						</dd>
 					</div>
 				</dl>
-			</>
+			</div>
 		);
 
 	return (

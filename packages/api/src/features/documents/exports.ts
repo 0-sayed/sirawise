@@ -71,13 +71,16 @@ export const documentExports = {
 			description: "Downloads PDF, ODT, Markdown or JSON. Word requires an eligible CV and an enabled instance.",
 			outputStructure: "detailed",
 		})
-		.input(exportInput)
+		.input(exportInput.extend({ revision: z.iso.datetime().optional() }))
 		.output(exportOutput)
 		.use(pdfExportRateLimit)
 		.handler(async ({ context, input }) => {
 			const resume = await resumeService.getById({ id: input.id, userId: context.user.id });
 			if (input.format === "docx" && (!getResumeDocxAvailability() || !isResumeDocxEligible(resume.data))) {
 				throw new ORPCError("FORBIDDEN", { message: "Word export is unavailable for this CV." });
+			}
+			if (input.revision && resume.updatedAt.toISOString() !== input.revision) {
+				throw new ORPCError("CONFLICT", { message: "The document changed. Try again." });
 			}
 			return fileResponse(
 				getResumeExportData(resume.data, "resume"),

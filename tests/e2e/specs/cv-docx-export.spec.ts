@@ -67,26 +67,32 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			};
 			const flags = await page.request.get("/api/openapi/flags");
 			await expect(flags).toBeOK();
-			expect(await flags.json()).toMatchObject({ resumeDocxAvailable: false });
-			expect((await page.request.get(`/api/openapi/resumes/${resumeId}/exports/docx`)).status()).toBe(403);
-
-			let panel = await openDownload();
+			const enabled = process.env.FLAG_ENABLE_DOCX_EXPORT === "true";
+			expect(await flags.json()).toMatchObject({ resumeDocxAvailable: enabled });
+			const panel = await openDownload();
 			await expect(page.locator("html")).toHaveAttribute("dir", arabic ? "rtl" : "ltr");
 			await expect(panel.getByRole("radio").first()).toHaveAttribute("aria-checked", "true");
-			await expect(panel.getByText(labels.unavailable, { exact: true })).toBeVisible();
-			await expect(panel.getByRole("radio", { name: /Word/ })).toHaveAttribute("aria-disabled", "true");
-			await capture(page, id + "-unavailable");
+			if (!enabled) {
+				expect((await page.request.get(`/api/openapi/resumes/${resumeId}/exports/docx`)).status()).toBe(403);
+				await expect(panel.getByText(labels.unavailable, { exact: true })).toBeVisible();
+				await expect(panel.getByRole("radio", { name: /Word/ })).toHaveAttribute("aria-disabled", "true");
+				await capture(page, id + "-unavailable");
+				return;
+			}
 
-			let holdCapability = false;
+			const stale = await page.request.get(
+				`/api/openapi/resumes/${resumeId}/exports/docx?revision=2020-01-01T00%3A00%3A00.000Z`,
+			);
+			expect(stale.status()).toBe(409);
 			const capability = Promise.withResolvers<void>();
-			await page.route("**/api/rpc/flags/get", async (route) => {
-				if (holdCapability) await capability.promise;
-				const response = await route.fetch();
-				const body = await response.json();
-				body.json.resumeDocxAvailable = true;
-				await route.fulfill({ response, json: body });
-			});
-			panel = await openDownload();
+			await page.route(
+				"**/exports/docx?revision=*",
+				async (route) => {
+					await capability.promise;
+					await route.fulfill({ status: 500 });
+				},
+				{ times: 1 },
+			);
 			await panel.getByText(labels.word, { exact: true }).click();
 			const radio = panel.getByRole("radio", { name: /Word/ });
 			await expect(radio).toHaveAttribute("aria-checked", "true");
@@ -99,25 +105,13 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			await capture(page, id + "-selected");
 
 			const button = panel.getByRole("button", { name: labels.download, exact: true });
-			holdCapability = true;
 			try {
 				await button.click();
 				await expect(button).toHaveAttribute("aria-busy", "true");
 				await expect(button).toBeDisabled();
 				await expect(button.locator('[data-slot="action-feedback"]')).toContainText(labels.preparing);
 				await capture(page, id + "-preparing");
-				await page.evaluate(() => {
-					const click = HTMLAnchorElement.prototype.click;
-					HTMLAnchorElement.prototype.click = function () {
-						if (this.download.endsWith(".docx")) {
-							HTMLAnchorElement.prototype.click = click;
-							throw new Error("Synthetic Word download failure");
-						}
-						return click.call(this);
-					};
-				});
 			} finally {
-				holdCapability = false;
 				capability.resolve();
 			}
 

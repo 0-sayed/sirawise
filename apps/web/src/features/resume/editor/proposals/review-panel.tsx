@@ -25,7 +25,7 @@ import { Textarea } from "@reactive-resume/ui/components/textarea";
 import { getSectionName } from "../check/issues";
 import { useEditorStore } from "../store";
 import { describeEntry } from "../write/model";
-import { ChangeSet } from "./proposal-list";
+import { ChangeSet, ProposalReviewSheet } from "./proposal-list";
 import { submitReviewDecision } from "./review-client";
 import { ReviewLaunch, ReviewNotice, ReviewOperationPanel } from "./review-operation";
 import { QuerySkeleton } from "@/components/query-skeleton";
@@ -56,12 +56,12 @@ export function useResumeReviewSummary(): {
 	const enabled = Boolean(resumeId) && status !== "not_enabled" && status !== "loading";
 	const history = useQuery({ ...orpc.ai.review.list.queryOptions({ input: { resumeId: resumeId ?? "" } }), enabled });
 	const state =
-		availability.error || usage.error
-			? "unavailable"
-			: status === "loading"
-				? "loading"
-				: status === "not_enabled"
-					? "off"
+		status === "not_enabled" && !availability.error
+			? "off"
+			: availability.error || usage.error
+				? "unavailable"
+				: status === "loading"
+					? "loading"
 					: status === "unavailable" || status === "exhausted"
 						? "unavailable"
 						: "available";
@@ -90,6 +90,7 @@ export function ReviewResultPanel({
 }) {
 	const copy = useAssistantCopy();
 	const variantsCopy = useVariantsCopy();
+	const [sheetOpen, setSheetOpen] = useState(false);
 	const sectionTitle = useReviewSectionTitle();
 	const interfaceText = useReviewInterfaceText();
 	const review = useQuery(orpc.ai.review.get.queryOptions({ input: { operationId } }));
@@ -207,7 +208,7 @@ export function ReviewResultPanel({
 			return "stale";
 		}
 	};
-	return (
+	const content = (
 		<div
 			className="grid min-w-0 gap-4 text-content-start"
 			data-testid="durable-review"
@@ -262,7 +263,14 @@ export function ReviewResultPanel({
 							}));
 						}
 					}}
-					onSuggestAgain={onRequestNew}
+					onSuggestAgain={
+						onRequestNew
+							? () => {
+									setSheetOpen(false);
+									onRequestNew();
+								}
+							: undefined
+					}
 					renderDetails={(proposal, state) => {
 						const evidenceIds = result.proposals.find((entry) => entry.id === proposal.id)?.evidenceIds;
 						const evidence = result.evidence.filter((entry) => evidenceIds?.includes(entry.id));
@@ -438,6 +446,13 @@ export function ReviewResultPanel({
 			</Dialog>
 		</div>
 	);
+	return result.proposals.length > 0 ? (
+		<ProposalReviewSheet title={<Trans>Wording review</Trans>} open={sheetOpen} onOpenChange={setSheetOpen}>
+			{content}
+		</ProposalReviewSheet>
+	) : (
+		content
+	);
 }
 
 type HistoryEntry = Awaited<ReturnType<typeof client.ai.review.list>>[number];
@@ -469,7 +484,6 @@ export function ResumeReviewWorkspace({
 	action?: "review" | "verb" | "shorter" | "result" | "custom";
 	request?: string | undefined;
 }) {
-	const copy = useAssistantCopy();
 	const variantsCopy = useVariantsCopy();
 	const { i18n } = useLingui();
 	const resume = useResumeStore((state) => state.resume);
@@ -493,7 +507,6 @@ export function ResumeReviewWorkspace({
 	const [openEntries, setOpenEntries] = useState<Record<string, boolean>>({});
 	const selectId = useId();
 	const needsId = useId();
-	const usage = useQuery(orpc.ai.usage.get.queryOptions());
 	if (!resume) return null;
 	const passages = collectPassages(resume.data, {
 		summary: t`Summary`,
@@ -595,7 +608,6 @@ export function ResumeReviewWorkspace({
 	);
 	const startedNotListed = started && !reviews.some((entry) => entry.operationId === started.operationId);
 	const hasActive = active.length > 0 || startedNotListed;
-	const remaining = usage.data?.operations.remaining;
 	const wording = (
 		<div className="grid gap-2">
 			{!target && choices.length > 0 && (
@@ -653,9 +665,6 @@ export function ResumeReviewWorkspace({
 				summary
 			) : (
 				<EmptyState density="compact" description={variantsCopy("review.type.empty")} />
-			)}
-			{!target && remaining != null && (
-				<p className="type-metadata text-ink-2">{copy("billing.usage.remainingOperations", { remaining })}</p>
 			)}
 			{history.error ? (
 				<ReviewNotice retry={refresh}>

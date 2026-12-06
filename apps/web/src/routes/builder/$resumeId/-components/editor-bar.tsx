@@ -13,6 +13,7 @@ import { useCurrentResume, useResumeStore } from "@/features/resume/builder/draf
 import { BackLink, DrawerControls } from "@/features/resume/editor/chrome";
 import { useEditorStore } from "@/features/resume/editor/store";
 import { useResumeExport } from "@/features/resume/export/use-resume-export";
+import { StyleLabHeaderSlot } from "@/features/style-lab/header-slot";
 
 type EditorBarProps = {
 	layout: "desktop" | "tablet" | "mobile";
@@ -27,7 +28,10 @@ export function EditorBar({ layout, pinnable }: EditorBarProps) {
 	const conflict = useResumeStore((state) => state.saveStatus === "conflict");
 
 	return (
-		<header className="grid h-(--editor-bar) grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-line bg-surface px-3">
+		<header
+			data-style-part="header"
+			className="grid h-(--editor-bar) grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-b border-line previewable-header px-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+		>
 			<div className="flex min-w-0 items-center gap-1.5">
 				<BackLink />
 				{layout === "tablet" && <DrawerControls pinnable={pinnable} />}
@@ -39,6 +43,7 @@ export function EditorBar({ layout, pinnable }: EditorBarProps) {
 			{layout === "mobile" ? <span /> : <ModeTabs />}
 
 			<div className="flex items-center justify-end gap-1">
+				<StyleLabHeaderSlot />
 				<LocaleSwitch compact={layout !== "desktop"} />
 				{layout === "desktop" && <HistoryButton />}
 

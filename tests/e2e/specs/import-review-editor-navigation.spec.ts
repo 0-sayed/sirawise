@@ -4,7 +4,10 @@ import { expect, test } from "../fixtures/test";
 
 for (const locale of ["en-US", "ar-SA"] as const)
 	for (const width of [1440, 390]) {
-		test(`owner followups ${locale} ${width}`, async ({ authPage: page, baseURL }, testInfo) => {
+		test(`import review and editor navigation (${locale}, ${width}px)`, async ({
+			authPage: page,
+			baseURL,
+		}, testInfo) => {
 			test.setTimeout(90000);
 			const ar = locale === "ar-SA";
 			const errors: string[] = [];
@@ -82,12 +85,13 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 			await page.getByRole("button", { name: ar ? "إلغاء" : "Cancel", exact: true }).click();
 			await expect(page).toHaveURL(/\/dashboard(?:\?|$)/);
-			await page
-				.locator("#main-content")
-				.getByRole("button", { name: ar ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV", exact: true })
-				.click();
-			await page.getByRole("button", { name: ar ? "إنشاء السيرة الذاتية" : "Create CV", exact: true }).click();
-			await expect(page).toHaveURL(/\/builder\//);
+			// D36 (P4): Workspace creation opens Start, then the guided editor.
+			const create = ar ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV";
+			await page.getByRole("main").getByRole("link", { name: create, exact: true }).click();
+			await page.getByRole("button", { name: create, exact: true }).click();
+			await expect(page).toHaveURL(/\/guided\/job-title/);
+			await page.getByRole("link", { name: ar ? "المحرر الكامل" : "Full editor", exact: true }).click();
+			await expect(page).toHaveURL(/\/builder\/[^/?]+(?:\?|$)/);
 			await expect(
 				page.getByRole("dialog").and(page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]')),
 			).not.toBeVisible();
@@ -105,7 +109,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			expect(await meta.innerText()).not.toContain("·");
 			expect(
 				await meta.evaluate((node) => {
-					const heading = node.previousElementSibling?.getBoundingClientRect();
+					const heading = node.closest("article")?.querySelector("h2, h3")?.getBoundingClientRect();
 					return !!heading && node.getBoundingClientRect().top >= heading.bottom;
 				}),
 			).toBe(true);

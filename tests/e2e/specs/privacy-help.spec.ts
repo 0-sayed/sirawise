@@ -32,3 +32,22 @@ test("anonymous support persists a receipt and retains failed submissions", asyn
 	await page.getByRole("button", { name: "Send another message" }).click();
 	await expect(page.getByLabel("Your message", { exact: true })).toHaveValue("");
 });
+
+for (const locale of ["ar-SA", "en-US"] as const) {
+	test(`help FAQ focuses the deep link in both directions ${locale}`, async ({ page }) => {
+		await page.setViewportSize({ width: 1366, height: 768 });
+		await page.goto(`/help?locale=${locale}#help-faq`);
+		await settleScreen(page);
+		const faq = page.locator("#help-faq");
+		await expect(faq).toBeFocused();
+		await expect(faq).toBeInViewport();
+		const main = page.getByRole("main");
+		const dimensions = await main.evaluate((element) => ({
+			client: element.clientHeight,
+			scroll: element.scrollHeight,
+			document: document.documentElement.scrollHeight,
+		}));
+		expect(dimensions.scroll).toBeGreaterThan(dimensions.client);
+		expect(dimensions.document).toBe(768);
+	});
+}

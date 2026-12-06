@@ -46,7 +46,7 @@ type DialogContentProps = DialogPrimitive.Popup.Props & {
 	instant?: boolean;
 };
 
-/** Centered, 16px radius, fades and scales in from 98% over 200ms. Use for decisions, not for tasks beside the page. */
+/** A centered decision panel that fades and scales in from 98% over 200ms. */
 function DialogContent({
 	className,
 	children,
@@ -66,7 +66,7 @@ function DialogContent({
 			<DialogPrimitive.Popup
 				data-slot="dialog-content"
 				className={cn(
-					"fixed inset-s-1/2 top-1/2 z-50 grid max-h-[calc(100svh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain rounded-2xl bg-raised p-6 type-body text-ink shadow-e3 transition-[opacity,scale] duration-standard ease-enter outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--d2)*0.7)] data-starting-style:scale-[0.98] data-starting-style:opacity-0 sm:max-w-[480px] rtl:translate-x-1/2",
+					"fixed inset-s-1/2 top-1/2 z-50 grid max-h-[calc(100svh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto overscroll-contain rounded-2xl border border-line bg-raised p-6 type-body text-ink transition-[opacity,scale] duration-standard ease-enter outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--d2)*0.7)] data-starting-style:scale-[0.98] data-starting-style:opacity-0 sm:max-w-[480px] rtl:translate-x-1/2",
 					instant && "transition-none",
 					size === "wide" && "sm:max-w-2xl",
 					mobile === "full-screen" && "dialog-fullscreen",
@@ -133,7 +133,7 @@ function DialogFooter({
 	);
 }
 
-/** Dialog and sheet titles use the display serif at 22px. */
+/** Use the shared small title role for task dialogs. */
 function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
 	return (
 		<DialogPrimitive.Title data-slot="dialog-title" className={cn("type-title-s text-ink", className)} {...props} />

@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { Badge } from "@reactive-resume/ui/components/badge";
 import { buttonVariants } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
+import { SectionCard, SectionCardHeader } from "@reactive-resume/ui/components/section-card";
 import { cn } from "@reactive-resume/utils/style";
 import { landingExample } from "./example";
 import { usePublicCopy } from "@/features/public-copy";
+import { useReducedUiMotion } from "@/libs/motion";
 
 /** 0 file arrives · 1 identity fills · 2 experience fills · 3 suggestion · 4 accepted + job evidence · 5 PDF ready. */
 const FINAL = 5;
@@ -15,14 +17,10 @@ const STEP_MS = 1600;
 /** Steps through the demo while it is on screen; rests on the finished CV under reduced motion and before hydration. */
 function useLiveStep(target: React.RefObject<HTMLElement | null>) {
 	const [step, setStep] = useState(FINAL);
+	const reduced = useReducedUiMotion();
 	useEffect(() => {
 		const element = target.current;
-		if (
-			!element ||
-			globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
-			typeof IntersectionObserver === "undefined"
-		)
-			return;
+		if (!element || reduced || typeof IntersectionObserver === "undefined") return;
 		let visible = true;
 		const observer = new IntersectionObserver(([entry]) => {
 			visible = Boolean(entry?.isIntersecting);
@@ -35,8 +33,8 @@ function useLiveStep(target: React.RefObject<HTMLElement | null>) {
 			clearInterval(timer);
 			observer.disconnect();
 		};
-	}, [target]);
-	return step;
+	}, [reduced, target]);
+	return reduced ? FINAL : step;
 }
 
 /** Shows `children` from step `from` (to `until`), crossfading over a placeholder in the same cell. */
@@ -97,10 +95,10 @@ export function LiveCv({ language, label }: { language: ExampleLanguage; label: 
 	return (
 		<figure aria-label={label} data-live-cv data-step={step} className="relative mx-auto w-full max-w-xl lg:max-w-none">
 			<div ref={frame} aria-hidden="true" className="relative sm:pb-10">
-				<div className="overflow-hidden rounded-2xl border border-line bg-raised shadow-e3">
-					<div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+				<SectionCard variant="flush" className="overflow-hidden shadow-e3">
+					<SectionCardHeader className="justify-between">
 						<span className="flex min-w-0 items-center gap-2 type-metadata text-ink-2">
-							<Icon name="file-pdf" size={18} className="text-danger-text" />
+							<Icon name="file-pdf" className="text-danger-text" />
 							<bdi dir="ltr" className="truncate whitespace-nowrap">
 								{cv.file}
 							</bdi>
@@ -118,13 +116,14 @@ export function LiveCv({ language, label }: { language: ExampleLanguage; label: 
 							))}
 						</span>
 						<Badge variant={step >= 1 ? "accent" : "neutral"}>
-							<Icon name={step >= 1 ? "check" : "spinner"} size={12} className={cn(step < 1 && "animate-spin")} />
+							<Icon name={step >= 1 ? "check" : "spinner"} className={cn(step < 1 && "animate-spin")} />
 							{copy("landing.live.imported")}
 						</Badge>
-					</div>
+					</SectionCardHeader>
 					<div
 						lang={cv.lang}
 						dir={cv.dir}
+						data-landing-sample
 						className="grid min-h-80 gap-x-10 gap-y-6 bg-paper p-6 text-paper-ink sm:grid-cols-[3fr_2fr] sm:p-10"
 					>
 						<div className="grid content-start gap-4">
@@ -190,28 +189,28 @@ export function LiveCv({ language, label }: { language: ExampleLanguage; label: 
 							</div>
 						</div>
 					</div>
-				</div>
+				</SectionCard>
 				<Pop show={step === 3} className="absolute end-4 top-24 z-10 w-72 max-w-[85%] sm:end-6">
-					<div className="grid gap-2 rounded-xl border border-line bg-raised p-4 shadow-e3">
+					<SectionCard variant="compact" className="shadow-e3">
 						<p className="flex items-center gap-2 type-label text-ink">
-							<Icon name="sparkle" size={16} className="text-accent-text" />
+							<Icon name="sparkle" className="text-accent-text" />
 							{copy("landing.example.after")}
 						</p>
 						<p lang={cv.lang} dir={cv.dir} className="type-body text-ink">
 							{cv.after}
 						</p>
 						<span className={cn(buttonVariants({ size: "sm" }), "justify-self-start")}>
-							<Icon name="check" size={14} />
+							<Icon name="check" />
 							{copy("landing.example.accept")}
 						</span>
-					</div>
+					</SectionCard>
 				</Pop>
 				{/* Status chips: under the card in normal flow on phones (space reserved, so nothing shifts), floating
 				    over its lower corners from sm. */}
 				<div className="relative z-10 mt-3 flex flex-wrap items-start justify-between gap-2 sm:absolute sm:inset-x-6 sm:bottom-0 sm:mt-0">
 					<Pop show={accepted}>
 						<span className="flex items-center gap-2 rounded-full border border-line bg-raised px-3 py-2 type-label whitespace-nowrap text-ink shadow-e2">
-							<Icon name="check-circle" size={18} className="text-accent-text" />
+							<Icon name="check-circle" className="text-accent-text" />
 							{copy("landing.example.found")}
 							<span lang={cv.lang} className="text-ink-3 narrow:hidden">
 								· {cv.jobs.accountant.title}
@@ -220,12 +219,12 @@ export function LiveCv({ language, label }: { language: ExampleLanguage; label: 
 					</Pop>
 					<Pop show={step === FINAL} className="flex flex-wrap gap-2 sm:flex-col sm:items-end">
 						<span className="flex items-center gap-2 rounded-full border border-line bg-raised px-3 py-2 type-label whitespace-nowrap text-ink shadow-e2">
-							<Icon name="text-t" size={18} className="text-accent-text" />
+							<Icon name="text-t" className="text-accent-text" />
 							{copy("landing.live.readable")}
-							<Icon name="check" size={16} className="text-accent-text" />
+							<Icon name="check" className="text-accent-text" />
 						</span>
 						<span className="flex items-center gap-2 rounded-full bg-accent px-4 py-2 type-label whitespace-nowrap text-on-accent shadow-e2">
-							<Icon name="download" size={18} />
+							<Icon name="download" />
 							{copy("landing.live.pdfReady")}
 						</span>
 					</Pop>

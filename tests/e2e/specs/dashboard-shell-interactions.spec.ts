@@ -205,10 +205,8 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await page.setViewportSize({ width: 1440, height: 1024 });
 		await page.goto("/dashboard");
 		await settleScreen(page);
-		await page
-			.locator("aside")
-			.getByRole("button", { name: locale === "ar-SA" ? "سيرة ذاتية جديدة" : "New CV", exact: true })
-			.click();
+		// D36 (P4): The sidebar opens Start. The N shortcut still opens the document dialog.
+		await page.keyboard.press("n");
 		const dialog = page.getByRole("dialog");
 		await expect(dialog).toBeVisible();
 		const upload = dialog.getByRole("button", {

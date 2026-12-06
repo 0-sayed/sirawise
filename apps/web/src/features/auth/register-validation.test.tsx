@@ -70,6 +70,9 @@ it("offers Google before email signup and links to the terms", () => {
 it("requires terms before making an email signup request", () => {
 	const view = setup(undefined, false);
 	expect(screen.queryByRole("button", { name: "Continue with Google" })).toBeNull();
+	expect(screen.getByRole("checkbox", { name: "I agree to the terms of use and privacy policy" })).not.toBeChecked();
+	expect(screen.getByRole("textbox", { name: "Email address" })).toHaveAttribute("autocomplete", "email");
+	expect(screen.getByLabelText("Password", { exact: true })).toHaveAttribute("autocomplete", "new-password");
 	fireEvent.submit(element(view.container, "form"));
 	expect(state.signup).not.toHaveBeenCalled();
 });

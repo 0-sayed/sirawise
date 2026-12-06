@@ -5,8 +5,9 @@ import type { CSSProperties } from "react";
 import { Trans } from "@lingui/react/macro";
 import { useRef, useState } from "react";
 import { Badge } from "@reactive-resume/ui/components/badge";
-import { buttonVariants } from "@reactive-resume/ui/components/button";
+import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
+import { SectionCard } from "@reactive-resume/ui/components/section-card";
 import { SegmentedControl, SegmentedControlItem } from "@reactive-resume/ui/components/segmented-control";
 import { cn } from "@reactive-resume/utils/style";
 import { CvPaper } from "./cv-paper";
@@ -17,6 +18,7 @@ import { SectionIntro } from "./section";
 import { Threads } from "./threads";
 import { useUiLocale } from "@/features/locale/provider";
 import { usePublicCopy } from "@/features/public-copy";
+import { useReducedUiMotion } from "@/libs/motion";
 
 const statusStyle = {
 	found: { icon: "check-circle", tone: "text-accent-text", badge: "accent", label: "landing.example.found" },
@@ -39,6 +41,7 @@ export function TailorShowcase() {
 	const [jobId, setJobId] = useState<SampleJobId>("accountant");
 	const [shown, setShown] = useState<FactId | null>(null);
 	const [asked, setAsked] = useState<number | null>(null);
+	const reduced = useReducedUiMotion();
 	const stage = useRef<HTMLDivElement>(null);
 	const job = cv.jobs[jobId];
 	const linked = job.requirements.flatMap((requirement) => (requirement.fact ? [requirement.fact] : []));
@@ -52,7 +55,7 @@ export function TailorShowcase() {
 		document.querySelector(`[data-job-option="${id}"]`)?.scrollIntoView({
 			block: "nearest",
 			inline: "nearest",
-			behavior: globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+			behavior: reduced ? "instant" : "smooth",
 		});
 		setJobId(id);
 		setShown(null);
@@ -84,8 +87,8 @@ export function TailorShowcase() {
 									: [],
 							)}
 						/>
-						<div data-thread-edge className="overflow-hidden rounded-3xl border border-line bg-raised shadow-e2">
-							<div className="scroll-strip border-b border-line bg-surface p-3">
+						<SectionCard data-thread-edge variant="flush" className="min-w-0 overflow-hidden shadow-e2">
+							<div className="scroll-strip bg-chrome p-3">
 								<SegmentedControl
 									size="toolbar"
 									variant="accent"
@@ -108,7 +111,6 @@ export function TailorShowcase() {
 										<li key={requirement.text} className="flex items-start gap-3 px-5 py-4 sm:px-6">
 											<Icon
 												name={style.icon}
-												size={24}
 												className={cn("mt-0.5 shrink-0 landing-rise", style.tone)}
 												style={{ "--rise-delay": `${index * 160}ms` } as CSSProperties}
 											/>
@@ -123,29 +125,29 @@ export function TailorShowcase() {
 														{copy(style.label)}
 													</Badge>
 													{requirement.fact && requirement.status === "found" ? (
-														<button
-															type="button"
+														<Button
+															variant="link"
+															size="link-touch"
 															aria-pressed={shown === requirement.fact}
 															onClick={() => setShown(shown === requirement.fact ? null : (requirement.fact ?? null))}
-															className={buttonVariants({ variant: "link", size: "link-compact" })}
 														>
-															<Icon name="eye" size={14} />
+															<Icon name="eye" />
 															<Trans context="jobs.evidence.showInCv">Show in CV</Trans>
-														</button>
+														</Button>
 													) : (
-														<button
-															type="button"
+														<Button
+															variant="link"
+															size="link-touch"
 															aria-expanded={asked === index}
 															onClick={() => setAsked(asked === index ? null : index)}
-															className={buttonVariants({ variant: "link", size: "link-compact" })}
 														>
-															<Icon name={requirement.status === "partial" ? "pencil" : "plus"} size={14} />
+															<Icon name={requirement.status === "partial" ? "pencil" : "plus"} />
 															{requirement.status === "partial" ? (
 																<Trans context="jobs.evidence.clarify">Clarify</Trans>
 															) : (
 																<Trans context="jobs.evidence.addFact">Add a fact</Trans>
 															)}
-														</button>
+														</Button>
 													)}
 												</div>
 												{asked === index && <p className="type-body text-ink-2">{copy("landing.example.ownWords")}</p>}
@@ -154,7 +156,7 @@ export function TailorShowcase() {
 									);
 								})}
 							</ul>
-						</div>
+						</SectionCard>
 						<CvPaper
 							language={language}
 							compact

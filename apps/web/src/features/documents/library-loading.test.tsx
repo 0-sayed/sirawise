@@ -22,7 +22,7 @@ vi.mock("@/libs/orpc/client", () => ({
 	},
 }));
 vi.mock("@tanstack/react-router", () => ({
-	Link: ({ children }: { children: ReactNode }) => <a href="/dashboard">{children}</a>,
+	Link: ({ children, to }: { children: ReactNode; to: string }) => <a href={to}>{children}</a>,
 	useRouter: () => ({}),
 	useRouteContext: () => ({ flags: { personalToolsAvailability: { coverLetters: true, applications: true } } }),
 }));
@@ -118,7 +118,7 @@ it.each([
 			if (type === "letter") {
 				fireEvent.click(screen.getByRole("button", { name: "New cover letter" }));
 				expect(newLetter).toHaveBeenCalledOnce();
-			} else expect(screen.getByRole("button", { name: "New CV" })).toBeVisible();
+			} else expect(screen.getByRole("link", { name: "New CV" })).toHaveAttribute("href", "/cv/start");
 		}
 		view.unmount();
 		queryClient.clear();

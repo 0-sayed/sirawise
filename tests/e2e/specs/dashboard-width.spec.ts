@@ -38,7 +38,7 @@ for (const locale of ["ar-SA", "en-US"]) {
 				data: { name: "Width guard", tags: [], withSampleData: true },
 			}),
 		).toBeOK();
-		for (const width of [1920, 1440, 1280]) {
+		for (const width of [1920, 1440, 1366, 1280]) {
 			await page.setViewportSize({ width, height: 1024 });
 			for (const collapsed of [false, true]) {
 				for (const route of [
@@ -73,12 +73,10 @@ for (const locale of ["ar-SA", "en-US"]) {
 						const body = rect('[data-slot="dashboard-content"]');
 						const main = document.querySelector("main");
 						if (!main) throw new Error("Dashboard main missing");
-						const grid = document.querySelector('[data-slot="collection-grid"]');
 						return {
 							header: { left: header.left, right: header.right, width: header.width },
 							body: { left: body.left, right: body.right, width: body.width },
 							available: main.clientWidth - 80,
-							columns: grid ? getComputedStyle(grid).gridTemplateColumns.split(" ").map(Number.parseFloat) : [],
 							cards: [...document.querySelectorAll("main article")].map((card) => card.getBoundingClientRect().width),
 							forms: [...document.querySelectorAll(".form-content")].map((form) => form.getBoundingClientRect().width),
 							careerIndex: document.querySelector('[data-slot="career-section-index"]')?.getBoundingClientRect().width,
@@ -87,10 +85,11 @@ for (const locale of ["ar-SA", "en-US"]) {
 								left: card.getBoundingClientRect().left,
 							})),
 							headerHeight: rect(".shell-toolbar").height,
+							sidebarWidth: rect('[data-slot="app-sidebar"]').width,
 							overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
 						};
 					});
-					const canvasWidth = Math.min(geometry.available, width >= 1600 ? 1360 : 1120);
+					const canvasWidth = Math.min(geometry.available, width >= 1600 ? 1360 : 1040);
 					expect(geometry.header.width, route).toBe(canvasWidth);
 					expect(geometry.body.width, route).toBe(canvasWidth);
 					const rtl = locale === "ar-SA";
@@ -103,11 +102,11 @@ for (const locale of ["ar-SA", "en-US"]) {
 					expect(Math.abs(geometry.header.right - geometry.body.right), route).toBeLessThanOrEqual(1);
 					expect(geometry.overflow, route).toBe(false);
 					expect(geometry.headerHeight, route).toBe(64);
+					expect(geometry.sidebarWidth, route).toBe(collapsed ? 64 : 236);
 					for (const form of geometry.forms) expect(form, route).toBeLessThanOrEqual(640);
 					if (route === "/dashboard") {
-						expect(geometry.columns).toHaveLength(width >= 1600 ? 5 : 4);
-						expect(geometry.cards).toHaveLength(1);
-						expect(Math.max(...geometry.cards)).toBeLessThanOrEqual(262);
+						expect(geometry.cards).toEqual([canvasWidth]);
+						await expect(page.locator('[data-slot="document-card"][data-layout="featured"]')).toHaveCount(1);
 					}
 					if (route.endsWith("applications") || route.endsWith("trash")) {
 						await expect(page.locator('[data-slot="empty-state"]')).toHaveCSS("border-style", "dashed");

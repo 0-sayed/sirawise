@@ -29,6 +29,7 @@ import { useLetterEditorStore } from "@/features/letters/store";
 import { LocaleSwitch } from "@/features/locale/switch";
 import { BackLink, DocumentMenuTrigger, DrawerControls } from "@/features/resume/editor/chrome";
 import { useEditorStore } from "@/features/resume/editor/store";
+import { StyleLabHeaderSlot } from "@/features/style-lab/header-slot";
 import { usePrompt } from "@/hooks/use-confirm";
 import { getOrpcErrorMessage, getReadableErrorMessage } from "@/libs/error-message";
 import { ENTER_CLASS } from "@/libs/motion";
@@ -50,7 +51,10 @@ export function LetterBar({ layout, pinnable }: LetterBarProps) {
 	const wide = useBreakpoint() === "wide";
 
 	return (
-		<header className="grid h-(--editor-bar) grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-line bg-surface px-3">
+		<header
+			data-style-part="header"
+			className="grid h-(--editor-bar) grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-line previewable-header px-3"
+		>
 			<div className="flex min-w-0 items-center gap-1.5">
 				<BackLink />
 				{layout === "tablet" && <DrawerControls pinnable={pinnable} />}
@@ -62,12 +66,12 @@ export function LetterBar({ layout, pinnable }: LetterBarProps) {
 			{layout === "mobile" ? (
 				<span />
 			) : (
-				<TabsList aria-label={t`Editor mode`} className="h-9" data-mode-switch="">
-					<TabsTrigger value="write" className="px-4">
+				<TabsList aria-label={t`Editor mode`} data-mode-switch="">
+					<TabsTrigger value="write">
 						<Icon name="pencil-simple" size={18} />
 						<Trans>Write</Trans>
 					</TabsTrigger>
-					<TabsTrigger value="design" className="px-4">
+					<TabsTrigger value="design">
 						<Icon name="palette" size={18} />
 						<Trans>Design</Trans>
 					</TabsTrigger>
@@ -75,6 +79,7 @@ export function LetterBar({ layout, pinnable }: LetterBarProps) {
 			)}
 
 			<div className="flex items-center justify-end gap-1">
+				<StyleLabHeaderSlot />
 				<LocaleSwitch compact={layout !== "desktop"} />
 				{layout === "desktop" && (
 					<IconButton

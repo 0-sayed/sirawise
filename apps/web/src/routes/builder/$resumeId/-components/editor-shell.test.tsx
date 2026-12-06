@@ -23,11 +23,14 @@ const mocks = vi.hoisted(() => ({
 		recoveryDraft: null as object | null,
 	},
 }));
-vi.mock("@tanstack/react-router", async () => {
+vi.mock("@tanstack/react-router", () => ({
+	getRouteApi: () => ({ useParams: () => ({ resumeId: "cv" }), useSearch: () => ({}), useNavigate: () => vi.fn() }),
+	useLocation: () => "",
+}));
+vi.mock("./page-canvas", async () => {
 	const { useEffect } = await import("react");
 	return {
-		getRouteApi: () => ({ useParams: () => ({ resumeId: "cv" }), useSearch: () => ({}), useNavigate: () => vi.fn() }),
-		Outlet: () => {
+		PageCanvas: () => {
 			useEffect(() => {
 				mocks.mounts++;
 				return () => {
@@ -50,7 +53,6 @@ vi.mock("@/features/resume/editor/use-editor-mode", async () => {
 	return { useEditorMode: () => useState(mocks.mode) };
 });
 vi.mock("@reactive-resume/ui/hooks/use-breakpoint", () => ({ useBreakpoint: () => mocks.layout }));
-vi.mock("@/features/resume/editor/check/use-readiness", () => ({ useReadinessLifecycle: vi.fn() }));
 vi.mock("@/features/resume/editor/webmcp", () => ({ useResumeWebMcpTools: vi.fn() }));
 vi.mock("@/features/resume/export/pdf-artifact", () => ({ clearPdfArtifacts: vi.fn() }));
 vi.mock("@/features/resume/editor/chrome", () => ({ useIsLandscape: () => false }));

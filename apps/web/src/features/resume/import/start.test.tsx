@@ -406,7 +406,7 @@ it("groups language before matching option cards and keeps upload limits and fil
 		screen.getByRole("group", { name: "CV language" }).compareDocumentPosition(upload) &
 			Node.DOCUMENT_POSITION_FOLLOWING,
 	).toBeTruthy();
-	expect(screen.getByRole("button", { name: "Cancel" })).toHaveClass("border-line-2");
+	expect(screen.getByRole("button", { name: "Cancel" })).toHaveClass("border-line", "bg-surface");
 });
 
 it("keeps the Arabic size value and unit together while retaining the page-count wording", async () => {

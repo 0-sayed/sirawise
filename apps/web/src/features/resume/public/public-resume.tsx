@@ -77,7 +77,8 @@ export function PublicResumePage({ resume, username, slug, flags, isRoot = false
 			aria-busy={isExporting || undefined}
 			disabled={isExporting}
 			aria-label={t`Download PDF`}
-			className={phone ? "h-12 flex-1 text-base" : undefined}
+			size={phone ? "lg" : "default"}
+			className={phone ? "flex-1" : undefined}
 		>
 			<ActionFeedback
 				state={downloadState}
@@ -89,7 +90,7 @@ export function PublicResumePage({ resume, username, slug, flags, isRoot = false
 	);
 
 	const credit = (
-		<footer className="flex justify-center px-4 py-6 text-sm text-ink-3 print:hidden">
+		<footer className="flex shrink-0 justify-center border-t border-line bg-chrome px-4 py-3 type-metadata text-ink-3 print:hidden">
 			{flags.disableSignups ? (
 				<Trans>Made with Sirawise, free and open source</Trans>
 			) : (
@@ -101,7 +102,7 @@ export function PublicResumePage({ resume, username, slug, flags, isRoot = false
 	);
 
 	return (
-		<div className="flex min-h-svh flex-col bg-sunken print:block print:min-h-0 print:bg-white">
+		<div className="flex min-h-svh flex-col bg-stage md:h-svh print:block print:h-auto print:min-h-0 print:bg-white">
 			{/* Printing is part of downloading: when the owner turns downloads off, print shows this note. */}
 			{!downloads && (
 				<p className="hidden p-8 text-center text-sm print:block">
@@ -122,7 +123,7 @@ export function PublicResumePage({ resume, username, slug, flags, isRoot = false
 							<Button
 								variant="ghost"
 								size="icon-lg"
-								className={downloads ? "size-12" : "h-12 flex-1"}
+								className={downloads ? undefined : "flex-1"}
 								aria-label={t`Share`}
 								onClick={() => void share()}
 							>
@@ -133,10 +134,16 @@ export function PublicResumePage({ resume, username, slug, flags, isRoot = false
 					</>
 				) : (
 					<>
-						<header className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-line bg-surface px-5 print:hidden">
+						<header className="flex shrink-0 items-center gap-3 border-b border-line bg-chrome px-4 py-2 print:hidden">
 							<div className="grid min-w-0 flex-1">
-								<h1 className="truncate font-display text-xl leading-6 font-medium">{basics.name || resume.name}</h1>
-								{subtitle && <p className="truncate text-xs text-ink-3">{subtitle}</p>}
+								<h1 dir="auto" className="truncate type-section">
+									{basics.name || resume.name}
+								</h1>
+								{subtitle && (
+									<p dir="auto" className="truncate type-metadata text-ink-3">
+										{subtitle}
+									</p>
+								)}
 							</div>
 							<CopyLinkButton
 								url={window.location.href}
@@ -145,8 +152,13 @@ export function PublicResumePage({ resume, username, slug, flags, isRoot = false
 							/>
 							{downloads && download}
 						</header>
-						<main id="main-content" className="flex flex-1 justify-center px-6 pt-8 pb-5 print:block print:p-0">
-							<div className="w-full max-w-[860px] bg-white shadow-e2 print:max-w-full print:shadow-none">
+						<main
+							id="main-content"
+							tabIndex={-1}
+							aria-label={basics.name || resume.name}
+							className="min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain px-4 py-4 print:overflow-visible print:p-0"
+						>
+							<div className="mx-auto w-full max-w-4xl bg-paper shadow-e2 print:max-w-full print:shadow-none">
 								<PdfViewer data={resume.data} className="block w-full" publicResume={publicResume} />
 							</div>
 						</main>
@@ -163,10 +175,10 @@ export function SharedResumeUnavailable() {
 	return (
 		<main id="main-content" className="grid min-h-svh place-items-center bg-sunken px-6 text-center">
 			<div className="grid max-w-sm gap-2">
-				<h1 className="font-display text-[26px] leading-8 font-medium">
+				<h1 className="type-title">
 					<Trans>This resume isn't shared right now.</Trans>
 				</h1>
-				<p className="text-sm text-ink-2">
+				<p className="type-body text-ink-2">
 					<Trans>If someone sent you this link, ask them for a new one.</Trans>
 				</p>
 			</div>

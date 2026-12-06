@@ -5,12 +5,34 @@ import { customSectionItemDefinitionByType } from "@reactive-resume/schema/resum
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import {
 	CUSTOM_SECTION_TYPES,
+	appendBuiltinEntry,
 	createEntry,
 	describeEntry,
 	getOutlineRows,
 	isSectionHidden,
 	moveSection,
 } from "./model";
+
+it("appends a guided project without changing hidden sections or existing entries", () => {
+	const source = resume((data) => {
+		data.sections.projects.hidden = true;
+		data.sections.projects.items = [
+			{
+				id: "existing-project",
+				hidden: false,
+				name: "Existing project",
+				period: "2020",
+				website: { url: "https://example.test", label: "Project", inlineLink: true },
+				description: "<p>Original notes</p>",
+			},
+		];
+	});
+	const entry = createEntry("projects");
+	const saved = produce(source, (draft) => appendBuiltinEntry(draft, "projects", entry));
+	expect(saved.sections.projects.hidden).toBe(true);
+	expect(saved.sections.projects.items).toEqual([...source.sections.projects.items, entry]);
+	expect(saved.metadata.layout.pages[0]?.main).toEqual(["summary", "experience", "education", "projects"]);
+});
 
 const resume = (edit?: (data: ResumeData) => void) => {
 	const data = structuredClone(defaultResumeData);

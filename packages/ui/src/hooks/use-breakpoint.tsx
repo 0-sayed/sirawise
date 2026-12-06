@@ -9,7 +9,17 @@ const QUERIES = {
 	wide: "(min-width: 1280px)",
 } as const;
 
+const previewEvent = "sirawise:preview-width";
+let previewBreakpoint: Breakpoint | undefined;
+
+export function setBreakpointPreview(breakpoint: Breakpoint | undefined) {
+	if (previewBreakpoint === breakpoint) return;
+	previewBreakpoint = breakpoint;
+	window.dispatchEvent(new Event(previewEvent));
+}
+
 function readBreakpoint(): Breakpoint {
+	if (previewBreakpoint) return previewBreakpoint;
 	if (typeof window === "undefined" || typeof window.matchMedia !== "function") return "desktop";
 	if (window.matchMedia(QUERIES.wide).matches) return "wide";
 	if (window.matchMedia(QUERIES.desktop).matches) return "desktop";
@@ -22,8 +32,10 @@ function subscribe(onChange: () => void) {
 
 	const lists = Object.values(QUERIES).map((query) => window.matchMedia(query));
 	for (const list of lists) list.addEventListener("change", onChange);
+	window.addEventListener(previewEvent, onChange);
 	return () => {
 		for (const list of lists) list.removeEventListener("change", onChange);
+		window.removeEventListener(previewEvent, onChange);
 	};
 }
 

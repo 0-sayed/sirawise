@@ -2,6 +2,7 @@ import type { Application } from "../types";
 import type { FileAttachment } from "./file-attachment-field";
 import type { ApplicationStatus } from "@reactive-resume/schema/applications/data";
 import { t } from "@lingui/core/macro";
+import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
@@ -9,6 +10,7 @@ import { STAGES } from "@reactive-resume/schema/applications/data";
 import { isFeatureAvailable } from "@reactive-resume/schema/personal-tools";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@reactive-resume/ui/components/accordion";
 import { Button } from "@reactive-resume/ui/components/button";
+import { EditorPanelBody } from "@reactive-resume/ui/components/editor-panel";
 import { FieldError } from "@reactive-resume/ui/components/field-error";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
@@ -209,6 +211,8 @@ type Props = {
 };
 
 export function ApplicationFormSheet({ open, onOpenChange, application: requested }: Props) {
+	const { i18n } = useLingui();
+	const side = i18n.locale === "ar-SA" ? "left" : "right";
 	const formId = useId();
 	const queryClient = useQueryClient();
 	// Closing keeps the application (title and fields) on screen until the sheet has slid away.
@@ -310,7 +314,7 @@ export function ApplicationFormSheet({ open, onOpenChange, application: requeste
 				}
 			}}
 		>
-			<SheetContent side="right" className="w-full gap-0 data-[side=right]:sm:max-w-lg">
+			<SheetContent side={side}>
 				<SheetHeader>
 					<SheetTitle>{isEditing ? <Trans>Edit application</Trans> : <Trans>Add application</Trans>}</SheetTitle>
 					<SheetDescription>
@@ -322,7 +326,7 @@ export function ApplicationFormSheet({ open, onOpenChange, application: requeste
 					</SheetDescription>
 				</SheetHeader>
 
-				<div className="-mt-1 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-1 pb-4 [&>*]:shrink-0">
+				<EditorPanelBody data-slot="sheet-body" className="grid content-start gap-4">
 					{/* Hidden entirely when AI is off. */}
 					{!aiEnabled && (
 						<Field label={t`Job description`}>
@@ -550,9 +554,9 @@ export function ApplicationFormSheet({ open, onOpenChange, application: requeste
 							/>
 						)}
 					</Field>
-				</div>
+				</EditorPanelBody>
 
-				<SheetFooter className="flex-row justify-end gap-2">
+				<SheetFooter className="shrink-0 flex-row justify-end">
 					<SheetClose render={<Button type="button" variant="secondary" disabled={pending} />}>
 						<Trans>Cancel</Trans>
 					</SheetClose>

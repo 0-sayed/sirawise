@@ -16,18 +16,20 @@ export function ProgressRing({
 	const percentage = Math.max(0, Math.min(100, Math.round(value)));
 	return (
 		<span
+			data-slot="progress-ring"
+			data-compact={compact || undefined}
 			role="progressbar"
 			aria-label={label}
 			aria-valuemin={0}
 			aria-valuemax={100}
 			aria-valuenow={percentage}
 			className={cn(
-				"relative inline-grid shrink-0 place-items-center text-accent-text",
+				"relative inline-grid shrink-0 place-items-center text-(--progress-ring-ink)",
 				compact ? "size-8" : "size-11",
 			)}
 		>
 			<svg viewBox="0 0 36 36" className="absolute inset-0 size-full" aria-hidden="true">
-				<circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" strokeWidth="3" />
+				<circle cx="18" cy="18" r="15" fill="none" stroke="var(--progress-ring-track)" strokeWidth="3" />
 				<circle
 					cx="18"
 					cy="18"

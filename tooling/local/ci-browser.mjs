@@ -1,22 +1,142 @@
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
-import { mkdir, mkdtemp } from "node:fs/promises";
+import { lstat, mkdir, mkdtemp, readdir, rm, statfs, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { createConnection } from "node:net";
 import { availableParallelism, freemem } from "node:os";
-import { resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { provisionRuntimeRole } from "./database-roles.mjs";
 import { assertNoAiCredentials } from "./test-ai-guard.mjs";
 
 const repository = fileURLToPath(new URL("../../", import.meta.url));
 const { Pool } = createRequire(new URL("../../packages/db/package.json", import.meta.url))("pg");
+const cache = resolve(repository, ".cache");
+const runDatabase = /^ci_browser_(\d+_[0-9a-f]{6})$/u;
+const runRole = /^ci_browser_runtime_(\d+_[0-9a-f]{6})$/u;
+const runFolder = /^b-[a-z0-9]{6}$/iu;
+const retentionMs = 2 * 60 * 60 * 1000;
+const retainedFailureCount = 2;
+const bytesPerGb = 1_000_000_000;
 
-export async function createCiBrowserDirectory() {
+export async function requireCiBrowserDiskSpace(space = statfs) {
+	const { bsize, bavail } = await space(repository);
+	const freeGb = (bsize * bavail) / bytesPerGb;
+	if (freeGb < 2) {
+		const available = Math.floor(freeGb * 1000) / 1000;
+		throw new Error(
+			`ci-browser: ${available.toFixed(3)} GB free. At least 2 GB required on the repository filesystem. Browser artifacts are in ${cache}.`,
+		);
+	}
+}
+
+export async function createCiBrowserDirectory(database) {
 	// Full Chromium needs room for its singleton socket within Unix's 108-byte path limit.
-	await mkdir(resolve(repository, ".cache"), { recursive: true });
-	return mkdtemp(resolve(repository, ".cache/b-"));
+	await mkdir(cache, { recursive: true });
+	const directory = await mkdtemp(resolve(cache, "b-"));
+	if (database && runDatabase.test(database)) await writeFile(resolve(directory, database), "");
+	return directory;
+}
+
+export async function cleanupCiBrowserRun({ query, remove, database, role, directory }) {
+	const id = runDatabase.exec(database)?.[1];
+	if (
+		!id ||
+		role !== `ci_browser_runtime_${id}` ||
+		dirname(resolve(directory)) !== cache ||
+		!runFolder.test(basename(directory))
+	)
+		throw new Error("Refusing to clean up resources outside this CI browser run");
+	await query(`DROP DATABASE IF EXISTS "${database}" WITH (FORCE)`);
+	await query(`DROP ROLE IF EXISTS "${role}"`);
+	await remove(directory, { recursive: true, force: true });
+}
+
+export async function pruneStaleCiBrowserRuns({ query, now = Date.now(), list = readdir, stat = lstat, remove = rm }) {
+	const cutoff = now - retentionMs;
+	const startedAt = (id) => Number(id.split("_", 1)[0]);
+	const databases = await query(`SELECT datname AS name,
+		EXISTS (SELECT FROM pg_stat_activity WHERE datid = pg_database.oid OR application_name = datname) AS active
+		FROM pg_database WHERE datname ~ '^ci_browser_[0-9]+_[0-9a-f]{6}$'`);
+	const roles = await query(`SELECT rolname AS name,
+		EXISTS (SELECT FROM pg_stat_activity WHERE usesysid = pg_roles.oid
+			OR application_name = replace(rolname, 'ci_browser_runtime_', 'ci_browser_')) AS active
+		FROM pg_roles WHERE rolname ~ '^ci_browser_runtime_[0-9]+_[0-9a-f]{6}$'`);
+
+	const runs = new Map();
+	const folders = [];
+	const getRun = (id) => {
+		if (!runs.has(id)) runs.set(id, {});
+		return runs.get(id);
+	};
+	for (const [rows, pattern, kind] of [
+		[databases.rows, runDatabase, "DATABASE"],
+		[roles.rows, runRole, "ROLE"],
+	]) {
+		for (const { name, active } of rows) {
+			const id = pattern.exec(name)?.[1];
+			if (!id) continue;
+			const run = getRun(id);
+			run[kind] = name;
+			run.active ||= active;
+		}
+	}
+
+	const entries = await list(cache, { withFileTypes: true }).catch(ignoreMissing);
+	for (const entry of entries ?? []) {
+		if (!entry.isDirectory() || !runFolder.test(entry.name)) continue;
+		const directory = resolve(cache, entry.name);
+		const metadata = await stat(directory).catch(ignoreMissing);
+		if (!metadata || metadata.isSymbolicLink?.()) continue;
+		const names = await list(directory).catch(ignoreMissing);
+		if (!names) continue;
+		const ids = names.map((name) => runDatabase.exec(name)?.[1]).filter(Boolean);
+		for (const id of ids) getRun(id);
+		folders.push({ directory, ids, modified: metadata.mtimeMs });
+	}
+
+	const hasActiveRuns = () => [...runs.values()].some((run) => run.active);
+	const candidates = [...runs].filter(([, run]) => !run.active).map(([id]) => ({ key: id, time: startedAt(id) }));
+	if (!hasActiveRuns()) {
+		for (const { directory, ids, modified } of folders) {
+			if (!ids.length) candidates.push({ key: directory, time: modified });
+		}
+	}
+	const newest = candidates
+		.filter(({ time }) => time >= cutoff)
+		.sort((a, b) => b.time - a.time || b.key.localeCompare(a.key))
+		.slice(0, retainedFailureCount);
+	const retained = new Set(newest.map(({ key }) => key));
+	for (const [id, run] of runs) {
+		if (run.active || retained.has(id)) continue;
+		try {
+			for (const kind of ["DATABASE", "ROLE"]) {
+				const name = run[kind];
+				// A plain drop also protects connections established after the catalog query.
+				if (name) await query(`DROP ${kind} IF EXISTS "${name}"`);
+			}
+		} catch (error) {
+			if (error.code !== "55006" && error.code !== "2BP01") throw error;
+			run.active = true;
+		}
+	}
+
+	const preserveUnmarked = hasActiveRuns();
+	for (const { directory, ids } of folders) {
+		// Legacy folders have no database marker. Preserve them while a runner can still own them.
+		if (
+			ids.length
+				? ids.some((id) => retained.has(id) || runs.get(id).active)
+				: preserveUnmarked || retained.has(directory)
+		)
+			continue;
+		await remove(directory, { recursive: true, force: true });
+	}
+}
+
+function ignoreMissing(error) {
+	if (error.code !== "ENOENT") throw error;
 }
 
 export function ciBrowserWorkers({ args, githubActions, cores, freeMemory }) {
@@ -70,6 +190,7 @@ export function ciBrowserEnvironment({ parent, databaseUrl, migrationUrl, direct
 		FLAG_DISABLE_SIGNUPS: "false",
 		FLAG_DISABLE_EMAIL_AUTH: "false",
 		FLAG_ENABLE_GUEST_LOGIN: "false",
+		FLAG_ENABLE_DOCX_EXPORT: parent.FLAG_ENABLE_DOCX_EXPORT === "true" ? "true" : "false",
 		FLAG_DISABLE_API_RATE_LIMIT: "true",
 		FLAG_ALLOW_UNSAFE_AI_BASE_URL: "true",
 		STORAGE_BACKEND: "local",
@@ -100,6 +221,7 @@ async function requireFreePort(port) {
 }
 
 async function main() {
+	await requireCiBrowserDiskSpace();
 	const adminUrl = process.env.E2E_DATABASE_ADMIN_URL;
 	if (!adminUrl) throw new Error("E2E_DATABASE_ADMIN_URL must name a local synthetic PostgreSQL admin connection.");
 	const url = new URL(adminUrl);
@@ -108,10 +230,23 @@ async function main() {
 	const { port, smtpPort } = ciBrowserPorts(process.env);
 	await requireFreePort(port);
 	await requireFreePort(smtpPort);
-	const directory = await createCiBrowserDirectory();
+	assertNoAiCredentials(process.env);
 	const id = `${Date.now()}_${randomBytes(3).toString("hex")}`;
 	const database = `ci_browser_${id}`;
 	const role = `ci_browser_runtime_${id}`;
+	// Keep a catalog connection tagged with the run name through build and test, including idle periods.
+	const pool = new Pool({ connectionString: adminUrl, application_name: database, idleTimeoutMillis: 0, max: 1 });
+	try {
+		await pruneStaleCiBrowserRuns({ query: (sql) => pool.query(sql) });
+		await pool.query(`CREATE DATABASE "${database}"`);
+		await runCiBrowser({ adminUrl, url, database, role, pool });
+	} finally {
+		await pool.end();
+	}
+}
+
+async function runCiBrowser({ adminUrl, url, database, role, pool }) {
+	const directory = await createCiBrowserDirectory(database);
 	url.pathname = "/" + database;
 	const migrationUrl = url.toString();
 	const env = ciBrowserEnvironment({ parent: process.env, databaseUrl: migrationUrl, migrationUrl, directory });
@@ -148,12 +283,6 @@ async function main() {
 				accept(code ?? 1);
 			});
 		});
-	const pool = new Pool({ connectionString: adminUrl, max: 1 });
-	try {
-		await pool.query(`CREATE DATABASE "${database}"`);
-	} finally {
-		await pool.end();
-	}
 	console.info(`Fresh synthetic database: ${database}; restricted role: ${role}; artifacts: ${directory}`);
 	await mkdir(env.LOCAL_STORAGE_PATH, { recursive: true, mode: 0o700 });
 	if (await run(["--filter", "@reactive-resume/db", "db:migrate"])) throw new Error("CI database migration failed");
@@ -196,7 +325,15 @@ async function main() {
 		retentionWorker.kill("SIGTERM");
 		await retentionClosed;
 	}
-	// Retain only this new synthetic database/storage for failure investigation; never reuse it on the next run.
+	// A failed run keeps its synthetic database and storage for investigation; never reuse them on the next run.
+	if (process.exitCode !== 0) return;
+	await cleanupCiBrowserRun({
+		query: (sql) => pool.query(sql),
+		remove: rm,
+		database,
+		role,
+		directory,
+	});
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

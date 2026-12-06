@@ -20,7 +20,7 @@ test("restoring a formerly shared language copy keeps sharing off and history", 
 		]);
 	});
 	await page.goto("/dashboard/trash");
-	const row = page.getByRole("row").filter({ hasText: "Synthetic lifecycle CV" });
+	const row = page.getByRole("listitem", { name: "Synthetic lifecycle CV", exact: true });
 	await expect(row).toBeVisible();
 	await row.getByRole("button", { name: "Restore", exact: true }).click();
 	await expect(row).toHaveCount(0);
@@ -39,7 +39,7 @@ test("restoring a formerly shared language copy keeps sharing off and history", 
 	expect(state.trashed_at).toBeNull();
 	expect(state.versions).toBeGreaterThan(0);
 	await page.reload();
-	await expect(page.getByRole("row").filter({ hasText: "Synthetic lifecycle CV" })).toHaveCount(0);
+	await expect(page.getByRole("listitem", { name: "Synthetic lifecycle CV", exact: true })).toHaveCount(0);
 	expect(
 		await privacyDatabase(
 			async (pool) =>
@@ -50,7 +50,7 @@ test("restoring a formerly shared language copy keeps sharing off and history", 
 });
 
 for (const locale of ["ar-SA", "en-US"] as const) {
-	for (const width of [1440, 390]) {
+	for (const width of [1440, 1366, 390]) {
 		test(`${locale} ${width} trash exposes restore and confirmed permanent deletion`, async ({
 			authPage: page,
 			account,
@@ -62,13 +62,13 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await privacyDatabase(async (pool) => {
 				await pool.query("UPDATE resume SET trashed_at=now()-interval '28 days' WHERE id=$1", [fixture.documentId]);
 			});
-			await page.setViewportSize({ width, height: 1024 });
+			await page.setViewportSize({ width, height: width === 1366 ? 768 : width === 390 ? 844 : 900 });
 			await page.goto(`/dashboard/trash?locale=${locale}`);
 			const en = locale === "en-US";
-			const row = page.getByRole("row", { name: "Synthetic lifecycle CV", exact: true });
+			const row = page.getByRole("listitem", { name: "Synthetic lifecycle CV", exact: true });
 			await expect(row.getByRole("button", { name: en ? "Restore" : "استعادة", exact: true })).toBeVisible();
 			await expect(row.getByText(en ? "Deletes in 2 days" : "يومان حتى الحذف", { exact: true })).toBeVisible();
-			await expect(page.getByRole("columnheader", { name: "Application", exact: true })).toHaveCount(0);
+			await expect(page.getByRole("table")).toHaveCount(0);
 			await captureUiEvidence(page, info, `trash-${locale}-${width}`, locale);
 			await row.getByRole("button", { name: en ? "Delete forever" : "حذف نهائي", exact: true }).click();
 			const dialog = page.getByRole("alertdialog");

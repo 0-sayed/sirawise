@@ -49,10 +49,12 @@ for (const width of [1280, 1440]) {
 			expect(clipped).toEqual([]);
 		}
 		await page.goto("/dashboard?locale=ar-SA");
-		await page.getByRole("button", { name: "سيرة ذاتية جديدة", exact: true }).click();
-		const dialog = page.getByRole("dialog");
-		await expect(dialog).toBeVisible();
-		await expect(dialog.getByRole("button", { name: /^الكتابة من الصفر/u })).toBeVisible();
-		expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+		await page.getByRole("link", { name: "سيرة ذاتية جديدة", exact: true }).click();
+		await expect(page).toHaveURL(/\/cv\/start/u);
+		await settleScreen(page);
+		const start = page.getByRole("main");
+		await expect(start.getByRole("heading", { name: "ابدأ من الصفر", exact: true })).toBeVisible();
+		await expect(start.getByRole("button", { name: "أنشئ سيرة ذاتية جديدة", exact: true })).toBeVisible();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	});
 }

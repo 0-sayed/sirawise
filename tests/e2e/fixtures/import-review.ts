@@ -15,10 +15,10 @@ export async function openPdfReview(
 		  } = `tooling/document-qualification/native/${documentLocale === "ar-SA" ? "ar" : "en"}.pdf`,
 ) {
 	const ar = locale === "ar-SA";
-	await page.goto(`/dashboard?locale=${locale}`);
+	await page.goto(`/cv/start?locale=${locale}`);
 	await page
 		.locator("main")
-		.getByRole("button", { name: ar ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV", exact: true })
+		.getByRole("button", { name: ar ? "ارفع السيرة" : "Upload CV", exact: true })
 		.click();
 	const dialog = page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]');
 	await dialog.locator('input[type="file"]').setInputFiles(pdf);

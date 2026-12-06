@@ -1,11 +1,9 @@
 import type { orpc } from "@/libs/orpc/client";
 import type { Theme } from "@/libs/theme";
-import type { IconProps } from "@phosphor-icons/react";
 import type { FeatureFlags } from "@reactive-resume/api/features/flags";
 import type { AuthSession } from "@reactive-resume/auth/types";
 import type { UiLocale } from "@reactive-resume/utils/locale";
 import type { QueryClient } from "@tanstack/react-query";
-import { IconContext } from "@phosphor-icons/react";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -22,6 +20,8 @@ import { DialogManager } from "@/dialogs/manager";
 import { IdentityBoundary } from "@/features/auth/identity-boundary";
 import { CommandPalette } from "@/features/command-palette";
 import { LocaleProvider } from "@/features/locale/provider";
+import { StyleLabLauncher } from "@/features/style-lab/launcher";
+import { styleLab } from "@/features/style-lab/load";
 import { ThemeProvider } from "@/features/theme/provider";
 import { ConfirmDialogProvider } from "@/hooks/use-confirm";
 import { authIdentity } from "@/libs/auth/identity";
@@ -38,8 +38,6 @@ type RouterContext = {
 	session: AuthSession | null;
 	flags: FeatureFlags;
 };
-
-const iconContextValue: IconProps = { size: 16, weight: "regular" };
 
 export const Route = createRootRouteWithContext<RouterContext>()({
 	component: RootComponent,
@@ -84,41 +82,47 @@ function RootComponent() {
 			<QueryClientProvider client={queryClient}>
 				<MotionConfig reducedMotion="user">
 					<LazyMotion features={domMax}>
-						<IconContext.Provider value={iconContextValue}>
-							<ThemeProvider theme={theme}>
-								<HotkeysProvider>
-									<LocaleProvider locale={locale} session={session}>
-										<TooltipProvider>
-											<ConfirmDialogProvider>
-												<IdentityBoundary queryClient={queryClient} session={session}>
-													<Outlet />
-													<DialogManager />
-													<CommandPalette />
-												</IdentityBoundary>
-												<Toaster />
+						<ThemeProvider theme={theme}>
+							<HotkeysProvider>
+								<LocaleProvider locale={locale} session={session}>
+									<TooltipProvider>
+										<ConfirmDialogProvider>
+											<div data-style-lab-layout className="contents">
+												<StyleLabLauncher load={styleLab}>
+													<IdentityBoundary queryClient={queryClient} session={session}>
+														<div data-style-lab-workspace className="contents">
+															<div data-style-lab-page className="contents">
+																<Outlet />
+															</div>
+														</div>
+														<DialogManager />
+														<CommandPalette />
+													</IdentityBoundary>
+												</StyleLabLauncher>
+											</div>
+											<Toaster />
 
-												{import.meta.env.DEV && <BreakpointIndicator />}
-												{import.meta.env.DEV && (
-													<TanStackDevtools
-														config={{ position: "bottom-left" }}
-														plugins={[
-															{
-																name: "TanStack Query",
-																render: <ReactQueryDevtoolsPanel />,
-															},
-															{
-																name: "TanStack Router",
-																render: <TanStackRouterDevtoolsPanel />,
-															},
-														]}
-													/>
-												)}
-											</ConfirmDialogProvider>
-										</TooltipProvider>
-									</LocaleProvider>
-								</HotkeysProvider>
-							</ThemeProvider>
-						</IconContext.Provider>
+											{import.meta.env.DEV && <BreakpointIndicator />}
+											{import.meta.env.DEV && (
+												<TanStackDevtools
+													config={{ position: "bottom-left" }}
+													plugins={[
+														{
+															name: "TanStack Query",
+															render: <ReactQueryDevtoolsPanel />,
+														},
+														{
+															name: "TanStack Router",
+															render: <TanStackRouterDevtoolsPanel />,
+														},
+													]}
+												/>
+											)}
+										</ConfirmDialogProvider>
+									</TooltipProvider>
+								</LocaleProvider>
+							</HotkeysProvider>
+						</ThemeProvider>
 					</LazyMotion>
 				</MotionConfig>
 			</QueryClientProvider>

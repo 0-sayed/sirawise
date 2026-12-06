@@ -77,12 +77,12 @@ it("tracks scrolling in the dashboard root and cleans up", async () => {
 	view.unmount();
 	expect(disconnect).toHaveBeenCalled();
 });
-it("keeps a scrollable logical index and respects reduced motion", () => {
+it("puts the target heading below the wrapped index and respects reduced motion", () => {
 	const media = vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
 	mount();
 	fireEvent.click(screen.getByRole("link", { name: /Languages/ }));
 	expect(scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ behavior: "instant", block: "start" }));
-	expect(screen.getByRole("navigation").className).toContain("overflow-x-auto");
+	expect(screen.getByRole("main").style.getPropertyValue("--career-index-offset")).toBe("48px");
 	media.mockRestore();
 });
 

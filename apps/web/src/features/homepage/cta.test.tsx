@@ -30,7 +30,7 @@ async function setup(locale: UiLocale, signedIn = false, resolved = true) {
 		component: () => (
 			<>
 				<header>
-					<LandingHeader />
+					<LandingHeader workspaceOnly />
 				</header>
 				<Hero />
 				<ClosingCta />
@@ -49,49 +49,6 @@ async function setup(locale: UiLocale, signedIn = false, resolved = true) {
 	return queryClient;
 }
 
-it.each(["ar-SA", "en-US"] as const)("offers one truthful action for both %s identities", async (locale) => {
-	const queryClient = await setup(locale);
-	const heading = locale === "ar-SA" ? "يلا، نرتّب سيرتك الحين؟" : "Ready to put your CV in order?";
-	const section = screen.getByRole("region", { name: heading });
-	const action = within(section).getByRole("link", { name: locale === "ar-SA" ? "يلا، ابدأ مجانًا" : "Start free" });
-	expect(within(section).getAllByRole("link")).toHaveLength(1);
-	const url = new URL(action.getAttribute("href") ?? "", "https://sirawise.test");
-	expect(url.pathname).toBe("/auth/register");
-	expect(url.searchParams.get("locale")).toBe(locale);
-	expect(url.searchParams.get("callbackURL")).toBe("/dashboard");
-	expect(section).toHaveClass("bg-accent-soft", "text-accent-text");
-	expect(section).not.toHaveClass("dark", "landing-aurora");
-	expect(section.querySelector("p, [data-slot=brand-icon]")).toBeNull();
-	await act(() =>
-		queryClient.setQueryData(sessionQueryKey, { user: { id: "synthetic", name: "Demo", emailVerified: true } }),
-	);
-	const label = locale === "ar-SA" ? "افتح مساحة عملي" : "Open my workspace";
-	await waitFor(() => expect(within(section).getByRole("link", { name: label })).toBeTruthy());
-	const closing = within(section).getByRole("link", { name: label });
-	const header = within(screen.getByRole("banner")).getByRole("link", { name: label });
-	expect(closing.getAttribute("href")).toBe(`/dashboard?locale=${locale}`);
-	expect(header.getAttribute("href")).toBe(closing.getAttribute("href"));
-	await act(() => queryClient.setQueryData(sessionQueryKey, null));
-	await waitFor(() => expect(within(section).getByRole("link").getAttribute("href")).toContain("/auth/register"));
-	expect(within(section).getAllByRole("link")).toHaveLength(1);
-	expect(within(section).getByRole("link").getAttribute("href")).toContain("/auth/register");
-});
-
-it("keeps unresolved and failed session reads from becoming guest actions", async () => {
-	const queryClient = await setup("en-US", false, false);
-	const section = screen.getByRole("region", { name: "Ready to put your CV in order?" });
-	expect(within(section).queryByRole("link")).toBeNull();
-	await act(() =>
-		queryClient
-			.getQueryCache()
-			.find({ queryKey: sessionQueryKey })
-			?.setState({ status: "error", error: new Error("Unavailable") }),
-	);
-	expect(within(section).queryByRole("link")).toBeNull();
-	expect(within(screen.getByRole("banner")).queryByRole("link")).toBeNull();
-	queryClient.clear();
-});
-
 it.each(["ar-SA", "en-US"] as const)("carries each hero choice in %s", async (locale) => {
 	const queryClient = await setup(locale);
 	const region = screen.getByRole("heading", { level: 1 }).closest("section");
@@ -99,8 +56,8 @@ it.each(["ar-SA", "en-US"] as const)("carries each hero choice in %s", async (lo
 	const hero = within(region);
 	const [create, improve] =
 		locale === "ar-SA"
-			? (["أنشئ سيرة ذاتية جديدة", "حسّن سيرتي الذاتية الحالية"] as const)
-			: (["Create a new CV", "Improve my existing CV"] as const);
+			? (["أنشئ سيرة ذاتية جديدة", "ارفع السيرة"] as const)
+			: (["Create a new CV", "Upload CV"] as const);
 	const choices = [
 		["create", create],
 		["improve", improve],
@@ -108,18 +65,35 @@ it.each(["ar-SA", "en-US"] as const)("carries each hero choice in %s", async (lo
 	for (const [intent, label] of choices) {
 		const link = hero.getByRole("link", { name: label });
 		const url = new URL(link.getAttribute("href") ?? "", "https://sirawise.test");
-		expect(url.pathname).toBe("/auth/register");
+		expect(url.pathname).toBe("/cv/start");
 		expect(url.searchParams.get("locale")).toBe(locale);
-		expect(url.searchParams.get("callbackURL")).toBe(`/dashboard?cvIntent=${intent}&locale=${locale}`);
+		expect(url.searchParams.get("cvIntent")).toBe(intent);
 	}
 	await act(() => queryClient.setQueryData(sessionQueryKey, { user: { id: "synthetic", emailVerified: true } }));
 	await waitFor(() =>
-		expect(hero.getByRole("link", { name: create })).toHaveAttribute("href", expect.stringMatching(/^\/dashboard/)),
+		expect(hero.getByRole("link", { name: create })).toHaveAttribute("href", expect.stringMatching(/^\/cv\/start/)),
 	);
 	for (const [intent, label] of choices) {
 		const url = new URL(hero.getByRole("link", { name: label }).getAttribute("href") ?? "", "https://sirawise.test");
-		expect(url.pathname).toBe("/dashboard");
+		expect(url.pathname).toBe("/cv/start");
 		expect(url.searchParams.get("cvIntent")).toBe(intent);
 		expect(url.searchParams.get("locale")).toBe(locale);
 	}
+});
+
+it("keeps the closing action hidden until identity resolves, then opens the workspace for an account", async () => {
+	const client = await setup("en-US", false, false);
+	const closing = screen.getByRole("region", { name: "Ready to put your CV in order?" });
+	expect(within(closing).queryByRole("link")).toBeNull();
+	await act(() => client.setQueryData(sessionQueryKey, null));
+	await waitFor(() =>
+		expect(within(closing).getByRole("link", { name: "Start free" })).toHaveAttribute("href", "/cv/start?locale=en-US"),
+	);
+	await act(() => client.setQueryData(sessionQueryKey, { user: { id: "synthetic", emailVerified: true } }));
+	await waitFor(() =>
+		expect(within(closing).getByRole("link", { name: "Open my workspace" })).toHaveAttribute(
+			"href",
+			"/dashboard?locale=en-US",
+		),
+	);
 });

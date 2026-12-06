@@ -5,7 +5,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert, AlertTitle, AlertDescription, AlertActions } from "@reactive-resume/ui/components/alert";
 import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
-import { Button } from "@reactive-resume/ui/components/button";
+import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { prepareFirstCvCelebration } from "@/features/documents/first-cv-celebration";
 import { useNewDocumentsStore } from "@/features/documents/new-documents";
@@ -166,6 +166,14 @@ function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
 						>
 							<Trans>Back to documents</Trans>
 						</BackNavigation>
+						<Link
+							to="/dashboard"
+							search={{ cvIntent: "improve", locale: uiLocale }}
+							replace
+							className={buttonVariants()}
+						>
+							<Trans>Choose another file</Trans>
+						</Link>
 					</AlertActions>
 				</Alert>
 			)}

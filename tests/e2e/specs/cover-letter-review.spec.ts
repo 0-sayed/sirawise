@@ -4,6 +4,7 @@ import { seedVariantReview, variantClient } from "../fixtures/variants";
 test("a verified letter remains a proposal until explicit acceptance and survives reopening", async ({
 	authPage: page,
 }, info) => {
+	await page.setViewportSize({ width: 1366, height: 768 });
 	const resumeId = await seedVariantReview(page, info);
 	const api = variantClient(page);
 	const source = await api.resume.getById({ id: resumeId });
@@ -24,6 +25,10 @@ test("a verified letter remains a proposal until explicit acceptance and survive
 	await page.getByRole("button", { name: "Review a job-specific letter", exact: true }).click();
 	await page.getByRole("dialog").getByRole("button", { name: "Start review", exact: true }).click();
 	await expect(page.getByRole("button", { name: "Accept proposal", exact: true })).toBeVisible();
+	await expect(
+		page.locator('[data-slot="editor-panel-body"]').getByRole("button", { name: "Accept proposal", exact: true }),
+	).toBeVisible();
+	expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(768);
 	expect((await api.coverLetters.getById({ id: letter.id })).content).toBe(letter.content);
 	await page.reload();
 	await expect(page.getByRole("button", { name: "Accept proposal", exact: true })).toBeVisible();

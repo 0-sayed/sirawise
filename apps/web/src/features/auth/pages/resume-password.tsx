@@ -75,7 +75,7 @@ export function ResumePasswordPage({ username, slug, redirectPath }: ResumePassw
 
 	return (
 		<>
-			<div className="space-y-4 text-center">
+			<div className="grid gap-2 text-center">
 				<AuthHeading>
 					<Trans>This resume is password protected</Trans>
 				</AuthHeading>
@@ -86,7 +86,7 @@ export function ResumePasswordPage({ username, slug, redirectPath }: ResumePassw
 			</div>
 
 			<form
-				className="space-y-6"
+				className="grid gap-4"
 				onSubmit={(event) => {
 					event.preventDefault();
 					event.stopPropagation();

@@ -166,8 +166,8 @@ export function ReviewLaunch({
 }) {
 	const copy = useAssistantCopy();
 	const { i18n } = useLingui();
-	const availability = useQuery(orpc.ai.availability.queryOptions());
-	const usage = useQuery(orpc.ai.usage.get.queryOptions());
+	const availability = useQuery({ ...orpc.ai.availability.queryOptions(), retryOnMount: false });
+	const usage = useQuery({ ...orpc.ai.usage.get.queryOptions(), retryOnMount: false });
 	const [open, setOpen] = useState(false);
 	const processing = useProcessingNotice(open, kind);
 	const [request, setRequest] = useState<OperationRequest | null>(null);
@@ -293,7 +293,7 @@ export function ReviewLaunch({
 				{children}
 			</Button>
 		);
-	if ((availability.error || usage.error) && !exhausted)
+	if ((availability.error || usage.error) && allowanceReason !== "AI_OPERATIONS_LIMIT")
 		return (
 			<ReviewNotice
 				retry={() => {
@@ -387,9 +387,13 @@ export function ReviewLaunch({
 					</DialogTitle>
 					{(needsConsent || processing.failed) && <ProcessingNoticeContent {...processing} />}
 					{needsConsent && !start.error && <p className="type-body text-ink-2">{copy("privacy.ai.startConsent")}</p>}
-					{usage.data?.operations.remaining != null && (
+					{usage.data && !usage.isError && (
 						<p className="type-metadata text-ink-2">
-							{copy("billing.usage.remainingOperations", { remaining: usage.data.operations.remaining })}
+							{usage.data.operations.remaining === null ? (
+								<Trans>Unlimited AI operations</Trans>
+							) : (
+								copy("billing.usage.remainingOperations", { remaining: usage.data.operations.remaining })
+							)}
 						</p>
 					)}
 					{(allowanceReason || exhausted) && (

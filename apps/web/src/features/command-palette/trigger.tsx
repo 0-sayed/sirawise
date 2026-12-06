@@ -9,16 +9,29 @@ import { useCommandPaletteStore } from "./store";
 export function CommandPaletteTrigger({ compact = false }: { compact?: boolean }) {
 	const openPalette = useCommandPaletteStore((state) => state.setOpen);
 	const open = useCommandPaletteStore((state) => state.open);
+	return <ShellSearchButton compact={compact} dialogOpen={open} onClick={() => openPalette(true)} />;
+}
+
+export function ShellSearchButton({
+	compact = false,
+	dialogOpen,
+	onClick,
+}: {
+	compact?: boolean;
+	dialogOpen?: boolean;
+	onClick: () => void;
+}) {
 	return (
 		<Button
 			data-slot="shell-search"
+			data-style-part="button search border"
 			size={compact ? "header-icon" : "header"}
 			variant="secondary"
 			aria-label={t({ message: "Search or jump to…", context: "shell.search.trigger" })}
-			aria-keyshortcuts="Meta+K Control+K"
-			aria-haspopup="dialog"
-			aria-expanded={open}
-			onClick={() => openPalette(true)}
+			aria-keyshortcuts={dialogOpen === undefined ? undefined : "Meta+K Control+K"}
+			aria-haspopup={dialogOpen === undefined ? undefined : "dialog"}
+			aria-expanded={dialogOpen}
+			onClick={onClick}
 			className={compact ? undefined : "w-full min-w-0 justify-between text-ink-2"}
 		>
 			<Icon name="magnifying-glass" />
@@ -27,7 +40,7 @@ export function CommandPaletteTrigger({ compact = false }: { compact?: boolean }
 					<span className="min-w-0 flex-1 truncate text-start">
 						<Trans context="shell.search.trigger">Search or jump to…</Trans>
 					</span>
-					<Kbd keys="Mod+K" />
+					{dialogOpen !== undefined && <Kbd keys="Mod+K" />}
 				</>
 			)}
 		</Button>

@@ -49,13 +49,13 @@ async function captureJobPageDetector(page: Page, executable: string, output: st
 }
 
 for (const locale of ["ar-SA", "en-US"] as const) {
-	for (const width of [390, 1440]) {
+	for (const width of [390, 1366, 1440]) {
 		test(`job evidence has one beta badge and keeps unchecked text private in ${locale} at ${width}`, async ({
 			authPage: page,
 			baseURL,
 		}, info) => {
 			if (!baseURL) throw new Error("Missing browser base URL");
-			await page.setViewportSize({ width, height: 900 });
+			await page.setViewportSize({ width, height: width === 1366 ? 768 : width === 390 ? 844 : 900 });
 			await page.context().addCookies([{ name: "locale", value: locale, url: baseURL }]);
 			await simulateVerifierBackup(page);
 			const id = await seedVariantReview(page, info);
@@ -75,6 +75,17 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				.getByLabel(ar ? "إعلان الوظيفة" : "Job ad", { exact: true })
 				.fill("Synthetic backup recovery: SAP.\nSynthetic ability claim: Rust.");
 			await page.getByRole("button", { name: ar ? "مقارنة بالوظيفة" : "Compare with job", exact: true }).click();
+			const changeJob = page.getByRole("button", { name: ar ? "تغيير الوظيفة" : "Change job", exact: true });
+			await changeJob.click();
+			const edit = page.getByRole("dialog");
+			await expect(edit.getByLabel(ar ? "إعلان الوظيفة" : "Job ad", { exact: true })).toHaveValue(
+				"Synthetic backup recovery: SAP.\nSynthetic ability claim: Rust.",
+			);
+			const cancel = edit.getByRole("button", { name: ar ? "إلغاء" : "Cancel", exact: true });
+			await expect(cancel).toHaveClass(/bg-surface/u);
+			await cancel.click();
+			await expect(edit).toHaveCount(0);
+			await expect(changeJob).toBeFocused();
 			await expect(beta).toHaveCount(1);
 			const details = page.getByRole("button", {
 				name: ar ? /فحص متطلبات الوظيفة بالتفصيل/u : /Detailed requirement check/u,
@@ -314,7 +325,7 @@ test("tailoring proposals accept, edit, reject and undo persist only the selecte
 });
 
 for (const locale of ["ar-SA", "en-US"] as const) {
-	for (const width of [1440, 390]) {
+	for (const width of [1440, 1366, 390]) {
 		test(`accepted wording creates and opens a separate copy in ${locale} at ${width}`, async ({
 			authPage: page,
 			baseURL,
@@ -337,7 +348,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				data: cv.data,
 				expectedUpdatedAt: cv.updatedAt.toISOString(),
 			});
-			await page.setViewportSize({ width, height: 900 });
+			await page.setViewportSize({ width, height: width === 1366 ? 768 : width === 390 ? 844 : 900 });
 			await page.context().addCookies([{ name: "locale", value: locale, url: baseURL }]);
 			await expect(
 				await page.request.post("/api/auth/update-user", {
@@ -435,16 +446,30 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await shot("running");
 			const proposal = page.locator("[data-proposal-index]").filter({ hasText: "Did not manage a budget." });
 			await expect(proposal).toBeVisible({ timeout: 30_000 });
-			await expect(proposal).toContainText(ar ? "الملخّص" : "Summary");
-			const create = page.getByRole("button", { name: ar ? "حفظ النسخة المخصصة" : "Save tailored copy", exact: true });
-			await expect(create).toBeDisabled();
-			await expect(primary).toHaveCount(1);
-			await proposal.evaluate((edit) => edit.scrollIntoView({ block: "center" }));
+			const openReview = page.getByRole("button", { name: ar ? "افتح المراجعة" : "Open review", exact: true });
+			await openReview.click();
+			const reviewDialog = page.getByRole("dialog");
+			const reviewProposal = reviewDialog
+				.locator("[data-proposal-index]")
+				.filter({ hasText: "Did not manage a budget." });
+			await expect(reviewProposal).toContainText(ar ? "الملخّص" : "Summary");
+			await expect(reviewDialog).toHaveAttribute("data-slot", "dialog-content");
+			await expect(page.locator('[data-slot="dialog-overlay"]')).toBeVisible();
+			const saveName = ar ? "حفظ النسخة المخصصة" : "Save tailored copy";
+			await expect(reviewDialog.getByRole("button", { name: saveName, exact: true })).toBeDisabled();
 			await shot("reviewing");
-			await proposal.getByRole("button", { name: ar ? "قبول" : "Accept", exact: true }).click();
-			await expect(
-				proposal.getByText(ar ? "مقبول للنسخة المخصصة" : "Accepted for the tailored copy", { exact: true }),
-			).toBeVisible();
+			await reviewProposal.getByRole("button", { name: ar ? "قبول" : "Accept", exact: true }).click();
+			const acceptedName = ar ? "مقبول للنسخة المخصصة" : "Accepted for the tailored copy";
+			await expect(reviewProposal.getByText(acceptedName, { exact: true })).toBeVisible();
+			const dialogSave = reviewDialog.getByRole("button", { name: saveName, exact: true });
+			await expect(dialogSave).toBeEnabled();
+			await dialogSave.scrollIntoViewIfNeeded();
+			await expect(dialogSave).toBeInViewport();
+			await page.keyboard.press("Escape");
+			await expect(reviewDialog).toHaveCount(0);
+			await expect(openReview).toBeFocused();
+			await expect(proposal.getByText(acceptedName, { exact: true })).toBeVisible();
+			const create = page.getByRole("button", { name: saveName, exact: true });
 			await expect(create).toBeEnabled();
 			await expect(create).toHaveAttribute("data-variant", "primary");
 			await expect(page.locator('main button[data-variant="primary"]')).toHaveCount(1);
@@ -463,7 +488,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			const secondaryBox = await undo.boundingBox();
 			if (!primaryBox || !secondaryBox) throw new Error("Expected both review actions");
 			expect(primaryBox.height).toBe(secondaryBox.height);
-			if (width === 1440) {
+			if (width !== 390) {
 				expect(primaryBox.y).toBe(secondaryBox.y);
 				expect(ar ? primaryBox.x > secondaryBox.x : primaryBox.x < secondaryBox.x).toBe(true);
 			} else {
@@ -488,8 +513,9 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await page.evaluate(() => document.fonts.ready.then(() => undefined));
 			expect(
 				await page.evaluate(
-					(family) => document.fonts.check(`14px "${family}"`),
-					ar ? "Noto Sans Arabic" : "Noto Sans",
+					(family) =>
+						document.fonts.check(`14px "${family}"`, family === "IBM Plex Sans Arabic" ? "العربية" : "Resume"),
+					ar ? "IBM Plex Sans Arabic" : "IBM Plex Sans",
 				),
 			).toBe(true);
 			expect((await api.resume.getById({ id: sourceId })).data).toEqual(original.data);

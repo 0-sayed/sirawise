@@ -15,16 +15,21 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await page.keyboard.press("Escape");
 		await page.goto(`/dashboard?locale=${locale}`);
 		const newCv = { name: locale === "ar-SA" ? "سيرة ذاتية جديدة" : "New CV", exact: true };
-		// Documents puts the pair above the library and keeps its sidebar shortcut.
-		await expect(page.getByRole("main").getByRole("button", newCv)).toHaveCount(0);
-		await expect(page.getByRole("main").locator('[data-slot="cv-entry-actions"]').getByRole("button")).toHaveText(
-			locale === "ar-SA"
-				? ["أنشئ سيرة ذاتية جديدة", "حسّن سيرتي الذاتية الحالية"]
-				: ["Create a new CV", "Improve my existing CV"],
+		const main = page.getByRole("main");
+		await expect(
+			main
+				.locator("h1")
+				.locator("xpath=ancestor::header")
+				.getByRole("link", { name: locale === "ar-SA" ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV", exact: true }),
+		).toHaveAttribute("href", /\/cv\/start\?.*cvIntent=create/u);
+		await expect(main.locator('[data-slot="empty-state"]').getByRole("button")).toHaveText(
+			locale === "ar-SA" ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV",
 		);
-		await expect(page.getByRole("complementary").getByRole("button", newCv)).toHaveCount(1);
-		await expect(page.locator("main h1").locator("xpath=ancestor::header").getByRole("button")).toHaveCount(0);
+		await expect(page.getByRole("complementary").getByRole("link", newCv)).toHaveCount(1);
 		await expect(page.locator('[data-slot="page-toolbar"]')).toHaveCount(0);
+		await main.locator('[data-slot="workspace-shortcuts"] a[href="/dashboard/cover-letters"]').click();
+		await expect(page).toHaveURL(/type=letter/u);
+		await expect(page.getByRole("button", { name: /^(New cover letter|خطاب تقديم جديد)$/u })).toBeVisible();
 		await page.goto(`/dashboard/career/knowledge/facts?locale=${locale}`);
 		if (await expectDeferredRoute(page, "/dashboard/career/knowledge/facts")) return;
 		await expect(

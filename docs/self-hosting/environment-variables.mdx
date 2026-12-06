@@ -278,6 +278,11 @@ All flags default to `false`.
   for phishing or to steal access tokens.
 </Warning>
 
+### Style lab build flag
+
+Style lab is on by default in development and production. To disable it, set `VITE_ENABLE_STYLE_LAB=false` when you build the web app.
+For Docker builds, pass `--build-arg VITE_ENABLE_STYLE_LAB=false`. A server restart cannot change a built web app.
+
 ## Deployment aliases
 
 On Vercel (when `VERCEL=1`), the server fills in some variables from the ones Vercel's integrations inject. A value

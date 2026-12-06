@@ -1,13 +1,11 @@
 import { readFile } from "node:fs/promises";
 import { isFeatureAvailable } from "@reactive-resume/schema/personal-tools";
 import { createSampleResumeFromDashboard, makeResumePublic } from "../fixtures/resume";
+import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
-test.skip(
-	!isFeatureAvailable("publicSharing"),
-	"A13 withholds public sharing; denial coverage lives in deferred-features-unavailable.",
-);
 
 test("counts a visitor's PDF download without counting the preview", async ({ browser, authPage: page }, testInfo) => {
+	test.skip(!isFeatureAvailable("publicSharing"), "A13 withholds public sharing");
 	test.setTimeout(60_000);
 	await createSampleResumeFromDashboard(page, testInfo);
 	const resumeId = new URL(page.url()).pathname.split("/")[2];
@@ -52,3 +50,24 @@ test("counts a visitor's PDF download without counting the preview", async ({ br
 		await anonymous.close();
 	}
 });
+
+for (const locale of ["ar-SA", "en-US"] as const) {
+	test(`unavailable public CV stays inside the viewport and keeps downloads private ${locale}`, async ({ page }) => {
+		await page.setViewportSize({ width: 1366, height: 768 });
+		await page.goto(`/synthetic-visitor/missing-cv?locale=${locale}`);
+		await settleScreen(page);
+		await expect(
+			page.getByRole("heading", {
+				name:
+					locale === "ar-SA"
+						? "لم تتم مشاركة هذه السيرة الذاتية في الوقت الحالي."
+						: /This resume isn[’']t shared right now/,
+			}),
+		).toBeVisible();
+		await expect(page.locator("canvas, a[download]")).toHaveCount(0);
+		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(768);
+		expect((await page.request.get("/api/resumes/synthetic-visitor/missing-cv/pdf")).status()).toBe(
+			isFeatureAvailable("publicSharing") ? 404 : 403,
+		);
+	});
+}

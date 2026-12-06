@@ -1,7 +1,7 @@
-/** One outer control height, whether a row contains a Button, Input or InputGroup. */
+/** Shared control heights. Paired toolbar controls expand together on touch. */
 export const controlHeights = {
-	default: "h-11 pointer-coarse:h-12",
-	sm: "h-9 pointer-coarse:h-12",
-	lg: "h-12",
-	toolbar: "h-11 pointer-coarse:h-12",
+	default: "h-(--control-height)",
+	sm: "h-(--control-height-sm)",
+	lg: "h-(--control-height-lg)",
+	toolbar: "h-(--control-height) pointer-coarse:h-(--control-height-lg)",
 } as const;

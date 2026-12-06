@@ -1,16 +1,18 @@
+import { captureReviewDirection } from "../fixtures/reviewable-ai";
+import { rpcRequestPaths } from "../fixtures/rpc-failure";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
 
 for (const locale of ["ar-SA", "en-US"]) {
-	for (const width of [1440, 390]) {
+	for (const width of [1440, 1366, 390]) {
 		test(`deferred features have no entry points or working deep links in ${locale} at ${width}px`, async ({
 			authPage: page,
-		}) => {
+		}, info) => {
 			await page.goto("/dashboard");
 			const origin = new URL(page.url()).origin;
 			await page.request.post("/api/auth/update-user", { data: { uiLocale: locale }, headers: { origin } });
 			await page.context().addCookies([{ name: "locale", value: locale, url: origin }]);
-			await page.setViewportSize({ width, height: 900 });
+			await page.setViewportSize({ width, height: width === 390 ? 844 : width === 1440 ? 900 : 768 });
 			const response = await page.request.post("/api/openapi/applications", {
 				data: { company: "Synthetic employer", role: "Engineer", status: "saved" },
 			});
@@ -30,15 +32,27 @@ for (const locale of ["ar-SA", "en-US"]) {
 				),
 			).toHaveCount(0);
 			await expect(page.getByLabel(/API key|مفتاح API/u)).toHaveCount(0);
+			const integrationRequests: string[] = [];
+			page.on("request", (request) => {
+				if (!new URL(request.url()).pathname.startsWith("/api/")) return;
+				integrationRequests.push(
+					...rpcRequestPaths(request).filter((path) => /aiProviders|integrations|api[-K]Keys?|oauth/u.test(path)),
+				);
+			});
 			for (const path of [
 				"/dashboard/settings/ai",
 				"/dashboard/settings/api-keys",
 				"/dashboard/settings/integrations",
 				"/dashboard/settings/job-search",
+				"/dashboard/career",
 				"/dashboard/career/coach",
+				"/dashboard/career/knowledge/preferences",
+				"/dashboard/career/knowledge/stories",
 				"/dashboard/career/offers",
 				"/dashboard/career/knowledge/facts",
+				"/agent",
 				"/agent/new",
+				"/agent/synthetic-thread",
 				"/auth/consent",
 				"/auth/resume-password",
 				...["prepare", "practise", "debrief", "messages"].map(
@@ -50,7 +64,22 @@ for (const locale of ["ar-SA", "en-US"]) {
 					page.getByText(locale === "ar-SA" ? "غير متاح" : "Not available", { exact: true }).first(),
 				).toBeVisible();
 				await expect(page.locator('input[type="password"]')).toHaveCount(0);
+				if (path === "/dashboard/settings/ai") {
+					await expect(
+						page.getByRole("heading", { name: locale === "ar-SA" ? "غير متاح" : "Not available" }),
+					).toBeVisible();
+					await expect(
+						page.getByRole("link", { name: locale === "ar-SA" ? "العودة إلى المستندات" : "Back to documents" }),
+					).toHaveAttribute("href", "/dashboard");
+					await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar-SA" ? "rtl" : "ltr");
+					await settleScreen(page);
+					await captureReviewDirection(page, info, "integrations-unavailable");
+				}
+				expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+					await page.evaluate(() => innerHeight),
+				);
 			}
+			expect(integrationRequests).toEqual([]);
 			for (const path of [
 				"/api/openapi/ai-providers",
 				"/api/openapi/integrations/web-access",

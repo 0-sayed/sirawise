@@ -25,7 +25,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
 		<SheetPrimitive.Backdrop
 			data-slot="sheet-overlay"
 			className={cn(
-				"fixed inset-0 z-50 bg-(--scrim-sheet) transition-opacity duration-emphasized ease-enter data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--d3)*0.7)] data-starting-style:opacity-0",
+				"fixed inset-0 z-50 bg-scrim transition-opacity duration-emphasized ease-enter data-ending-style:opacity-0 data-ending-style:duration-[calc(var(--d3)*0.7)] data-starting-style:opacity-0",
 				className,
 			)}
 			{...props}
@@ -44,7 +44,7 @@ type SheetContentProps = SheetPrimitive.Popup.Props & {
 
 /**
  * A task beside the page. Side sheets slide in from their edge over 320ms; the bottom variant is the mobile
- * form (18px top radius and a grabber) and follows a downward swipe: a flick or a drag past half its height
+ * form (14px top radius and a grabber) and follows a downward swipe: a flick or a drag past half its height
  * dismisses it, anything less settles back.
  */
 function SheetContent({
@@ -65,11 +65,11 @@ function SheetContent({
 			data-size={size}
 			data-presentation={presentation}
 			className={cn(
-				"pointer-events-auto fixed z-50 flex flex-col gap-4 bg-raised type-body text-ink shadow-e3 transition-[translate] duration-emphasized ease-enter outline-none data-ending-style:duration-[calc(var(--d3)*0.7)]",
+				"pointer-events-auto fixed z-50 flex flex-col gap-4 bg-raised type-body text-ink transition-[translate] duration-emphasized ease-enter outline-none data-ending-style:duration-[calc(var(--d3)*0.7)]",
 				"data-[side=left]:inset-y-0 data-[side=left]:left-0 data-[side=left]:h-full data-[side=left]:w-full data-[side=left]:data-ending-style:-translate-x-full data-[side=left]:data-starting-style:-translate-x-full data-[side=left]:sm:max-w-[440px]",
 				"data-[side=right]:inset-y-0 data-[side=right]:right-0 data-[side=right]:h-full data-[side=right]:w-full data-[side=right]:data-ending-style:translate-x-full data-[side=right]:data-starting-style:translate-x-full data-[side=right]:sm:max-w-[440px]",
 				"data-[side=top]:inset-x-0 data-[side=top]:top-0 data-[side=top]:data-ending-style:-translate-y-full data-[side=top]:data-starting-style:-translate-y-full",
-				"data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:max-h-[calc(100svh-2rem)] data-[side=bottom]:rounded-t-3xl data-[side=bottom]:pt-3 data-[side=bottom]:data-ending-style:translate-y-full data-[side=bottom]:data-starting-style:translate-y-full",
+				"data-[side=bottom]:inset-x-0 data-[side=bottom]:bottom-0 data-[side=bottom]:max-h-[calc(100svh-2rem)] data-[side=bottom]:rounded-t-2xl data-[side=bottom]:pt-3 data-[side=bottom]:data-ending-style:translate-y-full data-[side=bottom]:data-starting-style:translate-y-full",
 				// Swipe: Base UI moves the popup inline while dragging; on release it rests at the swipe offset and
 				// transitions back to 0, or leaves on the drawer curve, faster for a harder flick.
 				"data-swipe-dismiss:data-ending-style:duration-[calc(var(--d3)*0.7*var(--drawer-swipe-strength,1))] data-swipe-dismiss:data-ending-style:ease-drawer data-swiping:select-none data-[side=bottom]:[transform:translateY(var(--drawer-swipe-movement-y,0px))] data-[side=bottom]:transition-[translate,transform]",

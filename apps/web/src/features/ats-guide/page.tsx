@@ -47,12 +47,10 @@ export function AtsGuidePage({ entries, returnTo }: { entries: readonly GuideEnt
 	};
 	return (
 		<>
-			{returnTo && (
-				<div className="px-(--space-18) pt-4">
-					<BackNavigation render={<a href={returnTo} />}>{i18n._(copy.backToCv)}</BackNavigation>
-				</div>
-			)}
-			<PageHeader title={i18n._(copy.title)} />
+			<PageHeader
+				title={i18n._(copy.title)}
+				back={returnTo && <BackNavigation render={<a href={returnTo} />}>{i18n._(copy.backToCv)}</BackNavigation>}
+			/>
 			<Tabs
 				value={tab}
 				onValueChange={(value) => {
@@ -63,7 +61,7 @@ export function AtsGuidePage({ entries, returnTo }: { entries: readonly GuideEnt
 					});
 				}}
 			>
-				<TabsList className="self-center" size="page" aria-label={i18n._(copy.title)}>
+				<TabsList size="page" aria-label={i18n._(copy.title)}>
 					{reviewTabs.map((item) => (
 						<TabsTrigger
 							key={item.id}
@@ -81,7 +79,7 @@ export function AtsGuidePage({ entries, returnTo }: { entries: readonly GuideEnt
 					))}
 				</TabsList>
 				{tab !== "ai" && (
-					<p id="review-guide-description" className="text-center type-body text-ink-2">
+					<p id="review-guide-description" className="type-body text-ink-2">
 						{i18n._(copy[`${tab}Description`])}
 					</p>
 				)}

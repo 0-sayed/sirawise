@@ -8,12 +8,12 @@ import { expect, test } from "../fixtures/test";
 import { variantClient } from "../fixtures/variants";
 
 for (const locale of ["ar-SA", "en-US"] as const)
-	for (const width of [1440, 390]) {
+	for (const width of [1440, 1366, 390]) {
 		test(`${locale} at ${width}: application details use a durable page and selection actions float`, async ({
 			authPage: page,
 		}, info) => {
 			test.setTimeout(90_000);
-			await page.setViewportSize({ width, height: width === 390 ? 844 : 1024 });
+			await page.setViewportSize({ width, height: width === 390 ? 844 : width === 1440 ? 900 : 768 });
 			await page.goto("/dashboard/applications");
 			const api = variantClient(page);
 			const id = await api.applications.create({
@@ -32,6 +32,11 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			await page.goto("/dashboard/applications?view=board");
 			await settleScreen(page);
 			await expect(page.getByText("Synthetic Company", { exact: true })).toBeVisible();
+			const panel = page.locator('[data-slot="dashboard-body-panel"]');
+			await expect(panel.getByText("Synthetic Company", { exact: true })).toBeVisible();
+			expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
+				await page.evaluate(() => innerHeight),
+			);
 			await page.screenshot({ path: join(folder, `board-${locale}-${width}.png`), fullPage: true });
 			await page.getByRole("button", { name: /^Engineer.*Synthetic Company/u }).click();
 			await expect(page).toHaveURL(new RegExp(`/dashboard/applications/${id}$`, "u"));
@@ -85,6 +90,41 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			await expect(page).toHaveURL(new RegExp(`/dashboard/applications/${id}$`, "u"));
 		});
 	}
+
+test("long board and list scroll below the same application controls", async ({ authPage: page }) => {
+	await page.setViewportSize({ width: 1366, height: 768 });
+	const api = variantClient(page);
+	for (let index = 1; index <= 14; index++) {
+		await api.applications.create({
+			company: `Synthetic employer ${index}`,
+			role: `Engineer ${index}`,
+			status: "saved",
+		});
+	}
+	for (const view of ["board", "list"]) {
+		await page.goto(`/dashboard/applications?view=${view}`);
+		await expect(page.getByRole("tab", { name: view === "board" ? "Board" : "List" })).toHaveAttribute(
+			"aria-selected",
+			"true",
+		);
+		const panel = page.locator('[data-slot="dashboard-body-panel"]');
+		const toolbar = page.locator('[data-slot="page-toolbar"]');
+		const firstApplication = panel.getByText("Synthetic employer 1", { exact: true });
+		await expect(firstApplication).toBeVisible();
+		const before = await toolbar.boundingBox();
+		if (view === "board") {
+			const column = panel.locator('[data-stage="saved"]');
+			await column.getByRole("button", { name: /^Engineer 1\b.*Synthetic employer 1$/u }).focus();
+			await expect.poll(() => column.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+		} else {
+			await panel.focus();
+			await page.keyboard.press("End");
+			await expect.poll(() => panel.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+		}
+		expect(await toolbar.boundingBox()).toEqual(before);
+		expect(await page.locator("#main-content").evaluate((element) => element.scrollTop)).toBe(0);
+	}
+});
 
 test("another account cannot open an application by its bookmarked URL", async ({
 	authPage: page,

@@ -3,6 +3,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { isFeatureAvailable } from "@reactive-resume/schema/personal-tools";
 import { Button } from "@reactive-resume/ui/components/button";
@@ -30,7 +31,7 @@ import { cn } from "@reactive-resume/utils/style";
 import { useDocumentsCopy } from "./copy.generated";
 import { CvEntryActions } from "./cv-entry-actions";
 import { LinkApplicationDialog, TagsDialog, useBatchActions } from "./document-actions";
-import { DocumentCard, DocumentRow } from "./document-card";
+import { DocumentCard, DocumentRow, WorkspaceDocumentCard } from "./document-card";
 import { collectTagCounts, collectTags, filterDocuments } from "./filter";
 import { LibraryError } from "./library-error";
 import { useStartDocument } from "./new-document-dialog";
@@ -57,6 +58,7 @@ export type DocumentsSearch = {
 };
 
 type DocumentsPageProps = {
+	accountName?: string;
 	search: DocumentsSearch;
 	onSearchChange: (patch: Partial<DocumentsSearch>) => void;
 };
@@ -65,7 +67,7 @@ type DocumentsPageProps = {
  * Documents: every resume and letter in one library, with type tabs, search (/), sort, grid or list, and tag
  * chips once tags exist. A file dropped anywhere on the page imports straight away.
  */
-export function DocumentsPage({ search: requestedSearch, onSearchChange }: DocumentsPageProps) {
+export function DocumentsPage({ accountName, search: requestedSearch, onSearchChange }: DocumentsPageProps) {
 	const lettersEnabled = usePersonalToolAvailable("coverLetters");
 	const search =
 		requestedSearch.type === "letter" && !lettersEnabled
@@ -75,6 +77,7 @@ export function DocumentsPage({ search: requestedSearch, onSearchChange }: Docum
 	const { locale } = useUiLocale();
 	const openDialog = useDialogStore((state) => state.openDialog);
 	const { newLetter, creating } = useStartDocument();
+	const accountFirstName = accountName?.trim().split(/\s+/u, 1)[0];
 	const searchRef = useRef<HTMLInputElement>(null);
 	const [tagsFor, setTagsFor] = useState<DocumentSummary[] | null>(null);
 	const [selected, setSelected] = useState<ReadonlySet<string>>(() => new Set());
@@ -118,8 +121,10 @@ export function DocumentsPage({ search: requestedSearch, onSearchChange }: Docum
 	const failed = isError && !documents;
 	const loading = useSkeletonLoading(isPending);
 	const filtered = search.q.trim() !== "" || search.tags.length > 0 || search.public === true;
-	const firstRun = !loading.pending && all.length === 0 && search.type === "all" && !filtered;
+	const firstRun = !failed && !loading.pending && all.length === 0 && search.type === "all" && !filtered;
 	const shown = filterDocuments(all, search, locale);
+	const workspace = search.type === "all";
+	const featured = workspace && !filtered && view === "grid" ? shown.find(({ type }) => type === "resume") : undefined;
 	const tags = collectTags(all, locale);
 	const counts = {
 		all: all.length,
@@ -155,12 +160,21 @@ export function DocumentsPage({ search: requestedSearch, onSearchChange }: Docum
 	return (
 		<div className="contents">
 			<PageHeader
-				collectionState={firstRun ? "empty" : "populated"}
-				mobileTitleInShell
-				title={copy("editor.navigation.documentsTitle")}
-				description={copy("editor.documents.subtitle")}
+				layout={workspace ? "workspace" : "default"}
+				title={workspace ? <Trans>Your workspace</Trans> : copy("editor.navigation.documentsTitle")}
+				description={
+					workspace
+						? accountFirstName && (
+								<Trans>
+									Hello <bdi>{accountFirstName}</bdi>
+								</Trans>
+							)
+						: copy("editor.documents.subtitle")
+				}
 				actions={
-					search.type !== "all" && (
+					workspace ? (
+						<CvEntryActions intent="create" primary={firstRun} locale={locale} />
+					) : (
 						<Button
 							size="toolbar"
 							aria-keyshortcuts={search.type === "letter" ? undefined : "N"}
@@ -180,7 +194,7 @@ export function DocumentsPage({ search: requestedSearch, onSearchChange }: Docum
 				{!failed && !firstRun && (
 					<>
 						<Tabs value={search.type} onValueChange={(type) => onSearchChange({ type: type as DocumentTypeFilter })}>
-							<TabsList size="toolbar" variant="line" aria-label={t`Document type`}>
+							<TabsList size="toolbar" variant="line" layout="wrap" aria-label={t`Document type`}>
 								<TabsTrigger value="all">
 									{copy("editor.documents.all")}
 									<span aria-hidden={loading.pending || undefined}>
@@ -274,12 +288,15 @@ export function DocumentsPage({ search: requestedSearch, onSearchChange }: Docum
 				)}
 			</PageHeader>
 
-			{search.type === "all" && <CvEntryActions onSelect={(intent) => openDialog("document.new", { intent })} />}
-
 			{isError && <LibraryError retrying={isFetching} onRetry={() => void refetch()} />}
 
 			{failed ? null : firstRun ? (
-				<FirstRun showNew={false} />
+				<section aria-labelledby="workspace-cvs" className={documentCardLayout.section}>
+					<h2 id="workspace-cvs" className={documentCardLayout.sectionHeading}>
+						<Trans>Your CVs</Trans>
+					</h2>
+					<FirstRun firstUse />
+				</section>
 			) : (
 				<>
 					{(tags.length > 0 || hasPublic) && (
@@ -295,7 +312,15 @@ export function DocumentsPage({ search: requestedSearch, onSearchChange }: Docum
 
 					{loading.pending ? (
 						<QuerySkeleton
-							shape={view === "list" ? "document-rows" : search.type === "all" ? "document-groups" : "documents"}
+							shape={
+								view === "list"
+									? "document-rows"
+									: workspace
+										? filtered
+											? "document-groups"
+											: "workspace-documents"
+										: "documents"
+							}
 							count={6}
 						/>
 					) : shown.length === 0 && !filtered ? (
@@ -382,27 +407,41 @@ export function DocumentsPage({ search: requestedSearch, onSearchChange }: Docum
 								return (
 									<section
 										key={type}
-										aria-label={type === "resume" ? copy("editor.documents.cvsTab") : copy("editor.navigation.letters")}
+										aria-label={type === "resume" ? t`Your CVs` : copy("editor.navigation.letters")}
 										className={documentCardLayout.section}
 									>
 										{search.type === "all" && (
 											<h2 className={documentCardLayout.sectionHeading}>
 												<Icon name={type === "resume" ? "file-text" : "envelope-simple"} />
-												{type === "resume" ? copy("editor.documents.cvsTab") : copy("editor.navigation.letters")}
+												{type === "resume" ? <Trans>Your CVs</Trans> : copy("editor.navigation.letters")}
 												<span className="type-metadata text-ink-3">{items.length}</span>
 											</h2>
 										)}
-										<CollectionGrid>
-											{items.map((document, index) => (
-												<DocumentCard
-													library
-													key={documentKey(document)}
-													document={document}
-													introIndex={intro ? index : undefined}
-													{...itemProps(document)}
-												/>
-											))}
-										</CollectionGrid>
+										{featured && type === "resume" && (
+											<WorkspaceDocumentCard
+												key={documentKey(featured)}
+												headingLevel={3}
+												document={featured}
+												introIndex={intro ? 0 : undefined}
+												{...itemProps(featured)}
+											/>
+										)}
+										{(items.length > 1 || featured !== items[0]) && (
+											<CollectionGrid>
+												{items
+													.filter((item) => item !== featured)
+													.map((document, index) => (
+														<DocumentCard
+															library
+															headingLevel={search.type === "all" ? 3 : 2}
+															key={documentKey(document)}
+															document={document}
+															introIndex={intro ? index : undefined}
+															{...itemProps(document)}
+														/>
+													))}
+											</CollectionGrid>
+										)}
 									</section>
 								);
 							})}
@@ -410,6 +449,8 @@ export function DocumentsPage({ search: requestedSearch, onSearchChange }: Docum
 					)}
 				</>
 			)}
+
+			{workspace && <WorkspaceShortcuts lettersEnabled={lettersEnabled} />}
 
 			<SelectionBar
 				selection={selection}
@@ -468,22 +509,91 @@ function FirstLetter() {
 	);
 }
 
-function FirstRun({ showNew }: { showNew: boolean }) {
+function FirstRun({ showNew, firstUse }: { showNew?: boolean; firstUse?: boolean }) {
 	const open = useDialogStore((state) => state.openDialog);
 	return (
 		<EmptyState
 			icon="file-text"
 			title={<Trans>Build a CV that grows with you</Trans>}
-			description={<Trans>Your CVs, tailored copies and cover letters will appear here.</Trans>}
+			density={firstUse ? "compact" : "default"}
+			description={
+				firstUse ? (
+					<Trans>Your CV appears here once you start editing.</Trans>
+				) : (
+					<Trans>Your CVs, tailored copies and cover letters will appear here.</Trans>
+				)
+			}
 			actions={
-				showNew && (
-					<Button onClick={() => open("document.new", undefined)}>
-						<Icon name="plus" />
-						<Trans>New CV</Trans>
-					</Button>
+				firstUse ? (
+					<CvEntryActions intent="improve" onSelect={(intent) => open("document.new", { intent })} />
+				) : (
+					showNew && (
+						<Button render={<Link to="/cv/start" />}>
+							<Icon name="plus" />
+							<Trans>New CV</Trans>
+						</Button>
+					)
 				)
 			}
 		/>
+	);
+}
+
+function WorkspaceShortcuts({ lettersEnabled }: { lettersEnabled: boolean }) {
+	const applicationsEnabled = usePersonalToolAvailable("applications");
+	const copy = useDocumentsCopy();
+	const shortcuts = [
+		{
+			to: "/dashboard/cover-letters",
+			label: copy("editor.navigation.letters"),
+			description: t`Write a letter for each job.`,
+			icon: "envelope-simple",
+			available: lettersEnabled,
+		},
+		{
+			to: "/dashboard/applications",
+			label: t({ message: "Applications", context: "editor.navigation.applications" }),
+			description: t`Track your applications.`,
+			icon: "briefcase",
+			available: applicationsEnabled,
+		},
+		{
+			to: "/dashboard/career/information",
+			label: t({ message: "Career information", context: "editor.navigation.career" }),
+			description: t`Keep your career details handy.`,
+			icon: "user",
+			available: true,
+		},
+		{
+			to: "/dashboard/settings",
+			label: t`Settings`,
+			description: t`Manage your account and preferences.`,
+			icon: "gear",
+			available: true,
+		},
+	] as const;
+
+	return (
+		<section aria-labelledby="workspace-tools" className={documentCardLayout.section}>
+			<h2 id="workspace-tools" className={documentCardLayout.sectionHeading}>
+				<Trans>Workspace tools</Trans>
+			</h2>
+			<ul data-slot="workspace-shortcuts" className={documentCardLayout.shortcutGrid}>
+				{shortcuts
+					.filter(({ available }) => available)
+					.map(({ to, icon, label, description }) => (
+						<li key={to} className="min-w-0">
+							<Link to={to} className={documentCardLayout.shortcut}>
+								<span className={documentCardLayout.shortcutIcon}>
+									<Icon name={icon} />
+								</span>
+								<span className={documentCardLayout.shortcutTitle}>{label}</span>
+								<span className={documentCardLayout.shortcutDescription}>{description}</span>
+							</Link>
+						</li>
+					))}
+			</ul>
+		</section>
 	);
 }
 
@@ -500,7 +610,7 @@ type TagFilterProps = {
 const chipClassName = (isActive: boolean) =>
 	cn(
 		"min-h-7 rounded-full border px-3 type-body transition-[background-color,border-color,color,scale] duration-quick ease-enter active:scale-[0.97] pointer-coarse:min-h-11",
-		isActive ? "border-accent bg-accent-soft text-accent-text" : "border-line-2 text-ink-2 hover:bg-hover",
+		isActive ? "border-accent bg-accent-soft text-accent-text" : "tag-filter-inactive",
 	);
 
 function TagFilter({ tags, active, onChange, showPublic, publicOnly, onPublicChange }: TagFilterProps) {
@@ -513,6 +623,7 @@ function TagFilter({ tags, active, onChange, showPublic, publicOnly, onPublicCha
 				<button
 					type="button"
 					aria-pressed={publicOnly}
+					data-style-part={publicOnly ? "accent" : "tag"}
 					onClick={() => onPublicChange(!publicOnly)}
 					className={cn(chipClassName(publicOnly), "inline-flex items-center gap-1")}
 				>
@@ -526,6 +637,7 @@ function TagFilter({ tags, active, onChange, showPublic, publicOnly, onPublicCha
 					<button
 						key={tag}
 						type="button"
+						data-style-part={isActive ? "accent" : "tag"}
 						aria-pressed={isActive}
 						onClick={() => onChange(isActive ? active.filter((known) => known !== tag) : [...active, tag])}
 						className={chipClassName(isActive)}

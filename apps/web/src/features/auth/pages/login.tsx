@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import z from "zod";
+import { Alert, AlertDescription } from "@reactive-resume/ui/components/alert";
 import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
 import { FormControl, FormDescription, FormItem, FormLabel, FormMessage } from "@reactive-resume/ui/components/form";
 import { Icon } from "@reactive-resume/ui/components/icon";
@@ -199,16 +200,13 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 
 	return (
 		<>
-			<div className="space-y-1 text-start">
-				<AuthHeading>{copy("common.navigation.signIn")}</AuthHeading>
-				<p className="type-body text-ink-2">{copy("editor.documents.subtitle")}</p>
-			</div>
+			<AuthHeading description={copy("editor.documents.subtitle")}>{copy("common.navigation.signIn")}</AuthHeading>
 			{reason && (
-				<div role="status" className="rounded-xl border border-line bg-bg p-4">
-					<h2 className="flex items-center gap-2 font-semibold">
-						<Icon
-							name={reason === "passwordChanged" ? "check-circle" : reason === "sessionExpired" ? "warning" : "clock"}
-						/>
+				<Alert role="status" variant={reason === "passwordChanged" ? "success" : "warn"}>
+					<Icon
+						name={reason === "passwordChanged" ? "check-circle" : reason === "sessionExpired" ? "warning" : "clock"}
+					/>
+					<h2 className="type-label">
 						{copy(
 							reason === "passwordChanged"
 								? "auth.password.changedTitle"
@@ -217,7 +215,7 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 									: "auth.verifyEmail.error.expiredTitle",
 						)}
 					</h2>
-					<p className="type-body text-ink-2">
+					<AlertDescription>
 						{copy(
 							reason === "passwordChanged"
 								? "auth.password.changedHint"
@@ -225,14 +223,14 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 									? "auth.session.expiredHint"
 									: "auth.verifyEmail.expiryHint",
 						)}
-					</p>
-				</div>
+					</AlertDescription>
+				</Alert>
 			)}
 			<AuthErrorSummary message={error} field={recoveryField ? `login-${recoveryField}` : undefined} />
 
 			{!disableEmailAuth && (
 				<form
-					className="space-y-(--space-18) lg:space-y-5"
+					className="grid gap-3"
 					onSubmit={(event) => {
 						event.preventDefault();
 						event.stopPropagation();
@@ -258,7 +256,6 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 											aria-errormessage={error && errorField === "identifier" ? "login-identifier-error" : undefined}
 											autoComplete="section-login username webauthn"
 											placeholder="john.doe@example.com"
-											size="lg"
 											className="lowercase"
 											dir="ltr"
 											name={field.name}
@@ -279,11 +276,9 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 					<form.Field name="password">
 						{(field) => (
 							<FormItem className="gap-1.5" hasError={field.state.meta.isTouched && field.state.meta.errors.length > 0}>
-								<div className="flex items-center justify-between">
-									<FormLabel htmlFor="login-password" id="login-password-label" className="type-label text-ink">
-										<Trans comment="Label for password input on login form">Password</Trans>
-									</FormLabel>
-								</div>
+								<FormLabel htmlFor="login-password" id="login-password-label" className="type-label text-ink">
+									<Trans comment="Label for password input on login form">Password</Trans>
+								</FormLabel>
 								<FormControl
 									aria-invalid={
 										(!!error && errorField === "password") ||
@@ -292,7 +287,6 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 									}
 									render={
 										<PasswordInput
-											embedded
 											id="login-password"
 											aria-errormessage={error && errorField === "password" ? "login-password-error" : undefined}
 											aria-labelledby="login-password-label"
@@ -319,7 +313,7 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 							render={<Link to="/auth/forgot-password">{copy("auth.signIn.forgotPassword")}</Link>}
 						/>
 					</div>
-					<Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+					<Button type="submit" size="lg" className="sm:justify-self-start" disabled={isSubmitting}>
 						{copy("common.navigation.signIn")}
 					</Button>
 				</form>
@@ -327,7 +321,7 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 
 			<SocialAuth />
 			{!disableSignups && (
-				<div className="flex min-h-12 items-center gap-1 type-body text-ink-2">
+				<div className="flex flex-wrap items-center gap-x-2 border-t border-line type-body text-ink-2">
 					{copy("auth.signIn.createAccountHint")}
 					<Link
 						to="/auth/register"

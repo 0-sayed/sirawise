@@ -8,6 +8,13 @@ for (const locale of ["en-US", "ar-SA"] as const)
 		test(`review layout ${locale} ${width}`, async ({ authPage: page }, testInfo) => {
 			await page.setViewportSize({ width, height: width === 390 ? 844 : 1000 });
 			await seedReview(page, testInfo, locale);
+			const fullEditor = page.url();
+			const guided = new URL(fullEditor);
+			guided.pathname += "/guided/review";
+			await page.goto(guided.toString());
+			await expect(page.locator('[data-slot="guided-preview-pages"]')).toBeVisible();
+			await expect(page.locator("footer")).toBeInViewport({ ratio: 1 });
+			await page.goto(fullEditor);
 			for (const tab of ["ats", "writing", "ai"] as const) {
 				await openReview(page, width, tab);
 				await settleScreen(page);

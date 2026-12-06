@@ -114,7 +114,7 @@ export function PageCanvas() {
 		);
 	if (historyVersionId !== null && !viewing) return <QuerySkeleton shape="preview" />;
 	return (
-		<div className="relative flex h-full min-h-0 flex-col bg-sunken">
+		<div data-slot="cv-canvas" className="relative flex h-full min-h-0 flex-col bg-stage">
 			{mode === "check" && !viewing && (
 				<div
 					data-slot="preview-toolbar"

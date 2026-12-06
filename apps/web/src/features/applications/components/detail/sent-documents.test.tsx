@@ -93,7 +93,7 @@ it("opens exact sent snapshots and uses creation dates after reopening", async (
 	expect(screen.queryByText("sent-l")).toBeNull();
 	expect(screen.getAllByText("Sent")).toHaveLength(2);
 	for (const link of screen.getAllByRole("link", { name: "Open sent version" })) {
-		expect(link).toHaveClass("border-line-2", "bg-surface");
+		expect(link).toHaveClass("border-line", "bg-surface");
 		expect(link.closest("article")?.querySelector(".document-icon-tile")).toBeTruthy();
 	}
 	for (const status of screen.getAllByText("Sent")) expect(status).toHaveClass("bg-accent-soft", "text-accent-text");

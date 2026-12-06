@@ -264,7 +264,9 @@ test("career rings and navigation totals fit expanded, collapsed, and mobile lay
 							dash: arc?.getAttribute("stroke-dasharray"),
 							cap: arc?.getAttribute("stroke-linecap"),
 							start: arc?.getAttribute("transform"),
-							fits: !text || (text.width <= box.width * 0.78 && text.height <= box.height * 0.78),
+							// Compare whole pixels so a 24.96px limit accepts a 25px label.
+							fits:
+								!text || (text.width <= Math.round(box.width * 0.78) && text.height <= Math.round(box.height * 0.78)),
 							centered:
 								!text ||
 								(Math.abs(text.x + text.width / 2 - box.x - box.width / 2) < 1.5 &&

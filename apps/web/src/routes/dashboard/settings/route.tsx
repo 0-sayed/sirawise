@@ -3,8 +3,8 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
+import { buttonVariants } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
-import { cn } from "@reactive-resume/utils/style";
 import { PageHeader } from "@/components/layout/page-header";
 
 type Page = {
@@ -40,11 +40,9 @@ export const Route = createFileRoute("/dashboard/settings")({ component: RouteCo
 
 function RouteComponent() {
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
-	const isRoot = pathname.replace(/\/$/, "") === "/dashboard/settings";
-	const selected =
-		pathname.replace(/\/$/, "") === "/dashboard/settings/delete-account"
-			? "/dashboard/settings/privacy"
-			: pathname.replace(/\/$/, "");
+	const path = pathname.replace(/\/$/, "");
+	const isRoot = path === "/dashboard/settings";
+	const selected = path === "/dashboard/settings/delete-account" ? "/dashboard/settings/privacy" : path;
 	const current = SETTINGS_PAGES.find((page) => page.to === selected);
 
 	return (
@@ -70,11 +68,7 @@ function RouteComponent() {
 							key={page.to}
 							to={page.to}
 							aria-current={page.to === selected ? "page" : undefined}
-							className={cn(
-								"flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg px-2.5 type-label text-ink-2 transition-colors duration-quick hover:bg-hover",
-								page.to === selected && "bg-sunken text-ink",
-							)}
-							activeProps={{ className: "bg-sunken text-ink", "aria-current": "page" }}
+							className={buttonVariants({ variant: page.to === selected ? "secondary-accent" : "quiet" })}
 						>
 							<Icon name={page.icon} size={20} />
 							{page.label()}

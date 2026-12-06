@@ -1,12 +1,15 @@
 import type { DocumentSummary } from "./filter";
-import type { ComponentProps, CSSProperties } from "react";
+import type { ComponentProps, CSSProperties, ReactNode } from "react";
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useInView } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import { isFeatureAvailable } from "@reactive-resume/schema/personal-tools";
 import { Badge } from "@reactive-resume/ui/components/badge";
+import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
 import { Checkbox } from "@reactive-resume/ui/components/checkbox";
 import { ContextMenu, ContextMenuTrigger } from "@reactive-resume/ui/components/context-menu";
 import { documentCardLayout } from "@reactive-resume/ui/components/document-card-layout";
@@ -16,18 +19,22 @@ import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@reactive-resume/ui/components/tooltip";
 import { parseColorString, rgbaStringToHex } from "@reactive-resume/utils/color";
 import { cn } from "@reactive-resume/utils/style";
-import { DocumentMenuContent, useDocumentActions } from "./document-actions";
+import { DocumentMenuContent, useDocumentActions, useDocumentPdfDownload } from "./document-actions";
 import { DocumentType } from "./document-type";
 import { daysLeftInTrash } from "./filter";
 import { DocumentApplication, DocumentMetadata, LetterCardDetails } from "./letter-card-content";
 import { useNewDocumentsStore } from "./new-documents";
-import { TrashDocumentRow } from "./trash-row";
+import { createResumePdfBlob } from "@/features/resume/export/pdf-document";
+import { createPdfFirstPageImageUrl, releaseThumbnailUrls } from "@/features/resume/preview/pdf-thumbnail";
+import { getResumeThumbnailSize } from "@/features/resume/preview/resume-thumbnail.shared";
 import { isImeComposing } from "@/libs/keyboard";
-import { formatRelativeTime } from "@/libs/locale";
+import { formatInterfaceDate, formatRelativeTime } from "@/libs/locale";
 import { ENTER_CLASS, stagger } from "@/libs/motion";
+import { client } from "@/libs/orpc/client";
 
 export type DocumentItemProps = {
 	library?: boolean;
+	headingLevel?: 2 | 3;
 	showType?: boolean;
 	document: DocumentSummary;
 	onTags: (document: DocumentSummary) => void;
@@ -129,9 +136,79 @@ function RenameInput({ document, onDone }: { document: DocumentSummary; onDone: 
 	);
 }
 
-/** Compact saved identity with a real editor link and independent sibling controls. */
+const thumbnailKey = "resume-thumbnail";
+
+/** Only the featured CV reads and renders its saved first page. */
+export function WorkspaceDocumentCard(props: DocumentItemProps) {
+	const { document } = props;
+	const previewRef = useRef<HTMLDivElement>(null);
+	const paperRef = useRef<HTMLDivElement>(null);
+	const inView = useInView(previewRef, { once: true });
+	const queryClient = useQueryClient();
+	const revision = document.updatedAt.toISOString();
+	const { data: resume } = useQuery({
+		queryKey: ["workspace-cv", document.id, revision],
+		queryFn: ({ signal }) => client.resume.getById({ id: document.id }, { signal }),
+		enabled: inView,
+		staleTime: Infinity,
+	});
+	const thumbnail = useQuery({
+		queryKey: [thumbnailKey, document.id, revision],
+		queryFn: async ({ signal }) => {
+			if (!resume || !paperRef.current) return null;
+			const { width, height } = paperRef.current.getBoundingClientRect();
+			const size = getResumeThumbnailSize({ width, height }, Math.max(window.devicePixelRatio, 2));
+			const pdf = await createResumePdfBlob(resume.data, undefined, undefined, { priority: "thumbnail", signal });
+			return createPdfFirstPageImageUrl(pdf, size, signal);
+		},
+		enabled: inView && Boolean(resume),
+		staleTime: Infinity,
+		retry: false,
+	});
+	useEffect(() => {
+		releaseThumbnailUrls(queryClient, thumbnailKey);
+	}, [queryClient]);
+	const download = useDocumentPdfDownload(document.id);
+
+	return (
+		<DocumentCard
+			{...props}
+			library
+			featured={{
+				person: resume?.data.basics.name,
+				preview: (
+					<div ref={previewRef} className={documentCardLayout.featuredPreview} aria-hidden="true">
+						<div ref={paperRef} className={documentCardLayout.featuredPaper}>
+							{thumbnail.data ? (
+								<img className="size-full object-contain" src={thumbnail.data} alt="" data-slot="resume-thumbnail" />
+							) : (
+								<Icon name="file-text" />
+							)}
+						</div>
+					</div>
+				),
+				actions: (
+					<>
+						<OpenLink document={document} className={buttonVariants({ size: "toolbar" })}>
+							<Trans>Edit CV</Trans>
+						</OpenLink>
+						<Button variant="control" size="toolbar" loading={download.isPending} onClick={() => download.mutate()}>
+							<Icon name="download-simple" />
+							<Trans>Download PDF</Trans>
+						</Button>
+					</>
+				),
+			}}
+		/>
+	);
+}
+
+type FeaturedCard = { person: string | undefined; preview: ReactNode; actions: ReactNode };
+
+/** Saved identity with a real editor link and independent sibling controls. */
 export function DocumentCard({
 	library = false,
+	headingLevel = 2,
 	document,
 	onTags,
 	onLink,
@@ -140,12 +217,16 @@ export function DocumentCard({
 	onSelectedChange,
 	selecting = false,
 	disabled = false,
-}: DocumentItemProps) {
+	featured,
+}: DocumentItemProps & { featured?: FeaturedCard }) {
 	const { i18n } = useLingui();
 	const openDocument = useOpenDocument();
 	const [renaming, setRenaming] = useState(false);
 	const isNew = useNewDocumentsStore((state) => state.ids.includes(document.id)) && !document.trashedAt;
-	const meta = useDocumentMeta(document);
+	const relativeTime = useDocumentMeta(document);
+	const meta = featured
+		? t`Last edited ${formatInterfaceDate(document.updatedAt, i18n.locale, { dateStyle: "long" })}`
+		: relativeTime;
 	const exactTime = new Intl.DateTimeFormat(i18n.locale, { dateStyle: "full", timeStyle: "short" }).format(
 		document.updatedAt,
 	);
@@ -159,6 +240,17 @@ export function DocumentCard({
 		onLink: () => onLink(document),
 		onSelect: onSelectedChange && !selected ? () => onSelectedChange(true) : undefined,
 	};
+	const checkbox = onSelectedChange && (
+		<Checkbox
+			checked={selected}
+			onCheckedChange={onSelectedChange}
+			disabled={disabled}
+			aria-label={t`Select ${document.name}`}
+			className={featured ? undefined : documentCardLayout.selection}
+		/>
+	);
+	const Heading = headingLevel === 3 ? "h3" : "h2";
+
 	return (
 		<ContextMenu>
 			<ContextMenuTrigger
@@ -166,9 +258,11 @@ export function DocumentCard({
 					<article
 						style={introIndex === undefined ? undefined : stagger(introIndex)}
 						data-slot="document-card"
+						data-style-part="card"
+						data-layout={featured ? "featured" : undefined}
 						aria-label={document.name}
 						className={cn(
-							documentCardLayout.surface({ library }),
+							featured ? documentCardLayout.featuredSurface : documentCardLayout.surface({ library }),
 							introIndex !== undefined && ENTER_CLASS,
 							isNew && "animate-arrive",
 							selected && "border-accent bg-accent-soft",
@@ -177,112 +271,130 @@ export function DocumentCard({
 					/>
 				}
 			>
-				<div className={documentCardLayout.cue}>
-					<span
-						aria-hidden="true"
-						className={documentCardLayout.iconTile}
-						style={tint ? ({ "--document-accent": tint } as CSSProperties) : undefined}
-					>
-						<Icon name={document.type === "resume" ? "file-text" : "envelope-simple"} />
-					</span>
-				</div>
-				<h2 className={documentCardLayout.title}>
-					{renaming ? (
-						<RenameInput document={document} onDone={() => setRenaming(false)} />
+				{featured?.preview}
+				{!featured && (
+					<div className={documentCardLayout.cue}>
+						<span
+							aria-hidden="true"
+							data-style-part="icon-container"
+							className={documentCardLayout.iconTile}
+							style={tint ? ({ "--document-accent": tint } as CSSProperties) : undefined}
+						>
+							<Icon name={document.type === "resume" ? "file-text" : "envelope-simple"} />
+						</span>
+					</div>
+				)}
+				<div className={featured ? documentCardLayout.featuredDetails : "contents"}>
+					<div className={featured ? documentCardLayout.featuredHeading : "contents"}>
+						<Heading className={featured ? documentCardLayout.featuredTitle : documentCardLayout.title}>
+							{renaming ? (
+								<RenameInput document={document} onDone={() => setRenaming(false)} />
+							) : (
+								<Tooltip>
+									<TooltipTrigger
+										render={
+											<OpenLink
+												document={document}
+												dir="auto"
+												className={featured ? documentCardLayout.featuredTitleLink : documentCardLayout.titleLink}
+												onSelect={selecting && onSelectedChange ? () => onSelectedChange(!selected) : undefined}
+											/>
+										}
+									>
+										{document.name}
+									</TooltipTrigger>
+									<TooltipContent dir="auto">{document.name}</TooltipContent>
+								</Tooltip>
+							)}
+						</Heading>
+						<div className={featured ? undefined : documentCardLayout.controls}>
+							<DropdownMenu>
+								<DropdownMenuTrigger
+									render={
+										<IconButton
+											icon="dots-three"
+											size="icon-lg"
+											label={t`Options for ${document.name}`}
+											disabled={disabled}
+										/>
+									}
+								/>
+								<DocumentMenuContent {...menuProps} />
+							</DropdownMenu>
+						</div>
+					</div>
+					{document.type === "letter" ? (
+						<LetterCardDetails document={document} />
 					) : (
-						<Tooltip>
-							<TooltipTrigger
-								render={
-									<OpenLink
-										document={document}
-										dir="auto"
-										className={documentCardLayout.titleLink}
-										onSelect={selecting && onSelectedChange ? () => onSelectedChange(!selected) : undefined}
-									/>
-								}
-							>
-								{document.name}
-							</TooltipTrigger>
-							<TooltipContent dir="auto">{document.name}</TooltipContent>
-						</Tooltip>
+						<>
+							{featured ? (
+								<div className={documentCardLayout.featuredIdentity}>
+									{featured.person && (
+										<p dir="auto" className={documentCardLayout.featuredPerson}>
+											{featured.person}
+										</p>
+									)}
+									<DocumentMetadata document={document} />
+								</div>
+							) : (
+								<DocumentMetadata document={document} />
+							)}
+							{(!featured || document.application) && <DocumentApplication document={document} />}
+						</>
 					)}
-				</h2>
-				<div className={documentCardLayout.controls}>
-					<DropdownMenu>
-						<DropdownMenuTrigger
+					{library && document.tags.length > 0 && (
+						<div className={documentCardLayout.metadata}>
+							{[...new Set(document.tags)].map((tag) => (
+								<Badge key={tag} shape="tag" dir="auto">
+									{tag}
+								</Badge>
+							))}
+						</div>
+					)}
+					{(isNew || document.isLocked || (isFeatureAvailable("publicSharing") && document.isPublic)) && (
+						<div className={documentCardLayout.indicators}>
+							{isNew && (
+								<Badge variant="neutral">
+									<Trans>New</Trans>
+								</Badge>
+							)}
+							{document.isLocked && (
+								<Badge variant="neutral">
+									<Icon name="lock" size={12} />
+									<Trans>Locked</Trans>
+								</Badge>
+							)}
+							{isFeatureAvailable("publicSharing") && document.isPublic && (
+								<Badge variant="neutral">
+									<Icon name="globe" size={12} />
+									<Trans>Public</Trans>
+								</Badge>
+							)}
+						</div>
+					)}
+					<Tooltip>
+						<TooltipTrigger
 							render={
-								<IconButton
-									icon="dots-three"
-									size="icon-lg"
-									label={t`Options for ${document.name}`}
-									disabled={disabled}
+								<time
+									dateTime={document.updatedAt.toISOString()}
+									data-slot="document-meta"
+									className={featured ? documentCardLayout.featuredDate : documentCardLayout.date}
+									aria-label={exactTime}
 								/>
 							}
-						/>
-						<DocumentMenuContent {...menuProps} />
-					</DropdownMenu>
+						>
+							{meta}
+						</TooltipTrigger>
+						<TooltipContent>{exactTime}</TooltipContent>
+					</Tooltip>
 				</div>
-				{document.type === "letter" ? (
-					<LetterCardDetails document={document} />
+				{featured ? (
+					<div className={documentCardLayout.featuredActionRow}>
+						<div className={documentCardLayout.featuredActions}>{featured.actions}</div>
+						{checkbox}
+					</div>
 				) : (
-					<>
-						<DocumentMetadata document={document} />
-						<DocumentApplication document={document} />
-					</>
-				)}
-				{library && document.tags.length > 0 && (
-					<div className={documentCardLayout.metadata}>
-						{[...new Set(document.tags)].map((tag) => (
-							<Badge key={tag} shape="tag" dir="auto">
-								{tag}
-							</Badge>
-						))}
-					</div>
-				)}
-				{(isNew || document.isLocked || (isFeatureAvailable("publicSharing") && document.isPublic)) && (
-					<div className={documentCardLayout.indicators}>
-						{isNew && (
-							<Badge variant="neutral">
-								<Trans>New</Trans>
-							</Badge>
-						)}
-						{document.isLocked && (
-							<Badge variant="neutral">
-								<Icon name="lock" size={12} />
-								<Trans>Locked</Trans>
-							</Badge>
-						)}
-						{isFeatureAvailable("publicSharing") && document.isPublic && (
-							<Badge variant="neutral">
-								<Icon name="globe" size={12} />
-								<Trans>Public</Trans>
-							</Badge>
-						)}
-					</div>
-				)}
-				<Tooltip>
-					<TooltipTrigger
-						render={
-							<time
-								dateTime={document.updatedAt.toISOString()}
-								data-slot="document-meta"
-								className={documentCardLayout.date}
-								aria-label={exactTime}
-							/>
-						}
-					>
-						{meta}
-					</TooltipTrigger>
-					<TooltipContent>{exactTime}</TooltipContent>
-				</Tooltip>
-				{onSelectedChange && (
-					<Checkbox
-						checked={selected}
-						onCheckedChange={onSelectedChange}
-						disabled={disabled}
-						aria-label={t`Select ${document.name}`}
-						className={documentCardLayout.selection}
-					/>
+					checkbox
 				)}
 			</ContextMenuTrigger>
 			<DocumentMenuContent {...menuProps} variant="context" />
@@ -291,11 +403,7 @@ export function DocumentCard({
 }
 
 /** The list view's row: Name, Type, Application, Edited, ⋯. */
-export function DocumentRow(props: DocumentItemProps) {
-	return props.document.trashedAt ? <TrashDocumentRow {...props} /> : <ActiveDocumentRow {...props} />;
-}
-
-function ActiveDocumentRow({
+export function DocumentRow({
 	document,
 	onTags,
 	onLink,

@@ -124,6 +124,7 @@ it.each(["TOO_MANY_REQUESTS", "PASSWORD_COMPROMISED", "INVALID_EMAIL_OR_PASSWORD
 		const { container } = renderLogin();
 		submitLogin(container, "user@example.test");
 		const summary = await screen.findByRole("alert");
+		expect(summary).toHaveFocus();
 		const password = container.querySelector('input[name="password"]');
 		if (code === "PASSWORD_COMPROMISED") expect(password).toHaveAttribute("aria-invalid", "true");
 		else expect(password).not.toHaveAttribute("aria-invalid");
@@ -210,6 +211,11 @@ it.each(["en-US", "ar-SA"] as const)(
 		const name = locale === "en-US" ? "Email address" : "البريد الإلكتروني";
 		const email = screen.getByRole("textbox", { name });
 		expect(screen.getByLabelText(name, { exact: true })).toBe(email);
+		expect(email).toHaveAttribute("autocomplete", "section-login username webauthn");
+		expect(container.querySelector('input[name="password"]')).toHaveAttribute(
+			"autocomplete",
+			"section-login current-password",
+		);
 		submitLogin(container, "a@a.a");
 		await waitFor(() => expect(email).toHaveAttribute("aria-invalid", "true"));
 		expect(screen.getByRole("textbox", { name })).toBe(email);
