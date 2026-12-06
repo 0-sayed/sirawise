@@ -326,7 +326,7 @@ export function ApplicationFormSheet({ open, onOpenChange, application: requeste
 					</SheetDescription>
 				</SheetHeader>
 
-				<EditorPanelBody data-slot="sheet-body" className="grid content-start gap-4">
+				<EditorPanelBody data-style-sheet-body className="grid content-start gap-4">
 					{/* Hidden entirely when AI is off. */}
 					{!aiEnabled && (
 						<Field label={t`Job description`}>

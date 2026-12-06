@@ -34,6 +34,33 @@ const labels = {
 	},
 };
 
+test("a minimized preset keeps the application theme and the gallery restores keyboard focus", async ({ page }) => {
+	await page.emulateMedia({ colorScheme: "dark" });
+	await page.goto("/?locale=en-US");
+	const launcher = page.getByRole("button", { name: "Style lab", exact: true });
+	await launcher.press("Enter");
+	const panel = page.getByRole("complementary", { name: "Style lab" });
+	const minimize = panel.getByRole("button", { name: labels["en-US"].minimize });
+	const galleryOption = panel.getByRole("radio", { name: "Component gallery" });
+	const gallery = page.getByRole("region", { name: "Component gallery" });
+	await option(panel, "preset", "warm-paper").click();
+	await galleryOption.press("Space");
+	await expect(gallery).toBeVisible();
+	await expect(gallery.locator('[data-slot="shell-search"]')).toHaveCount(0);
+	await gallery.getByRole("button", { name: /^Back to / }).press("Enter");
+	await expect(galleryOption).toBeFocused();
+
+	await galleryOption.press("Space");
+	await expect(gallery).toBeVisible();
+	await minimize.press("Enter");
+	await expect(launcher).toBeFocused();
+	await page.reload();
+	const html = page.locator("html");
+	await expect(panel).toHaveCount(0);
+	await expect(html).toHaveAttribute("data-style-preset", "warm-paper");
+	await expect(html).toHaveClass(/\bdark\b/u);
+});
+
 test("Style lab stops page motion until it closes", async ({ page }) => {
 	await page.goto("/?locale=en-US");
 	const trigger = page.getByRole("button", { name: "Style lab", exact: true });
@@ -1191,7 +1218,10 @@ test("density reaches shared controls while preserving touch height", async ({ p
 		preview.hidden = true;
 		for (const [slot] of slots) {
 			const node = document.createElement("div");
-			node.dataset.slot = slot;
+			if (slot === "sheet-body") {
+				node.dataset.slot = "editor-panel-body";
+				node.dataset.styleSheetBody = "";
+			} else node.dataset.slot = slot;
 			if (slot === "app-bottom-nav") node.append(document.createElement("a"));
 			preview.append(node);
 		}
@@ -1205,7 +1235,9 @@ test("density reaches shared controls while preserving touch height", async ({ p
 			await page.locator("[data-density-probes]").evaluate(
 				(root, slots) =>
 					slots.map(([slot, property]) => {
-						const element = root.querySelector(`[data-slot="${slot}"]`);
+						const element = root.querySelector(
+							slot === "sheet-body" ? "[data-style-sheet-body]" : `[data-slot="${slot}"]`,
+						);
 						if (!element) throw new Error("Missing " + slot);
 						const target = slot === "app-bottom-nav" ? element.firstElementChild : element;
 						if (!target) throw new Error("Missing mobile tab");

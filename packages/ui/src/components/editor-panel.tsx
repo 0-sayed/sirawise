@@ -233,12 +233,17 @@ export function EditorPanelHeader({
 	);
 }
 
-export function EditorPanelBody({ className, ...props }: ComponentProps<"div">) {
+export function EditorPanelBody({
+	className,
+	padding = "default",
+	...props
+}: ComponentProps<"div"> & { padding?: "default" | "none" }) {
 	return (
 		<div
 			data-slot="editor-panel-body"
 			className={cn(
-				"relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 [overflow-anchor:none] sm:px-6",
+				"relative min-h-0 flex-1 overflow-y-auto overscroll-contain [overflow-anchor:none]",
+				padding === "default" && "px-4 py-4 sm:px-6",
 				className,
 			)}
 			{...props}

@@ -197,6 +197,7 @@ export function RichTextEditor({
 	const [focused, setFocused] = useState(false);
 	const toolbar = useRef<HTMLDivElement>(null);
 	const [improving, setImproving] = useState<ImproveLine | null>(null);
+	if (!allowImprove && improving) setImproving(null);
 	const actions = useToolbarActions();
 	const isMobile = useIsMobile();
 	const mobile = isMobile && !inlineToolbar;

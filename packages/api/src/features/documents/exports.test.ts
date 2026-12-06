@@ -118,3 +118,34 @@ it("rejects a Word export when the requested revision is no longer saved", async
 	).rejects.toMatchObject({ code: "CONFLICT" });
 	expect(buildDocx).not.toHaveBeenCalled();
 });
+
+it("accepts a revision timestamp without fractional seconds", async () => {
+	const updatedAt = new Date("2026-01-01T00:00:00.000Z");
+	getResume.mockResolvedValue({ name: "Ada", updatedAt, data: defaultResumeData });
+
+	const response = await call(
+		documentExports.resume,
+		{ id: "resume-1", format: "json", revision: "2026-01-01T00:00:00Z" },
+		{ context },
+	);
+
+	expect(response.body.type).toBe("application/json");
+	expect(getResume).toHaveBeenCalledTimes(2);
+});
+
+it.each([undefined, "1970-01-01T00:00:00.001Z"])(
+	"rejects Word bytes if the resume changes during rendering (revision %s)",
+	async (revision) => {
+		config.FLAG_ENABLE_DOCX_EXPORT = true;
+		buildDocx.mockImplementationOnce(() => {
+			getResume.mockResolvedValueOnce({ name: "Ada", updatedAt: new Date(2), data: defaultResumeData });
+			return new Blob(["synthetic Word bytes"]);
+		});
+
+		await expect(
+			call(documentExports.resume, { id: "resume-1", format: "docx", revision }, { context }),
+		).rejects.toMatchObject({ code: "CONFLICT" });
+		expect(buildDocx).toHaveBeenCalledOnce();
+		expect(getResume).toHaveBeenNthCalledWith(2, { id: "resume-1", userId: "owner" });
+	},
+);

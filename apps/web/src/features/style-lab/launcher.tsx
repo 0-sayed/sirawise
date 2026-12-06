@@ -70,7 +70,7 @@ function EnabledLauncher({ load, children }: PropsWithChildren<{ load: NonNullab
 	}
 
 	function minimize() {
-		returnFocus.current = document.querySelector("[data-style-lab-gallery]") === null;
+		returnFocus.current = true;
 		const next = { ...layout, mode: "minimized" } as const;
 		setLayout(next);
 		savePanelWindow(next);

@@ -80,7 +80,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			expect((dialogBox?.x ?? 0) + (dialogBox?.width ?? 0)).toBeLessThanOrEqual(width + 1);
 			const sheet = page.getByRole("dialog");
 			await expect(sheet).toHaveAttribute("data-side", locale === "ar-SA" ? "left" : "right");
-			const body = sheet.locator('[data-slot="sheet-body"]');
+			const body = sheet.locator('[data-slot="editor-panel-body"]');
 			const footer = sheet.locator('[data-slot="sheet-footer"]');
 			await expect(body).toBeVisible();
 			await expect(footer).toBeVisible();

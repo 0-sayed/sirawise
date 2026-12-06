@@ -23,8 +23,8 @@ export function ShellSearchButton({
 }) {
 	return (
 		<Button
-			data-slot="shell-search"
-			data-style-part="button search border"
+			data-slot={dialogOpen === undefined ? "shell-search-preview" : "shell-search"}
+			data-style-part="search"
 			size={compact ? "header-icon" : "header"}
 			variant="secondary"
 			aria-label={t({ message: "Search or jump to…", context: "shell.search.trigger" })}

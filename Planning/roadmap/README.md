@@ -85,7 +85,7 @@ Reject newly added raw UI font/color/spacing/radius values and control-size over
 - Inspect real existing React/Hono packages and reuse them; implement validated persisted state, ownership and recovery.
   Do not fake saving, charging, export, SMS/authentication or deletion.
 - ALWAYS inspect Arabic RTL and English LTR at desktop 1440 and mobile 390 with correct fonts/direction. Keep UI
-  language independent of CV language. Use Noto families per design/approval; retain document-font qualification.
+  language independent of CV language. Use IBM Plex Sans Arabic and IBM Plex Sans for the interface under D44. Retain document-font qualification under D37.
 - Run appropriate repository checks, real interaction tests and affected native/shared-package checks. Separate
   synthetic/sandbox evidence from real-route, Word-viewer and production evidence; record failed/unavailable checks.
 - Preserve A01-A16 as applicable gates, never inferred passes. Record tested commits, fixtures/configuration,

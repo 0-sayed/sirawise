@@ -146,7 +146,7 @@ const panelLabel = (mode: LetterMode) => (mode === "design" ? t`Design` : t`Lett
 function ModePanel({ mode }: { mode: LetterMode }) {
 	return (
 		<EditorPanel className="h-full">
-			<EditorPanelBody tabIndex={0} role="region" aria-label={panelLabel(mode)}>
+			<EditorPanelBody padding="none" tabIndex={0} role="region" aria-label={panelLabel(mode)}>
 				{mode === "design" ? <LetterDesignPanel /> : <LetterWritePanel />}
 			</EditorPanelBody>
 		</EditorPanel>

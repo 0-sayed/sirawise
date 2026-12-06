@@ -8,6 +8,7 @@ import { DocumentLanguageField } from "../editor/design/style-groups";
 import { TextField, validateEmail, validateUrl } from "../editor/write/fields";
 import { SummaryEditor } from "../editor/write/summary-editor";
 import { GuidedEntries } from "./entry-list";
+import { hasContactName } from "./step-model";
 import { orpc } from "@/libs/orpc/client";
 
 export function guidedStepLabels() {
@@ -57,6 +58,9 @@ export function ContactFields({ showValidation }: StepFieldsProps) {
 				autoComplete="name"
 				wide
 				value={basics.name}
+				aria-required="true"
+				validate={(value) => (hasContactName(value) ? undefined : t`Enter a name.`)}
+				showValidation={showValidation}
 				onChange={(value) => write("name", value)}
 			/>
 			<TextField

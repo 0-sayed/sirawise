@@ -55,6 +55,14 @@ test("creates one CV and keeps edits across reloads and editor switches", async 
 	await page.getByRole("button", { name: "Next: Contact details" }).click();
 	await expect(page).toHaveURL(/\/guided\/contact/);
 
+	const name = page.getByRole("textbox", { name: "Full name", exact: true });
+	await name.fill("  ");
+	await page.getByRole("button", { name: "Next: Experience" }).click();
+	await expect(name).toBeFocused();
+	await expect(name).toHaveAttribute("aria-invalid", "true");
+	await expect(page.getByText("Enter a name.", { exact: true })).toBeVisible();
+	await expect(page).toHaveURL(/\/guided\/contact/);
+
 	const contact = {
 		"Full name": "Example Candidate",
 		"Email address": "candidate@example.test",
@@ -63,6 +71,7 @@ test("creates one CV and keeps edits across reloads and editor switches", async 
 		"Professional link (optional)": "https://example.test",
 	};
 	const email = page.getByRole("textbox", { name: "Email address", exact: true });
+	await name.fill(contact["Full name"]);
 	await email.fill("candidate@");
 	await page.getByRole("button", { name: "Next: Experience" }).click();
 	await expect(email).toBeFocused();
@@ -122,6 +131,7 @@ test("saves experience, projects, education, selected skills and summary across 
 	const id = await startCv(page);
 	await page.getByRole("textbox", { name: "Job title", exact: true }).fill("Senior Accountant");
 	await page.getByRole("button", { name: "Next: Contact details" }).click();
+	await page.getByRole("textbox", { name: "Full name", exact: true }).fill("Synthetic Accountant");
 	await page.getByRole("button", { name: "Next: Experience" }).click();
 	await page.getByRole("button", { name: "Add experience", exact: true }).click();
 	await page.getByRole("textbox", { name: "Position", exact: true }).fill("Synthetic analyst");

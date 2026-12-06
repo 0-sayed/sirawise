@@ -75,12 +75,12 @@ function UploadArt() {
 	return (
 		<ArtFrame>
 			<div className="grid w-full justify-items-center gap-3 rounded-xl border-2 border-dashed border-line-2 bg-surface/70 px-4 py-5">
-				<Icon name="upload" className="landing-bob text-accent-text" />
+				<Icon name="upload" size={26} className="landing-bob text-accent-text" />
 				<div
 					className="flex landing-pop items-center gap-2 rounded-lg border border-line bg-raised px-3 py-1.5 shadow-e2"
 					style={pop(0)}
 				>
-					<Icon name="file-pdf" className="text-danger-text" />
+					<Icon name="file-pdf" size={18} className="text-danger-text" />
 					<bdi dir="ltr" className="truncate type-metadata whitespace-nowrap text-ink">
 						abdulelah-cv.pdf
 					</bdi>
@@ -109,7 +109,7 @@ function ReviewArt() {
 						className="grid size-6 shrink-0 landing-pop place-items-center rounded-full bg-accent text-on-accent"
 						style={pop(2)}
 					>
-						<Icon name="check" />
+						<Icon name="check" size={14} />
 					</span>
 				</p>
 			</div>
@@ -137,7 +137,7 @@ function PdfArt() {
 					className="absolute -start-5 -top-3 grid size-9 landing-pop place-items-center rounded-lg bg-danger-soft text-danger-text shadow-e1"
 					style={pop(1)}
 				>
-					<Icon name="file-pdf" />
+					<Icon name="file-pdf" size={18} />
 				</span>
 			</div>
 		</ArtFrame>

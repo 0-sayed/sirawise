@@ -35,7 +35,7 @@ export function SummaryEditor({
 					)
 				}
 			/>
-			{showReview && <SummaryReview locked={locked} />}
+			{(showReview || locked) && <SummaryReview locked={locked} />}
 		</>
 	);
 }

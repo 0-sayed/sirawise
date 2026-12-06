@@ -95,6 +95,7 @@ type ButtonProps = ButtonPrimitive.Props &
 	VariantProps<typeof buttonVariants> & {
 		/** Shows a spinner and blocks activation. Pair it with a present-participle label ("Preparing…"). */
 		loading?: boolean;
+		"data-style-part"?: string;
 	};
 
 function Button({
@@ -104,6 +105,7 @@ function Button({
 	size = "default",
 	disclosure,
 	loading = false,
+	"data-style-part": stylePart,
 	onClick,
 	children,
 	...props
@@ -124,6 +126,7 @@ function Button({
 					size === "compact" ||
 					size === "editor-step") &&
 					"control-height",
+				stylePart,
 			)}
 			data-variant={variant}
 			data-size={size}

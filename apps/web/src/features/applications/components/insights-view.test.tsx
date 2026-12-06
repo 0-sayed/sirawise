@@ -71,11 +71,13 @@ it.each(["ar-SA", "en-US"])("uses distinct funnel colors and readable %s counts"
 	const fills = [...(card?.querySelectorAll<HTMLElement>('[data-slot="insight-bar-fill"]') ?? [])];
 	expect(fills.every((fill) => fill.classList.contains("bg-(--insight-bar-color)"))).toBe(true);
 	const tokens = readFileSync(new URL(import.meta.resolve("@reactive-resume/ui/globals.css")), "utf8");
-	const colors = ["applied", "screening", "interview", "offer"].map(
-		(stage) => tokens.match(new RegExp(`--stage-${stage}:\\s*([^;]+);`))?.[1],
-	);
+	const stages = ["applied", "screening", "interview", "offer"];
+	const colors = stages.map((stage) => tokens.match(new RegExp(`--stage-${stage}:\\s*([^;]+);`))?.[1]);
+	expect(colors).not.toContain(undefined);
 	expect(new Set(colors).size).toBe(4);
-	expect(fills.map((fill) => fill.style.getPropertyValue("--insight-bar-color"))).toEqual(colors);
+	expect(fills.map((fill) => fill.style.getPropertyValue("--insight-bar-color"))).toEqual(
+		stages.map((stage) => `var(--stage-${stage})`),
+	);
 	expect([...card.querySelectorAll('bdi[dir="ltr"]')].some((value) => value.textContent === "6 · 100%")).toBe(true);
 });
 it.each(["ar-SA", "en-US"])("keeps each %s summary value and caption inside its own definition", (locale) => {

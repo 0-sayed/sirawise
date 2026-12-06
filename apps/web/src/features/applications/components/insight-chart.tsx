@@ -5,7 +5,7 @@ import { DataTable } from "@reactive-resume/ui/components/data-table";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@reactive-resume/ui/components/tooltip";
 import { cn } from "@reactive-resume/utils/style";
 import { insightCopy } from "../insights-copy";
-import { getBaseStageColor } from "../stages";
+import { getStageColor } from "../stages";
 
 export function InsightBar({
 	label,
@@ -55,7 +55,7 @@ export function InsightBar({
 					style={
 						{
 							width: `${maximum > 0 ? (count / maximum) * 100 : 0}%`,
-							"--insight-bar-color": status ? getBaseStageColor(status) : undefined,
+							"--insight-bar-color": status ? getStageColor(status) : undefined,
 						} as CSSProperties
 					}
 				/>

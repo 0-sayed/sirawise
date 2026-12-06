@@ -1,5 +1,5 @@
 import type { PanelMode, PanelWindowLayout } from "./window-storage";
-import type { CSSProperties, KeyboardEvent, PointerEvent, Ref } from "react";
+import type { CSSProperties, KeyboardEvent, PointerEvent, RefObject } from "react";
 import { useLingui } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
@@ -14,7 +14,7 @@ type PanelWindowProps = {
 	title: string;
 	layout: PanelWindowLayout;
 	mode: PanelMode;
-	minimizeButton: Ref<HTMLButtonElement>;
+	minimizeButton: RefObject<HTMLButtonElement | null>;
 	minimize: () => void;
 	changeLayout: (layout: PanelWindowLayout) => void;
 };
@@ -247,7 +247,7 @@ export function StyleLabWindow({ id, title, layout, mode, minimizeButton, minimi
 					/>
 				</div>
 			</div>
-			<StyleLab compareSlot={compareSlot} />
+			<StyleLab compareSlot={compareSlot} minimizeButton={minimizeButton} />
 			{!docked && (
 				<IconButton
 					data-style-lab-float-resize

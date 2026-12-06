@@ -92,18 +92,23 @@ export function SummaryReview({
 				{copy("review.summary.launch")}
 			</ReviewLaunch>
 			{operationId && operationId !== closed && (
-				<ReviewOperationPanel kind="review.summary" onRetry={retry} operationId={operationId}>
+				<ReviewOperationPanel kind="review.summary" {...(!locked && { onRetry: retry })} operationId={operationId}>
 					<TranslationReview
 						key={operationId}
+						lockDecisions={locked}
 						operationId={operationId}
 						onClose={() => {
 							setLaunched(null);
 							setClosed(operationId);
 						}}
-						onContinued={(id) => {
-							setContinuationParent(operationId);
-							start(id);
-						}}
+						onContinued={
+							locked
+								? undefined
+								: (id) => {
+										setContinuationParent(operationId);
+										start(id);
+									}
+						}
 						continued={summaries.find((entry) => entry.operationId === operationId)?.continued}
 					/>
 				</ReviewOperationPanel>

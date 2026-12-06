@@ -17,6 +17,12 @@ import { PreferencesCommandGroup } from "./pages/preferences";
 import { ResumesCommandGroup } from "./pages/resumes";
 import { useCommandPaletteStore } from "./store";
 
+function shellSearchTrigger() {
+	return Array.from(document.querySelectorAll<HTMLElement>('[data-slot="shell-search"]')).find(
+		(trigger) => !trigger.closest("[inert], [hidden]") && trigger.checkVisibility(),
+	);
+}
+
 export function CommandPalette() {
 	const inputRef = useRef<HTMLInputElement>(null);
 	const commandRef = useRef<HTMLDivElement>(null);
@@ -26,7 +32,7 @@ export function CommandPalette() {
 
 	useLayoutEffect(() => {
 		if (!open) return;
-		const trigger = document.querySelector<HTMLElement>('[data-slot="shell-search"]');
+		const trigger = shellSearchTrigger();
 		// Synchronize the popup with observed trigger geometry, including responsive changes.
 		const update = () => {
 			// Mobile and editor palettes retain the shared centred dialog treatment.
@@ -129,7 +135,7 @@ export function CommandPalette() {
 			<DialogContent
 				instant
 				anchor={anchor}
-				finalFocus={() => document.querySelector<HTMLElement>('[data-slot="shell-search"]') ?? true}
+				finalFocus={() => shellSearchTrigger() ?? true}
 				className="overflow-hidden p-0"
 				aria-label={
 					isFirstPage

@@ -15,13 +15,14 @@ function NativeSelect({ className, children, size, fit = "full", directionText, 
 	return (
 		<div
 			data-slot="native-select"
-			data-style-part="field control-height shadow"
 			dir={directionText === undefined ? undefined : "auto"}
 			className={cn("relative inline-flex max-w-full", fit === "content" ? "w-fit shrink-0" : "w-full")}
 		>
 			{/* Give the select and its chevron one direction based on the selected label. */}
 			{directionText !== undefined && <span hidden>{directionText}</span>}
 			<select
+				data-style-part="field control-height shadow"
+				data-size={typeof size === "string" ? size : "default"}
 				size={typeof size === "number" ? size : undefined}
 				className={cn(
 					inputBaseClassName,

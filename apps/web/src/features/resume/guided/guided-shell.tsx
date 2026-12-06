@@ -18,7 +18,7 @@ import { validateEmail, validateUrl } from "../editor/write/fields";
 import { GuidedEntries } from "./entry-list";
 import { GuidedPreviewPane } from "./preview-pane";
 import { GuidedSkills } from "./skills-step";
-import { guidedNeighbors, guidedProgress, guidedSteps } from "./step-model";
+import { guidedNeighbors, guidedProgress, guidedSteps, hasContactName } from "./step-model";
 import {
 	ContactFields,
 	ExperienceFields,
@@ -71,18 +71,19 @@ export function GuidedShell({ step, review }: GuidedShellProps) {
 		heading.current?.focus({ preventScroll: true });
 	}, [step]);
 
+	function firstInvalidField() {
+		if (locked) return;
+		const { basics } = useResumeStore.getState().resume?.data ?? data;
+		if (step === "job-title" && validateHeadline(basics.headline)) return "headline";
+		if (step !== "contact") return;
+		if (!hasContactName(basics.name)) return "name";
+		if (validateEmail(basics.email)) return "email";
+		if (validateUrl(basics.website.url)) return "website";
+	}
+
 	function goNext() {
 		if (!next || blocked) return;
-		const { basics } = useResumeStore.getState().resume?.data ?? data;
-		const invalid =
-			!locked &&
-			(step === "job-title" && validateHeadline(basics.headline)
-				? "headline"
-				: step === "contact" && validateEmail(basics.email)
-					? "email"
-					: step === "contact" && validateUrl(basics.website.url)
-						? "website"
-						: null);
+		const invalid = firstInvalidField();
 		if (invalid) {
 			setValidationStep(step);
 			form.current?.querySelector<HTMLElement>(`[name="${invalid}"]`)?.focus();

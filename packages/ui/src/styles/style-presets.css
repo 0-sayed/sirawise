@@ -2361,9 +2361,16 @@
 	--lab-field-bg: color-mix(in srgb, var(--ink) 7%, var(--surface));
 	--lab-field-line: var(--line-2);
 }
-:root[data-style-field-appearance] [data-style-part~="field"]:not([type="color"], [aria-invalid="true"], :disabled) {
-	background-color: var(--lab-field-bg);
-	border-color: var(--lab-field-line);
+@scope (:root[data-style-field-appearance], [data-style-lab-specimen][data-style-field-appearance]) {
+	[data-style-part~="field"]:not(
+		[type="color"],
+		[aria-invalid="true"],
+		:disabled,
+		:has(:disabled, [aria-invalid="true"])
+	) {
+		background-color: var(--lab-field-bg);
+		border-color: var(--lab-field-line);
+	}
 }
 
 :root[data-style-header-height="compact"],
@@ -3352,7 +3359,7 @@
 				[data-slot="context-menu-content"],
 				[data-slot="sheet-header"],
 				[data-slot="sheet-footer"],
-				[data-slot="sheet-body"]
+				[data-style-sheet-body]
 			) {
 			--lab-popup-space: calc(var(--lab-popup-step, var(--lab-space-step, 0)) * var(--space-4));
 			gap: max(var(--space-4), calc(var(--space-12) + var(--lab-popup-space)));
@@ -3362,7 +3369,7 @@
 				[data-slot="dialog-content"],
 				[data-slot="alert-dialog-content"],
 				[data-slot="sheet-footer"],
-				[data-slot="sheet-body"]
+				[data-style-sheet-body]
 			) {
 			padding: calc(var(--space-20) + var(--lab-popup-space));
 		}
@@ -3579,25 +3586,31 @@
 		padding-block: var(--space-4);
 	}
 }
-:root[data-style-corners] {
+:root[data-style-corners],
+[data-style-lab-specimen][data-style-corners] {
 	--lab-check-corner: var(--lab-shape-radius);
 }
-:root[data-style-fine-radius] {
+:root[data-style-fine-radius],
+[data-style-lab-specimen][data-style-fine-radius] {
 	--lab-check-corner: var(--lab-radius);
 }
-:root[data-style-border="subtle"] {
+:root[data-style-border="subtle"],
+[data-style-lab-specimen][data-style-border="subtle"] {
 	--lab-check-border: var(--control-border-thin);
 	--lab-slider-border: var(--control-border-thin);
 }
-:root[data-style-border="normal"] {
+:root[data-style-border="normal"],
+[data-style-lab-specimen][data-style-border="normal"] {
 	--lab-check-border: var(--control-border-default);
 	--lab-slider-border: var(--control-border-medium);
 }
-:root[data-style-border="strong"] {
+:root[data-style-border="strong"],
+[data-style-lab-specimen][data-style-border="strong"] {
 	--lab-check-border: var(--control-border-medium);
 	--lab-slider-border: var(--control-border-thick);
 }
-:root[data-style-fine-border-strength] {
+:root[data-style-fine-border-strength],
+[data-style-lab-specimen][data-style-fine-border-strength] {
 	--lab-check-border: clamp(
 		var(--control-border-thin),
 		calc(var(--control-border-thin) + var(--control-border-medium) * (var(--lab-border-strength) / 60%)),

@@ -32,9 +32,9 @@ const subscribeToStylePreview = (onChange: () => void) => {
 
 function getPreviewTheme(): ResolvedTheme | undefined {
 	if (!styleLab) return undefined;
-	const { styleAppearance, stylePreset } = document.documentElement.dataset;
+	const { styleAppearance } = document.documentElement.dataset;
 	if (styleAppearance === "dark") return "dark";
-	if (styleAppearance === "light" || stylePreset) return "light";
+	if (styleAppearance === "light") return "light";
 	return undefined;
 }
 

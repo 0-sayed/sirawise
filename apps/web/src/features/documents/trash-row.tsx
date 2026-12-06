@@ -74,7 +74,7 @@ export function TrashDocumentRow({ document, selected, onSelectedChange, disable
 						<Trans context="trash.actions.restore">Restore</Trans>
 					</Button>
 					<Button
-						variant="secondary"
+						variant="danger"
 						disabled={!!pending || disabled}
 						loading={pending === "purge"}
 						onClick={() => void act("purge")}

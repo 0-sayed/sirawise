@@ -261,11 +261,11 @@ function ProposalItem(props: ProposalItemProps) {
 			className="grid min-w-0 gap-2 p-3 outline-none focus-visible:bg-hover"
 		>
 			<header className="flex flex-wrap items-center gap-2">
-				<span id={labelId} dir="auto" className="min-w-0 type-label wrap-anywhere">
+				<span id={labelId} className="min-w-0 type-label wrap-anywhere">
 					<span className="sr-only">
 						<Trans>Edit {number}:</Trans>{" "}
 					</span>
-					{proposal.location}
+					<bdi dir="auto">{proposal.location}</bdi>
 				</span>
 				<SuccessStatus
 					complete={state === "accepted"}

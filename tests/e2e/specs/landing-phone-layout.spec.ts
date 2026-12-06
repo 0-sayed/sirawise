@@ -96,8 +96,8 @@ for (const locale of ["ar-SA", "en-US"] as const)
 		await expect(
 			faq.getByText(
 				locale === "ar-SA"
-					? /نعم، من ملف .*PDF.* أو .*Word \(\.docx\).* قابل للقراءة/
-					: /Yes, from a readable PDF or Word \(\.docx\) file/,
+					? /استورد سيرة ذاتية قابلة للقراءة بصيغة .*PDF.* أو .*Word \(\.docx\).* وراجع المعلومات قبل الحفظ/
+					: "Import a readable PDF or Word (.docx) CV and review the information before saving.",
 			),
 		).toBeVisible();
 	});

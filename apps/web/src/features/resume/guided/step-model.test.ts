@@ -26,15 +26,30 @@ describe("guided steps", () => {
 			draft.sections.projects.items = [];
 			draft.sections.skills.items = [];
 			draft.summary.content = "<p><br></p>";
+			draft.basics.name = " \t ";
+			draft.basics.email = "synthetic@example.test";
+			draft.basics.website.url = "";
 		});
-		expect(guidedProgress(data)).toMatchObject({ experience: false, education: false, skills: false, summary: false });
+		expect(guidedProgress(data)).toMatchObject({
+			contact: false,
+			experience: false,
+			education: false,
+			skills: false,
+			summary: false,
+		});
 		const withProject = produce(data, (draft) => {
+			draft.basics.name = "Synthetic Candidate";
 			const project = createEntry("projects") as (typeof draft.sections.projects.items)[number];
 			draft.sections.projects.items.push({ ...project, name: "Synthetic audit project" });
 			draft.sections.projects.hidden = false;
 			draft.summary.content = "<p>Synthetic summary</p>";
 			draft.summary.hidden = false;
 		});
-		expect(guidedProgress(withProject)).toMatchObject({ experience: true, education: false, summary: true });
+		expect(guidedProgress(withProject)).toMatchObject({
+			contact: true,
+			experience: true,
+			education: false,
+			summary: true,
+		});
 	});
 });

@@ -23,7 +23,7 @@ function Input({ className, type, size, variant = "default", ...props }: InputPr
 			type={type}
 			size={typeof size === "number" ? size : undefined}
 			data-slot="input"
-			data-style-part="field control-height shadow"
+			data-style-part={variant === "default" ? "field control-height shadow" : undefined}
 			data-size={typeof size === "string" ? size : "default"}
 			className={cn(
 				inputBaseClassName,
@@ -31,7 +31,7 @@ function Input({ className, type, size, variant = "default", ...props }: InputPr
 				controlHeights[typeof size === "string" ? size : "default"],
 				size === "lg" && "px-4",
 				variant === "group" &&
-					"h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:outline-none disabled:bg-transparent pointer-coarse:h-full",
+					"h-full flex-1 rounded-none border-0 bg-transparent shadow-none focus-visible:outline-none disabled:bg-transparent pointer-coarse:h-full pointer-coarse:min-h-0",
 				className,
 			)}
 			{...props}

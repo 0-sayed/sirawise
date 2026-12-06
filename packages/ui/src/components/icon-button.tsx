@@ -35,7 +35,7 @@ function IconButton({
 			<TooltipTrigger
 				render={
 					<Button
-						data-style-part="button icon-container"
+						data-style-part="icon-container"
 						data-icon-button=""
 						{...props}
 						variant={more ? "ghost" : variant}

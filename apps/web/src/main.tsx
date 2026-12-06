@@ -9,7 +9,7 @@ if (!rootElement) throw new Error("Root element not found");
 followReducedMotion();
 if (styleLab && (readStoredStylePreferences() || window.location.hash.startsWith(lookFragmentPrefix))) {
 	try {
-		await styleLab();
+		await import("./features/style-lab/entry");
 	} catch {
 		// An unavailable preview must not prevent the app from starting.
 	}

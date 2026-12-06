@@ -43,7 +43,7 @@ type LetterBarProps = {
 
 /**
  * The 56px bar: back, the letter's name and save state · Write/Design · History, Share and Download PDF. The mode
- * switch stays centered through a `1fr auto 1fr` grid.
+ * switch stays centered at desktop widths.
  */
 export function LetterBar({ layout, pinnable }: LetterBarProps) {
 	const setShareTab = useEditorStore((state) => state.setShareTab);
@@ -53,7 +53,7 @@ export function LetterBar({ layout, pinnable }: LetterBarProps) {
 	return (
 		<header
 			data-style-part="header"
-			className="grid h-(--editor-bar) grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-line previewable-header px-3"
+			className="grid h-(--editor-bar) grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 border-b border-line previewable-header px-3 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
 		>
 			<div className="flex min-w-0 items-center gap-1.5">
 				<BackLink />

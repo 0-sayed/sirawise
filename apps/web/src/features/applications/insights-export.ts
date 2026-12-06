@@ -38,7 +38,9 @@ async function uiFontFaces(families: string[]): Promise<string> {
 			const style = (rule as CSSFontFaceRule).style;
 			const family = style.getPropertyValue("font-family").replace(/["']/g, "").trim();
 			if (!families.includes(family) || (style.getPropertyValue("font-style") || "normal") !== "normal") continue;
-			if (style.getPropertyValue("font-weight") !== "400") continue;
+			const weight = style.getPropertyValue("font-weight") || "400";
+			const [min, max = min] = weight.split(/\s+/).map(Number);
+			if (min === undefined || max === undefined || !(min <= 400 && 400 <= max)) continue;
 			const source = style.getPropertyValue("src").match(/url\(["']?([^"')]+\.(woff2|ttf)(?:\?[^"')]*)?)["']?\)/);
 			const url = source?.[1];
 			const extension = source?.[2];
@@ -49,7 +51,7 @@ async function uiFontFaces(families: string[]): Promise<string> {
 			const bytes = await response.arrayBuffer();
 			if (!bytes.byteLength) throw new Error("Empty export font");
 			faces.push(
-				`@font-face{font-family:"${family}";font-style:normal;font-weight:${style.getPropertyValue("font-weight") || "400"};src:url(data:font/${extension};base64,${toBase64(bytes)}) format("${format}");unicode-range:${style.getPropertyValue("unicode-range") || "U+0-10FFFF"};}`,
+				`@font-face{font-family:"${family}";font-style:normal;font-weight:${weight};src:url(data:font/${extension};base64,${toBase64(bytes)}) format("${format}");unicode-range:${style.getPropertyValue("unicode-range") || "U+0-10FFFF"};}`,
 			);
 			found.add(family);
 		}
@@ -67,8 +69,9 @@ export async function exportFunnelPng(input: FunnelExport): Promise<void> {
 	const families = familyList
 		.split(",")
 		.map((value) => value.trim().replace(/["']/g, ""))
-		.filter((value) => value === "IBM Plex Sans" || value === "IBM Plex Sans Arabic");
-	if (families.length !== 2) throw new Error("Missing UI fonts");
+		.filter((value) => value && value !== "system-ui" && value !== "sans-serif");
+	if (!families.includes("IBM Plex Sans") || !families.includes("IBM Plex Sans Arabic"))
+		throw new Error("Missing UI fonts");
 	for (const family of families) {
 		const loaded = await document.fonts.load(
 			`400 16px "${family}"`,

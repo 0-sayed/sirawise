@@ -373,7 +373,7 @@ function ApplicationRow({
 					<ApplicationText title={next.title} className="truncate">
 						{next.title}
 					</ApplicationText>
-					{import.meta.env.DEV && overdue && (
+					{overdue && (
 						<time dateTime={step.at.toISOString()} className="hidden type-metadata">
 							{formatInterfaceDate(step.at, i18n.locale, { day: "numeric", month: "short" })}
 						</time>

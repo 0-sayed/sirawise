@@ -15,6 +15,8 @@ export function guidedNeighbors(step: GuidedStep) {
 	const index = guidedSteps.indexOf(step);
 	return { previous: guidedSteps[index - 1], next: guidedSteps[index + 1] };
 }
+export const hasContactName = (value: string) => Boolean(value.trim());
+
 export function guidedProgress(data: ResumeData): Record<GuidedStep, boolean> {
 	const { basics, sections, summary } = data;
 	const hasEntry = (type: "experience" | "projects" | "education" | "skills") => {
@@ -24,7 +26,10 @@ export function guidedProgress(data: ResumeData): Record<GuidedStep, boolean> {
 	return {
 		"job-title": Boolean(basics.headline.trim()),
 		contact: Boolean(
-			basics.name.trim() && basics.email.trim() && !validateEmail(basics.email) && !validateUrl(basics.website.url),
+			hasContactName(basics.name) &&
+			basics.email.trim() &&
+			!validateEmail(basics.email) &&
+			!validateUrl(basics.website.url),
 		),
 		experience: hasEntry("experience") || hasEntry("projects"),
 		education: hasEntry("education"),

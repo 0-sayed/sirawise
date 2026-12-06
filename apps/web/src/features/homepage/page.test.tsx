@@ -61,7 +61,7 @@ it("includes the original English copy, the FAQ and the unavailable paid plan in
 		"Senior Accountant",
 		"HR Specialist",
 		"Sales Supervisor",
-		"Yes, from a readable PDF or Word (.docx) file. You review the imported facts before you save them.",
+		"Import a readable PDF or Word (.docx) CV and review the information before saving.",
 		"Word downloads are not available.",
 		"Coming soon",
 		"Price and details will be announced.",

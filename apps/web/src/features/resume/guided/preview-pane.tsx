@@ -51,7 +51,7 @@ export function GuidedPreviewPane({ sample, revision }: PreviewPaneProps) {
 					identity={revision}
 					data={sample}
 					pageLayout="vertical"
-					pageScale={Math.max(0.25, revision && zoomed ? 1 : fitScale)}
+					pageScale={revision && zoomed ? Math.max(1, fitScale * 1.25) : Math.max(0.25, fitScale)}
 					className="mx-auto w-fit"
 					pageClassName="rounded-none shadow-page"
 				/>

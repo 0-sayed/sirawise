@@ -75,20 +75,27 @@ export const documentExports = {
 		.output(exportOutput)
 		.use(pdfExportRateLimit)
 		.handler(async ({ context, input }) => {
-			const resume = await resumeService.getById({ id: input.id, userId: context.user.id });
+			const ownerDocument = { id: input.id, userId: context.user.id };
+			const resume = await resumeService.getById(ownerDocument);
 			if (input.format === "docx" && (!getResumeDocxAvailability() || !isResumeDocxEligible(resume.data))) {
 				throw new ORPCError("FORBIDDEN", { message: "Word export is unavailable for this CV." });
 			}
-			if (input.revision && resume.updatedAt.toISOString() !== input.revision) {
+			const revision = resume.updatedAt.getTime();
+			if (input.revision && Date.parse(input.revision) !== revision) {
 				throw new ORPCError("CONFLICT", { message: "The document changed. Try again." });
 			}
-			return fileResponse(
+			const response = await fileResponse(
 				getResumeExportData(resume.data, "resume"),
 				resume.name,
 				input.format,
 				resume.data,
 				context.user.id,
 			);
+			const current = await resumeService.getById(ownerDocument);
+			if (current.updatedAt.getTime() !== revision) {
+				throw new ORPCError("CONFLICT", { message: "The document changed during export. Try again." });
+			}
+			return response;
 		}),
 	letter: protectedProcedure
 		.route({

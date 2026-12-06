@@ -1,4 +1,3 @@
-import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@reactive-resume/ui/components/accordion";
 import { buttonVariants } from "@reactive-resume/ui/components/button";
@@ -34,16 +33,7 @@ export function FreeFaq() {
 							<AccordionItem key={key} value={key}>
 								<AccordionTrigger>{copy(`landing.faq.${key}.question`)}</AccordionTrigger>
 								<AccordionContent hiddenUntilFound>
-									<p>
-										{key === "import" ? (
-											<Trans context="landing.faq.import.answer">
-												Yes, from a readable PDF or Word (.docx) file. You review the imported facts before you save
-												them.
-											</Trans>
-										) : (
-											copy(`landing.faq.${key}.answer`)
-										)}
-									</p>
+									<p>{copy(`landing.faq.${key}.answer`)}</p>
 								</AccordionContent>
 							</AccordionItem>
 						))}

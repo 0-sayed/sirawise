@@ -7,5 +7,3 @@ if (shared) {
 	saveStylePreferences(shared);
 	window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
 } else restoreStylePreferences();
-
-export { StyleLabWindow } from "./panel-window";

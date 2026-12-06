@@ -3,7 +3,7 @@ import type { Selection } from "./selection";
 import type { PreviewOption } from "./use-style-highlight";
 import type { AssetControl, AssetLoading } from "./use-style-loading";
 import type { IconName } from "@reactive-resume/ui/components/icon";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { debounce } from "es-toolkit";
@@ -477,7 +477,13 @@ type ExactColor = "customAccent" | "customSecondary";
 type Tab = "basic" | "advanced";
 type DialogType = "paste" | "saved" | "changed" | "clipboard";
 
-export default function StyleLab({ compareSlot }: { compareSlot: HTMLSpanElement | null }) {
+export default function StyleLab({
+	compareSlot,
+	minimizeButton,
+}: {
+	compareSlot: HTMLSpanElement | null;
+	minimizeButton: RefObject<HTMLButtonElement | null>;
+}) {
 	const { i18n } = useLingui();
 	const label = (key: keyof typeof copy) => i18n._(copy[key]);
 	const text = (key: keyof typeof panelCopy) => i18n._(panelCopy[key]);
@@ -533,7 +539,7 @@ export default function StyleLab({ compareSlot }: { compareSlot: HTMLSpanElement
 	const panelBody = useRef<HTMLDivElement>(null);
 	const hintId = useId();
 	const [galleryActions] = useState(createGalleryActions);
-	const { gallery, show, back, pageName } = useGallery(workspace);
+	const { gallery, show, back, pageName } = useGallery(workspace, minimizeButton);
 	const { highlight: markTargets, clearHighlight } = useStyleHighlight(workspace, galleryActions.set);
 	const lastChoice = useRef<PreviewOption>(null);
 	const clearPreview = useCallback(() => {
@@ -552,8 +558,8 @@ export default function StyleLab({ compareSlot }: { compareSlot: HTMLSpanElement
 	const openGallery = useCallback(
 		(option?: PreviewOption) => {
 			cancelHover();
-			galleryActions.set(undefined);
 			show();
+			galleryActions.set(undefined);
 			if (option) markTargets(option, true);
 		},
 		[cancelHover, galleryActions, markTargets, show],
