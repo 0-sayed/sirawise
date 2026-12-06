@@ -77,11 +77,11 @@ export function partitionTests(tests, count, timing = weights) {
 			.reduce((sum, suite) => sum + suite.seconds, 0),
 	}));
 	for (const group of [...groups.values()].sort((a, b) => b.seconds - a.seconds || a.key.localeCompare(b.key, "en"))) {
-		// Explicit separation survives future changes to other spec durations.
-		const candidates =
-			group.tests[0].file === "cross-shell-motion.spec.ts" && count > 1
-				? bins.filter((bin) => !bin.tests.some((test) => test.file === "cross-shell-motion.spec.ts"))
-				: bins;
+		// Spread split files across distinct shards while there are shards available.
+		const { file } = group.tests[0];
+		const separate = file === "cross-shell-motion.spec.ts" || file === "account-consistency.spec.ts";
+		const unused = separate ? bins.filter((bin) => !bin.tests.some((test) => test.file === file)) : bins;
+		const candidates = unused.length ? unused : bins;
 		const bin = candidates.reduce((best, candidate) => (candidate.seconds < best.seconds ? candidate : best));
 		bin.tests.push(...group.tests);
 		bin.seconds += group.seconds;
@@ -129,26 +129,29 @@ function main() {
 		);
 	if (selection === "all") return;
 	const bin = bins[selected - 1];
-	if (!bin.tests.length) throw new Error("Selected partition is empty");
-	const directory = mkdtempSync(join(tmpdir(), "e2e-partition-"));
-	try {
-		const path = join(directory, "tests.txt");
-		writeFileSync(path, testList(bin));
-		const result = spawnSync("pnpm", ["exec", "playwright", "test", "--test-list", path, ...args], {
-			cwd: repository,
-			stdio: "inherit",
-		});
-		if (result.error) throw result.error;
-		process.exitCode = result.status ?? 1;
-		if (process.exitCode !== 0) return;
-		for (const command of runtimeCommands(selected, args)) {
-			const runtime = spawnSync("pnpm", command, { cwd: repository, stdio: "inherit" });
-			if (runtime.error) throw runtime.error;
-			process.exitCode = runtime.status ?? 1;
+	const commands = runtimeCommands(selected, args);
+	if (!bin.tests.length && !commands.length) throw new Error("Selected partition is empty");
+	if (bin.tests.length) {
+		const directory = mkdtempSync(join(tmpdir(), "e2e-partition-"));
+		try {
+			const path = join(directory, "tests.txt");
+			writeFileSync(path, testList(bin));
+			const result = spawnSync("pnpm", ["exec", "playwright", "test", "--test-list", path, ...args], {
+				cwd: repository,
+				stdio: "inherit",
+			});
+			if (result.error) throw result.error;
+			process.exitCode = result.status ?? 1;
 			if (process.exitCode !== 0) return;
+		} finally {
+			rmSync(directory, { recursive: true, force: true });
 		}
-	} finally {
-		rmSync(directory, { recursive: true, force: true });
+	}
+	for (const command of commands) {
+		const runtime = spawnSync("pnpm", command, { cwd: repository, stdio: "inherit" });
+		if (runtime.error) throw runtime.error;
+		process.exitCode = runtime.status ?? 1;
+		if (process.exitCode !== 0) return;
 	}
 }
 

@@ -1,359 +1,511 @@
 {
-	"sourceRuns": ["43718714464", "43715152006"],
-	"measurement": "Latest per-test list-reporter duration; prefer passing observations; seconds include test bodies and hooks, not runner build/startup.",
+	"sourceRuns": ["47665536041", "47659764392", "47655158018", "46724928077"],
+	"measurement": "Median passing list-reporter duration per test, aggregated by current spec. Runtime entries use full suite wall time from PR run 47659764392.",
 	"defaultTestSeconds": 5,
 	"specs": {
 		"account-consistency.spec.ts": {
-			"seconds": 436.6,
+			"seconds": 520.1,
 			"tests": 20
 		},
 		"account-controls.spec.ts": {
-			"seconds": 14.481,
-			"tests": 9
+			"seconds": 26.4,
+			"tests": 10
 		},
 		"account-credential-recovery.spec.ts": {
-			"seconds": 68.7,
+			"seconds": 82.0,
 			"tests": 8
 		},
 		"account-data-rights.spec.ts": {
-			"seconds": 54.7,
+			"seconds": 61.1,
 			"tests": 7
 		},
 		"account-menu-avatar.spec.ts": {
-			"seconds": 50.7,
+			"seconds": 82.3,
 			"tests": 10
 		},
 		"account-security.spec.ts": {
-			"seconds": 22.787,
+			"seconds": 34.1,
 			"tests": 8
 		},
 		"ai-reports.spec.ts": {
-			"seconds": 3.8,
+			"seconds": 4.7,
 			"tests": 1
 		},
 		"ai-runtime-usage-visual.spec.ts": {
-			"seconds": 25.4,
-			"tests": 4
+			"seconds": 303.6,
+			"tests": 12
 		},
 		"ai-runtime-usage.spec.ts": {
-			"seconds": 3.8,
+			"seconds": 6.6,
 			"tests": 1
 		},
 		"alert-notices-visual.spec.ts": {
-			"seconds": 9.7,
+			"seconds": 18.7,
 			"tests": 4
 		},
+		"application-board-details.spec.ts": {
+			"seconds": 48.6,
+			"tests": 8
+		},
+		"application-calendar.spec.ts": {
+			"seconds": 38.8,
+			"tests": 8
+		},
+		"application-detail-layout.spec.ts": {
+			"seconds": 34.4,
+			"tests": 9
+		},
+		"application-insights.spec.ts": {
+			"seconds": 24.5,
+			"tests": 6
+		},
+		"application-layout-stability.spec.ts": {
+			"seconds": 45.7,
+			"tests": 15
+		},
+		"application-list-layout.spec.ts": {
+			"seconds": 30.3,
+			"tests": 1
+		},
+		"application-version-selection.spec.ts": {
+			"seconds": 5.7,
+			"tests": 1
+		},
 		"arabic-copy.spec.ts": {
-			"seconds": 7.2,
+			"seconds": 11.2,
 			"tests": 2
 		},
 		"assistant.spec.ts": {
-			"seconds": 1.6,
-			"tests": 1
-		},
-		"auth.spec.ts": {
 			"seconds": 3.0,
 			"tests": 1
 		},
+		"ats-guide-layout.spec.ts": {
+			"seconds": 154.3,
+			"tests": 20
+		},
+		"ats-guide.spec.ts": {
+			"seconds": 39.2,
+			"tests": 6
+		},
+		"auth.spec.ts": {
+			"seconds": 30.4,
+			"tests": 5
+		},
 		"bilingual-entry.spec.ts": {
-			"seconds": 29.093,
+			"seconds": 19.334,
 			"tests": 16
 		},
 		"bilingual-shell.spec.ts": {
-			"seconds": 13.574,
+			"seconds": 24.9,
 			"tests": 16
 		},
 		"brand-discovery.spec.ts": {
-			"seconds": 1.416,
+			"seconds": 1.729,
 			"tests": 3
 		},
 		"brand-fidelity.spec.ts": {
-			"seconds": 56.5,
+			"seconds": 69.75,
 			"tests": 21
 		},
 		"builder-save-navigation.spec.ts": {
-			"seconds": 7.2,
+			"seconds": 12.5,
 			"tests": 2
+		},
+		"career-information-layout.spec.ts": {
+			"seconds": 120.4,
+			"tests": 6
 		},
 		"career-information.spec.ts": {
-			"seconds": 48.8,
+			"seconds": 59.5,
 			"tests": 17
 		},
-		"career.spec.ts": {
-			"seconds": 3.7,
-			"tests": 2
-		},
 		"check-panel-scroll.spec.ts": {
-			"seconds": 17.2,
-			"tests": 4
+			"seconds": 50.4,
+			"tests": 6
 		},
 		"check-panel-visual.spec.ts": {
-			"seconds": 50.0,
+			"seconds": 54.7,
 			"tests": 4
 		},
 		"collection-toolbar.spec.ts": {
-			"seconds": 14.3,
+			"seconds": 22.0,
 			"tests": 6
 		},
 		"consumed-proof-recovery.spec.ts": {
-			"seconds": 7.2,
+			"seconds": 8.9,
 			"tests": 4
 		},
 		"control-sizing.spec.ts": {
-			"seconds": 2.696,
+			"seconds": 5.623,
 			"tests": 2
 		},
+		"cover-letter-language-persistence.spec.ts": {
+			"seconds": 4.0,
+			"tests": 1
+		},
 		"cross-shell-motion.spec.ts": {
-			"seconds": 468.0,
+			"seconds": 402.0,
 			"tests": 2
 		},
 		"cv-check-boundaries.spec.ts": {
-			"seconds": 0.554,
-			"tests": 1
-		},
-		"cv-document-fonts.spec.ts": {
-			"seconds": 27.5,
-			"tests": 4
-		},
-		"cv-import-review.spec.ts": {
-			"seconds": 7.1,
-			"tests": 3
-		},
-		"cv-native-import.spec.ts": {
-			"seconds": 2.5,
-			"tests": 1
-		},
-		"cv-persistence.spec.ts": {
-			"seconds": 12.0,
-			"tests": 2
-		},
-		"cv-readiness-export.spec.ts": {
-			"seconds": 5.0,
-			"tests": 1
-		},
-		"cv-workspace-journey.spec.ts": {
-			"seconds": 26.1,
-			"tests": 6
-		},
-		"cv-workspace-visual.spec.ts": {
-			"seconds": 40.0,
-			"tests": 6
-		},
-		"d35-contract.spec.ts": {
-			"seconds": 30.395,
-			"tests": 27
-		},
-		"dashboard-centering.spec.ts": {
-			"seconds": 7.9,
-			"tests": 3
-		},
-		"dashboard-consistency.spec.ts": {
-			"seconds": 61.432,
-			"tests": 14
-		},
-		"dashboard-density.spec.ts": {
-			"seconds": 37.6,
-			"tests": 8
-		},
-		"dashboard-empty-states.spec.ts": {
-			"seconds": 41.2,
-			"tests": 7
-		},
-		"dashboard-header-motion.spec.ts": {
-			"seconds": 70.3,
-			"tests": 4
-		},
-		"dashboard-loading-motion.spec.ts": {
-			"seconds": 19.3,
-			"tests": 2
-		},
-		"dashboard-width.spec.ts": {
-			"seconds": 38.4,
-			"tests": 4
-		},
-		"design-foundations.spec.ts": {
-			"seconds": 7.825,
-			"tests": 5
-		},
-		"document-previews.spec.ts": {
-			"seconds": 17.4,
-			"tests": 6
-		},
-		"form-consistency.spec.ts": {
-			"seconds": 14.824,
-			"tests": 8
-		},
-		"guest.spec.ts": {
-			"seconds": 5,
-			"tests": 1
-		},
-		"header-search.spec.ts": {
-			"seconds": 25.6,
-			"tests": 6
-		},
-		"impeccable-polish.spec.ts": {
-			"seconds": 14.299,
-			"tests": 8
-		},
-		"implicit-state.spec.ts": {
-			"seconds": 21.5,
-			"tests": 6
-		},
-		"job-saving.spec.ts": {
-			"seconds": 10.7,
-			"tests": 4
-		},
-		"json-export-import.spec.ts": {
-			"seconds": 2.9,
-			"tests": 1
-		},
-		"keyboard-hints.spec.ts": {
-			"seconds": 9.8,
-			"tests": 4
-		},
-		"landing-shell-motion.spec.ts": {
-			"seconds": 41.9,
-			"tests": 2
-		},
-		"layout-scrolling.spec.ts": {
-			"seconds": 42.9,
-			"tests": 14
-		},
-		"locale-draft-preservation.spec.ts": {
-			"seconds": 7.4,
-			"tests": 3
-		},
-		"locale-preference.spec.ts": {
-			"seconds": 1.3,
-			"tests": 1
-		},
-		"oauth-consent.spec.ts": {
-			"seconds": 1.7,
-			"tests": 1
-		},
-		"pdf-text.spec.ts": {
-			"seconds": 30.101,
-			"tests": 9
-		},
-		"pending-import.spec.ts": {
-			"seconds": 4.3,
-			"tests": 2
-		},
-		"privacy-help.spec.ts": {
-			"seconds": 0.917,
-			"tests": 1
-		},
-		"private-ownership.spec.ts": {
 			"seconds": 1.5,
 			"tests": 1
 		},
+		"cv-document-fonts.spec.ts": {
+			"seconds": 31.5,
+			"tests": 4
+		},
+		"cv-docx-export.spec.ts": {
+			"seconds": 17.7,
+			"tests": 4
+		},
+		"cv-import-review.spec.ts": {
+			"seconds": 123.5,
+			"tests": 30
+		},
+		"cv-native-import.spec.ts": {
+			"seconds": 21.5,
+			"tests": 5
+		},
+		"cv-persistence.spec.ts": {
+			"seconds": 20.0,
+			"tests": 2
+		},
+		"cv-readiness-export.spec.ts": {
+			"seconds": 5.8,
+			"tests": 1
+		},
+		"cv-review-layout.spec.ts": {
+			"seconds": 37.6,
+			"tests": 5
+		},
+		"cv-review.spec.ts": {
+			"seconds": 45.7,
+			"tests": 7
+		},
+		"cv-word-import.spec.ts": {
+			"seconds": 49.8,
+			"tests": 13
+		},
+		"cv-workspace-journey.spec.ts": {
+			"seconds": 29.1,
+			"tests": 6
+		},
+		"cv-workspace-visual.spec.ts": {
+			"seconds": 59.5,
+			"tests": 6
+		},
+		"d35-contract.spec.ts": {
+			"seconds": 42.368,
+			"tests": 27
+		},
+		"dashboard-centering.spec.ts": {
+			"seconds": 15.3,
+			"tests": 3
+		},
+		"dashboard-consistency.spec.ts": {
+			"seconds": 113.7,
+			"tests": 14
+		},
+		"dashboard-density.spec.ts": {
+			"seconds": 85.6,
+			"tests": 9
+		},
+		"dashboard-editor-navigation.spec.ts": {
+			"seconds": 23.8,
+			"tests": 6
+		},
+		"dashboard-empty-states.spec.ts": {
+			"seconds": 75.0,
+			"tests": 6
+		},
+		"dashboard-header-motion.spec.ts": {
+			"seconds": 71.1,
+			"tests": 4
+		},
+		"dashboard-loading-motion.spec.ts": {
+			"seconds": 21.7,
+			"tests": 2
+		},
+		"dashboard-shell-interactions.spec.ts": {
+			"seconds": 23.3,
+			"tests": 6
+		},
+		"dashboard-width.spec.ts": {
+			"seconds": 99.6,
+			"tests": 4
+		},
+		"deferred-features-unavailable.spec.ts": {
+			"seconds": 83.2,
+			"tests": 6
+		},
+		"demo-workspace.spec.ts": {
+			"seconds": 141.1,
+			"tests": 2
+		},
+		"dense-demo.spec.ts": {
+			"seconds": 43.5,
+			"tests": 1
+		},
+		"design-foundations.spec.ts": {
+			"seconds": 4.859,
+			"tests": 5
+		},
+		"document-tags.spec.ts": {
+			"seconds": 66.0,
+			"tests": 16
+		},
+		"documents-library.spec.ts": {
+			"seconds": 52.0,
+			"tests": 9
+		},
+		"documents-load.spec.ts": {
+			"seconds": 66.0,
+			"tests": 1
+		},
+		"editor-career-settings.spec.ts": {
+			"seconds": 76.7,
+			"tests": 2
+		},
+		"editor-panel-layout.spec.ts": {
+			"seconds": 11.0,
+			"tests": 2
+		},
+		"export-history.spec.ts": {
+			"seconds": 72.0,
+			"tests": 12
+		},
+		"form-consistency.spec.ts": {
+			"seconds": 24.1,
+			"tests": 8
+		},
+		"guided-builder.spec.ts": {
+			"seconds": 124.3,
+			"tests": 11
+		},
+		"header-search.spec.ts": {
+			"seconds": 29.1,
+			"tests": 6
+		},
+		"impeccable-polish.spec.ts": {
+			"seconds": 24.957,
+			"tests": 8
+		},
+		"implicit-state.spec.ts": {
+			"seconds": 16.108,
+			"tests": 6
+		},
+		"import-review-editor-navigation.spec.ts": {
+			"seconds": 35.6,
+			"tests": 4
+		},
+		"job-saving.spec.ts": {
+			"seconds": 14.4,
+			"tests": 4
+		},
+		"json-export-import.spec.ts": {
+			"seconds": 6.1,
+			"tests": 1
+		},
+		"keyboard-hints.spec.ts": {
+			"seconds": 15.8,
+			"tests": 4
+		},
+		"landing-motion.spec.ts": {
+			"seconds": 40.801,
+			"tests": 13
+		},
+		"landing-phone-layout.spec.ts": {
+			"seconds": 15.33,
+			"tests": 10
+		},
+		"landing-shell-motion.spec.ts": {
+			"seconds": 42.6,
+			"tests": 2
+		},
+		"layout-scrolling.spec.ts": {
+			"seconds": 94.2,
+			"tests": 18
+		},
+		"letter-cards.spec.ts": {
+			"seconds": 11.3,
+			"tests": 1
+		},
+		"literal-job-coverage.spec.ts": {
+			"seconds": 24.1,
+			"tests": 4
+		},
+		"locale-draft-preservation.spec.ts": {
+			"seconds": 9.0,
+			"tests": 3
+		},
+		"locale-preference.spec.ts": {
+			"seconds": 1.5,
+			"tests": 1
+		},
+		"onboarding.spec.ts": {
+			"seconds": 41.6,
+			"tests": 6
+		},
+		"pdf-import-arabic-tashkeel.spec.ts": {
+			"seconds": 3.7,
+			"tests": 1
+		},
+		"pdf-text.spec.ts": {
+			"seconds": 38.489,
+			"tests": 9
+		},
+		"pending-import.spec.ts": {
+			"seconds": 7.9,
+			"tests": 2
+		},
+		"personal-application-tracking.spec.ts": {
+			"seconds": 6.5,
+			"tests": 1
+		},
+		"personal-career-tools-layout.spec.ts": {
+			"seconds": 70.45,
+			"tests": 6
+		},
+		"privacy-help.spec.ts": {
+			"seconds": 3.009,
+			"tests": 3
+		},
+		"private-ownership.spec.ts": {
+			"seconds": 0.856,
+			"tests": 1
+		},
 		"private-picture-delivery.spec.ts": {
-			"seconds": 1.0,
+			"seconds": 1.6,
 			"tests": 1
 		},
 		"private-workspace.spec.ts": {
-			"seconds": 57.6,
+			"seconds": 78.3,
 			"tests": 26
 		},
 		"product-brand.spec.ts": {
-			"seconds": 3.507,
+			"seconds": 2.661,
 			"tests": 6
 		},
+		"public-acquisition.spec.ts": {
+			"seconds": 79.226,
+			"tests": 23
+		},
+		"public-footer.spec.ts": {
+			"seconds": 85.5,
+			"tests": 15
+		},
+		"public-layout.spec.ts": {
+			"seconds": 58.886,
+			"tests": 21
+		},
+		"public-legal.spec.ts": {
+			"seconds": 10.507,
+			"tests": 7
+		},
+		"public-metadata.spec.ts": {
+			"seconds": 13.662,
+			"tests": 8
+		},
+		"public-navigation-accessibility.spec.ts": {
+			"seconds": 49.684,
+			"tests": 28
+		},
 		"public-sharing.spec.ts": {
-			"seconds": 4.3,
-			"tests": 1
+			"seconds": 2.095,
+			"tests": 2
 		},
 		"query-skeleton.spec.ts": {
-			"seconds": 43.8,
+			"seconds": 51.8,
 			"tests": 26
 		},
 		"review-fidelity.spec.ts": {
-			"seconds": 16.806,
+			"seconds": 29.58,
 			"tests": 12
 		},
-		"dashboard-shell-interactions.spec.ts": {
-			"seconds": 16.8,
-			"tests": 6
-		},
 		"route-titles.spec.ts": {
-			"seconds": 36.5,
+			"seconds": 71.7,
 			"tests": 10
 		},
 		"section-editing.spec.ts": {
-			"seconds": 6.1,
+			"seconds": 10.8,
 			"tests": 2
 		},
 		"settings-stability.spec.ts": {
-			"seconds": 15.1,
+			"seconds": 19.5,
 			"tests": 10
 		},
 		"share-history.spec.ts": {
-			"seconds": 1.9,
+			"seconds": 3.4,
 			"tests": 1
 		},
 		"shared-controls.spec.ts": {
-			"seconds": 2.283,
+			"seconds": 4.474,
 			"tests": 2
 		},
 		"shared-copy.spec.ts": {
-			"seconds": 5.466,
+			"seconds": 7.3,
 			"tests": 6
 		},
-		"sharing-password.spec.ts": {
-			"seconds": 4.3,
-			"tests": 1
-		},
 		"shell-accessibility.spec.ts": {
-			"seconds": 9.8,
+			"seconds": 10.7,
 			"tests": 4
 		},
 		"shell-brand-alignment.spec.ts": {
-			"seconds": 37.2,
+			"seconds": 53.9,
 			"tests": 6
 		},
 		"shell-improvements.spec.ts": {
-			"seconds": 46.9,
+			"seconds": 63.7,
 			"tests": 4
 		},
 		"shell-regressions.spec.ts": {
-			"seconds": 3.12,
+			"seconds": 5.8,
 			"tests": 2
 		},
 		"shell-state-motion.spec.ts": {
-			"seconds": 36.7,
+			"seconds": 35.0,
 			"tests": 4
 		},
 		"shell.spec.ts": {
-			"seconds": 15.0,
+			"seconds": 18.5,
 			"tests": 2
 		},
 		"signature-motion.spec.ts": {
-			"seconds": 69.7,
+			"seconds": 80.7,
 			"tests": 8
 		},
-		"import-review-editor-navigation.spec.ts": {
-			"seconds": 25.1,
+		"style-lab.spec.ts": {
+			"seconds": 134.3,
+			"tests": 29
+		},
+		"submitted-letter-copy-linking.spec.ts": {
+			"seconds": 33.4,
 			"tests": 4
 		},
 		"t004-terra-audit.spec.ts": {
-			"seconds": 27.1,
+			"seconds": 41.2,
 			"tests": 6
 		},
 		"template-previews.spec.ts": {
-			"seconds": 7.1,
-			"tests": 4
+			"seconds": 17.9,
+			"tests": 6
 		},
 		"trash-retention.spec.ts": {
-			"seconds": 13.394,
-			"tests": 8
-		},
-		"ui-audit.spec.ts": {
-			"seconds": 75.788,
+			"seconds": 23.783,
 			"tests": 10
 		},
-		"web-access.spec.ts": {
-			"seconds": 2.7,
-			"tests": 1
+		"ui-audit.spec.ts": {
+			"seconds": 115.2,
+			"tests": 10
+		},
+		"user-content-alignment.spec.ts": {
+			"seconds": 3.988,
+			"tests": 4
+		},
+		"verification-locale.spec.ts": {
+			"seconds": 50.6,
+			"tests": 8
 		}
 	},
 	"runtimeSuites": [
@@ -361,19 +513,19 @@
 			"shard": 6,
 			"config": "tests/e2e/t005-runtime.config.ts",
 			"output": "runtime-browser",
-			"seconds": 26
+			"seconds": 27
 		},
 		{
 			"shard": 6,
 			"config": "tests/e2e/reviewable-ai-runtime.config.ts",
 			"output": "review-browser",
-			"seconds": 256
+			"seconds": 1302
 		},
 		{
 			"shard": 6,
 			"config": "tests/e2e/personal-tools-release.config.ts",
 			"output": "release-visibility-browser",
-			"seconds": 20
+			"seconds": 19
 		}
 	]
 }
