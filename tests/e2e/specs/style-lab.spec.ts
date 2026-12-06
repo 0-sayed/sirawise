@@ -934,7 +934,7 @@ const galleryTargets: Record<string, readonly (readonly [string, string, (string
 	header: [[".shell-toolbar", "background-color"]],
 	headerHeight: [[".shell-toolbar", "height"]],
 	logoSize: [["[data-slot=brand-mark] img", "width"]],
-	searchField: [["[data-slot=shell-search]", "background-color border-top-color"]],
+	searchField: [["[data-slot=shell-search-preview]", "background-color border-top-color"]],
 	sidebarLabels: [
 		["[data-slot=sidebar-label]", "display font-size"],
 		["[aria-current=page]", "gap"],

@@ -493,11 +493,11 @@
 		font-family: var(--font-display);
 	}
 	& [data-slot="input-group"]:has([type="search"]),
-	& [data-slot="shell-search"] {
+	& [data-style-part~="search"] {
 		background-color: var(--sunken);
 		box-shadow: none;
 	}
-	& [data-slot="shell-search"][data-size="header"] {
+	& [data-style-part~="search"][data-size="header"] {
 		block-size: var(--control-height);
 	}
 	& [data-slot="tabs-list"][data-variant="default"][data-size="toolbar"] {
@@ -508,7 +508,7 @@
 			[data-slot="tabs-list"][data-size="toolbar"],
 			[data-slot="segmented-control"][data-size="toolbar"],
 			[data-slot="input-group"]:has([type="search"]),
-			[data-slot="shell-search"],
+			[data-style-part~="search"],
 			[data-slot="button"][data-size="toolbar"]
 		)
 		[data-slot="icon"] {
@@ -585,7 +585,7 @@
 	--style-tag-bg: var(--accent-soft);
 
 	& [data-slot="input-group"]:has([type="search"]):not(:focus-within),
-	& [data-slot="shell-search"]:not(:focus-visible) {
+	& [data-style-part~="search"]:not(:focus-visible) {
 		border-color: var(--line-2);
 	}
 	& [data-slot="tabs-list"][data-variant="default"][data-size="toolbar"] {
@@ -804,10 +804,10 @@
 		outline-offset: var(--style-focus-offset);
 	}
 	& [data-slot="input-group"]:has([type="search"]):not(:focus-within),
-	& [data-slot="shell-search"]:not(:focus-visible) {
+	& [data-style-part~="search"]:not(:focus-visible) {
 		border-color: transparent;
 	}
-	& [data-slot="shell-search"][data-size="header"] {
+	& [data-style-part~="search"][data-size="header"] {
 		block-size: var(--control-height-sm);
 	}
 	& :is([data-slot="document-card"], [data-slot="section-card"]) {
@@ -1200,7 +1200,7 @@
 		block-size: var(--control-height);
 	}
 	& [data-slot="tabs-list"][data-size="toolbar"]:not([data-layout="wrap"]),
-	& [data-slot="shell-search"][data-size="header"] {
+	& [data-style-part~="search"][data-size="header"] {
 		block-size: var(--control-height);
 		@media (pointer: coarse) {
 			block-size: var(--control-height-lg);
@@ -1619,7 +1619,7 @@
 [data-style-lab-specimen][data-style-search-field="outlined"] {
 	--lab-search-bg: transparent;
 }
-:root[data-style-search-field] [data-slot="shell-search"] {
+:root[data-style-search-field] [data-style-part~="search"] {
 	background-color: var(--lab-search-bg);
 	border-color: var(--line-2);
 	&:hover {
