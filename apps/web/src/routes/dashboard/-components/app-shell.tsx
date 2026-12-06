@@ -24,8 +24,6 @@ import { BrandIcon } from "@/components/ui/brand-icon";
 import { useDialogStore } from "@/dialogs/store";
 import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { GuestBanner } from "@/features/auth/components/guest-banner";
-import { useCareerCopy } from "@/features/career/copy.generated";
-import { CareerApprovalPromise } from "@/features/career/information/approval-promise";
 import { CommandPaletteTrigger } from "@/features/command-palette/trigger";
 import { LocaleSwitch } from "@/features/locale/switch";
 import { dashboardNavigation, trashNavigation } from "@/features/navigation";
@@ -97,7 +95,6 @@ function useIsCurrent() {
 type AppShellProps = { children: ReactNode; contentLabel?: string | undefined };
 
 export function AppShell({ children, contentLabel }: AppShellProps) {
-	const careerCopy = useCareerCopy();
 	const breakpoint = useBreakpoint();
 	const applicationsEnabled = usePersonalToolAvailable("applications");
 	const { session } = useRouteContext({ from: "__root__" });
@@ -118,7 +115,6 @@ export function AppShell({ children, contentLabel }: AppShellProps) {
 		},
 	});
 	const documents = Boolean(matchRoute({ to: "/dashboard", fuzzy: false }));
-	const mobileTitle = careerCopy("editor.career.title");
 	const applicationMatch = matchRoute({ to: "/dashboard/applications/$applicationId/{-$tab}", fuzzy: true });
 	const applicationCollection = Boolean(matchRoute({ to: "/dashboard/applications" }));
 	const career = !careerInformation && Boolean(matchRoute({ to: "/dashboard/career", fuzzy: true }));
@@ -189,12 +185,9 @@ export function AppShell({ children, contentLabel }: AppShellProps) {
 									<BrandIcon variant="logo" />
 								</Link>
 							) : breakpoint === "mobile" && careerInformation ? (
-								<div className="flex min-w-0 items-center gap-1 type-label">
-									<span data-slot="dashboard-header-label" className="min-w-0 wrap-anywhere">
-										{mobileTitle}
-									</span>
-									<CareerApprovalPromise />
-								</div>
+								<span className="mobile-brand-slot">
+									<BrandIcon variant="icon" alt="" />
+								</span>
 							) : null
 						}
 					>

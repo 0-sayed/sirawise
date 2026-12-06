@@ -10,6 +10,7 @@ import { Icon } from "@reactive-resume/ui/components/icon";
 import { SectionCard, SectionCardHeader } from "@reactive-resume/ui/components/section-card";
 import { Skeleton, useSkeletonLoading } from "@reactive-resume/ui/components/skeleton";
 import { SuccessTick } from "@reactive-resume/ui/components/success-tick";
+import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
 import { cn } from "@reactive-resume/utils/style";
 import { useCareerCopy } from "../copy.generated";
 import { useSessionDraft } from "../hooks";
@@ -45,6 +46,7 @@ const emptyCareerMaster: CareerMaster = {
 };
 export function CareerInformationPage() {
 	const copy = useCareerCopy();
+	const mobile = useBreakpoint() === "mobile";
 	const query = useQuery(orpc.career.master.read.queryOptions({ input: {} }));
 	const openEntry = useSessionDraft<z.infer<typeof openEntrySchema>>("master:open-entry", null, (value) => {
 		const parsed = openEntrySchema.safeParse(value);
@@ -240,13 +242,12 @@ export function CareerInformationPage() {
 	return (
 		<div className="contents">
 			<PageHeader
-				mobileTitleInShell
 				title={
 					<span className="flex items-center gap-2">
-						{copy("editor.navigation.career")}
-						<span className="max-sm:hidden">
-							<CareerApprovalPromise />
+						<span data-slot="dashboard-header-label" className="min-w-0">
+							{copy(mobile ? "editor.career.title" : "editor.navigation.career")}
 						</span>
+						<CareerApprovalPromise />
 					</span>
 				}
 			/>

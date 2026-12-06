@@ -118,8 +118,6 @@ type PageHeaderProps = {
 	actions?: ReactNode;
 	/** Give a group of record actions its own row on phones. */
 	actionsFullWidthOnMobile?: boolean;
-	/** The mobile shell already displays this page's title. */
-	mobileTitleInShell?: boolean;
 	/** The toolbar row under the title: navigation or view tabs first, then search, filters and sort. */
 	children?: ReactNode;
 };
@@ -136,7 +134,6 @@ export function PageHeader({
 	actions,
 	actionsFullWidthOnMobile,
 	children,
-	mobileTitleInShell,
 }: PageHeaderProps) {
 	return (
 		<>
@@ -150,7 +147,7 @@ export function PageHeader({
 				{layout === "record" && back && (
 					<div className={cn("col-span-full", backOnlyOnMobile && "sm:hidden")}>{back}</div>
 				)}
-				<div className={mobileTitleInShell ? "grid min-w-0 gap-1 max-sm:sr-only" : "grid min-w-0 gap-1"}>
+				<div className="grid min-w-0 gap-1">
 					{layout !== "record" && back && <div className={cn("mb-2", backOnlyOnMobile && "sm:hidden")}>{back}</div>}
 					<h1
 						className={cn(
@@ -166,13 +163,7 @@ export function PageHeader({
 					)}
 				</div>
 				{collectionState !== "empty" && actions && (
-					<div
-						className={cn(
-							"flex items-center gap-2",
-							mobileTitleInShell && "max-sm:w-full",
-							actionsFullWidthOnMobile && "max-sm:col-span-full",
-						)}
-					>
+					<div className={cn("flex items-center gap-2", actionsFullWidthOnMobile && "max-sm:col-span-full")}>
 						{actions}
 					</div>
 				)}

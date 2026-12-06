@@ -725,6 +725,17 @@
 	}
 }
 
+@utility mobile-brand-slot {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	/* The leading mobile destination and brand share one column, including the root scrollbar gutter. */
+	inline-size: calc(
+		(100cqw + 2 * var(--dashboard-gutter)) / var(--app-mobile-nav-columns) - 2 * var(--dashboard-gutter)
+	);
+}
+
 /* The visible 24px circle sits on the border; its 40px target never consumes layout space. */
 @utility sidebar-border-toggle {
 	position: absolute;

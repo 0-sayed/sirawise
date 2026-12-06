@@ -28,13 +28,19 @@ Style lab ships enabled by default in production. To turn it off, build with `VI
 
 - D36 account menu and dashboard shell. The approved Style lab launcher adds a control to the header. The group has four controls where the theme button is visible. The account menu still has five actions.
 - D36 header search. The dashboard uses an icon launcher and equal space on both sides of search. With the launcher present, the language button keeps its text label and omits the globe icon. Narrow tablet and desktop layouts use part of the trailing gutter for controls.
-- D36 career information. The phone header gives the full title more room by removing the decorative brand mark. It keeps the approval control next to the title.
+- D36 career information. The phone toolbar keeps the brand mark aligned with the navigation column. The shared page header holds the full title and approval control above the section index. [S18 phone](https://www.figma.com/design/K3UTevGCFBhsoSLXH7BDni?node-id=47-1241)
 - D36 application edit. The test targets the shared sheet body so it can still prove that the form scrolls and the footer stays in place.
 - D36 Style lab gallery. The reading and motion tests measure duration values on the shared loading skeleton that replaced the spinner. The gallery stays still while Style lab is open.
 
 The local run reproduced the reported failures and the two English account menu variants, for 15 failing cases. It used a copy of an existing synthetic test database to avoid migrations. After the fix, search had zero center offset in Arabic and English at all tested widths. With the sidebar expanded, the field measured 606 px at 1280 px and 640 px at 1440 px. At 640 px in rail mode, it measured 260 px.
 
 All 66 cases across the five affected browser specs and the Style lab spec passed with one worker and zero retries. Static validation and all 84 targeted web unit tests passed.
+
+Browser 10/10 failed because `6f92e61a4` removed the phone brand mark from Career information. The local brand fidelity test reproduced the same failure when the mark was absent. The Style lab launcher remained visible during that test.
+
+The restored mark passed all 65 cases across brand fidelity, shell brand alignment, dashboard density, and Style lab. The screenshots show the Career header in both languages at 390 and 1440 px. All 59 targeted web unit tests passed.
+
+Local shard 10 passed 111 cases and skipped three. The first run reached its time limit, and the second finished the remaining 33 cases. Shard 5 passed all 105 cases. The runs used copies of an existing synthetic database without migrations.
 
 ## Recorded browser evidence
 
