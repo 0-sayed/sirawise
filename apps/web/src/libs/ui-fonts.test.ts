@@ -3,7 +3,7 @@ import { loadUiFonts } from "./ui-fonts";
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("waits for all real Arabic weights before completing", async () => {
+it("waits for all real Arabic and English weights before completing", async () => {
 	let release = () => {};
 	const pending = new Promise<void>((resolve) => {
 		release = resolve;
@@ -18,7 +18,7 @@ it("waits for all real Arabic weights before completing", async () => {
 		},
 	});
 	let complete = false;
-	const loading = loadUiFonts("ar-SA").then(() => {
+	const loading = loadUiFonts().then(() => {
 		complete = true;
 	});
 	await Promise.resolve();
@@ -41,7 +41,7 @@ it("waits for all real Arabic weights before completing", async () => {
 it("a failed font download preserves account access with the browser fallback", async () => {
 	vi.stubGlobal("document", { fonts: { load: () => Promise.reject(new Error("Offline")) } });
 	const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
-	await expect(loadUiFonts("ar-SA")).resolves.toBeUndefined();
+	await expect(loadUiFonts()).resolves.toBeUndefined();
 	expect(warning).toHaveBeenCalledWith("UI fonts could not load; using the browser fallback.");
 	warning.mockRestore();
 });

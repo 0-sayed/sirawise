@@ -65,7 +65,7 @@ export function LocaleProvider({ children, locale: initialLocale, session }: Loc
 		const updateLocale = (persist: boolean) =>
 			createLocaleSwitchQueue(async (value) => {
 				if (controller.signal.aborted) throw new Error("Session changed");
-				const [catalog] = await Promise.all([getUiLocaleMessages(value), loadUiFonts(value)]);
+				const [catalog] = await Promise.all([getUiLocaleMessages(value), loadUiFonts()]);
 				if (controller.signal.aborted) throw new Error("Session changed");
 				if (persist && accountId) {
 					const { error } = await authClient.updateUser({ uiLocale: value });
