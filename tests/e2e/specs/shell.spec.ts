@@ -52,7 +52,10 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			const create = aside.getByRole("link", { name: en ? "New CV" : "سيرة ذاتية جديدة", exact: true });
 			expect((await create.boundingBox())?.height).toBeGreaterThanOrEqual(44);
 			await create.click();
-			await expect(page).toHaveURL(/\/cv\/start/);
+			await expect(page).toHaveURL(
+				(url) => url.pathname === "/cv/start" && url.searchParams.get("cvIntent") === "create",
+			);
+			await expect(page.getByRole("banner").locator("[data-style-lab-trigger]")).toHaveCount(0);
 			await page.goBack();
 			await expect(create).toBeVisible();
 			const trash = aside.locator('nav a[href="/dashboard/trash"]');
@@ -66,8 +69,8 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await page.keyboard.press("Enter");
 			await expect(page.getByRole("menuitem")).toHaveText(
 				en
-					? ["Settings", "Help", "Review guide", "Language", "Sign out"]
-					: ["الإعدادات", "المساعدة", "دليل المراجعة", "اللغة", "تسجيل الخروج"],
+					? ["Settings", "Style lab", "Help", "Review guide", "Language", "Sign out"]
+					: ["الإعدادات", "مختبر المظهر", "المساعدة", "دليل المراجعة", "اللغة", "تسجيل الخروج"],
 			);
 			await shot(`1440-account-menu-${collapsed ? "collapsed" : "expanded"}`);
 			await page.keyboard.press("Escape");
@@ -92,6 +95,10 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				.click();
 		}
 		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto("/cv/start");
+		const startHeader = page.getByRole("banner");
+		await expect(startHeader.locator("[data-style-lab-trigger]")).toHaveCount(0);
+		await expect(startHeader.locator('button[data-size="language-compact"]')).toBeInViewport();
 		await page.goto("/dashboard");
 		await expect(aside).toHaveCount(0);
 		const tabs = page.locator('[data-slot="app-bottom-nav"]');
@@ -101,6 +108,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await tabs.locator('a[href="/dashboard"]').click();
 		await shot("390-navigation");
 		await page.locator('header [data-slot="header-account"]').click();
+		await expect(page.getByRole("menuitem", { name: en ? "Style lab" : "مختبر المظهر", exact: true })).toBeVisible();
 		await shot("390-account-menu");
 		await page
 			.getByRole("radiogroup", { name: en ? "Theme" : "المظهر", exact: true })

@@ -5,6 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from "@reactive-resume/ui/compone
 import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { SectionCard } from "@reactive-resume/ui/components/section-card";
+import { displayAccountName } from "../auth/account-name";
 import { AuthErrorSummary } from "../auth/components/auth-error-summary";
 import { useCareerCopy } from "./copy.generated";
 import { PageHeader } from "@/components/layout/page-header";
@@ -16,6 +17,7 @@ export function WelcomePage() {
 	const copy = useCareerCopy();
 	const { locale } = useUiLocale();
 	const { session } = useRouteContext({ from: "/dashboard" });
+	const name = displayAccountName(session.user.name);
 	const navigate = useNavigate();
 	const [pending, setPending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -35,7 +37,9 @@ export function WelcomePage() {
 		<SectionCard aria-labelledby="welcome-title" variant="spacious">
 			<PageHeader
 				title={
-					<span id="welcome-title">{copy("auth.welcome.title", { name: `\u2068${session.user.name}\u2069` })}</span>
+					<span id="welcome-title">
+						{name ? copy("auth.welcome.title", { name: `\u2068${name}\u2069` }) : copy("auth.welcome.neutralTitle")}
+					</span>
 				}
 				description={copy("auth.welcome.subtitle")}
 			/>

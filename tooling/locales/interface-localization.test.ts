@@ -4,13 +4,73 @@ import { formatter } from "@lingui/format-po";
 import * as ts from "typescript/unstable/ast";
 import { closeParser, parseSource } from "../design-tokens/scan.mjs";
 
-async function catalog(locale: "ar-SA" | "en-US") {
-	return formatter().parse(await readFile(new URL(`../../apps/web/locales/${locale}.po`, import.meta.url), "utf8"), {
+async function catalog(locale: "ar-SA" | "en-US", app: "web" | "mobile" = "web") {
+	return formatter().parse(await readFile(new URL(`../../apps/${app}/locales/${locale}.po`, import.meta.url), "utf8"), {
 		locale,
 		sourceLocale: "en-US",
 		filename: `${locale}.po`,
 	});
 }
+
+it("keeps the reviewed action labels free of trailing ellipses in the copy deck and both catalogs", async () => {
+	const actions = new Set([
+		"Ask for something else",
+		"Change language to",
+		"Change the follow-up",
+		"Change theme to",
+		"Close application",
+		"Close",
+		"Connect another",
+		"Copy for a job",
+		"Delete entry",
+		"Delete forever",
+		"Delete now",
+		"Delete",
+		"Edit details",
+		"Edit interview",
+		"Edit this interview",
+		"Edit",
+		"Export to CSV",
+		"Go to",
+		"Icon",
+		"Import from CSV",
+		"Link to application",
+		"Move to",
+		"Move {title} to",
+		"Move {title}",
+		"Rename",
+		"Schedule an interview",
+		"Search for",
+		"Search or jump to",
+		"Search or run",
+		"Set a follow-up",
+		"Share via",
+		"Tags",
+	]);
+	const ellipsis = /(?:\.{3}|…)\s*$/u;
+	const isAction = (message: string) => actions.has(message.replace(ellipsis, ""));
+	const deck = JSON.parse(
+		await readFile(new URL("../../Planning/context/design/copy-deck.json", import.meta.url), "utf8"),
+	) as { entries: { key: string; messages: Record<string, string> }[] };
+	const problems: string[] = [];
+	for (const entry of deck.entries) {
+		if (
+			isAction(entry.messages["en-US"] ?? "") &&
+			Object.values(entry.messages).some((label) => ellipsis.test(label))
+		) {
+			problems.push(entry.key);
+		}
+	}
+	for (const app of ["web", "mobile"] as const) {
+		for (const locale of ["ar-SA", "en-US"] as const) {
+			for (const { message = "", translation = "" } of Object.values(await catalog(locale, app))) {
+				if (isAction(message) && (ellipsis.test(message) || ellipsis.test(translation)))
+					problems.push(`${app}/${locale}: ${message}`);
+			}
+		}
+	}
+	expect(problems).toEqual([]);
+});
 
 it("extracts and translates toast text and conditional action labels", async () => {
 	const catalogs = await Promise.all([catalog("en-US"), catalog("ar-SA")]);

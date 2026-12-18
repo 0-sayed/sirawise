@@ -69,7 +69,7 @@ for (const locale of ["ar-SA", "en-US"]) {
 						page.getByRole("heading", { name: locale === "ar-SA" ? "غير متاح" : "Not available" }),
 					).toBeVisible();
 					await expect(
-						page.getByRole("link", { name: locale === "ar-SA" ? "العودة إلى المستندات" : "Back to documents" }),
+						page.getByRole("link", { name: locale === "ar-SA" ? "العودة إلى مستنداتي" : "Back to my documents" }),
 					).toHaveAttribute("href", "/dashboard");
 					await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar-SA" ? "rtl" : "ltr");
 					await settleScreen(page);

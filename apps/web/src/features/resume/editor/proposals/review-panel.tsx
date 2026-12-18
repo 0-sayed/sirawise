@@ -629,7 +629,7 @@ export function ResumeReviewWorkspace({
 				key={resume.id}
 				kind="review.wording"
 				prepare={prepare}
-				disabled={resume.isLocked || !selected}
+				disabled={resume.isLocked || !selected || (action === "custom" && !request)}
 				onStarted={(id) => launch(id, "review.wording")}
 			>
 				<Trans>Review wording</Trans>
@@ -648,7 +648,7 @@ export function ResumeReviewWorkspace({
 		<div className="grid min-w-0 gap-4">
 			{hasWording && hasSummary ? (
 				<Tabs value={scope} onValueChange={(value) => setScope(value === "summary" ? "summary" : "wording")}>
-					<TabsList variant="default" layout="equal" size="touch" aria-label={variantsCopy("review.type.label")}>
+					<TabsList variant="track" layout="equal" size="touch" aria-label={variantsCopy("review.type.label")}>
 						<TabsTrigger value="wording">{variantsCopy("review.type.wording")}</TabsTrigger>
 						<TabsTrigger value="summary">{variantsCopy("review.type.summary")}</TabsTrigger>
 					</TabsList>

@@ -33,6 +33,7 @@ export function JobComparisonLink() {
 	return identity ? (
 		<Link
 			to="/dashboard/resumes/$resumeId/job"
+			search={{ origin: "check" }}
 			params={{ resumeId: identity.resumeId }}
 			className={buttonVariants({ variant: "secondary", size: "sm" })}
 		>

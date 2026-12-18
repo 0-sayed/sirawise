@@ -72,7 +72,7 @@ afterEach(() => {
 it("opens exact sent snapshots and uses creation dates after reopening", async () => {
 	api.resume.mockResolvedValue({
 		id: "sent-r",
-		name: "Full original CV version name",
+		name: "Full main CV version name",
 		createdAt: new Date("2026-11-01"),
 		data: {},
 	});
@@ -83,7 +83,7 @@ it("opens exact sent snapshots and uses creation dates after reopening", async (
 		data: { name: "Full original letter name" },
 	});
 	show();
-	await screen.findByText("Full original CV version name");
+	await screen.findByText("Full main CV version name");
 	expect(screen.getByText("Full original letter name")).toBeTruthy();
 	expect(screen.getAllByRole("link", { name: "Open sent version" }).map((link) => link.getAttribute("href"))).toEqual([
 		"/builder/r?version=sent-r",
@@ -93,7 +93,7 @@ it("opens exact sent snapshots and uses creation dates after reopening", async (
 	expect(screen.queryByText("sent-l")).toBeNull();
 	expect(screen.getAllByText("Sent")).toHaveLength(2);
 	for (const link of screen.getAllByRole("link", { name: "Open sent version" })) {
-		expect(link).toHaveClass("border-line", "bg-surface");
+		expect(link).toHaveClass("border-line-2", "bg-surface");
 		expect(link.closest("article")?.querySelector(".document-icon-tile")).toBeTruthy();
 	}
 	for (const status of screen.getAllByText("Sent")) expect(status).toHaveClass("bg-accent-soft", "text-accent-text");

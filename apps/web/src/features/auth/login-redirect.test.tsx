@@ -8,6 +8,7 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 
 const mocks = vi.hoisted(() => ({
+	historyState: {} as Record<string, unknown>,
 	callbackURL: "/api/auth/oauth?client_id=client&resource=https%3A%2F%2Fresume.example%2Fmcp&exp=123&sig=456",
 	locale: "en-US" as UiLocale,
 	navigate: vi.fn(),
@@ -39,6 +40,7 @@ vi.mock("@tanstack/react-query", () => ({
 	useMutation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 vi.mock("@tanstack/react-router", () => ({
+	useLocation: () => mocks.historyState,
 	useSearch: () => ({ callbackURL: mocks.callbackURL }),
 	useRouter: () => ({ navigate: mocks.navigate, invalidate: mocks.invalidate }),
 	useNavigate: () => mocks.navigate,
@@ -69,6 +71,7 @@ import { getUiLocaleMessages } from "@/libs/locale";
 
 beforeEach(() => {
 	vi.clearAllMocks();
+	mocks.historyState = {};
 	mocks.callbackURL = "/api/auth/oauth?client_id=client&resource=https%3A%2F%2Fresume.example%2Fmcp&exp=123&sig=456";
 	mocks.locale = "en-US";
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
@@ -146,6 +149,17 @@ it("keeps the interface locale when sign-in requires email verification", async 
 	);
 	expect(mocks.updateUser).not.toHaveBeenCalled();
 });
+
+it.each([undefined, "candidate@example.test"])(
+	"acknowledges email verification without signing in when callback email is %s",
+	(verifiedEmail) => {
+		mocks.historyState = { verifiedEmailNotice: true, verifiedEmail };
+		const { container } = renderLogin();
+		expect(screen.getByRole("heading", { name: "Email address verified" })).toBeVisible();
+		expect(container.querySelector('input[name="identifier"]')).toHaveValue(verifiedEmail ?? "");
+		expect(mocks.email).not.toHaveBeenCalled();
+	},
+);
 
 it.each([
 	["ar-SA", "en-US"],

@@ -19006,3 +19006,22 @@ msgstr "አጉር"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "ዙሉ"
+
+msgid "Go to"
+msgstr "ወደ… ይሂዱ"
+
+msgid "Change theme to"
+msgstr "ገጽታውን ወደ… ቀይር"
+
+msgid "Change language to"
+msgstr "ቋንቋውን ወደ… ቀይር"
+
+msgid "Connect another"
+msgstr "ሌላ አገናኝ"
+
+msgid "Ask for something else"
+msgstr "ሌላ ነገር ጠይቅ"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# ተመርጧል} other {# ተመርጧል}}"

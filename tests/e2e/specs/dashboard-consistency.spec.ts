@@ -1,4 +1,5 @@
 import { expectDeferredRoute } from "../fixtures/deferred";
+import { expectLabelsFit, expectNoHorizontalOverflow, expectNoLayoutShift } from "../fixtures/layout";
 import { settleScreen } from "../fixtures/screen";
 import { expectSettingsColumn } from "../fixtures/settings-layout";
 import { expect, test } from "../fixtures/test";
@@ -21,7 +22,7 @@ const routes = [
 ] as const;
 
 for (const locale of ["ar-SA", "en-US"] as const) {
-	for (const width of [1024, 1280, 1440, 1920]) {
+	for (const width of [1024, 1280, 1366, 1440, 1530, 1920]) {
 		test(`${locale} ${width} dashboard routes share edges, sidebar and title role`, async ({
 			authPage: page,
 			baseURL,
@@ -51,7 +52,8 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					const sidebar = navigation.getBoundingClientRect();
 					const rect = bar.getBoundingClientRect();
 					const bandElement = document.querySelector('[data-slot="dashboard-header-content"]');
-					if (!bandElement) throw new Error("Dashboard band missing");
+					const content = main.querySelector('[data-slot="dashboard-content"]');
+					if (!bandElement || !content) throw new Error("Dashboard header or body band missing");
 					const band = bandElement.getBoundingClientRect();
 					const mainBox = main.getBoundingClientRect();
 					const heading = title.getBoundingClientRect();
@@ -63,6 +65,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 						sidebar: { x: sidebar.x, width: sidebar.width },
 						headerStart: rtl ? band.right : band.left,
 						titleStart: rtl ? heading.right : heading.left,
+						bodyStart: rtl ? content.getBoundingClientRect().right : content.getBoundingClientRect().left,
 						titleTop: heading.top,
 						pageHeaderTop: pageHeader.getBoundingClientRect().top,
 						barBottom: rect.bottom,
@@ -73,7 +76,9 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					};
 				});
 				if (route.startsWith("/dashboard/settings")) await expectSettingsColumn(page);
-				else expect.soft(Math.abs(layout.titleStart - layout.headerStart), route).toBeLessThanOrEqual(1);
+				expect.soft(Math.abs(layout.titleStart - layout.headerStart), route).toBeLessThanOrEqual(1);
+				expect.soft(Math.abs(layout.bodyStart - layout.headerStart), route).toBeLessThanOrEqual(1);
+				await expectLabelsFit(page.locator("main h1").first());
 				if (width === 1920) expect.soft(Math.abs(layout.centerGapDifference), route).toBeLessThanOrEqual(2);
 				expect.soft(layout.sidebar.width, route).toBe(236);
 				firstSidebar ??= layout.sidebar;
@@ -118,12 +123,15 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					),
 				);
 				controls.push(...main.querySelectorAll('select, [data-slot="segmented-control"], [data-slot="tabs-list"]'));
-				return controls.map((el) => ({
-					name: el.getAttribute("aria-label") ?? el.textContent,
-					height: el.getBoundingClientRect().height,
-				}));
+				return controls
+					.filter((el) => el.getClientRects().length > 0)
+					.map((el) => ({
+						name: el.getAttribute("aria-label") ?? el.textContent,
+						height: el.getBoundingClientRect().height,
+						expected: el.matches('[data-slot="tabs-list"][data-variant="track"]') ? 52 : 44,
+					}));
 			});
-			for (const control of heights) expect.soft(control.height, `${route} ${control.name}`).toBe(44);
+			for (const control of heights) expect.soft(control.height, `${route} ${control.name}`).toBe(control.expected);
 			// D36 (P3): Document type uses visible tabs. Measure every tab label as well as native selects.
 			if (route === "/dashboard") {
 				const types = page.getByRole("tablist", { name: locale === "ar-SA" ? "نوع المستند" : "Document type" });
@@ -150,14 +158,12 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		}
 	});
 
-	test(`${locale} sidebar and tablet rail omit New while N still creates`, async ({ authPage: page }) => {
+	test(`${locale} sidebar and tablet rail retain Create while N still opens New`, async ({ authPage: page }) => {
 		for (const width of [1440, 768]) {
 			await page.setViewportSize({ width, height: 1024 });
 			await page.goto(`/dashboard/career/information?locale=${locale}`);
 			await expect(page.locator("main h1")).toBeVisible();
-			await expect(
-				page.getByRole("complementary").getByRole("button", { name: locale === "ar-SA" ? "جديد" : "New", exact: true }),
-			).toHaveCount(0);
+			await expect(page.getByRole("complementary").locator('a[href*="cvIntent=create"]')).toHaveCount(1);
 			await page.keyboard.press("n");
 			await expect(page.getByRole("dialog")).toBeVisible();
 			await page.keyboard.press("Escape");
@@ -181,5 +187,61 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		const after = await page.locator("main h1").boundingBox();
 		expect(after?.x).toBe(before?.x);
 		expect(after?.width).toBe(before?.width);
+	});
+}
+
+for (const locale of ["ar-SA", "en-US"]) {
+	test(`${locale} main page actions keep their layout stable`, async ({ authPage: page }) => {
+		const ar = locale === "ar-SA";
+		await page.setViewportSize({ width: 1530, height: 900 });
+		await expect(
+			await page.request.post("/api/openapi/resumes", {
+				data: { name: "Synthetic layout CV", tags: [], withSampleData: false },
+			}),
+		).toBeOK();
+		await page.goto(`/dashboard?view=grid&locale=${locale}`);
+		await expect(page.getByRole("article", { name: "Synthetic layout CV", exact: true })).toBeVisible();
+		const documentTypes = page.locator("main").getByRole("tablist");
+		await expectLabelsFit(documentTypes.getByRole("tab"));
+		await expectNoLayoutShift(page, async () => {
+			await page
+				.locator("main")
+				.getByRole("button", { name: ar ? "جديد" : "New", exact: true })
+				.click();
+			const dialog = page.getByRole("dialog");
+			await expect(dialog.getByRole("button", { name: /^(Open existing CV|فتح السيرة الحالية)$/u })).toBeEnabled();
+			await expect(
+				dialog.getByRole("button", { name: /^(Upload an existing CV|رفع سيرة ذاتية موجودة)/u }),
+			).toBeVisible();
+		});
+		await page.keyboard.press("Escape");
+		await expectNoHorizontalOverflow(page);
+		await page.goto(`/dashboard/applications?locale=${locale}`);
+		const add = page
+			.locator("main")
+			.getByRole("button", { name: ar ? "حفظ الوظيفة" : "Save job", exact: true })
+			.first();
+		await expectNoLayoutShift(page, async () => {
+			await add.click();
+			await expect(page.getByRole("dialog")).toBeVisible();
+		});
+		await expectNoHorizontalOverflow(page);
+	});
+
+	test(`${locale} switching the phone job source keeps the dialog stable`, async ({ authPage: page }) => {
+		const ar = locale === "ar-SA";
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto(`/dashboard/applications?locale=${locale}`);
+		await page
+			.getByRole("button", { name: ar ? "حفظ الوظيفة" : "Save job", exact: true })
+			.first()
+			.click();
+		const dialog = page.getByRole("dialog");
+		const paste = dialog.getByRole("tab", { name: ar ? "لصق النص" : "Paste text", exact: true });
+		await expectNoLayoutShift(page, async () => {
+			await paste.click();
+			await expect(paste).toHaveAttribute("aria-selected", "true");
+		});
+		await expectNoHorizontalOverflow(page);
 	});
 }

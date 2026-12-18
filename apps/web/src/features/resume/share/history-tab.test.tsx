@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vite-plus/test";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
 	save: vi.fn(),
 	create: vi.fn(),
 	restore: vi.fn(),
+	preview: vi.fn(),
 	replace: vi.fn(),
 	toast: vi.fn(),
 	confirm: vi.fn(),
@@ -41,6 +42,7 @@ vi.mock("@/libs/orpc/client", () => ({
 					queryFn: async () => [{ id: "version", kind: "named", name: "Checkpoint", createdAt: new Date() }],
 				}),
 			},
+			getVersion: { queryOptions: () => ({ queryKey: ["version"], queryFn: mocks.preview }) },
 			getById: { queryKey: () => ["resume"] },
 			createVersion: { call: mocks.create },
 			restoreVersion: { call: mocks.restore },
@@ -51,6 +53,7 @@ vi.mock("@/libs/orpc/client", () => ({
 beforeEach(() => {
 	vi.clearAllMocks();
 	mocks.save.mockResolvedValue(false);
+	mocks.preview.mockResolvedValue({ id: "version" });
 	mocks.confirm.mockResolvedValue(true);
 	useEditorStore.getState().reset();
 	i18n.load("en", {});
@@ -89,6 +92,29 @@ it.each(["name", "restore"])("stops History %s after the save barrier fails", as
 		);
 	else expect(useEditorStore.getState().historyVersionId).toBe("version");
 	client.clear();
+});
+
+it("only offers Restore after the selected preview loads", async () => {
+	let finish: (version: { id: string }) => void = () => {};
+	mocks.preview.mockImplementationOnce(
+		() =>
+			new Promise((resolve) => {
+				finish = resolve;
+			}),
+	);
+	useEditorStore.getState().setHistoryVersion("version");
+	const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+	render(
+		<QueryClientProvider client={client}>
+			<I18nProvider i18n={i18n}>
+				<HistoryTab />
+			</I18nProvider>
+		</QueryClientProvider>,
+	);
+	await screen.findByRole("button", { name: "Back to current" });
+	expect(screen.queryByRole("button", { name: "Restore this version" })).not.toBeInTheDocument();
+	finish({ id: "version" });
+	expect(await screen.findByRole("button", { name: "Restore this version" })).toBeInTheDocument();
 });
 
 const source = (overrides: Partial<HistorySource> = {}): HistorySource => ({
@@ -233,7 +259,9 @@ it("cancels a restore without changing the selected version", async () => {
 	);
 	fireEvent.click(screen.getByRole("button", { name: "Restore this version" }));
 	await waitFor(() => expect(mocks.confirm).toHaveBeenCalled());
-	expect(mocks.confirm.mock.calls[0]?.[0]).toContain("سارة Checkpoint");
+	expect(mocks.confirm.mock.calls[0]?.[0]).toBe("Restore this version?");
+	const details = render(<I18nProvider i18n={i18n}>{mocks.confirm.mock.calls[0]?.[1].description}</I18nProvider>);
+	expect(within(details.container).getByText("سارة Checkpoint").closest("bdi")).toHaveAttribute("dir", "auto");
 	expect(mocks.confirm.mock.calls[0]?.[1]).toMatchObject({
 		variant: "primary",
 		confirmText: "Restore",

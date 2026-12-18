@@ -11016,3 +11016,21 @@ msgstr "Tālināt"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "Meklēt vai palaist"
+
+msgid "Change theme to"
+msgstr "Mainīt tēmu uz"
+
+msgid "Change language to"
+msgstr "Mainīt valodu uz"
+
+msgid "Search for"
+msgstr "Meklēt"
+
+msgid "Go to"
+msgstr "Dodieties uz"
+
+msgid "Connect another"
+msgstr "Pievienojiet citu"

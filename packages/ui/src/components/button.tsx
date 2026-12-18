@@ -9,6 +9,7 @@ const buttonStyles = cva(
 	"group/button touch-target relative inline-flex max-w-full shrink-0 items-center justify-center gap-2 border border-transparent type-button whitespace-normal transition-[background-color,border-color,color,filter,scale] duration-quick ease-enter select-none disabled:pointer-events-none aria-busy:cursor-progress pointer-coarse:min-h-12 pointer-coarse:min-w-12 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
 	{
 		variants: {
+			boundary: { defined: "", subtle: "" },
 			disclosure: {
 				hover: "group-hover:opacity-100 focus-visible:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:opacity-0",
 			},
@@ -19,13 +20,15 @@ const buttonStyles = cva(
 				primary:
 					"app-primary-action bg-accent text-on-accent hover:bg-accent-hover disabled:border-(--button-disabled-line) disabled:bg-(--button-disabled-bg) disabled:text-(--button-disabled-ink)",
 				secondary:
-					"border-line bg-surface text-ink hover:bg-hover active:bg-press disabled:border-[color:var(--style-disabled-line,var(--line))] disabled:bg-(--button-disabled-bg) disabled:text-(--button-disabled-ink) aria-expanded:bg-hover",
+					"bg-surface text-ink hover:bg-hover active:bg-press disabled:border-[color:var(--style-disabled-line,var(--line))] disabled:bg-(--button-disabled-bg) disabled:text-(--button-disabled-ink) aria-expanded:bg-hover",
 				utility:
 					"border-[color:var(--style-utility-line,var(--line))] bg-[var(--style-utility-bg,var(--surface))] text-ink hover:bg-hover active:bg-press disabled:bg-(--button-disabled-bg) disabled:text-(--button-disabled-ink) aria-expanded:bg-[var(--style-utility-expanded-bg,var(--hover))]",
 				"secondary-accent":
 					"border-line-1 bg-accent-soft text-accent-text hover:bg-secondary-hover active:bg-secondary-hover disabled:border-line disabled:bg-sunken disabled:text-ink-3 aria-expanded:bg-secondary-hover",
 				quiet: "text-ink-2 hover:bg-hover hover:text-ink focus-visible:bg-hover active:bg-press disabled:text-ink-3",
 				ghost: "text-ink hover:bg-hover active:bg-press disabled:text-ink-3 aria-expanded:bg-hover",
+				"danger-soft":
+					"bg-danger-soft text-danger-text hover:bg-danger-soft hover:underline active:bg-danger-soft disabled:bg-sunken disabled:text-ink-3",
 				danger:
 					"bg-danger text-on-danger hover:brightness-[0.92] disabled:border-(--button-disabled-danger-line) disabled:bg-(--button-disabled-danger-bg) disabled:text-(--button-disabled-ink)",
 				"metadata-link": "h-auto! border-0 px-0! type-metadata text-ink-3 underline-offset-4 hover:underline",
@@ -49,6 +52,8 @@ const buttonStyles = cva(
 				"calendar-date":
 					"min-h-11 min-w-0 flex-col gap-0 rounded-md px-1 py-1 pointer-coarse:min-h-11 pointer-coarse:min-w-0",
 				chip: "h-auto min-h-7 rounded-full px-3 py-0 wrap-anywhere",
+				"family-chips":
+					"h-9 min-w-0 gap-1 rounded-md px-0 py-0 whitespace-nowrap pointer-coarse:min-h-11 [&_svg]:size-3",
 				row: "h-auto min-h-11 rounded-md px-3 py-2",
 				"diagram-node": "h-auto min-h-24 justify-start rounded-xl p-3 text-start",
 				icon: "size-9 rounded-md",
@@ -58,7 +63,7 @@ const buttonStyles = cva(
 				"icon-chip": "size-6 rounded-md pointer-coarse:size-11 pointer-coarse:min-h-11 pointer-coarse:min-w-11",
 				"icon-lg": "size-11 rounded-md",
 				language: "h-12 w-13 rounded-md px-0 py-0 lg:h-11 lg:w-auto lg:px-3",
-				"language-compact": "h-12 min-w-13 rounded-md px-1 py-0 whitespace-nowrap",
+				"language-compact": "h-12 min-w-13 rounded-md px-1 py-0 whitespace-nowrap lg:h-11",
 				toolbar: `${controlHeights.toolbar} rounded-md px-3 py-0 whitespace-nowrap`,
 				"toolbar-icon": "size-11 rounded-md",
 				header: "h-12 rounded-md px-3 py-0 whitespace-nowrap lg:h-11",
@@ -68,10 +73,17 @@ const buttonStyles = cva(
 			},
 		},
 		compoundVariants: [
+			{ variant: "secondary", boundary: "defined", className: "border-line-2" },
+			{ variant: "secondary", boundary: "subtle", className: "border-line" },
 			// Compact visuals keep the shared 44px pseudo hit area instead of inflating their rows on touch.
 			{ size: ["chip", "icon-compact"], className: "pointer-coarse:min-h-0 pointer-coarse:min-w-0" },
 			{ variant: "link", className: "min-h-0 py-0 pointer-coarse:min-h-0" },
 			{ variant: "link", size: "link-touch", className: "min-h-12 pointer-coarse:min-h-12" },
+			{
+				variant: "quiet",
+				size: "chip",
+				className: "border-transparent bg-chrome type-metadata text-ink-2",
+			},
 			{ variant: "ghost", size: "default", className: "px-3" },
 			// Press feedback; a text link doesn't press, and a loading button blocks activation.
 			{
@@ -80,6 +92,7 @@ const buttonStyles = cva(
 			},
 		],
 		defaultVariants: {
+			boundary: "defined",
 			variant: "primary",
 			size: "default",
 		},
@@ -103,6 +116,7 @@ function Button({
 	type = "button",
 	variant = "primary",
 	size = "default",
+	boundary,
 	disclosure,
 	loading = false,
 	"data-style-part": stylePart,
@@ -132,7 +146,7 @@ function Button({
 			data-size={size}
 			type={type}
 			aria-busy={loading || undefined}
-			className={cn(buttonVariants({ variant, size, disclosure, className }))}
+			className={cn(buttonVariants({ variant, size, boundary, disclosure, className }))}
 			onClick={loading ? (event) => event.preventDefault() : onClick}
 			{...props}
 		>

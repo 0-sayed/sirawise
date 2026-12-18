@@ -4,12 +4,12 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useSelector } from "@tanstack/react-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate, useRouter, useSearch } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import z from "zod";
 import { Alert, AlertDescription } from "@reactive-resume/ui/components/alert";
 import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
-import { FormControl, FormDescription, FormItem, FormLabel, FormMessage } from "@reactive-resume/ui/components/form";
+import { FormControl, FormItem, FormLabel, FormMessage } from "@reactive-resume/ui/components/form";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { Input } from "@reactive-resume/ui/components/input";
 import { toast } from "@reactive-resume/ui/components/toast";
@@ -17,7 +17,7 @@ import { AuthErrorSummary } from "../components/auth-error-summary";
 import { AuthHeading } from "../components/auth-heading";
 import { SocialAuth } from "../components/social-auth";
 import { useAuthCopy } from "../copy.generated";
-import { authErrorField, validAuthEmail, authErrorMessage } from "../errors";
+import { authExistingPasswordError, authErrorField, validAuthEmail, authErrorMessage } from "../errors";
 import {
 	getAuthRedirectOptions,
 	getOAuthCreationOptions,
@@ -34,8 +34,14 @@ import { sessionQueryKey } from "@/libs/root-context";
 import { useAppForm } from "@/libs/tanstack-form";
 
 const formSchema = z.object({
-	identifier: z.string().trim().toLowerCase(),
-	password: z.string().min(6).max(64),
+	identifier: z
+		.string()
+		.trim()
+		.toLowerCase()
+		.refine((value) => !value.includes("@") || validAuthEmail(value), {
+			error: () => authErrorMessage("INVALID_EMAIL"),
+		}),
+	password: z.string().min(6, { error: authExistingPasswordError }).max(64, { error: authExistingPasswordError }),
 });
 
 type Props = {
@@ -124,6 +130,12 @@ async function submitLogin({ value, callbackURL, locale, navigate, queryClient, 
 export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }: Props) {
 	const router = useRouter();
 	const search = useSearch({ from: "/auth" });
+	const verification = useLocation({ select: (location) => location.state });
+	const verified = "verifiedEmailNotice" in verification && verification.verifiedEmailNotice === true;
+	const verifiedEmail =
+		verified && "verifiedEmail" in verification && typeof verification.verifiedEmail === "string"
+			? verification.verifiedEmail
+			: "";
 	const { locale } = useUiLocale();
 	const { reauthenticate, reason } = search;
 	const callbackURL = safeCallbackURL(search.callbackURL, locale);
@@ -143,14 +155,17 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 	const { data: providers = {} } = useQuery(orpc.auth.providers.list.queryOptions());
 
 	const form = useAppForm({
-		defaultValues: { identifier: "", password: "" },
+		defaultValues: { identifier: verifiedEmail, password: "" },
 		validators: { onSubmit: formSchema },
+		onSubmitInvalid: ({ value }) => {
+			setFailure(null);
+			const field = formSchema.shape.identifier.safeParse(value.identifier).success
+				? "login-password"
+				: "login-identifier";
+			document.getElementById(field)?.focus();
+		},
 		onSubmit: async ({ value }) => {
 			setFailure(null);
-			if (value.identifier.includes("@") && !validAuthEmail(value.identifier)) {
-				setFailure({ code: "INVALID_EMAIL" });
-				return;
-			}
 			await submitLogin({
 				value,
 				callbackURL,
@@ -201,6 +216,12 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 	return (
 		<>
 			<AuthHeading description={copy("editor.documents.subtitle")}>{copy("common.navigation.signIn")}</AuthHeading>
+			{verified && (
+				<Alert role="status" variant="success">
+					<Icon name="check-circle" />
+					<h2 className="type-label">{copy("auth.verifyEmail.success")}</h2>
+				</Alert>
+			)}
 			{reason && (
 				<Alert role="status" variant={reason === "passwordChanged" ? "success" : "warn"}>
 					<Icon
@@ -230,6 +251,7 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 
 			{!disableEmailAuth && (
 				<form
+					noValidate
 					className="grid gap-3"
 					onSubmit={(event) => {
 						event.preventDefault();
@@ -255,7 +277,6 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 											aria-labelledby="login-identifier-label"
 											aria-errormessage={error && errorField === "identifier" ? "login-identifier-error" : undefined}
 											autoComplete="section-login username webauthn"
-											placeholder="john.doe@example.com"
 											className="lowercase"
 											dir="ltr"
 											name={field.name}
@@ -266,54 +287,61 @@ export function LoginPage({ disableEmailAuth, disableSignups, allowGuestLogin }:
 									}
 								/>
 								<FormMessage errors={field.state.meta.errors} />
-								<FormDescription>
-									<Trans>You can also sign in with your username.</Trans>
-								</FormDescription>
 							</FormItem>
 						)}
 					</form.Field>
 
 					<form.Field name="password">
 						{(field) => (
-							<FormItem className="gap-1.5" hasError={field.state.meta.isTouched && field.state.meta.errors.length > 0}>
+							<FormItem
+								className="grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1.5"
+								hasError={field.state.meta.isTouched && field.state.meta.errors.length > 0}
+							>
 								<FormLabel htmlFor="login-password" id="login-password-label" className="type-label text-ink">
 									<Trans comment="Label for password input on login form">Password</Trans>
 								</FormLabel>
-								<FormControl
-									aria-invalid={
-										(!!error && errorField === "password") ||
-										(field.state.meta.isTouched && field.state.meta.errors.length > 0) ||
-										undefined
-									}
-									render={
-										<PasswordInput
-											id="login-password"
-											aria-errormessage={error && errorField === "password" ? "login-password-error" : undefined}
-											aria-labelledby="login-password-label"
-											minLength={6}
-											maxLength={64}
-											autoComplete="section-login current-password"
-											name={field.name}
-											value={field.state.value}
-											onBlur={field.handleBlur}
-											onChange={(event) => field.handleChange(event.target.value)}
-										/>
-									}
-								/>
-								<FormMessage errors={field.state.meta.errors} />
+								<div className="col-span-full row-start-2 grid gap-1.5">
+									<FormControl
+										aria-invalid={
+											(!!error && errorField === "password") ||
+											(field.state.meta.isTouched && field.state.meta.errors.length > 0) ||
+											undefined
+										}
+										render={
+											<PasswordInput
+												id="login-password"
+												aria-errormessage={error && errorField === "password" ? "login-password-error" : undefined}
+												aria-labelledby="login-password-label"
+												minLength={6}
+												maxLength={64}
+												autoComplete="section-login current-password"
+												name={field.name}
+												value={field.state.value}
+												onBlur={field.handleBlur}
+												onChange={(event) => field.handleChange(event.target.value)}
+											/>
+										}
+									/>
+									<FormMessage errors={field.state.meta.errors} />
+								</div>
+								<div className="col-start-2 row-start-1 grid h-0 content-center justify-self-end">
+									<Button
+										variant="link"
+
+										nativeButton={false}
+										size="link-touch"
+										render={
+											<Link to="/auth/forgot-password" search={{ locale }}>
+												{copy("auth.signIn.forgotPassword")}
+											</Link>
+										}
+									/>
+								</div>
 							</FormItem>
 						)}
 					</form.Field>
 
-					<div className="flex justify-start">
-						<Button
-							variant="link"
-							nativeButton={false}
-							size="link-touch"
-							render={<Link to="/auth/forgot-password">{copy("auth.signIn.forgotPassword")}</Link>}
-						/>
-					</div>
-					<Button type="submit" size="lg" className="sm:justify-self-start" disabled={isSubmitting}>
+					<Button type="submit" size="lg" disabled={isSubmitting}>
 						{copy("common.navigation.signIn")}
 					</Button>
 				</form>

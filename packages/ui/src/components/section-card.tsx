@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ComponentPropsWithoutRef } from "react";
 import { cn } from "@reactive-resume/utils/style";
 
 /** Shared dashboard sections size to content without shrinking interactive hit areas. */
@@ -8,9 +8,9 @@ function SectionCard({
 	variant = "default",
 	tone = "default",
 	...props
-}: ComponentProps<"section"> & {
-	as?: "section" | "article" | "figure";
-	variant?: "default" | "flush" | "compact" | "spacious";
+}: ComponentPropsWithoutRef<"section"> & {
+	as?: "section" | "article" | "figure" | "ul";
+	variant?: "default" | "flush" | "compact" | "spacious" | "collection";
 	tone?: "default" | "highlight";
 }) {
 	return (
@@ -21,13 +21,15 @@ function SectionCard({
 			data-tone={tone}
 			className={cn(
 				"group/section-card grid content-start rounded-2xl border border-line bg-surface",
-				variant === "flush"
-					? "divide-y divide-line"
-					: variant === "compact"
-						? "gap-2 p-3"
-						: variant === "spacious"
-							? "gap-4 p-4 sm:p-6 lg:p-8"
-							: "gap-3 p-4",
+				variant === "collection"
+					? "min-w-0 divide-y divide-line rounded-xl"
+					: variant === "flush"
+						? "divide-y divide-line"
+						: variant === "compact"
+							? "gap-2 p-3"
+							: variant === "spacious"
+								? "gap-4 p-4 sm:p-6 lg:p-8"
+								: "gap-3 p-4",
 				tone === "highlight" && "border-accent bg-accent-soft text-accent-text",
 				className,
 			)}

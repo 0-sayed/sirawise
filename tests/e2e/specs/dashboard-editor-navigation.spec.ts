@@ -24,8 +24,8 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await page.goto("/dashboard");
 			await settleScreen(page);
 			const card = page
-				.locator('[data-slot="document-card"][data-layout="featured"]')
-				.getByRole("link", { name: locale === "ar-SA" ? "تحرير السيرة" : "Edit CV", exact: true });
+				.locator('[data-slot="document-card"][data-layout="compact"]')
+				.getByRole("link", { name: "Synthetic navigation CV", exact: true });
 			await expect(card).toHaveAttribute("href", `/builder/${resumeId}`);
 			await expect(card).toBeVisible();
 			let release = () => {};

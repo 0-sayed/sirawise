@@ -33,6 +33,7 @@ test("pending imports are claimed once, by their owner and flow, before expiry",
 
 test("the review route refuses another owner's draft and an expired draft", async ({ authPage: page }) => {
 	await openPdfReview(page);
+	await expect(page.getByRole("status", { name: "Review progress" })).toBeVisible();
 	const url = page.url();
 	await page.evaluate(async () => {
 		const db = await new Promise<IDBDatabase>((resolve, reject) => {

@@ -3,12 +3,16 @@ import { openReview } from "../fixtures/reviewable-ai";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
 
-for (const locale of ["en-US", "ar-SA"] as const)
-	for (const width of [1440, 390]) {
+for (const locale of ["ar-SA", "en-US"] as const)
+	for (const [width, height] of [
+		[1440, 900],
+		[1366, 768],
+		[390, 844],
+	]) {
 		test(`check panel ${locale} ${width}`, async ({ authPage: page }, testInfo) => {
 			test.setTimeout(120_000);
 			const ar = locale === "ar-SA";
-			await page.setViewportSize({ width, height: 900 });
+			await page.setViewportSize({ width, height });
 			await page.request.post("/api/auth/update-user", {
 				data: { uiLocale: locale },
 				headers: { origin: String(testInfo.project.use.baseURL) },
@@ -27,6 +31,9 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			).toBeOK();
 			await page.reload();
 			await openReview(page, width, "ats");
+			const aiTab = page.getByRole("tab", { name: ar ? /الذكاء الاصطناعي/u : /AI/u });
+			const visibleAiLabel = aiTab.locator("[data-review-label]:visible, [data-review-compact-label]:visible");
+			await expect(visibleAiLabel).toHaveCount(1);
 			const pdf = page.locator("[data-pdf-bytes-hash]");
 			await expect(pdf).toBeVisible({ timeout: 75_000 });
 			await expect(
@@ -43,6 +50,12 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				),
 			).toBe(true);
 			const cards = pdf.locator("[data-issue-card]");
+			await expect(cards.first()).toBeVisible();
+			const tabs = page.getByRole("tablist", { name: ar ? "أقسام المراجعة" : "Review sections" });
+			await expect(tabs.locator("[data-review-tab=ats] [data-review-label]")).toHaveText("ATS");
+			await expect(tabs.locator("[data-review-tab=writing] [data-review-label]")).toHaveText(ar ? "بيانات" : "Data");
+			await expect(visibleAiLabel).toHaveText(ar ? /^الذكاء(?: الاصطناعي)?$/u : "AI");
+			await expect(page.getByRole("tab", { name: ar ? /الذكاء الاصطناعي/ : /^AI/ })).toBeVisible();
 			await expect(cards.locator('[data-slot="alert"]')).toHaveCount(0);
 			await page.screenshot({ path: testInfo.outputPath("findings.png") });
 			const keep = pdf.getByRole("button", { name: ar ? "إبقاء كما هو" : "Keep as is", exact: true }).first();
@@ -95,11 +108,10 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			const sheet = page
 				.getByRole("dialog", { name: ar ? "التصدير والسجل" : "Export and history" })
 				.or(page.getByRole("complementary", { name: ar ? "التصدير والسجل" : "Export and history" }));
-			await expect(
-				sheet.getByText(ar ? "توجد مشكلة قد تمنع قراءة الملف" : "There is an issue that may block reading", {
-					exact: true,
-				}),
-			).toBeVisible();
+			const blocker = ar ? "رصد فحص ATS مشكلة قد تعيق القراءة." : "ATS found a possible reading blocker.";
+			await expect(sheet.getByRole("status").filter({ hasText: blocker })).toBeVisible();
+			await sheet.getByRole("button", { name: ar ? "المزيد من الخيارات" : "More options", exact: true }).click();
+			await expect(sheet.getByRole("heading", { name: ar ? "قابلية قراءة PDF" : "PDF readability" })).toBeVisible();
 			const download = sheet.getByRole("button", { name: ar ? "تحميل PDF" : "Download PDF", exact: true });
 			await expect(download).toBeEnabled();
 			await settleScreen(page);

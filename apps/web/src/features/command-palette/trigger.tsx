@@ -27,7 +27,7 @@ export function ShellSearchButton({
 			data-style-part="search"
 			size={compact ? "header-icon" : "header"}
 			variant="secondary"
-			aria-label={t({ message: "Search or jump to…", context: "shell.search.trigger" })}
+			aria-label={t({ message: "Search or jump to", context: "shell.search.trigger" })}
 			aria-keyshortcuts={dialogOpen === undefined ? undefined : "Meta+K Control+K"}
 			aria-haspopup={dialogOpen === undefined ? undefined : "dialog"}
 			aria-expanded={dialogOpen}
@@ -38,7 +38,7 @@ export function ShellSearchButton({
 			{!compact && (
 				<>
 					<span className="min-w-0 flex-1 truncate text-start">
-						<Trans context="shell.search.trigger">Search or jump to…</Trans>
+						<Trans context="shell.search.trigger">Search or jump to</Trans>
 					</span>
 					{dialogOpen !== undefined && <Kbd keys="Mod+K" />}
 				</>

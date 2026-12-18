@@ -5,6 +5,7 @@ const shells = [
 	"/",
 	"/auth/login",
 	"/dashboard/welcome",
+	"/cv/start",
 	"/dashboard",
 	"/builder/example",
 	"/builder/letter/example",

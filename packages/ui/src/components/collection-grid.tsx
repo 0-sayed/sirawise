@@ -7,7 +7,7 @@ export function CollectionGrid({
 	variant = "documents",
 	className,
 	...props
-}: ComponentProps<"div"> & { variant?: "documents" | "sections" }) {
+}: ComponentProps<"div"> & { variant?: "documents" | "sections" | "single" }) {
 	return (
 		<div data-slot="collection-grid" data-variant={variant} className={cn("collection-grid", className)} {...props} />
 	);

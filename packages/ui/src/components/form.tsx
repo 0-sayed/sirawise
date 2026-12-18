@@ -154,7 +154,7 @@ function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
 		<p
 			data-slot="form-description"
 			id={`${id}-form-item-description`}
-			className={cn("type-metadata text-ink-2", className)}
+			className={cn("type-body text-ink-2", className)}
 			{...props}
 		/>
 	);

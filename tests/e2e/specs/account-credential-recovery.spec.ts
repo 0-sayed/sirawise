@@ -69,7 +69,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await dialog.locator('[data-slot="otp-field-input"]').fill(totpCode(uri));
 			await dialog.getByRole("button", { name: /^(Verify|تحقّق|تحقق)$/u }).click();
 			await expect(dialog.getByRole("button", { name: /^(Download|تنزيل)$/u })).toBeVisible();
-			await dialog.getByRole("button", { name: /^(Continue|استمر)$/u }).click();
+			await dialog.getByRole("button", { name: /^(Done|تم)$/u }).click();
 			await expect(dialog).toHaveCount(0);
 			await expect(page.getByRole("button", { name: /^(Turn off|إيقاف)$/u })).toBeVisible();
 			await page.reload();

@@ -2,6 +2,27 @@
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 const messages = {
+	"documents.family.open": msg({ message: "Show the group for {name}, {counts}", context: "documents.family.open" }),
+	"documents.family.show": msg({ message: "Show the group", context: "documents.family.show" }),
+	"documents.family.standalone": msg({ message: "Standalone documents", context: "documents.family.standalone" }),
+	"documents.view.folders": msg({ message: "Folders", context: "documents.view.folders" }),
+	"documents.family.moreCopies": msg({
+		message: "{count, plural, one {# more copy} other {# more copies}}",
+		context: "documents.family.moreCopies",
+	}),
+	"documents.family.moreLetters": msg({
+		message: "{count, plural, one {# more letter} other {# more letters}}",
+		context: "documents.family.moreLetters",
+	}),
+	"documents.family.moreBoth": msg({ message: "{copies} and {letters}", context: "documents.family.moreBoth" }),
+	"documents.family.letterLink": msg({ message: "{name} {state}", context: "documents.family.letterLink" }),
+	"documents.family.copyForJob": msg({ message: "Copy for a job", context: "documents.family.copyForJob" }),
+	"documents.family.trashTitle": msg({ message: "Move to Trash?", context: "documents.family.trashTitle" }),
+	"documents.family.trashDescription": msg({
+		message: "Copies and letters stay in My documents unless you selected them separately.",
+		context: "documents.family.trashDescription",
+	}),
+	"documents.family.trashAction": msg({ message: "Move to Trash", context: "documents.family.trashAction" }),
 	"editor.documents.subtitle": msg({ message: "Continue where you left off.", context: "editor.documents.subtitle" }),
 	"editor.document.open": msg({ message: "Open document", context: "editor.document.open" }),
 	"editor.navigation.documentsTitle": msg({ message: "My documents", context: "editor.navigation.documentsTitle" }),

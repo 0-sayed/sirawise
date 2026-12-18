@@ -92,9 +92,9 @@ def check(snapshot=None):
 
     table_text = (roadmap / 'tasks.md').read_text()
     table = parse_table(table_text)
-    task_ids = {f'T{i:03}' for i in range(19)}
+    task_ids = {f'T{i:03}' for i in range(20)}
     if set(table) != task_ids:
-        errors.append('Task table must contain exactly T000-T018.')
+        errors.append('Task table must contain exactly T000-T019.')
     for ident, tid in req_rows + screen_rows:
         if tid not in table:
             errors.append(f'{ident}: unknown owner {tid}')
@@ -111,8 +111,8 @@ def check(snapshot=None):
     files = [roadmap / 'README.md', roadmap / 'tasks.md'] + sorted(file for file in (roadmap / 'tasks').glob('T*.md') if not file.name.endswith('-evidence.md'))
     for file in files:
         errors.extend(f'{file.name}: {error}' for error in registry_claim_errors(file.read_text(), inventory, figma))
-    if len(files) != 21:
-        errors.append('Expected README, index and 19 briefs.')
+    if len(files) != len(task_ids) + 2:
+        errors.append(f'Expected README, index and {len(task_ids)} briefs.')
     path_count = 0
     required_sections = ['Goal', 'Scope (in)', 'Explicit exclusions', 'Requirement IDs', 'Figma targets',
                          'Source references', 'Ownership boundaries', 'Implementation notes',
@@ -193,11 +193,12 @@ def check(snapshot=None):
         'T011': {'T009', 'T007'},
         'T010': {'T017', 'T005'},
         'T012': {'T013', 'T009', 'T005'},
-        'T013': {'T009', 'T011', 'T007', 'T010', 'T018'},
+        'T013': {'T009', 'T011', 'T007', 'T010', 'T018', 'T019'},
         'T014': {'T009', 'T003', 'T015', 'T017'},
         'T015': {'T013', 'T012', 'T008', 'T010'},
         'T016': {'T008'},
         'T017': {'T009', 'T016', 'T005'},
+        'T019': {'T018'},
     }
     for tid, dependencies in required_dependencies.items():
         if tid not in table or set(table[tid]['deps']) != dependencies:

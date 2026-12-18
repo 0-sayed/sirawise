@@ -1,5 +1,11 @@
 import { resolve } from "node:path";
-import { confirmPdfSections, openPdfReview } from "../fixtures/import-review";
+import {
+	chooseImportReviewAction,
+	closeImportAssistance,
+	confirmPdfSections,
+	expectNextImportConfirmation,
+	openPdfReview,
+} from "../fixtures/import-review";
 import {
 	captureReviewDirection,
 	captureReviewFooter,
@@ -225,19 +231,18 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			});
 			await seedReviewBudget();
 			await openPdfReview(page, locale);
-			await captureReviewFooter(
-				page,
-				testInfo,
-				"import-footer",
-				page.locator('[data-slot="sticky-actions"] button[data-variant="primary"]'),
-			);
+			await expectNextImportConfirmation(page, ar);
+			const actions = page.locator('[data-slot="sticky-actions"]');
+			await expect(actions.getByRole("button").first()).toBeDisabled();
+			await expect(actions).toBeInViewport();
+			await captureReviewDirection(page, testInfo, "import-footer");
 			if (ar) {
 				const name = page.locator('[data-import-field="name"] input');
 				await expect(name).toHaveValue("Ada Lovelace");
 				await expectReviewTextDirection(name, "ltr");
 				await page
-					.getByRole("navigation", { name: "أقسام المراجعة", exact: true })
-					.getByRole("button", { name: /^(الخبرة|الخبرات العملية|الخبرة المهنية)$/u })
+					.getByRole("tablist", { name: "أقسام المراجعة", exact: true })
+					.getByRole("tab", { name: /^(الخبرة|الخبرات العملية|الخبرة المهنية)$/u })
 					.click();
 				const company = page.locator('[data-import-field="company"] dd');
 				await expect(company).toHaveText("Horizon Systems");
@@ -247,9 +252,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			}
 			const master = await (await page.request.get("/api/openapi/career/master")).json();
 			const cvs = await (await page.request.get("/api/openapi/resumes")).json();
-			await page
-				.getByRole("button", { name: ar ? "فتح المساعدة في النص" : "Open text assistance", exact: true })
-				.click();
+			await chooseImportReviewAction(page, ar ? "فتح المساعدة في النص" : "Open text assistance", ar);
 			const field = page.getByRole("textbox", {
 				name: ar
 					? "النص المستخرج مباشرة — حدد المقطع غير المؤكد"
@@ -350,14 +353,13 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await page.screenshot({ path: testInfo.outputPath("import-reflow-320.png") });
 			await page.setViewportSize({ width, height: 900 });
 			await page.reload();
-			await page
-				.getByRole("button", { name: ar ? "فتح المساعدة في النص" : "Open text assistance", exact: true })
-				.click();
+			await chooseImportReviewAction(page, ar ? "فتح المساعدة في النص" : "Open text assistance", ar);
 			await expect(
 				page.getByRole("button", { name: ar ? "استخدام في المسودة" : "Use in draft", exact: true }),
 			).toHaveCount(0);
 			await expect(staged).toBeVisible();
 			if (!ar && width === 1440) {
+				await closeImportAssistance(page, ar);
 				const createOnly = page.getByRole("button", { name: "Create CV only", exact: true });
 				const createAndSave = page.getByRole("button", { name: "Create CV and save career information", exact: true });
 				await expect(createOnly).toBeVisible();
@@ -381,8 +383,8 @@ test("confirming an imported entry names the career information save in the crea
 	await openPdfReview(page);
 	await expect(page.getByRole("button", { name: "Create CV only", exact: true })).toBeVisible();
 	await page
-		.getByRole("navigation", { name: "Review sections", exact: true })
-		.getByRole("button", { name: /^Experience/u })
+		.getByRole("tablist", { name: "Review sections", exact: true })
+		.getByRole("tab", { name: /^Experience/u })
 		.click();
 	await page
 		.getByRole("article", { name: "Software Engineer", exact: true })
@@ -402,15 +404,15 @@ for (const width of [1440, 390])
 		await expect(name).toHaveValue(/أحمد/u);
 		await expectReviewTextDirection(name, "rtl");
 		await page
-			.getByRole("navigation", { name: "Review sections", exact: true })
-			.getByRole("button", { name: "Experience", exact: true })
+			.getByRole("tablist", { name: "Review sections", exact: true })
+			.getByRole("tab", { name: "Experience", exact: true })
 			.click();
 		const company = page.locator('[data-import-field="company"] dd');
 		await expect(company).toHaveText(/شركة/u);
 		await expectReviewTextDirection(company, "rtl");
 		await company.scrollIntoViewIfNeeded();
 		await captureReviewDirection(page, info, "import-review");
-		await page.getByRole("button", { name: "Open text assistance", exact: true }).click();
+		await chooseImportReviewAction(page, "Open text assistance");
 		await page.getByRole("combobox", { name: "Section to review", exact: true }).selectOption("experience");
 		const field = page.getByRole("textbox", {
 			name: "Native extracted text — select the uncertain passage",
@@ -432,6 +434,15 @@ for (const width of [1440, 390])
 		await expect(page.getByRole("button", { name: "Use in draft", exact: true })).toBeVisible({ timeout: 25_000 });
 		const candidate = page.locator("p").and(page.getByText(selected, { exact: true }));
 		await expectReviewTextDirection(candidate, "rtl");
+		await expect
+			.poll(() =>
+				candidate.evaluate((element) => {
+					const range = document.createRange();
+					range.selectNodeContents(element);
+					return Math.abs(element.getBoundingClientRect().right - range.getBoundingClientRect().right);
+				}),
+			)
+			.toBeLessThan(2);
 		await candidate.scrollIntoViewIfNeeded();
 		await captureReviewDirection(page, info, "selected-text");
 	});

@@ -47,6 +47,7 @@ vi.mock("./review-draft", async (original) => ({
 	...(await original<typeof import("./review-draft")>()),
 	readReviewDraft: mocks.read,
 	saveReviewDraft: mocks.save,
+	updateReviewDraft: mocks.save,
 	removeReviewDraft: mocks.remove,
 }));
 vi.mock("./review", () => ({
@@ -54,19 +55,22 @@ vi.mock("./review", () => ({
 		initial,
 		onSaved,
 		onBack,
+		onDiscard,
 		onCheckpoint,
 		onOpenExisting,
 	}: {
 		initial: typeof defaultResumeData;
 		onSaved: (id: string) => void;
 		onBack: () => void;
+		onDiscard?: () => void;
 		onCheckpoint: (state: ReturnType<typeof createReviewState>) => Promise<void>;
 		onOpenExisting: (id: string) => void;
 	}) => (
 		<>
 			<p lang={initial.metadata.page.locale}>{initial.basics.name}</p>
 			<button onClick={() => onSaved("created-cv")}>Finish review</button>
-			<button onClick={onBack}>Cancel review</button>
+			<button onClick={onBack}>Leave review</button>
+			<button onClick={onDiscard}>Discard review</button>
 			<button onClick={() => void onCheckpoint(createReviewState(initial, mocks.flowId))}>Checkpoint</button>
 			<button onClick={() => onOpenExisting("existing-cv")}>Open existing</button>
 		</>
@@ -156,7 +160,7 @@ it("does not display cached loader data belonging to another owner", () => {
 	).toBeVisible();
 	expect(mocks.save).not.toHaveBeenCalled();
 });
-it("cancel waits for local checkpoints and removes only this owner's flow without marking a CV created", async () => {
+it("leaves after pending checkpoints and preserves the draft without marking a CV created", async () => {
 	let complete!: () => void;
 	mocks.save.mockImplementation(
 		() =>
@@ -167,9 +171,17 @@ it("cancel waits for local checkpoints and removes only this owner's flow withou
 	render(page());
 	fireEvent.click(screen.getByRole("button", { name: "Checkpoint" }));
 	await waitFor(() => expect(mocks.save).toHaveBeenCalledOnce());
-	fireEvent.click(screen.getByRole("button", { name: "Cancel review" }));
+	fireEvent.click(screen.getByRole("button", { name: "Leave review" }));
 	expect(mocks.remove).not.toHaveBeenCalled();
 	complete();
+	await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/dashboard", replace: true }));
+	expect(mocks.remove).not.toHaveBeenCalled();
+	expect(mocks.markNew).not.toHaveBeenCalled();
+});
+
+it("discards only this owner's flow without marking a CV created", async () => {
+	render(page());
+	fireEvent.click(screen.getByRole("button", { name: "Discard review" }));
 	await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/dashboard", replace: true }));
 	expect(mocks.remove).toHaveBeenCalledWith({ ownerId: "owner", flowId: mocks.flowId });
 	expect(mocks.markNew).not.toHaveBeenCalled();
@@ -230,8 +242,8 @@ it.each(["en-US", "ar-SA"] as const)(
 		expect(recovery).toHaveAttribute("href", `/dashboard?cvIntent=improve&locale=${locale}`);
 		const back = alert?.querySelector('[data-slot="back-navigation"]');
 		if (!back) throw new Error("Missing back navigation");
-		fireEvent.click(back);
-		await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/dashboard", replace: true }));
+		expect(back).toHaveAttribute("href", `/dashboard?locale=${locale}`);
+		expect(mocks.remove).not.toHaveBeenCalled();
 	},
 );
 
@@ -244,7 +256,7 @@ it.each(["en-US", "ar-SA"] as const)(
 		fireEvent.click(screen.getByRole("button", { name: "Finish review" }));
 		const alert = await screen.findByRole("alert");
 		expect(alert.querySelector('[data-slot="alert-title"]')).toHaveTextContent(
-			locale === "ar-SA" ? "حدث خطأ ما" : "Something went wrong",
+			locale === "ar-SA" ? "حدث خطأ" : "Something went wrong",
 		);
 		expect(alert).toHaveTextContent(
 			locale === "ar-SA" ? "تعذّر إغلاق هذه المراجعة. حاول مجددًا." : "Could not close this review. Try again.",

@@ -67,7 +67,7 @@ export function ImprovePanel({ editor, line, where, onClose }: ImprovePanelProps
 								["verb", t`Stronger verb`],
 								["result", t`Add a result`],
 								["shorter", t`Make it shorter`],
-								["custom", t`Ask for something else…`],
+								["custom", t`Ask for something else`],
 							] as const
 						).map(([value, label]) => (
 							<Button key={value} variant="secondary" aria-pressed={action === value} onClick={() => setAction(value)}>
@@ -77,15 +77,16 @@ export function ImprovePanel({ editor, line, where, onClose }: ImprovePanelProps
 					</div>
 					{action === "custom" && (
 						<Input
+							dir="auto"
 							aria-label={t`What should change?`}
 							value={request}
 							maxLength={500}
 							onChange={(event) => setRequest(event.target.value)}
 						/>
 					)}
-					{action && (action !== "custom" || request.trim()) && (
+					{action && (
 						<ResumeReviewWorkspace
-							key={`${action}:${request}`}
+							key={action}
 							target={target}
 							action={action}
 							request={action === "custom" ? request.trim() : undefined}

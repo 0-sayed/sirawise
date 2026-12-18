@@ -239,5 +239,10 @@ it("shows the interview timezone in its summary even when the account uses anoth
 			</I18nProvider>
 		</QueryClientProvider>,
 	);
-	expect(screen.getByText(/America\/New_York/, { selector: "bdi" })).toHaveTextContent("6:00 AM");
+	expect(screen.getByText("America/New_York", { selector: "bdi" }).parentElement).toHaveTextContent("6:00 AM");
+	expect(
+		screen.getByText("March 27, 2027", {
+			selector: "bdi",
+		}),
+	).toBeVisible();
 });

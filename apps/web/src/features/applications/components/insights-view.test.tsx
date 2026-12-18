@@ -104,7 +104,7 @@ it.each(["ar-SA", "en-US"])("keeps each %s summary value and caption inside its 
 	for (const [index, value] of ["18", "61%", locale === "ar-SA" ? "6 أيام" : "6 days"].entries()) {
 		const block = blocks[index];
 		if (!block) throw new Error("The summary block is missing");
-		expect(block).toHaveClass("text-start");
+		expect(block).toHaveClass("text-center");
 		expect(block.querySelectorAll(":scope > dt")).toHaveLength(1);
 		expect(block.querySelectorAll(":scope > dd")).toHaveLength(1);
 		expect(block.querySelector("dd > bdi")).toHaveTextContent(value);
@@ -152,6 +152,20 @@ it.each([0, 4])("shows a friendly hint for %s tracked jobs", (count) => {
 	expect(screen.getByText("Track at least 5 jobs to explore your application insights.")).toBeVisible();
 	expect(container.querySelector('[data-slot="insight-week"]')).toBeNull();
 });
+it("links missing source data to the list without a native-button error", () => {
+	const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+	try {
+		show(jobs(8).map((job) => ({ ...job, source: "" })));
+		expect(screen.getByRole("link", { name: "Update sources in the list" })).toHaveAttribute(
+			"href",
+			"/dashboard/applications?view=list",
+		);
+		expect(errors.mock.calls.flat().join(" ")).not.toContain("nativeButton");
+	} finally {
+		errors.mockRestore();
+	}
+});
+
 it("does not invent a rate for saved-only jobs", () => {
 	const { container } = show(jobs(5, "saved"));
 	expect(screen.getByText("No applications sent yet")).toBeVisible();
@@ -180,6 +194,7 @@ it.each([false, true])("recovers from failed document queries with cached data %
 it("exposes all five data tables through one disclosure", async () => {
 	show(jobs(7));
 	const disclosure = screen.getByRole("button", { name: "Calculations and data tables" });
+	expect(disclosure.closest("[data-slot=section-card]")).not.toBeNull();
 	expect(disclosure).toHaveAttribute("aria-expanded", "false");
 	await userEvent.click(disclosure);
 	expect(disclosure).toHaveAttribute("aria-expanded", "true");

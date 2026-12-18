@@ -191,7 +191,7 @@ function ApplicationsList() {
 						/>
 						<Button label={t`Clear selection`} variant="ghost" disabled={busy} onPress={() => setSelected(new Set())} />
 						<Button
-							label={t`Move to…`}
+							label={t`Move to`}
 							variant="secondary"
 							disabled={busy || !selectedIds.length}
 							onPress={() => {
@@ -209,7 +209,7 @@ function ApplicationsList() {
 							}}
 						/>
 						<Button
-							label={t`Close…`}
+							label={t`Close`}
 							variant="secondary"
 							disabled={busy || !selectedIds.length}
 							onPress={() => {
@@ -218,7 +218,7 @@ function ApplicationsList() {
 							}}
 						/>
 						<Button
-							label={t`Delete…`}
+							label={t`Delete`}
 							variant="danger"
 							disabled={busy || !selectedIds.length}
 							onPress={() => {
@@ -426,7 +426,7 @@ function ApplicationsList() {
 						{failure && <Banner tone="danger" message={failure} />}
 						{bulk === "move" && (
 							<SelectSheet
-								label={t`Move to…`}
+								label={t`Move to`}
 								value={moveStage}
 								options={PIPELINE.map((value) => ({ value, label: getStageLabel(value) }))}
 								onChange={setMoveStage}

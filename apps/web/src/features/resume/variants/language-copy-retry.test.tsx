@@ -195,7 +195,7 @@ it("refreshes the saved family after a language-copy limit without repeating cre
 	await screen.findByText("Synthetic processing notice");
 	fireEvent.click(screen.getByRole("button", { name: "Start review" }));
 	await screen.findByText("Language copy limit reached");
-	expect(screen.getByText("1 of 1 language copies used for this base CV. 0 being created.")).toBeTruthy();
+	expect(screen.getByText("1 of 1 language copies used for this main CV. 0 being created.")).toBeTruthy();
 	expect(state.refetch).toHaveBeenCalledOnce();
 	expect(state.create).toHaveBeenCalledOnce();
 	expect(screen.getByRole("link", { name: "Help and contact" }).getAttribute("href")).toBe("/help");

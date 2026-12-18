@@ -16,6 +16,8 @@ export function useEditorMode() {
 
 	const setMode = useCallback(
 		(next: EditorMode) => {
+			const editor = useEditorStore.getState();
+			if (editor.shareTab) editor.setShareTab(null);
 			useEditorStore.setState({ pendingMode: next });
 			void navigate({
 				to: "/builder/$resumeId",

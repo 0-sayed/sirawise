@@ -16,6 +16,7 @@ import { useCurrentBuilderResumeSelector, useCurrentResume, usePatchResume } fro
 import { DocumentMenuTrigger } from "@/features/resume/editor/chrome";
 import { SaveStatus } from "@/features/resume/editor/save-status";
 import { firstGuidedStep } from "@/features/resume/guided/step-model";
+import { cvWorkflowActions } from "@/features/resume/variants/workflow-navigation";
 import { getResumeErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
 
@@ -37,7 +38,7 @@ export function DocumentMenu() {
 function DocumentMenuItems() {
 	const navigate = useNavigate();
 	const route = getRouteApi("/builder/$resumeId");
-	const { guidedStep = firstGuidedStep } = route.useSearch();
+	const { guidedStep = firstGuidedStep, mode = "write" } = route.useSearch();
 	const { session } = route.useRouteContext();
 	const { openDialog } = useDialogStore();
 	const resume = useCurrentResume();
@@ -107,9 +108,16 @@ function DocumentMenuItems() {
 					<Trans>Guided builder</Trans>
 				</DropdownMenuItem>
 			)}
+			{!session.user.isAnonymous &&
+				cvWorkflowActions(id, mode).map(({ icon, label, link }) => (
+					<DropdownMenuItem key={icon} onClick={() => void navigate(link)}>
+						<Icon name={icon} />
+						{label}
+					</DropdownMenuItem>
+				))}
 			<DropdownMenuItem disabled={isLocked} onClick={() => openDialog("resume.update", { id, name, slug, tags })}>
 				<Icon name="pencil-simple" />
-				<Trans>Rename…</Trans>
+				<Trans context="editor.actions.rename">Rename</Trans>
 			</DropdownMenuItem>
 			<DropdownMenuItem onClick={() => openDialog("resume.duplicate", { id, name, slug, tags })}>
 				<Icon name="copy" />

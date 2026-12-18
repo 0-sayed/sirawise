@@ -19,6 +19,7 @@ import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { formatUiTimestamp } from "@reactive-resume/utils/ui-format";
 import { PrivacyNotice } from "../privacy/notice";
 import { SettingsRow, SettingsSection } from "../section";
+import { formatRelativeTimeUnit } from "@/libs/locale";
 import { client } from "@/libs/orpc/client";
 
 export function SessionsSection({ sessions }: { sessions: RouterOutput["privacy"]["security"]["sessions"] }) {
@@ -48,10 +49,7 @@ export function SessionsSection({ sessions }: { sessions: RouterOutput["privacy"
 		const elapsed = Math.max(0, Math.round((now - date.getTime()) / 60_000));
 		const unit = elapsed >= 1440 ? "day" : elapsed >= 60 ? "hour" : "minute";
 		const amount = -Math.floor(elapsed / (unit === "day" ? 1440 : unit === "hour" ? 60 : 1));
-		const relative = new Intl.RelativeTimeFormat(i18n.locale, { numeric: "auto", style: "short" }).format(
-			Math.min(minutes, amount),
-			unit,
-		);
+		const relative = formatRelativeTimeUnit(Math.min(minutes, amount), unit, i18n.locale, "short");
 		return (
 			<time
 				className="type-caption shrink-0 whitespace-nowrap text-ink-2"

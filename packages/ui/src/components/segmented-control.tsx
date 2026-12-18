@@ -119,8 +119,9 @@ function SegmentedControlItem({
 	className,
 	children,
 	labelOverflow = "visible",
+	showLabelTooltip = true,
 	...props
-}: Radio.Root.Props & { labelOverflow?: "truncate" | "visible" }) {
+}: Radio.Root.Props & { labelOverflow?: "truncate" | "visible"; showLabelTooltip?: boolean }) {
 	const ref = useRef<HTMLSpanElement>(null);
 	const [label, setLabel] = useState("");
 	const icon = Children.toArray(children).find(
@@ -130,14 +131,14 @@ function SegmentedControlItem({
 		setLabel(ref.current?.textContent ?? "");
 	}, [children]);
 	return (
-		<Tooltip>
+		<Tooltip disabled={!showLabelTooltip}>
 			<TooltipTrigger
 				render={
 					<Radio.Root
 						data-slot="segmented-control-item"
 						data-style-part="segment"
 						aria-label={props["aria-label"] ?? (label || undefined)}
-						title={props.title ?? (label || undefined)}
+						title={props.title ?? (showLabelTooltip && label ? label : undefined)}
 						className={cn(
 							"touch-target relative inline-flex min-h-[calc(1lh+var(--space-8))] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-sm px-3 type-label whitespace-nowrap text-ink-2 transition-[background-color,color,box-shadow] duration-quick not-data-checked:hover:text-ink pointer-coarse:min-h-0 pointer-coarse:min-w-0 data-checked:bg-(--segment-selection-bg) data-checked:text-(--segment-selection-ink) data-checked:shadow-(--segment-selection-shadow) in-data-[variant=accent]:data-checked:bg-accent in-data-[variant=accent]:data-checked:text-on-accent data-disabled:pointer-events-none data-disabled:text-ink-3",
 							className,

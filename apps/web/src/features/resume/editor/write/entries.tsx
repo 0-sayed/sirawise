@@ -239,6 +239,7 @@ function Roles({ entry, write, page }: FieldSetProps) {
 							<IconButton
 								icon="trash"
 								label={t`Remove role`}
+								variant="danger-soft"
 								size="icon-sm"
 								onClick={() => writeRoles(`remove-${role.id}`, (list) => list.splice(index, 1))}
 							/>
@@ -286,7 +287,7 @@ function Roles({ entry, write, page }: FieldSetProps) {
 			))}
 
 			<Button
-				variant="secondary"
+				variant="secondary-accent"
 				size="sm"
 				className="w-fit"
 				onClick={() =>

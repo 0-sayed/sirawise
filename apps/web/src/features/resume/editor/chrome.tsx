@@ -11,6 +11,7 @@ import { Icon } from "@reactive-resume/ui/components/icon";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@reactive-resume/ui/components/tooltip";
 import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
+import { displayDocumentName } from "@reactive-resume/utils/file";
 import { cn } from "@reactive-resume/utils/style";
 import { useEditorStore, ZOOM_MAX, ZOOM_MIN, ZOOM_STEP } from "./store";
 
@@ -58,16 +59,19 @@ function useCanvasSize() {
 }
 
 /** The canvas ref, the fit scale for the page format, and the scale the page is drawn at (zoom, or fit). */
-export function usePageScale(format: keyof typeof PAGE_WIDTH, { fitHeight = false } = {}) {
+export function usePageScale(
+	format: keyof typeof PAGE_WIDTH,
+	{ fitHeight = false, gutter }: { fitHeight?: boolean; gutter?: number } = {},
+) {
 	const zoom = useEditorStore((state) => state.zoom);
 	const isPhone = useBreakpoint() === "mobile";
 	const [canvasRef, canvas] = useCanvasSize();
-	const gutter = isPhone ? CANVAS_GUTTER.narrow : CANVAS_GUTTER.wide;
+	const horizontalGutter = gutter ?? (isPhone ? CANVAS_GUTTER.narrow : CANVAS_GUTTER.wide);
 	const pageHeight = format === "a4" ? 841.89 : format === "letter" ? 792 : undefined;
 	const fitScale = canvas?.width
 		? Math.min(
 				ZOOM_MAX,
-				(canvas.width - gutter) / PAGE_WIDTH[format],
+				(canvas.width - horizontalGutter) / PAGE_WIDTH[format],
 				fitHeight && pageHeight ? Math.floor(canvas.height) / pageHeight : Infinity,
 			)
 		: 1;
@@ -95,7 +99,8 @@ export function CanvasStatusPill({ icon, children }: CanvasStatusPillProps) {
 type DocumentMenuTriggerProps = ComponentProps<"button"> & { name: string; isLocked: boolean };
 
 /** The document name in the editor bar, as the button that opens the document menu. */
-export function DocumentMenuTrigger({ name, isLocked, ...props }: DocumentMenuTriggerProps) {
+export function DocumentMenuTrigger({ name: savedName, isLocked, ...props }: DocumentMenuTriggerProps) {
+	const name = displayDocumentName(savedName);
 	return (
 		<Tooltip>
 			<TooltipTrigger
@@ -115,7 +120,7 @@ export function DocumentMenuTrigger({ name, isLocked, ...props }: DocumentMenuTr
 				{isLocked && <Icon name="lock" className="text-ink-3" />}
 				<Icon name="caret-down" className="text-ink-3" />
 			</TooltipTrigger>
-			<TooltipContent>{name}</TooltipContent>
+			<TooltipContent dir="auto">{name}</TooltipContent>
 		</Tooltip>
 	);
 }

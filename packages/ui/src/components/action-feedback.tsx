@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { Icon } from "./icon";
 import { Spinner } from "./spinner";
@@ -17,7 +18,7 @@ export function ActionFeedback({
 	iconOnly = false,
 }: {
 	state: ActionFeedbackState;
-	label: string;
+	label: ReactNode;
 	pendingLabel: string;
 	readyLabel: string;
 	iconOnly?: boolean;

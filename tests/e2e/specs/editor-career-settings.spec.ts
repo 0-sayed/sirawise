@@ -91,11 +91,26 @@ test("dense career, design, and device controls remain usable in both directions
 			const tabs = page.getByRole("tablist", { name: /Design groups|مجموعات التصميم/ });
 			if (width === 1440) {
 				await expect(tabs).toBeVisible();
+				await expect(tabs).toHaveAttribute("data-variant", "editor-section");
+				await expect(page.locator("[data-mode-switch]")).toHaveAttribute("data-variant", "track");
 				const pageTab = tabs.getByRole("tab", { name: locale === "ar-SA" ? "صفحة" : "Page", exact: true });
+				const pageSection = page.locator("#design-page");
+				const expectPageSectionAligned = async () => {
+					await expect(pageSection).toBeInViewport();
+					await expect
+						.poll(() =>
+							pageSection.evaluate((section) => {
+								const panel = section.closest<HTMLElement>("[data-editor-section-scroll]");
+								if (!panel) throw new Error("The design section is outside its scroll panel");
+								const offset = section.getBoundingClientRect().top - panel.getBoundingClientRect().top;
+								const target = Math.min(panel.scrollTop + offset, panel.scrollHeight - panel.clientHeight);
+								return Math.abs(panel.scrollTop - target);
+							}),
+						)
+						.toBeLessThanOrEqual(1);
+				};
 				await pageTab.click();
-				await expect
-					.poll(() => page.locator("#design-page").evaluate((section) => section.getBoundingClientRect().top))
-					.toBeLessThan(150);
+				await expectPageSectionAligned();
 				await expect(pageTab).toHaveAttribute("aria-selected", "true");
 				await pageTab.focus();
 				await page.keyboard.press(locale === "ar-SA" ? "ArrowLeft" : "ArrowRight");
@@ -103,9 +118,7 @@ test("dense career, design, and device controls remain usable in both directions
 					tabs.getByRole("tab", { name: locale === "ar-SA" ? "متقدم" : "Advanced", exact: true }),
 				).toBeFocused();
 				await pageTab.click();
-				await expect
-					.poll(() => page.locator("#design-page").evaluate((section) => section.getBoundingClientRect().top))
-					.toBeLessThan(150);
+				await expectPageSectionAligned();
 				await expect(pageTab).toHaveAttribute("aria-selected", "true");
 			} else {
 				const pageTab = page.getByRole("tab", { name: locale === "ar-SA" ? "صفحة" : "Page", exact: true });
@@ -124,7 +137,7 @@ test("dense career, design, and device controls remain usable in both directions
 			);
 			await settleScreen(page);
 			await page.screenshot({ path: info.outputPath(`editor-${locale}-${width}.png`) });
-			for (const name of locale === "ar-SA" ? ["النوع", "اللون", "متقدم"] : ["Type", "Color", "Advanced"]) {
+			for (const name of locale === "ar-SA" ? ["الخط", "اللون", "متقدم"] : ["Type", "Color", "Advanced"]) {
 				await page.getByRole("tab", { name, exact: true }).click();
 				await settleScreen(page);
 				const unsafe = await page.locator('[data-slot="segmented-control-label"]').evaluateAll((labels) =>
@@ -157,9 +170,12 @@ test("dense career, design, and device controls remain usable in both directions
 			}
 			await expect(page.locator("#design-date-format")).toBeVisible();
 			if (width === 1440) {
-				await page
-					.locator("#design-template")
-					.evaluate((section) => section.scrollIntoView({ behavior: "instant", block: "start" }));
+				const designScroll = page
+					.locator("[data-editor-section-scroll]")
+					.filter({ has: page.locator("#design-template") });
+				await designScroll.hover();
+				await page.mouse.wheel(0, -(await designScroll.evaluate((panel) => panel.scrollHeight)));
+				await expect.poll(() => designScroll.evaluate((panel) => panel.scrollTop)).toBe(0);
 				await expect(
 					page.getByRole("tab", { name: locale === "ar-SA" ? "القالب" : "Template", exact: true }),
 				).toHaveAttribute("aria-selected", "true");

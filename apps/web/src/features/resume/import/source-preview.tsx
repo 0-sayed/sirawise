@@ -10,7 +10,14 @@ import { cn } from "@reactive-resume/utils/style";
 import { PdfCanvasDocument, PdfCanvasPage } from "../preview/pdf-canvas";
 import { DEFAULT_PDF_PAGE_SIZE } from "../preview/preview.shared.utils";
 
-type PdfSource = { kind: "pdf"; file: File; page: number; onPage: (page: number) => void; highlighted: boolean };
+type PdfSource = {
+	kind: "pdf";
+	file: File;
+	page: number;
+	onPage: (page: number) => void;
+	highlighted: boolean;
+	onConfirmPage?: (() => void) | undefined;
+};
 type WordSource = { kind: "docx"; fileName: string; text: string; issue?: ImportReviewIssue | undefined };
 
 const normalizeQuote = (text: string) => normalizeImportedText(text).replace(/\s+/gu, " ").trim();
@@ -70,10 +77,11 @@ export function SourcePreview(props: PdfSource | WordSource) {
 	);
 }
 
-function PdfSourcePreview({ file, page, onPage, highlighted }: PdfSource) {
+function PdfSourcePreview({ file, page, onPage, highlighted, onConfirmPage }: PdfSource) {
 	const host = useRef<HTMLDivElement>(null);
 	const [width, setWidth] = useState(0);
 	const [total, setTotal] = useState(0);
+	const [renderedPage, setRenderedPage] = useState<number>();
 	const [size, setSize] = useState<PreviewPageSize>(DEFAULT_PDF_PAGE_SIZE);
 	useEffect(() => {
 		const node = host.current;
@@ -94,7 +102,11 @@ function PdfSourcePreview({ file, page, onPage, highlighted }: PdfSource) {
 			<p className="type-meta wrap-anywhere text-ink-3" dir="auto">
 				{file.name}
 			</p>
-			<div className="flex flex-wrap items-center justify-between gap-2">
+			<div
+				className="flex scroll-mt-4 flex-wrap items-center justify-between gap-2"
+				data-import-source-target={onConfirmPage ? "" : undefined}
+				tabIndex={onConfirmPage ? -1 : undefined}
+			>
 				<Button variant="secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>
 					<Trans>Previous page</Trans>
 				</Button>
@@ -106,12 +118,17 @@ function PdfSourcePreview({ file, page, onPage, highlighted }: PdfSource) {
 				<Button variant="secondary" disabled={page >= total} onClick={() => onPage(page + 1)}>
 					<Trans>Next page</Trans>
 				</Button>
+				{onConfirmPage && (
+					<Button variant="secondary" disabled={renderedPage !== page} onClick={onConfirmPage}>
+						<Trans context="review.import.confirmPage">Confirm page reviewed</Trans>
+					</Button>
+				)}
 			</div>
 			<div
 				ref={host}
 				role="region"
 				aria-label={t`PDF preview`}
-				data-import-source-target=""
+				data-import-source-target={onConfirmPage ? undefined : ""}
 				tabIndex={-1}
 				className={cn("min-w-0 scroll-mt-4 overflow-hidden", highlighted && "outline-2 outline-accent")}
 			>
@@ -124,6 +141,7 @@ function PdfSourcePreview({ file, page, onPage, highlighted }: PdfSource) {
 							pageScale={width ? width / size.width : 1}
 							pageSize={size}
 							onLoadSuccess={(_page, size) => setSize(size)}
+							onRenderSuccess={() => setRenderedPage(page)}
 							showPageNumbers={false}
 						/>
 					)}

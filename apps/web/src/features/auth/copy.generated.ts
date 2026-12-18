@@ -30,7 +30,7 @@ const messages = {
 		message: "Read the terms of use and privacy policy",
 		context: "auth.signUp.legalLink",
 	}),
-	"auth.signUp.emailDivider": msg({ message: "or sign up with email", context: "auth.signUp.emailDivider" }),
+	"auth.signUp.emailDivider": msg({ message: "or continue with", context: "auth.signUp.emailDivider" }),
 	"common.auth.continueWithGoogle": msg({ message: "Continue with Google", context: "common.auth.continueWithGoogle" }),
 	"auth.email.label": msg({ message: "Email address", context: "auth.email.label" }),
 	"common.fields.password": msg({ message: "Password", context: "common.fields.password" }),
@@ -48,6 +48,7 @@ const messages = {
 		context: "auth.promo.originalPreserved",
 	}),
 	"auth.verifyEmail.title": msg({ message: "Verify your email address", context: "auth.verifyEmail.title" }),
+	"auth.verifyEmail.success": msg({ message: "Email address verified", context: "auth.verifyEmail.success" }),
 	"auth.verifyEmail.sentToHint": msg({
 		message: "We sent a verification link to {email}. Open it on any device to finish creating your account.",
 		context: "auth.verifyEmail.sentToHint",

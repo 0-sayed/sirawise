@@ -1,8 +1,9 @@
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
+import { ORPCError } from "@orpc/client";
 import { useQuery } from "@tanstack/react-query";
-import { getRouteApi } from "@tanstack/react-router";
+import { getRouteApi, Navigate } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { useCopyToClipboard } from "usehooks-ts";
 import { ActionFeedback } from "@reactive-resume/ui/components/action-feedback";
@@ -13,6 +14,7 @@ import { toast } from "@reactive-resume/ui/components/toast";
 import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
 import { PdfViewer } from "./pdf-viewer";
 import { ResumeReflow } from "./resume-reflow";
+import { PageFailure } from "@/components/layout/error-screen";
 import { QuerySkeleton } from "@/components/query-skeleton";
 import { useResumeExport } from "@/features/resume/export/use-resume-export";
 import { CopyLinkButton } from "@/features/resume/share/copy-link-button";
@@ -22,9 +24,27 @@ const publicResumeRoute = getRouteApi("/$username/$slug");
 
 export function PublicResumeRoute() {
 	const { username, slug } = publicResumeRoute.useParams();
-	const { flags } = publicResumeRoute.useRouteContext();
+	const { flags, locale } = publicResumeRoute.useRouteContext();
 
-	const { data: resume } = useQuery(orpc.resume.getBySlug.queryOptions({ input: { username, slug } }));
+	const { data: resume, error, refetch } = useQuery(orpc.resume.getBySlug.queryOptions({ input: { username, slug } }));
+	if (error instanceof ORPCError) {
+		if (error.code === "NEED_PASSWORD")
+			return <Navigate to="/auth/resume-password" search={{ redirect: `/${username}/${slug}`, locale }} replace />;
+		if (error.code === "NOT_FOUND") return <SharedResumeUnavailable />;
+	}
+	if (error)
+		return (
+			<main id="main-content">
+				<PageFailure
+					title={<Trans>Something went wrong</Trans>}
+					description={<Trans>We couldn’t open this page.</Trans>}
+				>
+					<Button onClick={() => void refetch()}>
+						<Trans>Try again</Trans>
+					</Button>
+				</PageFailure>
+			</main>
+		);
 	return <PublicResumePage resume={resume} username={username} slug={slug} flags={flags} />;
 }
 
@@ -170,8 +190,8 @@ export function PublicResumePage({ resume, username, slug, flags, isRoot = false
 	);
 }
 
-/** Off, unknown or trashed links read the same, with nothing about the owner. */
-export function SharedResumeUnavailable() {
+/** A share that loaded may become unavailable while the reader is on the page. */
+function SharedResumeUnavailable() {
 	return (
 		<main id="main-content" className="grid min-h-svh place-items-center bg-sunken px-6 text-center">
 			<div className="grid max-w-sm gap-2">

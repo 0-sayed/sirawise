@@ -42,10 +42,18 @@ type SwitchRowProps = Omit<SwitchPrimitive.Root.Props, "children"> & {
 	label: React.ReactNode;
 	description?: React.ReactNode;
 	size?: SwitchSize;
+	alignment?: "spread" | "adjacent";
 };
 
-/** The whole row is the switch: label (and optional description) on the left, the switch on the right. */
-function SwitchRow({ className, label, description, size = "default", ...props }: SwitchRowProps) {
+/** The whole row is the switch, including its label and description. */
+function SwitchRow({
+	className,
+	label,
+	description,
+	size = "default",
+	alignment = "spread",
+	...props
+}: SwitchRowProps) {
 	const id = useId();
 	const labelId = `${id}-label`;
 	const descriptionId = `${id}-description`;
@@ -56,7 +64,8 @@ function SwitchRow({ className, label, description, size = "default", ...props }
 			aria-labelledby={labelId}
 			aria-describedby={description ? descriptionId : undefined}
 			className={cn(
-				"group/switch flex w-full items-center justify-between gap-4 rounded-md py-2 text-start data-disabled:cursor-not-allowed",
+				"group/switch flex items-center gap-4 rounded-md py-2 text-start data-disabled:cursor-not-allowed",
+				alignment === "spread" ? "w-full justify-between" : "w-fit max-w-full items-start [&>:last-child]:order-first",
 				className,
 			)}
 			{...props}

@@ -19006,3 +19006,22 @@ msgstr "축소"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "줄루어"
+
+msgid "Go to"
+msgstr "…로 이동하세요"
+
+msgid "Change theme to"
+msgstr "테마를…로 변경하세요"
+
+msgid "Change language to"
+msgstr "언어를…로 변경하세요"
+
+msgid "Connect another"
+msgstr "다른 것을 연결하세요"
+
+msgid "Ask for something else"
+msgstr "다른 것을 요청하세요"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# 선택됨} other {# 선택됨}}"

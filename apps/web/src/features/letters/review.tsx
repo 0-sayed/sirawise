@@ -11,6 +11,7 @@ import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
 import { Label } from "@reactive-resume/ui/components/label";
 import { NativeSelect } from "@reactive-resume/ui/components/native-select";
 import { SectionCard, SectionCardTitle } from "@reactive-resume/ui/components/section-card";
+import { buildDocumentName } from "@reactive-resume/utils/file";
 import { stripHtml } from "@reactive-resume/utils/string";
 import { useLetterEditorStore } from "./store";
 import { QuerySkeleton } from "@/components/query-skeleton";
@@ -152,7 +153,7 @@ export function LetterReviewComposer({ letter, disabled }: { letter: CoverLetter
 		mutationFn: async () => {
 			if (!(await useLetterEditorStore.getState().flush())) throw new Error("SAVE_REQUIRED");
 			return client.coverLetters.create({
-				name: `${letter.name} · ${letter.style.metadata.page.locale === "ar-SA" ? "English" : "العربية"}`,
+				name: buildDocumentName(letter.name, letter.style.metadata.page.locale === "ar-SA" ? "en-US" : "ar-SA"),
 				documentLocale: letter.style.metadata.page.locale === "ar-SA" ? "en-US" : "ar-SA",
 				...(letter.sourceResumeId ? { resumeId: letter.sourceResumeId } : {}),
 			});

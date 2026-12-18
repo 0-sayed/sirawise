@@ -1127,7 +1127,7 @@ export function useResumeCleanup() {
 	useBlocker({
 		shouldBlockFn: async ({ current, next }) => {
 			if (!resumeId) return false;
-			if ("resumeId" in next.params && next.params.resumeId === resumeId) {
+			if ("resumeId" in next.params && next.params.resumeId === resumeId && next.routeId.startsWith("/builder/")) {
 				const guidedRoute = "/builder/$resumeId/guided/";
 				const guidedTransition = current.routeId.startsWith(guidedRoute) || next.routeId.startsWith(guidedRoute);
 				if (!guidedTransition || current.pathname === next.pathname) return false;

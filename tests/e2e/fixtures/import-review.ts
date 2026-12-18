@@ -18,7 +18,7 @@ export async function openPdfReview(
 	await page.goto(`/cv/start?locale=${locale}`);
 	await page
 		.locator("main")
-		.getByRole("button", { name: ar ? "ارفع السيرة" : "Upload CV", exact: true })
+		.getByText(ar ? "رفع سيرة ذاتية موجودة" : "Upload an existing CV", { exact: true })
 		.click();
 	const dialog = page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]');
 	await dialog.locator('input[type="file"]').setInputFiles(pdf);
@@ -46,9 +46,70 @@ export async function openPdfReview(
 }
 
 export async function confirmPdfSections(page: Page) {
-	const review = page.getByRole("navigation", { name: "Review sections", exact: true });
-	for (const section of await review.getByRole("button").all()) {
+	const review = page.getByRole("tablist", { name: "Review sections", exact: true });
+	for (const section of await review.getByRole("tab").all()) {
 		await section.click();
 		await page.getByRole("button", { name: "Confirm section", exact: true }).click();
 	}
+}
+
+/** Model a page-level extraction warning on an otherwise readable synthetic PDF. */
+export async function flagImportReviewPage(page: Page, flowId: string, pageNumber: number) {
+	await page.evaluate(
+		async ({ flowId, pageNumber }) => {
+			const db = await new Promise<IDBDatabase>((resolve, reject) => {
+				const request = indexedDB.open("master-cv-import-review", 1);
+				request.onsuccess = () => resolve(request.result);
+				request.onerror = () => reject(request.error);
+			});
+			try {
+				await new Promise<void>((resolve, reject) => {
+					const transaction = db.transaction("drafts", "readwrite");
+					transaction.oncomplete = () => resolve();
+					transaction.onerror = () => reject(transaction.error);
+					const request = transaction.objectStore("drafts").openCursor();
+					request.onsuccess = () => {
+						const row = request.result;
+						if (!row) reject(new Error("The synthetic import draft is missing"));
+						else if (row.value.flowId === flowId) row.update({ ...row.value, flaggedPages: [pageNumber] });
+						else row.continue();
+					};
+				});
+			} finally {
+				db.close();
+			}
+		},
+		{ flowId, pageNumber },
+	);
+}
+
+export function importReviewActions(page: Page, ar = false) {
+	return page.getByRole("button", { name: ar ? "إجراءات إضافية" : "More actions", exact: true });
+}
+
+export async function expectNextImportConfirmation(page: Page, ar = false) {
+	const primary = page.getByRole("main").locator('button[data-variant="primary"]:visible');
+	await expect(primary).toHaveCount(1);
+	await expect(primary).toHaveAccessibleName(
+		ar ? /^(تأكيد|تأكيد القسم|تأكيد العنصر)$/u : /^Confirm(?: section| entry)?$/u,
+	);
+	await expect(primary).toBeEnabled();
+}
+
+export async function chooseImportReviewAction(page: Page, name: string, ar = false) {
+	await importReviewActions(page, ar).click();
+	await page.getByRole("menuitem", { name, exact: true }).click();
+}
+
+export async function closeImportAssistance(page: Page, ar = false) {
+	await page.keyboard.press("Escape");
+	await expect(page.getByRole("dialog")).toHaveCount(0);
+	await expect(importReviewActions(page, ar)).toBeFocused();
+}
+
+export async function openNewDocument(page: Page, ar = false) {
+	await page
+		.getByRole("main")
+		.getByRole("button", { name: ar ? "جديد" : "New", exact: true })
+		.click();
 }

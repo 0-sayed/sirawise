@@ -1,8 +1,17 @@
+import type { OwnerTransaction } from "@reactive-resume/db/client";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@reactive-resume/db/client";
 import { withOwnerDatabase } from "@reactive-resume/db/owner-scope";
 import * as t from "@reactive-resume/db/schema";
 import { ensureCareerProfile } from "./master";
+
+export async function completeWelcomeInTransaction(tx: OwnerTransaction, userId: string) {
+	await ensureCareerProfile(userId, tx);
+	await tx
+		.update(t.careerProfile)
+		.set({ welcomeCompletedAt: sql`now()` })
+		.where(and(eq(t.careerProfile.userId, userId), isNull(t.careerProfile.welcomeCompletedAt)));
+}
 
 export const workspaceService = {
 	state: (userId: string) =>
@@ -21,15 +30,9 @@ export const workspaceService = {
 				.limit(1);
 			return {
 				welcomeCompletedAt: profile?.welcomeCompletedAt ?? null,
+				hasResume: resumes.length > 0,
 				hasDocuments: Boolean(resumes.length || letters.length),
 			};
 		}),
-	completeWelcome: (userId: string) =>
-		withOwnerDatabase(userId, async () => {
-			await ensureCareerProfile(userId);
-			await db
-				.update(t.careerProfile)
-				.set({ welcomeCompletedAt: sql`COALESCE(${t.careerProfile.welcomeCompletedAt},now())` })
-				.where(eq(t.careerProfile.userId, userId));
-		}),
+	completeWelcome: (userId: string) => withOwnerDatabase(userId, (tx) => completeWelcomeInTransaction(tx, userId)),
 };

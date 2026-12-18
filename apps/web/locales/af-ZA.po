@@ -19006,3 +19006,22 @@ msgstr "Zoem uit"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zoeloe"
+
+msgid "Go to"
+msgstr "Gaan na"
+
+msgid "Change theme to"
+msgstr "Verander tema na"
+
+msgid "Change language to"
+msgstr "Verander taal na"
+
+msgid "Connect another"
+msgstr "Koppel 'n ander"
+
+msgid "Ask for something else"
+msgstr "Vra vir iets anders"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# gekies} other {# gekies}}"

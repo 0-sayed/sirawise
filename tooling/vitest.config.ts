@@ -12,6 +12,9 @@ export default {
 	...config,
 	test: {
 		...config.test,
+		// Node 24 can abort while freeing shared WebAssembly code (nodejs/node#66366).
+		// Forks let CI apply the V8 workaround to the tooling test workers.
+		...(process.env.CI === "true" && { pool: "forks" as const, execArgv: ["--no-wasm-code-gc"] }),
 		include: ["**/*.{test,spec}.?(c|m)[jt]s?(x)"],
 		testTimeout: 30_000,
 		sequence: { sequencer: UnitSequencer },

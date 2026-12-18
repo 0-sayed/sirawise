@@ -11016,3 +11016,21 @@ msgstr "जूम आउट"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "जुलु"
+
+msgid "Search or run"
+msgstr "खोज्नुहोस् वा चलाउनुहोस्"
+
+msgid "Change theme to"
+msgstr "विषयवस्तुलाई… मा परिवर्तन गर्नुहोस्"
+
+msgid "Change language to"
+msgstr "भाषा परिवर्तन गर्नुहोस्"
+
+msgid "Search for"
+msgstr "… खोज्नुहोस्"
+
+msgid "Go to"
+msgstr "… मा जानुहोस्"
+
+msgid "Connect another"
+msgstr "अर्को जडान गर्नुहोस्"

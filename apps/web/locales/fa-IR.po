@@ -19006,3 +19006,22 @@ msgstr "کوچک‌نمایی"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "زولو"
+
+msgid "Go to"
+msgstr "به… بروید"
+
+msgid "Change theme to"
+msgstr "تغییر تم به"
+
+msgid "Change language to"
+msgstr "زبان را به… تغییر دهید"
+
+msgid "Connect another"
+msgstr "اتصال دیگری"
+
+msgid "Ask for something else"
+msgstr "چیز دیگری بخواه"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# انتخاب شد} other {# انتخاب شد}}"

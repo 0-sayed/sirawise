@@ -24,10 +24,11 @@ export function ApplicationCard({
 	dragHandle,
 }: ApplicationCardProps) {
 	const { i18n } = useLingui();
-	const next = describeNextStep(getNextStep(application), application, i18n.locale);
+	const next = describeNextStep(getNextStep(application), application, i18n.locale, "summary");
 
 	return (
 		<div
+			data-slot="application-card"
 			className={cn(
 				"group relative grid gap-2 rounded-[10px] border border-line bg-surface p-3 shadow-e1 transition-[border-color,scale] duration-quick ease-enter hover:border-line-2 active:not-has-[[data-slot=button]:active]:scale-[0.98]",
 				// The overlay card lifts as it's picked up and settles flat again while the drop animation flies it home.
@@ -42,8 +43,15 @@ export function ApplicationCard({
 					onClick={onClick}
 					className="grid min-w-0 flex-1 text-start after:absolute after:inset-0 after:rounded-[10px]"
 				>
-					<ApplicationText className="line-clamp-2 type-body font-semibold">{application.role}</ApplicationText>
-					<ApplicationText className="line-clamp-2 type-metadata text-ink-3">{application.company}</ApplicationText>
+					<ApplicationText title={application.role} className="type-body font-semibold wrap-anywhere sm:line-clamp-2">
+						{application.role}
+					</ApplicationText>
+					<ApplicationText
+						title={application.company}
+						className="type-metadata wrap-anywhere text-ink-3 sm:line-clamp-2"
+					>
+						{application.company}
+					</ApplicationText>
 				</button>
 				{withMenu && <ApplicationActionsMenu application={application} className="relative z-10 -me-1.5 -mt-1.5" />}
 			</div>
@@ -54,7 +62,9 @@ export function ApplicationCard({
 				)}
 			>
 				<Icon name={next.icon} size={15} className="shrink-0" />
-				<ApplicationText className="truncate">{next.title}</ApplicationText>
+				<ApplicationText title={next.title} className="wrap-anywhere sm:truncate">
+					{next.title}
+				</ApplicationText>
 			</span>
 		</div>
 	);

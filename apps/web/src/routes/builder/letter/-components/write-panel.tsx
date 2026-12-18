@@ -12,11 +12,12 @@ import { getFont } from "@reactive-resume/fonts";
 import { coverLetterTextToHtml, defaultCoverLetterSignOff, greetingName } from "@reactive-resume/resume/cover-letter";
 import { Badge } from "@reactive-resume/ui/components/badge";
 import { Button } from "@reactive-resume/ui/components/button";
+import { Disclosure, DisclosureContent, DisclosureSummary } from "@reactive-resume/ui/components/disclosure";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { Input } from "@reactive-resume/ui/components/input";
 import { Label } from "@reactive-resume/ui/components/label";
 import { NativeSelect } from "@reactive-resume/ui/components/native-select";
-import { SectionCardTitle } from "@reactive-resume/ui/components/section-card";
+import { SectionCard, SectionCardTitle } from "@reactive-resume/ui/components/section-card";
 import { SwitchRow } from "@reactive-resume/ui/components/switch";
 import { Textarea } from "@reactive-resume/ui/components/textarea";
 import { toast } from "@reactive-resume/ui/components/toast";
@@ -28,6 +29,8 @@ import { templates } from "@/dialogs/resume/template/data";
 import { ApplicationPicker } from "@/features/applications/components/application-picker";
 import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { useAssistantCopy } from "@/features/assistant/copy.generated";
+import { cvPickerLabel } from "@/features/documents/cv-kind";
+import { documentFamilies } from "@/features/documents/filter";
 import { useLetterWords } from "@/features/letters/compose";
 import { countWords, LETTER_LENGTH, letterLength } from "@/features/letters/length";
 import { LetterReviewComposer } from "@/features/letters/review";
@@ -75,7 +78,7 @@ type SectionProps = { id: string; title?: ReactNode; aside?: ReactNode; children
 
 function Section({ id, title, aside, children }: SectionProps) {
 	return (
-		<section aria-labelledby={title ? id : undefined} className="grid gap-3 px-4 py-5">
+		<section aria-labelledby={title ? id : undefined} className="grid gap-4 px-6 py-5">
 			{title && (
 				<div className="flex items-center justify-between gap-3">
 					<SectionCardTitle as="h2" id={id}>
@@ -86,6 +89,33 @@ function Section({ id, title, aside, children }: SectionProps) {
 			)}
 			{children}
 		</section>
+	);
+}
+
+function LetterDetails({
+	id,
+	title,
+	summary,
+	children,
+}: {
+	id: string;
+	title: ReactNode;
+	summary?: string | undefined;
+	children: ReactNode;
+}) {
+	const [initiallyOpen] = useState(!summary);
+	return (
+		<Disclosure open={initiallyOpen}>
+			<DisclosureSummary id={id}>
+				{title}
+				{summary && (
+					<bdi dir="auto" className="min-w-0 truncate text-ink-2">
+						{summary}
+					</bdi>
+				)}
+			</DisclosureSummary>
+			<DisclosureContent aria-labelledby={id}>{children}</DisclosureContent>
+		</Disclosure>
 	);
 }
 
@@ -110,13 +140,17 @@ export function LetterWritePanel() {
 					<Trans>This letter is locked. Unlock it from its menu to edit.</Trans>
 				</p>
 			)}
-			<ForSection letter={letter} application={application} applications={applications ?? []} disabled={disabled} />
-			<ToSection letter={letter} application={application} disabled={disabled} />
-			<FromSection letter={letter} disabled={disabled} />
+			<SectionCard variant="flush">
+				<ForSection letter={letter} application={application} applications={applications ?? []} disabled={disabled} />
+			</SectionCard>
 			<BodySection letter={letter} application={application} disabled={disabled} />
 			{/* While a draft shows, the length is the draft's. */}
 			<LengthSection content={draft.phase === "streaming" || draft.phase === "ready" ? draft.text : letter.content} />
 			<DesignNote letter={letter} />
+			<SectionCard variant="flush">
+				<FromSection letter={letter} disabled={disabled} />
+				<ToSection letter={letter} application={application} disabled={disabled} />
+			</SectionCard>
 		</div>
 	);
 }
@@ -143,7 +177,11 @@ function ForSection({ letter, application, applications, disabled }: ForSectionP
 	};
 
 	return (
-		<Section id="letter-for" title={copy("review.launch.savedJob")}>
+		<LetterDetails
+			id="letter-for"
+			title={copy("review.launch.savedJob")}
+			summary={application ? [application.role, application.company].filter(Boolean).join(" · ") : undefined}
+		>
 			<ApplicationPicker
 				aria-label={t`Link job application`}
 				className="w-full"
@@ -159,7 +197,7 @@ function ForSection({ letter, application, applications, disabled }: ForSectionP
 					<Trans>Without one, you fill in the recipient yourself and drafting uses only your resume.</Trans>
 				</p>
 			)}
-		</Section>
+		</LetterDetails>
 	);
 }
 
@@ -172,7 +210,7 @@ function ToSection({ letter, application, disabled }: LetterSectionProps) {
 
 	if (letter.layout === "freeform") {
 		return (
-			<Section id="letter-to" title={<Trans>Recipient</Trans>}>
+			<LetterDetails id="letter-to" title={<Trans>Recipient</Trans>}>
 				<RichTextEditor
 					label={t`Recipient`}
 					value={letter.recipient}
@@ -183,12 +221,16 @@ function ToSection({ letter, application, disabled }: LetterSectionProps) {
 				<p className="text-xs text-ink-3">
 					<Trans>This letter keeps its recipient as written.</Trans>
 				</p>
-			</Section>
+			</LetterDetails>
 		);
 	}
 
 	return (
-		<Section id="letter-to" title={<Trans>Recipient</Trans>}>
+		<LetterDetails
+			id="letter-to"
+			title={<Trans>Recipient</Trans>}
+			summary={[letter.recipientName, letter.recipientCompany].filter(Boolean).join(" · ")}
+		>
 			<div className="editor-panel-fields grid grid-cols-2 gap-3">
 				<div className="editor-panel-short-field col-span-2 grid gap-1.5">
 					<Label htmlFor={`${id}-name`}>
@@ -196,6 +238,7 @@ function ToSection({ letter, application, disabled }: LetterSectionProps) {
 					</Label>
 					<Input
 						id={`${id}-name`}
+						dir="auto"
 						value={letter.recipientName}
 						maxLength={200}
 						placeholder={t`Hiring team`}
@@ -209,6 +252,7 @@ function ToSection({ letter, application, disabled }: LetterSectionProps) {
 					</Label>
 					<Input
 						id={`${id}-company`}
+						dir="auto"
 						value={letter.recipientCompany}
 						maxLength={200}
 						disabled={disabled}
@@ -235,14 +279,16 @@ function ToSection({ letter, application, disabled }: LetterSectionProps) {
 					<Trans>The greeting follows the name.</Trans>
 				)}
 			</p>
-		</Section>
+		</LetterDetails>
 	);
 }
 
 /** FROM: the resume the sender's details come from, and whether they stay live or are copied into the letter. */
 function FromSection({ letter, disabled }: { letter: CoverLetter; disabled: boolean }) {
 	const id = useId();
-	const { data: resumes } = useQuery(orpc.resume.list.queryOptions({ input: {} }));
+	const { data: documents } = useQuery(orpc.documents.list.queryOptions({ input: { trashed: false } }));
+	const families = documentFamilies(documents ?? []);
+	const resumes = documents?.filter((document) => document.type === "resume");
 	const resume = resumes?.find((item) => item.id === letter.sourceResumeId);
 
 	const setResume = (resumeId: string | null) =>
@@ -260,7 +306,11 @@ function FromSection({ letter, disabled }: { letter: CoverLetter; disabled: bool
 		);
 
 	return (
-		<Section id="letter-from" title={<Trans>Sender</Trans>}>
+		<LetterDetails
+			id="letter-from"
+			title={<Trans>Sender</Trans>}
+			summary={resume?.name ?? (letter.sourceResumeId ? letter.style.basics.name : undefined)}
+		>
 			<div className="grid gap-1.5">
 				<Label htmlFor={`${id}-resume`}>
 					<Trans>Resume</Trans>
@@ -274,7 +324,7 @@ function FromSection({ letter, disabled }: { letter: CoverLetter; disabled: bool
 					<option value="">{t`No resume`}</option>
 					{resumes?.map((item) => (
 						<option key={item.id} value={item.id}>
-							{item.name}
+							{cvPickerLabel(item, families)}
 						</option>
 					))}
 				</NativeSelect>
@@ -296,7 +346,7 @@ function FromSection({ letter, disabled }: { letter: CoverLetter; disabled: bool
 					<Trans>Your name and contact details come from a resume.</Trans>
 				</p>
 			)}
-		</Section>
+		</LetterDetails>
 	);
 }
 
@@ -315,7 +365,6 @@ function BodySection({ letter, application, disabled }: LetterSectionProps) {
 
 	return (
 		<Section id="letter-body" title={<Trans>Letter</Trans>}>
-			<LetterReviewComposer key={letter.id} letter={letter} disabled={disabled} />
 			{structured && (
 				<LetterFramingField
 					letter={letter}
@@ -374,6 +423,7 @@ function BodySection({ letter, application, disabled }: LetterSectionProps) {
 					</p>
 				</>
 			)}
+			<LetterReviewComposer key={letter.id} letter={letter} disabled={disabled} />
 		</Section>
 	);
 }

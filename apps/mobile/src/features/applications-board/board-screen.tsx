@@ -564,7 +564,7 @@ function BoardCard({ application, onMove }: BoardCardProps) {
 				accessibilityRole="button"
 				accessibilityLabel={`${application.role}, ${application.company}. ${next.title}`}
 				accessibilityHint={t`Open application`}
-				accessibilityActions={onMove ? [{ name: "move", label: t`Move to…` }] : undefined}
+				accessibilityActions={onMove ? [{ name: "move", label: t`Move to` }] : undefined}
 				onAccessibilityAction={(event) => {
 					if (event.nativeEvent.actionName === "move") onMove?.();
 				}}
@@ -609,7 +609,7 @@ function MoveSheet({ application, current, open, onClose, onPick }: MoveSheetPro
 					{STAGES.map((stage) => (
 						<ListRow
 							key={stage}
-							title={stage === "closed" ? t`Close…` : getStageLabel(stage)}
+							title={stage === "closed" ? t`Close` : getStageLabel(stage)}
 							leading={stage === current ? "check-circle" : "circle"}
 							selected={stage === current}
 							disabled={stage === current}

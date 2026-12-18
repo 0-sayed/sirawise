@@ -42,7 +42,7 @@ it.each([
 		const result = spawnSync(
 			process.execPath,
 			["--import", "tsx", join(directory, "tooling/locales/bind-privacy-copy.mts"), key],
-			{ encoding: "utf8" },
+			{ cwd: directory, encoding: "utf8" },
 		);
 		expect(result.status, result.stderr).toBe(0);
 		expect(JSON.parse(await readFile(inventory, "utf8")).surfaces[0].keys).toEqual(["keep.this"]);

@@ -231,7 +231,7 @@ export function Workspace({ applicationId, tab: requested, search }: WorkspacePr
 				<Tabs value={tab} onValueChange={(value) => go(value as WorkspaceTab)} className="min-w-0 gap-0">
 					<TabsList
 						size="toolbar"
-						variant="line"
+						variant="track"
 						className="w-full [scrollbar-width:none] justify-start gap-0 overflow-x-auto px-4 md:px-6 [&_[data-slot=tabs-indicator]]:bg-accent"
 					>
 						{WORKSPACE_TABS.map((value) => (

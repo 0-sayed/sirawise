@@ -89,9 +89,17 @@ function LegalSectionLinks({ anchors, label }: LegalSectionLinksProps) {
 	return (
 		<nav aria-label={label} className="flex flex-wrap gap-x-4">
 			{anchors.map(([section, text]) => (
-				<a key={section} href={`#legal-${section}`} className={buttonVariants({ variant: "link", size: "link-touch" })}>
+				<Link
+					key={section}
+					to="/privacy-and-terms"
+					search={true}
+					hash={`legal-${section}`}
+					resetScroll={false}
+					activeOptions={{ includeHash: true }}
+					className={buttonVariants({ variant: "link", size: "link-touch" })}
+				>
 					{text}
-				</a>
+				</Link>
 			))}
 		</nav>
 	);

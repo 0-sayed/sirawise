@@ -525,7 +525,7 @@ export function TimelineEntrySheet({ entry, open, saving, onClose, onSave, onDel
 					disabled={!date}
 					onPress={() => onSave({ date, ...(entry?.type === "note" && text.trim() ? { text: text.trim() } : {}) })}
 				/>
-				{onDelete ? <Button fullWidth variant="danger" label={t`Delete entry…`} onPress={onDelete} /> : null}
+				{onDelete ? <Button fullWidth variant="danger" label={t`Delete entry`} onPress={onDelete} /> : null}
 			</View>
 		</Sheet>
 	);

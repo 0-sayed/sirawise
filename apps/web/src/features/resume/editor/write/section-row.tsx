@@ -94,7 +94,7 @@ export function SectionRow({ section, locked, onMove, children }: SectionRowProp
 			data-section-id={section.id}
 			style={{ transform: CSS.Translate.toString(transform), transition: transition }}
 			className={cn(
-				"relative scroll-mt-[60px] rounded-lg transition-shadow duration-quick ease-enter",
+				"relative rounded-lg transition-shadow duration-quick ease-enter",
 				isDragging && "z-10 bg-raised shadow-e2",
 			)}
 		>
@@ -120,6 +120,7 @@ export function SectionRow({ section, locked, onMove, children }: SectionRowProp
 					onClick={() => setOpen(section.id, !open)}
 					onKeyDown={onTitleKeyDown}
 					className={cn(
+						"pointer-coarse:min-h-11",
 						"min-w-0 flex-1 truncate rounded-md py-1 text-start type-label font-medium",
 						hidden && "text-ink-3 line-through",
 					)}
@@ -223,7 +224,7 @@ function SectionMenu({ section, title, onMove }: SectionMenuProps) {
 	};
 
 	const rename = async () => {
-		const next = await prompt(t`What do you want to rename this section to?`, {
+		const next = await prompt(t`Rename section`, {
 			description: t`Leave empty to reset the title to the original.`,
 			defaultValue: settings.title,
 		});
@@ -263,7 +264,7 @@ function SectionMenu({ section, title, onMove }: SectionMenuProps) {
 						<IconButton icon="dots-three" label={t`Options for ${title}`} size="icon-sm" className="text-ink-2" />
 					}
 				/>
-				<DropdownMenuContent align="end" className="w-60">
+				<DropdownMenuContent align="end" className="w-60" containOnPhone>
 					{section.kind !== "summary" && (
 						<DropdownMenuItem onClick={() => addEntryTo(section)}>
 							<Icon name="plus" />
@@ -290,11 +291,11 @@ function SectionMenu({ section, title, onMove }: SectionMenuProps) {
 					)}
 					<DropdownMenuItem onClick={rename}>
 						<Icon name="pencil-simple" />
-						<Trans>Rename…</Trans>
+						<Trans context="editor.actions.rename">Rename</Trans>
 					</DropdownMenuItem>
 					<DropdownMenuItem onClick={() => setIconPickerOpen(true)}>
 						<Icon name="bookmark-simple" />
-						<Trans>Icon…</Trans>
+						<Trans>Icon</Trans>
 					</DropdownMenuItem>
 					<DropdownMenuCheckboxItem
 						checked={settings.showHeading !== false}

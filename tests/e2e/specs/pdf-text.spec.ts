@@ -8,6 +8,7 @@ import { compareQualification } from "../../../tooling/document-qualification/co
 import { extractQualificationPdf } from "../../../tooling/document-qualification/extract";
 // @boundaries-ignore shared test-only qualification fixtures, never bundled into the app
 import { qualificationFixtures } from "../../../tooling/document-qualification/fixtures";
+import { openDownloadDialog } from "../fixtures/resume";
 import { expect, test } from "../fixtures/test";
 
 for (const locale of ["en-US", "ar-SA"])
@@ -81,12 +82,10 @@ for (const documentLanguage of ["ar", "en"] as const)
 				await page
 					.getByRole("button", { name: uiLocale === "ar-SA" ? "تنزيل PDF" : "Download PDF", exact: true })
 					.click();
-				if (width === 390) {
-					await page
-						.getByRole("dialog")
-						.getByRole("button", { name: uiLocale === "ar-SA" ? "تحميل PDF" : "Download PDF", exact: true })
-						.click();
-				}
+				await page
+					.getByRole("tabpanel", { name: uiLocale === "ar-SA" ? "تنزيل" : "Download", exact: true })
+					.getByRole("button", { name: uiLocale === "ar-SA" ? "تحميل PDF" : "Download PDF", exact: true })
+					.click();
 				const download = await downloadPromise;
 				expect(await download.failure()).toBeNull();
 				const path = testInfo.outputPath(`${uiLocale}.pdf`);
@@ -166,7 +165,7 @@ test("browser PDF downloads preserve shaped scripts and name unsupported text wi
 		expect(updated.ok()).toBe(true);
 		await page.goto(`/builder/${id}`);
 		const downloaded = page.waitForEvent("download", { timeout: 60_000 });
-		await page.getByRole("button", { name: "Download PDF", exact: true }).click();
+		await (await openDownloadDialog(page)).getByRole("button", { name: "Download PDF", exact: true }).click();
 		const download = await downloaded;
 		expect(await download.failure()).toBeNull();
 		const path = await download.path();
@@ -182,7 +181,7 @@ test("browser PDF downloads preserve shaped scripts and name unsupported text wi
 	const textLoss = page.getByText(/can't display .*\(U\+10FFFF\)/);
 	await expect(textLoss).toHaveCount(1);
 	const lossyDownload = page.waitForEvent("download", { timeout: 60_000 });
-	await page.getByRole("button", { name: "Download PDF", exact: true }).click();
+	await (await openDownloadDialog(page)).getByRole("button", { name: "Download PDF", exact: true }).click();
 	expect(await (await lossyDownload).failure()).toBeNull();
 	await expect(textLoss).toHaveCount(2);
 	const exported = await page.request.get(`/api/openapi/resumes/${id}/pdf`);

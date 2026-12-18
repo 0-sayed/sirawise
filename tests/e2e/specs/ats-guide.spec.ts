@@ -72,10 +72,12 @@ test("explores six branches, global bilingual search, severity types, table and 
 	await expect(page.getByRole("table")).toHaveAccessibleName("Checks by CV area");
 	await expect(page.getByRole("table").getByRole("row")).toHaveCount(8);
 	await page.getByRole("table").getByRole("button", { name: "Contact", exact: true }).click();
+	await expect(page.locator("#ats-guide-results")).toBeFocused();
 	const summary = page.locator("details summary").first();
 	await summary.focus();
 	await page.keyboard.press("Space");
 	await expect(summary.locator("..")).toHaveAttribute("open", "");
+	await expect(summary).toBeFocused();
 	await page.keyboard.press("Enter");
 	await expect(summary.locator("..")).not.toHaveAttribute("open", "");
 	expect(writes).toEqual([]);
@@ -89,6 +91,7 @@ test("resolves catalog anchors, same-rule reopening, history and invalid links",
 		await expect(row.locator("summary")).toBeFocused();
 		await row.locator("summary").click();
 		await expect(row).not.toHaveAttribute("open", "");
+		await expect(page).not.toHaveURL(new RegExp(`#rule-${code}$`, "u"));
 		// The destination also appears through a real same-route navigation.
 		await page.evaluate((code) => {
 			const router = (
@@ -179,7 +182,7 @@ test("keeps segmented guide tabs in URL state and preserves dashboard navigation
 	await page.goto("/dashboard/review-guide?locale=en-US");
 	const tabs = page.getByRole("tablist", { name: "Review guide" });
 	await expect(tabs).toHaveAttribute("data-size", "page");
-	await expect(tabs).toHaveAttribute("data-variant", "default");
+	await expect(tabs).toHaveAttribute("data-variant", "track");
 	await expect(tabs.locator('[data-slot="tabs-count"]')).toHaveText(["77", "22", "9"]);
 	expect(
 		await page.locator("aside nav a").evaluateAll((links) => links.map((link) => link.getAttribute("href"))),

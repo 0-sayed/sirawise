@@ -21,6 +21,8 @@ import { useInvalidateApplications } from "../../use-application-actions";
 import { FileAttachmentField } from "../file-attachment-field";
 import { ResumeVersionSelect } from "../resume-version-select";
 import { useDialogStore } from "@/dialogs/store";
+import { cvPickerLabel } from "@/features/documents/cv-kind";
+import { documentFamilies } from "@/features/documents/filter";
 import { orpc } from "@/libs/orpc/client";
 
 type DocumentManagerProps = {
@@ -63,6 +65,9 @@ function ManagerForm({ application, disabled, onOpenChange }: Omit<DocumentManag
 	const [resumeFileChanged, setResumeFileChanged] = useState(false);
 	const [letterFileChanged, setLetterFileChanged] = useState(false);
 	const documents = useQuery(orpc.documents.list.queryOptions({ input: { trashed: false } }));
+	const cvFamilies = documentFamilies(documents.data ?? []);
+	const selectedResume = documents.data?.find((document) => document.id === resumeId && document.type === "resume");
+	const selectedLetter = documents.data?.find((document) => document.id === letterId && document.type === "letter");
 	const update = useMutation({
 		...orpc.applications.update.mutationOptions(),
 		onError: () => invalidate(application.id),
@@ -122,6 +127,7 @@ function ManagerForm({ application, disabled, onOpenChange }: Omit<DocumentManag
 			<NativeSelect
 				id={`${id}-resume`}
 				value={resumeId}
+				wrappedLabel={selectedResume ? cvPickerLabel(selectedResume, cvFamilies) : undefined}
 				disabled={pending || resumeLocked || documents.isPending || documents.isError}
 				onChange={(event) => {
 					setResumeId(event.target.value);
@@ -136,7 +142,7 @@ function ManagerForm({ application, disabled, onOpenChange }: Omit<DocumentManag
 					?.filter((doc) => doc.type === "resume")
 					.map((doc) => (
 						<option key={doc.id} value={doc.id} dir="auto">
-							{doc.name}
+							{cvPickerLabel(doc, cvFamilies)}
 						</option>
 					))}
 			</NativeSelect>
@@ -174,6 +180,7 @@ function ManagerForm({ application, disabled, onOpenChange }: Omit<DocumentManag
 			<NativeSelect
 				id={`${id}-letter`}
 				value={letterId}
+				wrappedLabel={selectedLetter?.name}
 				disabled={pending || letterLocked || documents.isPending || documents.isError}
 				onChange={(event) => setLetterId(event.target.value)}
 			>

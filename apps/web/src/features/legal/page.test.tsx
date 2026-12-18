@@ -12,8 +12,12 @@ vi.mock("@/features/locale/provider", () => ({ useUiLocale: () => ({ locale: "en
 vi.mock("@/libs/public-seo", () => ({ usePublicSeo: () => {} }));
 vi.mock("@/features/homepage/footer", () => ({ LandingFooter: () => null }));
 vi.mock("@/features/homepage/header", () => ({ LandingHeader: () => null }));
+const { sectionLink } = vi.hoisted(() => ({ sectionLink: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({
-	Link: ({ children }: { children: ReactNode }) => <a href="/">{children}</a>,
+	Link: ({ children, ...props }: { children: ReactNode; hash?: string }) => {
+		if (props.hash) sectionLink(props);
+		return <a href={props.hash ? `#${props.hash}` : "/"}>{children}</a>;
+	},
 	useNavigate: () => vi.fn(),
 	useLocation: () => "",
 }));
@@ -21,6 +25,24 @@ vi.mock("@tanstack/react-router", () => ({
 afterEach(() => {
 	cleanup();
 	vi.clearAllMocks();
+});
+
+it("keeps the selected tab and locale when jumping to a legal section", () => {
+	i18n.loadAndActivate({ locale: "en-US", messages: {} });
+	render(
+		<I18nProvider i18n={i18n}>
+			<LegalPage tab="privacy" />
+		</I18nProvider>,
+	);
+	expect(sectionLink).toHaveBeenCalledWith(
+		expect.objectContaining({
+			to: "/privacy-and-terms",
+			hash: "legal-data",
+			search: true,
+			resetScroll: false,
+			activeOptions: { includeHash: true },
+		}),
+	);
 });
 
 it.each(["ar-SA", "en-US"])("discloses the draft, AI processors and qualified route controls in %s", (locale) => {

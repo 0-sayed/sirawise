@@ -9,6 +9,7 @@ import {
 	menuSeparatorClassName,
 	menuShortcutClassName,
 } from "@reactive-resume/ui/components/menu-styles";
+import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
 import { cn } from "@reactive-resume/utils/style";
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
@@ -24,31 +25,46 @@ function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
 }
 
 type DropdownMenuContentProps = MenuPrimitive.Popup.Props &
-	Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset"> & {
+	Pick<MenuPrimitive.Positioner.Props, "align" | "alignOffset" | "collisionBoundary" | "side" | "sideOffset"> & {
 		positionerClassName?: string;
+		containOnPhone?: boolean;
 	};
 
 function DropdownMenuContent({
 	align = "start",
 	alignOffset = 0,
+	collisionBoundary,
+	containOnPhone,
 	side = "bottom",
 	sideOffset = 4,
 	className,
 	positionerClassName,
 	...props
 }: DropdownMenuContentProps) {
+	const mobile = useBreakpoint() === "mobile";
+	const phoneBoundary =
+		containOnPhone && mobile && typeof document !== "undefined"
+			? Array.from(
+					document.querySelectorAll('[data-slot="dashboard-scroll-panel"], [data-slot="editor-panel-body"]'),
+				).find((panel) => panel.getClientRects().length > 0)
+			: undefined;
 	return (
 		<MenuPrimitive.Portal>
 			<MenuPrimitive.Positioner
 				className={cn("isolate z-50 outline-none", positionerClassName)}
 				align={align}
 				alignOffset={alignOffset}
+				collisionBoundary={collisionBoundary ?? phoneBoundary}
 				side={side}
 				sideOffset={sideOffset}
 			>
 				<MenuPrimitive.Popup
 					data-slot="dropdown-menu-content"
-					className={cn(menuPopupClassName, className)}
+					className={cn(
+						menuPopupClassName,
+						containOnPhone && "max-sm:scroll-py-1 max-sm:overscroll-y-contain",
+						className,
+					)}
 					{...props}
 				/>
 			</MenuPrimitive.Positioner>

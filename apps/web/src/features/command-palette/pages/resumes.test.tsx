@@ -140,3 +140,20 @@ it("search identifies cover letters with their own type and editor route", async
 	fireEvent.click(screen.getByRole("option", { name: /Application note/ }));
 	expect(navigate).toHaveBeenCalledWith({ to: "/builder/letter/letter-1" });
 });
+
+it("shows main CV and copy identity in document search", async () => {
+	lookup.mockResolvedValueOnce([
+		{ id: "main", type: "resume", name: "Portfolio", tags: [], variantKind: "base" },
+		{
+			id: "copy",
+			type: "resume",
+			name: "Engineer application",
+			tags: [],
+			variantKind: "job",
+			baseResumeName: "Portfolio",
+		},
+	]);
+	setup("resumes");
+	expect(await screen.findByRole("option", { name: /Portfolio.*Main CV/ })).toBeVisible();
+	expect(screen.getByRole("option", { name: /Engineer application.*Copy of.*Portfolio.*For a job/ })).toBeVisible();
+});

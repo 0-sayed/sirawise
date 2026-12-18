@@ -1,3 +1,4 @@
+import type { DashboardScrollMode } from "@/components/layout/page-header";
 import type { IconName } from "@reactive-resume/ui/components/icon";
 import { plural } from "@lingui/core/macro";
 import { Trans, useLingui } from "@lingui/react/macro";
@@ -25,11 +26,11 @@ import { useDialogStore } from "@/dialogs/store";
 import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { GuestBanner } from "@/features/auth/components/guest-banner";
 import { CommandPaletteTrigger } from "@/features/command-palette/trigger";
+import { useUiLocale } from "@/features/locale/provider";
 import { LocaleSwitch } from "@/features/locale/switch";
 import { dashboardNavigation, trashNavigation } from "@/features/navigation";
 import { usePersonalToolAvailable } from "@/features/personal-tools/availability";
 import { isEditableElementFocused } from "@/features/resume/builder/draft";
-import { StyleLabHeaderSlot } from "@/features/style-lab/header-slot";
 import { ThemeToggleButton } from "@/features/theme/toggle-button";
 import { HeaderAccountMenu } from "@/features/user/dropdown-menu";
 import { useSidebarPreference } from "@/hooks/use-sidebar-preference";
@@ -84,7 +85,9 @@ function useNavItems() {
 
 function useIsCurrent() {
 	const matchRoute = useMatchRoute();
-	return (to: NavItem["to"]) => Boolean(matchRoute({ to, fuzzy: to !== "/dashboard" }));
+	const reviewingImport = Boolean(matchRoute({ to: "/dashboard/import/$flowId" }));
+	return (to: NavItem["to"]) =>
+		Boolean(matchRoute({ to, fuzzy: to !== "/dashboard" })) || (to === "/dashboard" && reviewingImport);
 }
 
 /**
@@ -108,17 +111,24 @@ export function AppShell({ children, contentLabel }: AppShellProps) {
 	const welcome = Boolean(matchRoute({ to: "/dashboard/welcome" }));
 	const careerInformation = Boolean(matchRoute({ to: "/dashboard/career/information" }));
 	// Pending navigation changes the URL before the currently rendered shell unmounts.
-	const pageWidth = useRouterState({
+	const { pageWidth, scrollMode } = useRouterState({
 		select: (state) => {
-			const pathname = state.matches.at(-1)?.pathname ?? state.location.pathname;
-			return pathname === "/help" ? "wide" : dashboardWidth(pathname);
+			const match = state.matches.at(-1);
+			const pathname = (match?.pathname ?? state.location.pathname).replace(/\/$/u, "");
+			const view = match?.search?.view;
+			const importReview = pathname.startsWith("/dashboard/import/");
+			const workspace =
+				(pathname === "/dashboard/applications" && view === "board") ||
+				pathname === "/dashboard/career/coach" ||
+				pathname.startsWith("/dashboard/career/coach/");
+			return {
+				pageWidth: pathname === "/help" ? ("wide" as const) : dashboardWidth(pathname),
+				scrollMode: importReview ? ("viewport" as const) : workspace ? ("workspace" as const) : ("reading" as const),
+			};
 		},
 	});
 	const documents = Boolean(matchRoute({ to: "/dashboard", fuzzy: false }));
 	const applicationMatch = matchRoute({ to: "/dashboard/applications/$applicationId/{-$tab}", fuzzy: true });
-	const applicationCollection = Boolean(matchRoute({ to: "/dashboard/applications" }));
-	const career = !careerInformation && Boolean(matchRoute({ to: "/dashboard/career", fuzzy: true }));
-	const bounded = career || applicationCollection || Boolean(applicationMatch && !applicationMatch.tab);
 	const mobileWorkspace = breakpoint === "mobile" && Boolean(applicationMatch && applicationMatch.tab);
 	const tabs = breakpoint === "mobile" && !mobileWorkspace;
 
@@ -140,7 +150,7 @@ export function AppShell({ children, contentLabel }: AppShellProps) {
 					<BrandIcon variant="logo" />
 					<div className="flex items-center gap-2">
 						<LocaleSwitch />
-						<StyleLabHeaderSlot withTheme />
+						<ThemeToggleButton size="header-icon" />
 						<HeaderAccountMenu />
 					</div>
 				</header>
@@ -199,15 +209,14 @@ export function AppShell({ children, contentLabel }: AppShellProps) {
 						>
 							<ThemeToggleButton size="header-icon" />
 						</div>
-						<StyleLabHeaderSlot compact />
 						<HeaderAccountMenu current={accountCurrent} />
 					</DashboardHeader>
 				)}
-				<DashboardScrollPanel contentLabel={contentLabel} bounded={bounded}>
+				<DashboardScrollPanel contentLabel={contentLabel} scrollMode={scrollMode}>
 					<GuestBanner />
 					<DashboardPage
 						width={pageWidth}
-						bounded={bounded}
+						scrollMode={scrollMode}
 						fullScreenOnMobile={mobileWorkspace}
 						density={documents ? "compact" : "default"}
 					>
@@ -220,16 +229,26 @@ export function AppShell({ children, contentLabel }: AppShellProps) {
 	);
 }
 
-function DashboardScrollPanel({ children, contentLabel, bounded }: AppShellProps & { bounded?: boolean }) {
+function DashboardScrollPanel({
+	children,
+	contentLabel,
+	scrollMode = "reading",
+}: AppShellProps & { scrollMode?: DashboardScrollMode }) {
 	return (
 		<main
 			id="main-content"
 			data-slot="dashboard-scroll-panel"
+			data-scroll-mode={scrollMode}
 			aria-label={contentLabel}
 			tabIndex={-1}
 			className={cn(
-				"min-h-0 min-w-0 flex-1 [scrollbar-gutter:stable_both-edges] overflow-y-auto overscroll-contain max-lg:[scrollbar-width:none]",
-				bounded && "lg:flex lg:flex-col",
+				"min-h-0 min-w-0 flex-1 overscroll-contain max-lg:[scrollbar-width:none]",
+				scrollMode === "viewport"
+					? "flex flex-col overflow-hidden"
+					: "[scrollbar-gutter:stable_both-edges] overflow-y-auto",
+				// Keep browser focus jumps clear of a sticky toolbar, including when its controls wrap.
+				"lg:has-data-sticky-toolbar:scroll-pt-32 xl:has-data-sticky-toolbar:scroll-pt-20",
+				scrollMode === "workspace" && "lg:flex lg:flex-col",
 			)}
 		>
 			{children}
@@ -257,10 +276,12 @@ function SidebarToggle({ collapsed, toggle }: { collapsed: boolean; toggle: () =
 
 function NewCvAction({ rail = false }: { rail?: boolean }) {
 	const { t } = useLingui();
+	const { locale } = useUiLocale();
 	const label = t({ message: "New CV", context: "editor.navigation.newCv" });
 	const action = (
 		<Link
 			to="/cv/start"
+			search={{ locale, cvIntent: "create" }}
 			aria-label={label}
 			className={buttonVariants({
 				size: rail ? "icon-lg" : "toolbar",
@@ -323,6 +344,7 @@ function NavLink({ item, current, rail = false }: { item: NavItem; current: bool
 	const link = (
 		<Link
 			to={item.to}
+			activeOptions={{ exact: item.to === "/dashboard", includeSearch: false }}
 			aria-label={accessibleName}
 			aria-current={current ? "page" : undefined}
 			{...sidebarItemProps(rail)}
@@ -436,7 +458,7 @@ function MobileTabs() {
 			aria-label={t`App`}
 			ref={ref}
 			data-slot="app-bottom-nav"
-			className="sticky bottom-0 z-30 grid grid-cols-[repeat(var(--app-mobile-nav-columns),minmax(0,1fr))] border-t border-line bg-chrome pb-[env(safe-area-inset-bottom)] [view-transition-name:app-nav]"
+			className="sticky bottom-0 z-30 grid grid-cols-[repeat(var(--app-mobile-nav-columns),minmax(0,1fr))] border-t border-line bg-chrome pb-[env(safe-area-inset-bottom)] mobile-nav-outline [view-transition-name:app-nav]"
 		>
 			{dashboardNavigation
 				.filter((item) => item.key !== "applications" || applicationsEnabled)
@@ -444,6 +466,7 @@ function MobileTabs() {
 					<Link
 						key={item.key}
 						to={item.to}
+						activeOptions={{ exact: item.to === "/dashboard", includeSearch: false }}
 						aria-current={isCurrent(item.to) ? "page" : undefined}
 						viewTransition={false}
 						className={cn(

@@ -53,6 +53,9 @@ it("projects saved identity and linked draft design without changing the letter 
 			});
 			expect(list.find((item) => item.id === "linked")).toMatchObject({
 				letterStatus: "draft",
+				sourceResumeId: "source",
+				sourceFamilyId: "source",
+				baseResumeName: "Saved CV",
 				metadata: { template: "onyx", locale: "ar-SA", accent: "rgba(20, 80, 120, 1)" },
 				application: { id: "owned-job", status: "interview" },
 			});
@@ -72,6 +75,9 @@ it("projects saved identity and linked draft design without changing the letter 
 						"metadata",
 						"letterStatus",
 						"application",
+						...(item.type === "resume"
+							? ["variantKind", "baseResumeId", "baseResumeName"]
+							: ["sourceResumeId", "sourceFamilyId", "baseResumeName"]),
 					].sort(),
 				);
 			}
@@ -82,13 +88,20 @@ it("projects saved identity and linked draft design without changing the letter 
 it("uses the newest sent snapshot with deterministic ties, ignoring later draft and linked-source edits", async () => {
 	await database.run(() =>
 		withOwnerDatabase("alice", async (tx) => {
+			await tx.insert(resume).values({
+				id: "sent-letter-source",
+				userId: "alice",
+				name: "Current linked CV",
+				slug: "sent-letter-source",
+				data,
+			});
 			await tx.insert(coverLetter).values({
 				id: "sent-letter",
 				userId: "alice",
 				name: "Changed Arabic draft",
 				style,
 				designLinked: true,
-				sourceResumeId: "source",
+				sourceResumeId: "sent-letter-source",
 			});
 			const date = new Date("2026-11-17T10:00:00Z");
 			await tx.insert(coverLetterVersion).values([
@@ -323,4 +336,79 @@ it("saves existing long tags from owned documents and rejects new or foreign lon
 	});
 	const stored = await admin.query("SELECT tags FROM cover_letter WHERE id = 'legacy-tag-letter'");
 	expect(stored.rows[0].tags).toEqual(["d", ownTag]);
+});
+
+it("returns each CV kind and resolves the same-owner main CV even when trashed", async () => {
+	await database.run(() =>
+		withOwnerDatabase("alice", async (tx) => {
+			await tx.insert(resume).values([
+				{ id: "main", userId: "alice", name: "Current main", slug: "main", data: defaultResumeData },
+				{
+					id: "trashed-main",
+					userId: "alice",
+					name: "Trashed main",
+					slug: "trashed-main",
+					data: defaultResumeData,
+					trashedAt: new Date(),
+				},
+			]);
+			await tx.insert(resume).values([
+				{
+					id: "language-copy",
+					userId: "alice",
+					name: "Language copy",
+					slug: "language-copy",
+					data: defaultResumeData,
+					variantKind: "language",
+					baseResumeId: "main",
+				},
+				{
+					id: "job-copy",
+					userId: "alice",
+					name: "Job copy",
+					slug: "job-copy",
+					data: defaultResumeData,
+					variantKind: "job",
+					baseResumeId: "trashed-main",
+				},
+			]);
+			const list = documentsDto.list.output.parse(await documentsService.list({ userId: "alice", trashed: false }));
+			expect(list).toEqual(
+				expect.arrayContaining([
+					expect.objectContaining({ id: "main", variantKind: "base", baseResumeName: null }),
+					expect.objectContaining({ id: "language-copy", variantKind: "language", baseResumeName: "Current main" }),
+					expect.objectContaining({ id: "job-copy", variantKind: "job", baseResumeName: "Trashed main" }),
+				]),
+			);
+			expect(list.some((item) => item.id === "trashed-main")).toBe(false);
+		}),
+	);
+});
+
+it("does not project another owner's main CV even for a malformed legacy link", async () => {
+	const admin = database.admin();
+	const fixture = await admin.connect();
+	try {
+		await fixture.query("BEGIN");
+		await fixture.query("SET LOCAL session_replication_role = replica");
+		await fixture.query(
+			"INSERT INTO resume (id,user_id,name,slug,data,variant_kind,base_resume_id) VALUES " +
+				"('foreign-main','bob','Private title','foreign-main',$1,'base',NULL)," +
+				"('invalid-copy','alice','My copy','invalid-copy',$1,'language','foreign-main')",
+			[data],
+		);
+		await fixture.query("COMMIT");
+	} catch (error) {
+		await fixture.query("ROLLBACK");
+		throw error;
+	} finally {
+		fixture.release();
+	}
+	// Exercise the explicit owner predicates with a connection that bypasses RLS.
+	const list = await withDatabasePool(admin, () => documentsService.list({ userId: "alice", trashed: false }));
+	expect(list.find((item) => item.id === "invalid-copy")).toMatchObject({
+		variantKind: "language",
+		baseResumeName: null,
+	});
+	expect(list.some((item) => item.id === "foreign-main")).toBe(false);
 });

@@ -27,7 +27,7 @@ for (const width of [1440, 1366, 390]) {
 			await page.goto(path);
 			await expect(page).toHaveURL(new URL(path, page.url()).href);
 			await expect(page.getByText("Not available", { exact: true })).toBeVisible();
-			await page.getByRole("link", { name: "Back to documents" }).click();
+			await page.getByRole("link", { name: "Back to my documents" }).click();
 			await expect(page).toHaveURL(/\/dashboard$/u);
 		}
 		expect(toolRequests).toEqual([]);

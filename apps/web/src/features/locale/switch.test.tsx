@@ -47,6 +47,8 @@ it("shows both language names and marks the current choice", async () => {
 	const group = screen.getByRole("group", { name: "Interface language" });
 	expect(within(group).getAllByRole("button", { pressed: true })).toHaveLength(1);
 	const english = within(group).getByRole("button", { name: "English", pressed: true });
+	expect(english).toHaveClass("border-line");
+	expect(english).not.toHaveClass("border-line-2");
 	expect(english).toHaveAttribute("lang", "en-US");
 	expect(english).toHaveAttribute("dir", "ltr");
 	const arabic = within(group).getByRole("button", { name: "العربية", pressed: false });
@@ -54,6 +56,14 @@ it("shows both language names and marks the current choice", async () => {
 	expect(arabic).toHaveAttribute("dir", "rtl");
 	await userEvent.click(english);
 	expect(updateUser).not.toHaveBeenCalled();
+});
+
+it("shows the native Arabic name on the English toggle", async () => {
+	await setup(false);
+	const toggle = screen.getByRole("button", { name: "Switch interface to Arabic" });
+	const name = within(toggle).getByText("العربية");
+	expect(name).toHaveAttribute("lang", "ar-SA");
+	expect(name).toHaveAttribute("dir", "rtl");
 });
 
 it("blocks duplicate changes while pending", async () => {

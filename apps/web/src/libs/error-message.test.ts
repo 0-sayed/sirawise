@@ -57,7 +57,7 @@ it.each([
 	expect(getResumeErrorMessage(error)).toBe(message);
 });
 
-it("preserves the exact server allowance counts for toast consumers", () => {
+it("explains the main CV allowance in creation error toasts", () => {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	expect(
 		getOrpcErrorMessage(
@@ -66,5 +66,5 @@ it("preserves the exact server allowance counts for toast consumers", () => {
 			}),
 			{ fallback: "fallback" },
 		),
-	).toContain("1 of 1 base CVs used.");
+	).toContain("Your plan includes one main CV. You already have one.");
 });

@@ -24,6 +24,8 @@ import { isImeComposing } from "@/libs/keyboard";
 import { formatInterfaceDate } from "@/libs/locale";
 import { orpc } from "@/libs/orpc/client";
 
+const salaryAmount = new Intl.NumberFormat("en-US");
+
 export function ApplicationProperties({ application }: { application: Application }) {
 	const { i18n } = useLingui();
 	const invalidate = useInvalidateApplications();
@@ -51,7 +53,7 @@ export function ApplicationProperties({ application }: { application: Applicatio
 				<Trans>Details</Trans>
 			</SectionCardTitle>
 			<div className="grid gap-4">
-				<PropertyList>
+				<PropertyList layout="centered">
 					<PropertyRow icon="chart-line-up" label={<Trans>Stage</Trans>}>
 						<Badge
 							className="stage-badge"
@@ -72,15 +74,19 @@ export function ApplicationProperties({ application }: { application: Applicatio
 					<InlineFact
 						icon="credit-card"
 						label={t`Salary`}
+						layout="stacked"
 						value={application.salary}
 						pending={update.isPending}
 						onSave={(value) => save({ salary: value })}
 					>
 						{salary.kind === "sar-range" ? (
-							<span dir={i18n.locale === "ar-SA" ? "rtl" : "ltr"} className="inline-flex flex-wrap items-center gap-2">
-								<span dir="ltr" className="inline-flex items-center gap-1.5 [unicode-bidi:isolate]">
+							<span
+								dir={i18n.locale === "ar-SA" ? "rtl" : "ltr"}
+								className="inline-flex items-center gap-2 whitespace-nowrap"
+							>
+								<span dir="ltr" className="inline-flex items-center gap-1.5 whitespace-nowrap [unicode-bidi:isolate]">
 									<bdi dir="ltr">
-										{salary.lower}–{salary.upper}
+										{salaryAmount.format(BigInt(salary.lower))}–{salaryAmount.format(BigInt(salary.upper))}
 									</bdi>
 									<SarSymbol currencyLabel={t`Saudi riyal`} />
 								</span>
@@ -98,23 +104,19 @@ export function ApplicationProperties({ application }: { application: Applicatio
 						onSave={(value) => save({ source: value })}
 					>
 						{application.source ? (
-							<Badge dir="auto" variant="info" shape="tag">
+							<bdi dir="auto" title={application.source} className="block min-w-0 truncate">
 								{application.source}
-							</Badge>
+							</bdi>
 						) : (
 							t`Add source`
 						)}
 					</InlineFact>
-					<PropertyRow icon="user-circle" label={<Trans>Contact</Trans>}>
-						<Contacts
-							contacts={application.contacts}
-							disabled={update.isPending}
-							onChange={(contacts) => save({ contacts })}
-						/>
-					</PropertyRow>
-					<PropertyRow icon="tag" label={<Trans>Tags</Trans>}>
-						<Tags application={application} pending={update.isPending} onSave={(tags) => save({ tags })} />
-					</PropertyRow>
+					<Contacts
+						contacts={application.contacts}
+						disabled={update.isPending}
+						onChange={(contacts) => save({ contacts })}
+					/>
+					<Tags application={application} pending={update.isPending} onSave={(tags) => save({ tags })} />
 				</PropertyList>
 				{update.error && (
 					<Alert variant="error">
@@ -135,6 +137,7 @@ export function ApplicationProperties({ application }: { application: Applicatio
 function InlineFact({
 	icon,
 	label,
+	layout,
 	value,
 	pending,
 	onSave,
@@ -142,6 +145,7 @@ function InlineFact({
 }: {
 	icon: IconName;
 	label: string;
+	layout?: "stacked";
 	value: string | null;
 	pending: boolean;
 	onSave: (value: string | null) => Promise<void>;
@@ -160,19 +164,20 @@ function InlineFact({
 		}
 	};
 	return (
-		<PropertyRow icon={icon} label={<label htmlFor={id}>{label}</label>}>
+		<PropertyRow
+			icon={icon}
+			label={<label htmlFor={id}>{label}</label>}
+			layout={layout}
+			action={
+				draft === null && (
+					<Button id={id} aria-label={label} variant="quiet" size="icon-compact" onClick={() => setDraft(value ?? "")}>
+						<Icon name={value ? "pencil-simple" : "plus"} />
+					</Button>
+				)
+			}
+		>
 			{draft === null ? (
-				<Button
-					id={id}
-					aria-label={label}
-					variant="secondary"
-					size="row"
-					className="w-full justify-between text-start"
-					onClick={() => setDraft(value ?? "")}
-				>
-					{children}
-					<Icon name="pencil-simple" />
-				</Button>
+				children
 			) : (
 				<div className="grid gap-2">
 					<Input
@@ -222,7 +227,27 @@ function Tags({
 	const [tag, setTag] = useState("");
 	const [failed, setFailed] = useState(false);
 	return (
-		<section className="grid gap-2">
+		<PropertyRow
+			icon="tag"
+			label={<Trans>Tags</Trans>}
+			layout="stacked"
+			action={
+				<Button
+					size="icon-compact"
+					variant="quiet"
+					onClick={() => {
+						setTags(application.tags);
+						setFailed(false);
+						setOpen(true);
+					}}
+				>
+					<Icon name="pencil-simple" />
+					<span className="sr-only">
+						<Trans>Edit tags</Trans>
+					</span>
+				</Button>
+			}
+		>
 			<div className="flex flex-wrap gap-2">
 				{application.tags.length ? (
 					application.tags.map((value) => (
@@ -236,19 +261,6 @@ function Tags({
 					</span>
 				)}
 			</div>
-			<Button
-				size="sm"
-				variant="secondary"
-				className="w-fit"
-				onClick={() => {
-					setTags(application.tags);
-					setFailed(false);
-					setOpen(true);
-				}}
-			>
-				<Icon name="pencil-simple" />
-				<Trans>Edit tags</Trans>
-			</Button>
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent>
 					<DialogHeader>
@@ -320,6 +332,6 @@ function Tags({
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
-		</section>
+		</PropertyRow>
 	);
 }

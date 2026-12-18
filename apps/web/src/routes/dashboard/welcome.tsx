@@ -1,3 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { WelcomePage } from "@/features/career/welcome";
-export const Route = createFileRoute("/dashboard/welcome")({ component: WelcomePage });
+import { client } from "@/libs/orpc/client";
+
+export const Route = createFileRoute("/dashboard/welcome")({
+	beforeLoad: async ({ context, location, preload }) => {
+		if (preload) return;
+		const workspace = await client.career.personalWorkspace.state({});
+		if (workspace.hasResume)
+			throw redirect({ to: "/dashboard", search: { locale: context.locale }, state: location.state, replace: true });
+	},
+	component: WelcomePage,
+});

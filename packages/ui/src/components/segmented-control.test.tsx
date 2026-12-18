@@ -67,6 +67,19 @@ it("preserves complete labels without ellipsis", () => {
 	}
 });
 
+it("keeps a visible segment label accessible when its duplicate tooltip is disabled", () => {
+	render(
+		<SegmentedControl defaultValue="ar">
+			<SegmentedControlItem value="ar" showLabelTooltip={false}>
+				Arabic
+			</SegmentedControlItem>
+			<SegmentedControlItem value="en">English</SegmentedControlItem>
+		</SegmentedControl>,
+	);
+	expect(screen.getByRole("radio", { name: "Arabic" })).not.toHaveAttribute("title");
+	expect(screen.getByRole("radio", { name: "English" })).toHaveAttribute("title", "English");
+});
+
 it.each(["ltr", "rtl"] as const)("reserves the widest complete label for every peer before collapsing in %s", (dir) => {
 	let measure = () => {};
 	vi.stubGlobal(

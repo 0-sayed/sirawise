@@ -1,6 +1,7 @@
 import { createContext, use, useCallback } from "react";
 
 export type HeaderSlot = { node: HTMLSpanElement; compact: boolean; withTheme: boolean };
+export const StyleLabAccountContext = createContext<((trigger: HTMLElement | null) => void) | null>(null);
 export const StyleLabHeaderContext = createContext<((slot: HeaderSlot, present: boolean) => void) | null>(null);
 
 export function StyleLabHeaderSlot({ compact = false, withTheme = false }: { compact?: boolean; withTheme?: boolean }) {

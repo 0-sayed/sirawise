@@ -77,7 +77,7 @@ export const personalWorkspaceRouter = {
 	state: protectedProcedure
 		.route(route("GET", "/career/personal-workspace", "readPersonalWorkspace"))
 		.input(z.object({}))
-		.output(z.object({ welcomeCompletedAt: z.date().nullable(), hasDocuments: z.boolean() }))
+		.output(z.object({ welcomeCompletedAt: z.date().nullable(), hasDocuments: z.boolean(), hasResume: z.boolean() }))
 		.handler(({ context }) => workspaceService.state(context.user.id)),
 	completeWelcome: protectedProcedure
 		.route(route("POST", "/career/personal-workspace/welcome", "completePersonalWelcome"))

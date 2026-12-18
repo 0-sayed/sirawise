@@ -3,19 +3,21 @@ import { Trans } from "@lingui/react/macro";
 import { ORPCError } from "@orpc/client";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { useRef } from "react";
 import z from "zod";
 import { Button } from "@reactive-resume/ui/components/button";
 import { FormControl, FormItem, FormLabel, FormMessage } from "@reactive-resume/ui/components/form";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { AuthHeading } from "../components/auth-heading";
+import { authExistingPasswordError } from "../errors";
 import { PasswordInput } from "@/components/input/password-input";
 import { getReadableErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
 import { useAppForm } from "@/libs/tanstack-form";
 
 const formSchema = z.object({
-	password: z.string().min(6).max(64),
+	password: z.string().min(6, { error: authExistingPasswordError }).max(64, { error: authExistingPasswordError }),
 });
 
 type ResumePasswordPageProps = {
@@ -26,12 +28,14 @@ type ResumePasswordPageProps = {
 
 export function ResumePasswordPage({ username, slug, redirectPath }: ResumePasswordPageProps) {
 	const navigate = useNavigate();
+	const passwordInput = useRef<HTMLInputElement>(null);
 
 	const { mutate: verifyPassword, isPending } = useMutation(orpc.resume.verifyPassword.mutationOptions());
 
 	const form = useAppForm({
 		defaultValues: { password: "" },
 		validators: { onSubmit: formSchema },
+		onSubmitInvalid: () => passwordInput.current?.focus(),
 		onSubmit: ({ value, formApi }) => {
 			const toastId = toast.add({ type: "loading", description: t`Verifying password...` });
 
@@ -86,6 +90,7 @@ export function ResumePasswordPage({ username, slug, redirectPath }: ResumePassw
 			</div>
 
 			<form
+				noValidate
 				className="grid gap-4"
 				onSubmit={(event) => {
 					event.preventDefault();
@@ -105,6 +110,7 @@ export function ResumePasswordPage({ username, slug, redirectPath }: ResumePassw
 										minLength={6}
 										maxLength={64}
 										autoComplete="new-password"
+										ref={passwordInput}
 										name={field.name}
 										value={field.state.value}
 										onBlur={field.handleBlur}

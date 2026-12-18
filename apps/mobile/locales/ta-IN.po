@@ -11016,3 +11016,21 @@ msgstr "சிறிதாக்கு"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "ஜூலு"
+
+msgid "Search or run"
+msgstr "தேடவும் அல்லது இயக்கவும்"
+
+msgid "Change theme to"
+msgstr "தீம்மை… க்கு மாற்றவும்"
+
+msgid "Change language to"
+msgstr "மொழியை… க்கு மாற்றவும்"
+
+msgid "Search for"
+msgstr "… ஐத் தேடு"
+
+msgid "Go to"
+msgstr "… க்குச் செல்லவும்"
+
+msgid "Connect another"
+msgstr "இன்னொன்றை இணைக்கவும்"

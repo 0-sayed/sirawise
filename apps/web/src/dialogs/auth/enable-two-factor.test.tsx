@@ -84,7 +84,9 @@ it("shows numbered setup, an inline grouped key and one OTP before recoverable b
 	expect(mocks.download).toHaveBeenCalledWith(expect.any(Blob), "sirawise_backup-codes.txt");
 	expect(mocks.close).not.toHaveBeenCalled();
 	expect(mocks.verify).toHaveBeenLastCalledWith({ code: "012345" });
-	fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+	expect(screen.getByText("Two-factor authentication is now enabled.", { exact: false })).toBeVisible();
+	expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
+	fireEvent.click(screen.getByRole("button", { name: "Done" }));
 	expect(mocks.close).toHaveBeenCalledOnce();
 	await waitFor(() =>
 		expect(mocks.invalidate).toHaveBeenCalledWith({ queryKey: accountSecurityQueryOptions().queryKey }),

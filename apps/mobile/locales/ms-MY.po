@@ -11016,3 +11016,21 @@ msgstr "Zum keluar"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "Cari atau jalankan"
+
+msgid "Change theme to"
+msgstr "Tukar tema kepada"
+
+msgid "Change language to"
+msgstr "Tukar bahasa kepada"
+
+msgid "Search for"
+msgstr "Cari"
+
+msgid "Go to"
+msgstr "Pergi ke"
+
+msgid "Connect another"
+msgstr "Sambungkan yang lain"

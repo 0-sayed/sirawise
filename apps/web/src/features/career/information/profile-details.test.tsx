@@ -41,6 +41,7 @@ it("retains the draft revision after a refresh and locks the pending draft", asy
 	);
 	const result = render(view(master));
 	await userEvent.click(screen.getByRole("button", { name: "Edit" }));
+	expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
 	await userEvent.type(screen.getByLabelText("Name"), " draft");
 	result.rerender(
 		view({ ...master, profileRevision: 2, contact: { name: "Newer", email: "", phone: "", location: "" } }),
@@ -53,7 +54,7 @@ it("retains the draft revision after a refresh and locks the pending draft", asy
 	);
 	expect(screen.getByLabelText("Name")).toBeDisabled();
 	expect(screen.getByLabelText("Summary")).toBeDisabled();
-	expect(screen.getByRole("button", { name: "Edit" })).toBeDisabled();
+	expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
 	const form = screen.getByLabelText("Name").closest("form");
 	if (!form) throw new Error("Expected a profile form");
 	fireEvent.submit(form);

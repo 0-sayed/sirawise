@@ -11016,3 +11016,21 @@ msgstr "Perkecil"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "Cari atau jalankan"
+
+msgid "Change theme to"
+msgstr "Ubah tema menjadi"
+
+msgid "Change language to"
+msgstr "Ubah bahasa menjadi"
+
+msgid "Search for"
+msgstr "Cari"
+
+msgid "Go to"
+msgstr "Pergi ke"
+
+msgid "Connect another"
+msgstr "Hubungkan yang lain"

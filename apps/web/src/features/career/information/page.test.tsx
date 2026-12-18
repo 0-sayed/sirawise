@@ -205,7 +205,11 @@ it("keeps the initial skeleton until data arrives", () => {
 it("shows initial failure with Retry instead of a false empty state", () => {
 	state.query = { ...state.query, data: undefined, isError: true };
 	mount();
-	expect(screen.getByRole("button", { name: "Try again" })).toBeDefined();
+	const recovery = screen.getByRole("alert");
+	expect(within(recovery).getByRole("heading", { name: "Couldn’t load career information" })).toBeVisible();
+	expect(recovery.querySelector(".text-danger-text")).toBeNull();
+	fireEvent.click(within(recovery).getByRole("button", { name: "Try again" }));
+	expect(state.query.refetch).toHaveBeenCalledOnce();
 	expect(screen.queryByRole("heading", { name: "No information added yet" })).toBeNull();
 });
 it("keeps one Add action per successful empty section", () => {
@@ -213,9 +217,9 @@ it("keeps one Add action per successful empty section", () => {
 	mount();
 	for (const name of careerSections) {
 		expect(within(section(name)).getAllByRole("button", { name: /Add/ })).toHaveLength(1);
-		expect(within(section(name)).getByText("No information added yet")).toBeDefined();
-		expect(within(section(name)).getByText("Add your first entry to use it when you build a CV.")).toBeDefined();
+		expect(within(section(name)).queryByText("No information added yet")).not.toBeInTheDocument();
 	}
+	expect(screen.getAllByText("Add your first entry to use it when you build a CV.")).toHaveLength(1);
 });
 
 it("returns to Edit rather than CV usage for compact linked entries", async () => {

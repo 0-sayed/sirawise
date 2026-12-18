@@ -197,7 +197,7 @@ export function LinkTab({ resume, offline }: LinkProps) {
 				/>
 				<Button
 					variant="secondary"
-					label={t`Share via…`}
+					label={t`Share via`}
 					icon="export"
 					disabled={!shareable}
 					onPress={() => void operations.run(() => Share.share({ title: resume.name, message: url, url }))}

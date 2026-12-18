@@ -8,7 +8,7 @@ export function authErrorMessage(
 ): string {
 	switch (code) {
 		case "INVALID_EMAIL":
-			return t({ context: "auth.validation.email", message: "Enter a valid email address, such as name@example.com." });
+			return t`Enter a valid email address.`;
 		case "INVALID_USERNAME":
 		case "USERNAME_IS_INVALID":
 		case "USERNAME_TOO_SHORT":
@@ -90,4 +90,8 @@ export function authErrorField(code: string | undefined): "email" | "username" |
 	)
 		return "password";
 	return null;
+}
+
+export function authExistingPasswordError() {
+	return t`Password must be between 6 and 64 characters.`;
 }

@@ -11016,3 +11016,21 @@ msgstr "Thu nhỏ"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "Tìm kiếm hoặc chạy"
+
+msgid "Change theme to"
+msgstr "Thay đổi chủ đề thành"
+
+msgid "Change language to"
+msgstr "Thay đổi ngôn ngữ thành"
+
+msgid "Search for"
+msgstr "Tìm kiếm"
+
+msgid "Go to"
+msgstr "Đi đến"
+
+msgid "Connect another"
+msgstr "Kết nối cái khác"

@@ -21,17 +21,14 @@ function CollapsibleTrigger({
 
 /**
  * Grows from nothing to its content's height (200ms) and folds away faster (140ms), like `AccordionContent`.
- * `overflow-clip`, not hidden: a field that autofocuses while the panel is still opening can't scroll it.
+ * Clip animated panels without making them scroll containers. Resting panels leave room for focus outlines.
  * Keep padding on the children; the panel itself animates from 0.
  */
 function CollapsibleContent({ className, ...props }: CollapsiblePrimitive.Panel.Props) {
 	return (
 		<CollapsiblePrimitive.Panel
 			data-slot="collapsible-content"
-			className={cn(
-				"h-(--collapsible-panel-height) overflow-clip transition-[height] duration-standard ease-enter data-ending-style:h-0 data-ending-style:duration-[calc(var(--d2)*0.7)] data-starting-style:h-0",
-				className,
-			)}
+			className={cn("collapsible-panel", className)}
 			{...props}
 		/>
 	);

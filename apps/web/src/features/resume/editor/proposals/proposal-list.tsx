@@ -21,6 +21,7 @@ import { acceptResumeProposals } from "./proposals";
 import { WordingDiff } from "./wording-diff";
 import { useAssistantCopy } from "@/features/assistant/copy.generated";
 import { useIsResumeLocked } from "@/features/resume/builder/draft";
+import { AiUsageMeter } from "@/features/usage/ai-usage-meter";
 
 export function ProposalReviewSheet({
 	title,
@@ -319,8 +320,10 @@ function ProposalItem(props: ProposalItemProps) {
 				</ActionGroup>
 			)}
 			{state === "stale" && (
-				<div role="status" className="inline-flex items-center gap-2 type-metadata text-warn-text">
-					<Trans>Out of date: the text has changed since.</Trans>
+				<div className="flex flex-wrap items-center gap-2 type-metadata text-warn-text">
+					<span role="status">
+						<Trans>Out of date: the text has changed since.</Trans>
+					</span>
 					{props.onSuggestAgain && (
 						<Button
 							variant="link"
@@ -332,6 +335,7 @@ function ProposalItem(props: ProposalItemProps) {
 							<Trans>Suggest again</Trans>
 						</Button>
 					)}
+					{props.onSuggestAgain && <AiUsageMeter />}
 				</div>
 			)}
 			{props.details}

@@ -2,18 +2,22 @@ import type { MessageDescriptor } from "@lingui/core";
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { getProductName } from "@reactive-resume/utils/brand";
+import { displayAccountName } from "@/features/auth/account-name";
 
 // Reuse the visible surface's Lingui identity, including its copy-deck context.
 const pageNames: Record<string, MessageDescriptor> = {
 	"/dashboard/review-guide": msg({ message: "Review guide", context: "atsGuide.title" }),
 	"/email-change": msg`Email change`,
 	"/deletion-requested": msg({
-		message: "We received your account deletion request",
+		message: "What happens after requesting account deletion?",
 		context: "privacy.deletion.requestedTitle",
 	}),
 	"/help": msg({ message: "Help and contact", context: "help.page.title" }),
 	"/dashboard/settings/privacy": msg({ message: "Privacy & data", context: "privacy.navigation.data" }),
-	"/dashboard/settings/delete-account": msg({ message: "Privacy & data", context: "privacy.navigation.data" }),
+	"/dashboard/settings/delete-account": msg({
+		message: "Review account deletion",
+		context: "workspace.privacy.f0272a29a5d0",
+	}),
 	"/auth/login": msg({ message: "Sign in", context: "common.navigation.signIn" }),
 	"/auth/register": msg({ message: "Create an account", context: "auth.signUp.title" }),
 	"/auth/forgot-password": msg({ message: "Reset password", context: "auth.reset.title" }),
@@ -45,7 +49,7 @@ const pageNames: Record<string, MessageDescriptor> = {
 		context: "Career preferences: the roles, places, pay and ways of working you want",
 	}),
 	"/dashboard/career/offers": msg`Offers`,
-	"/$username/$slug": msg`This resume isn't shared right now.`,
+	"/$username/$slug": msg`Page not found`,
 };
 
 export const formatPageTitle = (pageName: string) => `${pageName} — ${getProductName(i18n.locale)}`;
@@ -54,6 +58,10 @@ export const formatPageTitle = (pageName: string) => `${pageName} — ${getProdu
 export function getRouteTitle(routeId: string, values: { name?: string } = {}) {
 	const path = routeId.replace(/\/+$/, "") || "/";
 	if (path === "/_home" || path === "/_home/ats-checker") return undefined;
+	if (path === "/dashboard/welcome" && !displayAccountName(values.name))
+		return formatPageTitle(
+			i18n._(msg({ message: "Welcome, let us start your CV", context: "auth.welcome.neutralTitle" })),
+		);
 	const section = path.startsWith("/dashboard/applications/")
 		? "/dashboard/applications"
 		: path.startsWith("/dashboard/career/coach/")

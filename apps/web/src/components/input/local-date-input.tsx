@@ -140,7 +140,7 @@ export function LocalDateInput({
 				inputMode="numeric"
 				min={min}
 				max={max}
-				placeholder={display("2006-11-22")}
+				placeholder={order.map((part) => (part === "day" ? "DD" : part === "month" ? "MM" : "YYYY")).join("/")}
 				className={cn("min-w-0 flex-1", className)}
 				value={draft.text}
 				onChange={(event) => {

@@ -128,7 +128,7 @@ export function ApplicationDetail({ id }: ApplicationDetailProps) {
 					<Button
 						variant="secondary"
 						fullWidth
-						label={t`Close application…`}
+						label={t`Close application`}
 						onPress={() => setOverlay({ kind: "close" })}
 					/>
 				) : null}
@@ -136,7 +136,7 @@ export function ApplicationDetail({ id }: ApplicationDetailProps) {
 					variant="danger"
 					fullWidth
 					icon="trash"
-					label={t`Delete…`}
+					label={t`Delete`}
 					disabled={remove.isPending}
 					onPress={() => setOverlay({ kind: "delete" })}
 				/>

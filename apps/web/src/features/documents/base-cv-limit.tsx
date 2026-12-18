@@ -1,19 +1,25 @@
+import type { StartUsageView } from "@reactive-resume/schema/ai-usage";
 import type { ReactNode } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useState } from "react";
-import { Button } from "@reactive-resume/ui/components/button";
+import { Alert, AlertActions, AlertDescription, AlertTitle } from "@reactive-resume/ui/components/alert";
+import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
+import { Icon } from "@reactive-resume/ui/components/icon";
 import { NativeSelect } from "@reactive-resume/ui/components/native-select";
-import { AllowanceLimitNotice } from "@/features/usage/allowance-limit";
+import { getAllowanceFailure, getAllowanceModel } from "@/features/usage/allowance-limit";
 import { client } from "@/libs/orpc/client";
 
 export { baseCvLimitMessage } from "./creation-error";
 
 type BaseCvLimitNoticeProps = {
 	error?: unknown;
+	usage?: StartUsageView | undefined;
 	description?: ReactNode;
 	busy?: boolean;
+	fallbackToDocuments?: boolean;
 	onOpen: (id: string) => void;
+	onJobCopy?: (id: string) => void;
 	onReplace?: (id: string) => void;
 	replaceDisabled?: boolean;
 	children?: ReactNode;
@@ -21,13 +27,17 @@ type BaseCvLimitNoticeProps = {
 
 export function BaseCvLimitNotice({
 	error,
+	usage,
 	description,
 	busy,
+	fallbackToDocuments,
 	onOpen,
+	onJobCopy,
 	onReplace,
 	replaceDisabled,
 	children,
 }: BaseCvLimitNoticeProps) {
+	const model = getAllowanceModel("BASE_CV_LIMIT", usage, getAllowanceFailure(error)?.allowance);
 	const [resumes, setResumes] = useState<Array<{ id: string; name: string }>>([]);
 	const [selected, setSelected] = useState("");
 	const [failed, setFailed] = useState(false);
@@ -49,40 +59,14 @@ export function BaseCvLimitNotice({
 		return () => controller.abort();
 	}, [attempt]);
 	return (
-		<AllowanceLimitNotice
-			reason="BASE_CV_LIMIT"
-			error={error}
-			description={description}
-			actions={
-				<>
-					{onReplace && (
-						<Button
-							variant="secondary"
-							disabled={busy || replaceDisabled || !selected}
-							onClick={() => onReplace(selected)}
-						>
-							<Trans context="review.import.replaceExisting">Replace existing base CV</Trans>
-						</Button>
-					)}
-					{children}
-					<Button variant="secondary" disabled={busy || !selected} onClick={() => onOpen(selected)}>
-						<Trans context="documents.baseCvLimit.openExisting">Open existing CV</Trans>
-					</Button>
-					{failed && (
-						<Button
-							variant="secondary"
-							disabled={busy}
-							onClick={() => {
-								setFailed(false);
-								setAttempt((value) => value + 1);
-							}}
-						>
-							<Trans>Try again</Trans>
-						</Button>
-					)}
-				</>
-			}
-		>
+		<Alert variant="default" role="alert">
+			<Icon name="file-text" />
+			<AlertTitle>{model.title}</AlertTitle>
+			<AlertDescription>
+				<p>{model.description}</p>
+				<p>{model.nextStep}</p>
+				{description && <p>{description}</p>}
+			</AlertDescription>
 			{resumes.length > 1 && (
 				<NativeSelect
 					aria-label={t({ context: "documents.baseCvLimit.existing", message: "Existing CV" })}
@@ -91,7 +75,7 @@ export function BaseCvLimitNotice({
 					disabled={busy}
 				>
 					{resumes.map((resume) => (
-						<option key={resume.id} value={resume.id}>
+						<option key={resume.id} value={resume.id} dir="auto">
 							{resume.name}
 						</option>
 					))}
@@ -102,6 +86,46 @@ export function BaseCvLimitNotice({
 					<Trans context="documents.baseCvLimit.loadExisting">Could not load your existing CV. Try again.</Trans>
 				</p>
 			)}
-		</AllowanceLimitNotice>
+			<AlertActions>
+				{onReplace && (
+					<Button
+						variant="secondary"
+						disabled={busy || replaceDisabled || !selected}
+						onClick={() => onReplace(selected)}
+					>
+						<Trans context="review.import.replaceExisting">Replace existing main CV</Trans>
+					</Button>
+				)}
+				{children}
+				<Button disabled={busy || !selected} onClick={() => onOpen(selected)}>
+					<Trans context="documents.baseCvLimit.openExisting">Open existing CV</Trans>
+				</Button>
+				{onJobCopy && (
+					<Button variant="secondary" disabled={busy || !selected} onClick={() => onJobCopy(selected)}>
+						<Trans context="documents.baseCvLimit.jobCopy">Make a copy for a job</Trans>
+					</Button>
+				)}
+				{fallbackToDocuments && !selected && (
+					<a href="/dashboard" className={buttonVariants({ variant: "secondary" })}>
+						<Trans context="editor.navigation.documentsTitle">My documents</Trans>
+					</a>
+				)}
+				{failed && (
+					<Button
+						variant="secondary"
+						disabled={busy}
+						onClick={() => {
+							setFailed(false);
+							setAttempt((value) => value + 1);
+						}}
+					>
+						<Trans>Try again</Trans>
+					</Button>
+				)}
+				<a href="/help" className={buttonVariants({ variant: "metadata-link", size: "link-touch" })}>
+					<Trans context="help.page.title">Help and contact</Trans>
+				</a>
+			</AlertActions>
+		</Alert>
 	);
 }

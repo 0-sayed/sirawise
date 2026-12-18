@@ -47,7 +47,7 @@ function CareerLayout() {
 		<div className="contents">
 			<PageHeader title={<Trans>Career</Trans>}>
 				<Tabs value={current?.to ?? null} className="max-w-full min-w-0 overflow-x-auto">
-					<TabsList size="toolbar" variant="line" aria-label={t`Career`}>
+					<TabsList size="toolbar" variant="track" aria-label={t`Career`}>
 						{places.map((place) => (
 							<TabsTrigger
 								key={place.to}

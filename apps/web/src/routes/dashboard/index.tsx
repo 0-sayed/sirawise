@@ -5,19 +5,23 @@ import z from "zod";
 import { useDialogStore } from "@/dialogs/store";
 import { cvIntentSchema } from "@/features/documents/cv-intent";
 import { DocumentsPage } from "@/features/documents/documents-page";
+import { documentViews } from "@/features/documents/library-layout";
+import { listReviewDrafts } from "@/features/resume/import/review-draft";
 import { client } from "@/libs/orpc/client";
 
-const defaults = { type: "all", q: "", tags: [], public: false, sort: "edited" } satisfies DocumentsSearch;
+const defaults = { type: "all", kind: "all", q: "", tags: [], public: false, sort: "edited" } satisfies DocumentsSearch;
 
 export const Route = createFileRoute("/dashboard/")({
 	validateSearch: z.object({
 		type: z.enum(["all", "resume", "letter"]).default("all").catch("all"),
 		q: z.string().default("").catch(""),
+		kind: z.enum(["all", "main", "copies"]).default("all").catch("all"),
+		family: z.string().min(1).max(200).optional().catch(undefined),
 		tags: z.array(z.string()).default([]).catch([]),
 		public: z.boolean().default(false).catch(false),
 		sort: z.enum(["edited", "name", "created"]).default("edited").catch("edited"),
 		// Without one, the page uses the last view picked on this device.
-		view: z.enum(["grid", "list"]).optional().catch(undefined),
+		view: z.enum(documentViews).optional().catch(undefined),
 		// Older links opened letters here; they open in the letter editor now.
 		letter: z.string().optional().catch(undefined),
 		cvIntent: cvIntentSchema.optional().catch(undefined),
@@ -27,6 +31,13 @@ export const Route = createFileRoute("/dashboard/")({
 		if (search.letter) {
 			throw redirect({ to: "/builder/letter/$coverLetterId", params: { coverLetterId: search.letter }, replace: true });
 		}
+		if (search.cvIntent === "create")
+			throw redirect({
+				to: "/cv/start",
+				search: { locale: context.locale, cvIntent: "create" },
+				state: location.state,
+				replace: true,
+			});
 		const params = new URLSearchParams(location.searchStr);
 		params.delete("locale");
 		params.delete("cvIntent");
@@ -42,7 +53,10 @@ export const Route = createFileRoute("/dashboard/")({
 			!location.hash
 		) {
 			const workspace = await client.career.personalWorkspace.state({});
-			if (!workspace.welcomeCompletedAt) throw redirect({ to: "/dashboard/welcome", replace: true });
+			if (!workspace.welcomeCompletedAt && !workspace.hasResume) {
+				const drafts = await listReviewDrafts(context.session.user.id).catch(() => []);
+				if (!drafts.length) throw redirect({ to: "/dashboard/welcome", state: location.state, replace: true });
+			}
 		}
 	},
 	component: RouteComponent,
@@ -58,6 +72,8 @@ function RouteComponent() {
 	const handledLocation = useRef<string | undefined>(undefined);
 
 	useEffect(() => {
+		// The dashboard can stay mounted while a destination route is loading.
+		if (location.pathname !== "/dashboard" && location.pathname !== "/dashboard/") return;
 		const params = new URLSearchParams(location.searchStr);
 		if (!userId || !params.has("cvIntent")) {
 			handledLocation.current = undefined;
@@ -65,12 +81,7 @@ function RouteComponent() {
 		}
 		if (handledLocation.current === location.href) return;
 		handledLocation.current = location.href;
-		if (search.cvIntent) {
-			useDialogStore.getState().openDialog("document.new", { intent: search.cvIntent });
-			void client.career.personalWorkspace.completeWelcome({}).catch(() => {
-				// This entry can continue even when the welcome preference cannot be saved.
-			});
-		}
+		if (search.cvIntent === "improve") useDialogStore.getState().openDialog("document.new", { intent: "improve" });
 		params.delete("cvIntent");
 		const query = params.size ? `?${params}` : "";
 		const hash = location.hash ? `#${location.hash}` : "";
@@ -83,12 +94,13 @@ function RouteComponent() {
 	return (
 		<DocumentsPage
 			accountName={session.user.name}
+			importOwnerId={session.user.id}
 			search={search}
 			onSearchChange={(patch) =>
 				void navigate({
 					resetScroll: false,
 					search: (previous: DocumentsSearch) => ({ ...previous, ...patch }),
-					replace: true,
+					replace: !("family" in patch),
 				})
 			}
 		/>

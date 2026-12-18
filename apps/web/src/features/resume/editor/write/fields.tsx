@@ -7,6 +7,7 @@ import { useCallback, useState } from "react";
 import { Checkbox } from "@reactive-resume/ui/components/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@reactive-resume/ui/components/collapsible";
 import { FormControl, FormDescription, FormItem, FormLabel, FormMessage } from "@reactive-resume/ui/components/form";
+import { Icon } from "@reactive-resume/ui/components/icon";
 import { Input } from "@reactive-resume/ui/components/input";
 import { cn } from "@reactive-resume/utils/style";
 import { findEntry } from "./model";
@@ -162,9 +163,9 @@ export function MoreOptions({ children }: MoreOptionsProps) {
 			<CollapsibleTrigger className="group/more flex w-fit cursor-pointer items-center gap-1 rounded-sm text-[13px] font-medium text-ink-2 transition-colors duration-quick hover:text-ink">
 				<span
 					aria-hidden="true"
-					className="transition-transform duration-standard ease-enter group-data-panel-open/more:rotate-90"
+					className="transition-transform duration-standard ease-enter group-data-panel-open/more:rotate-90 rtl:group-data-panel-open/more:-rotate-90"
 				>
-					›
+					<Icon name="caret-right" />
 				</span>
 				<Trans>More options</Trans>
 			</CollapsibleTrigger>

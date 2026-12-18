@@ -4,15 +4,16 @@ import type { FeatureFlags } from "@reactive-resume/api/features/flags";
 import type { AuthSession } from "@reactive-resume/auth/types";
 import type { UiLocale } from "@reactive-resume/utils/locale";
 import type { QueryClient } from "@tanstack/react-query";
+import { t } from "@lingui/core/macro";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import { HotkeysProvider } from "@tanstack/react-hotkeys";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtoolsPanel } from "@tanstack/react-query-devtools";
-import { createRootRouteWithContext, HeadContent, Outlet, useRouter } from "@tanstack/react-router";
+import { createRootRouteWithContext, HeadContent, Outlet, useLocation, useRouter } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { domMax, LazyMotion, MotionConfig } from "motion/react";
 import { useEffect } from "react";
-import { Toaster } from "@reactive-resume/ui/components/toast";
+import { Toaster, toast } from "@reactive-resume/ui/components/toast";
 import { TooltipProvider } from "@reactive-resume/ui/components/tooltip";
 import { isUiLocale } from "@reactive-resume/utils/locale";
 import { BreakpointIndicator } from "@/components/layout/breakpoint-indicator";
@@ -57,6 +58,18 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 function RootComponent() {
 	const { theme, locale, queryClient, session } = Route.useRouteContext();
 	const router = useRouter();
+	const showVerifiedNotice = useLocation({
+		select: ({ pathname, state }) =>
+			!pathname.startsWith("/auth/") && "verifiedEmailNotice" in state && state.verifiedEmailNotice === true,
+	});
+	const emailVerified = session?.user.emailVerified;
+	useEffect(() => {
+		if (showVerifiedNotice && emailVerified)
+			toast.add({
+				type: "success",
+				title: t({ context: "auth.verifyEmail.success", message: "Email address verified" }),
+			});
+	}, [showVerifiedNotice, emailVerified]);
 	useEffect(() => {
 		const recover = () => {
 			const callbackURL = router.state.location.href;

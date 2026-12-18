@@ -8,8 +8,11 @@ import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
 
 async function openBlankEditor(page: Page) {
-	await page.getByRole("link", { name: "Create a new CV", exact: true }).click();
-	await page.getByRole("button", { name: "Create a new CV", exact: true }).click();
+	await page.getByRole("main").getByRole("button", { name: "New", exact: true }).click();
+	await page
+		.getByRole("dialog")
+		.getByRole("button", { name: /^Write from scratch/u })
+		.click();
 	await expect(page).toHaveURL(/\/guided\/job-title/);
 	await page.getByRole("link", { name: "Full editor", exact: true }).click();
 	await expect(page).toHaveURL(/\/builder\/[^/?]+\?/);
@@ -28,7 +31,7 @@ test("history restore survives sign-out and fresh sign-in without changing the o
 	const id = new URL(url).pathname.split("/").at(-1);
 	await expect(page.getByRole("link", { name: "Choose or change the job for this CV" })).toHaveAttribute(
 		"href",
-		`/dashboard/resumes/${id}/job`,
+		`/dashboard/resumes/${id}/job?origin=write`,
 	);
 	const otherId = await seedExistingResume(page, "Arabic isolation fixture", {
 		...defaultResumeData,

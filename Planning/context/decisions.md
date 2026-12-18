@@ -281,7 +281,7 @@ This decision supersedes the visual parts of D35 and the design-reference part o
 3. Interface font. IBM Plex Sans Arabic with IBM Plex Sans. Tajawal is the fallback if the owner rejects Plex later. The landing page moves to the same font. CV document fonts stay under D37.
 4. Icons. Hugeicons replace Phosphor in the interface. Each replacement keeps the meaning of the old icon.
 5. Guided builder. New CVs follow one step per section: job title, contact, experience, education, skills, summary, then review and download. A step bar sits on top and a live preview sits beside the form. Skills offer chips from the job title (backlog B1). The price shows before the work starts. The full editor stays available.
-6. Screen length. The client asked for no long scrolling pages. Every main desktop screen fits 1440 x 900 and 1366 x 768 without page scrolling. Long content scrolls inside its own panel. Phone steps stay short.
+6. Screen length. The client asked for no long scrolling pages. Working screens fit 1440 x 900 and 1366 x 768 with fixed controls and internal working areas. The owner clarified on 2026-12-17 that reading pages scroll within the fixed application shell. The restored landing page keeps its original scrolling. Phone steps stay short.
 7. Remaining screens. Screens outside the approved core flow get the 2.0 style in T018 in batches. The owner sends screenshots of each batch to the client before the next batch.
 
 Unchanged: requirements, security, A01-A16, the copy deck and A13 copy review, shared components as the only place for visual rules, Arabic RTL first with English, explicit approval of AI changes, and fixture prices.

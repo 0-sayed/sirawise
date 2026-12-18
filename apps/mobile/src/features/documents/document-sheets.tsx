@@ -116,7 +116,7 @@ export function DocumentSheets({ value, onClose, onChange, onSelect }: DocumentS
 						/>
 						{first.type === "resume" && (
 							<ListRow
-								title={t`Copy for a job…`}
+								title={t`Copy for a job`}
 								leading="briefcase"
 								disabled={operations.busy}
 								onPress={() => {
@@ -126,13 +126,13 @@ export function DocumentSheets({ value, onClose, onChange, onSelect }: DocumentS
 							/>
 						)}
 						<ListRow
-							title={t`Link to application…`}
+							title={t`Link to application`}
 							leading="briefcase"
 							disabled={first.isLocked || operations.busy}
 							onPress={() => move("link")}
 						/>
 						<ListRow
-							title={t`Tags…`}
+							title={t`Tags`}
 							leading="tag"
 							disabled={first.isLocked || operations.busy}
 							onPress={() => move("tags")}

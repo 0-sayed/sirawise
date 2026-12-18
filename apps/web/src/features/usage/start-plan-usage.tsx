@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
@@ -11,9 +12,21 @@ import { QuerySkeleton } from "@/components/query-skeleton";
 import { usePublicCopy } from "@/features/public-copy";
 import { orpc } from "@/libs/orpc/client";
 
-type StartPlanUsageProps = { authenticated: boolean; showLimit?: boolean };
+type StartPlanUsageProps = {
+	authenticated: boolean;
+	showLimit?: boolean;
+	baseLimitNotice?: ReactNode;
+	summaryOnly?: boolean;
+	inline?: boolean;
+};
 
-export function StartPlanUsage({ authenticated, showLimit = false }: StartPlanUsageProps) {
+export function StartPlanUsage({
+	authenticated,
+	showLimit = false,
+	baseLimitNotice,
+	summaryOnly = false,
+	inline = false,
+}: StartPlanUsageProps) {
 	const copy = usePublicCopy();
 	const titleId = useId();
 	const usage = useQuery({ ...orpc.ai.usage.get.queryOptions(), enabled: authenticated, retryOnMount: false });
@@ -32,11 +45,30 @@ export function StartPlanUsage({ authenticated, showLimit = false }: StartPlanUs
 	);
 	if (!authenticated) return title;
 
-	const used = balance?.baseCvs.used;
 	const limit = balance?.baseCvs.limit;
+	const used = Math.min(balance?.baseCvs.used ?? 0, limit ?? Infinity);
+	const baseAllowanceFull = limit != null && used >= limit;
 	const remaining = balance?.operations.remaining;
-	return (
-		<SectionCard variant="compact" aria-labelledby={titleId}>
+	const allowanceLimited = showLimit && !usage.isError && remaining === 0;
+	const allowanceNotice =
+		allowanceLimited &&
+		balance &&
+		(balance.operations.reserved > 0 ? (
+			<AllowanceLimitNotice reason="AI_CONCURRENCY_LIMIT" />
+		) : (
+			<AllowanceLimitNotice reason="AI_OPERATIONS_LIMIT" usage={balance} />
+		));
+	if (summaryOnly)
+		return (
+			<div className="grid gap-2">
+				{title}
+				{!usage.isError && baseAllowanceFull && baseLimitNotice}
+				{allowanceNotice}
+			</div>
+		);
+
+	const details = (
+		<>
 			{title}
 			{usage.isError ? (
 				<Alert variant="error">
@@ -63,15 +95,17 @@ export function StartPlanUsage({ authenticated, showLimit = false }: StartPlanUs
 				>
 					{balance && (
 						<div role="status" className="flex flex-wrap gap-x-3 gap-y-1 type-metadata text-ink-2">
-							<span>
-								{balance.baseCvs.limit === null ? (
-									<Trans>Unlimited CVs</Trans>
-								) : (
-									<Trans>
-										{used} of {limit} base CVs used
-									</Trans>
-								)}
-							</span>
+							{(!baseAllowanceFull || !baseLimitNotice) && (
+								<span>
+									{balance.baseCvs.limit === null ? (
+										<Trans>Unlimited CVs</Trans>
+									) : (
+										<Trans>
+											{used} of {limit} main CVs used
+										</Trans>
+									)}
+								</span>
+							)}
 							<span>
 								{balance.operations.remaining === null ? (
 									<Trans>Unlimited AI operations</Trans>
@@ -83,15 +117,19 @@ export function StartPlanUsage({ authenticated, showLimit = false }: StartPlanUs
 					)}
 				</QuerySkeleton>
 			)}
-			{showLimit &&
-				!usage.isError &&
-				balance &&
-				remaining === 0 &&
-				(balance.operations.reserved > 0 ? (
-					<AllowanceLimitNotice reason="AI_CONCURRENCY_LIMIT" />
-				) : (
-					<AllowanceLimitNotice reason="AI_OPERATIONS_LIMIT" usage={balance} />
-				))}
+			{!usage.isError && baseAllowanceFull && baseLimitNotice}
+			{allowanceNotice}
+		</>
+	);
+	if (inline)
+		return (
+			<section className="grid gap-2" aria-labelledby={titleId}>
+				{details}
+			</section>
+		);
+	return (
+		<SectionCard variant="compact" aria-labelledby={titleId} data-allowance-limit={allowanceLimited || undefined}>
+			{details}
 		</SectionCard>
 	);
 }

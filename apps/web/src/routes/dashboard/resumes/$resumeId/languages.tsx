@@ -1,7 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LanguageVersions } from "@/features/resume/variants/language-versions";
-export const Route = createFileRoute("/dashboard/resumes/$resumeId/languages")({ component: Page });
+import { cvWorkflowSearch } from "@/features/resume/variants/workflow-navigation";
+export const Route = createFileRoute("/dashboard/resumes/$resumeId/languages")({
+	component: Page,
+	validateSearch: cvWorkflowSearch,
+});
 function Page() {
 	const { resumeId } = Route.useParams();
-	return <LanguageVersions resumeId={resumeId} />;
+	const { origin } = Route.useSearch();
+	return <LanguageVersions resumeId={resumeId} origin={origin} />;
 }

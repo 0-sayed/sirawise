@@ -1,15 +1,14 @@
 import type { PageSettings } from "./entries";
 import type { Entry, WriteSection } from "./model";
 import type { MessageDescriptor } from "@lingui/core";
-import type { KeyboardEvent, ReactNode } from "react";
-import { useDirection } from "@base-ui/react/direction-provider";
+import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { msg, t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import { AnimatePresence, m } from "motion/react";
-import { useEffect, useMemo } from "react";
+import { AnimatePresence } from "motion/react";
+import { useEffect, useMemo, useRef } from "react";
 import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
 import { Badge } from "@reactive-resume/ui/components/badge";
 import { Collapsible, CollapsibleContent } from "@reactive-resume/ui/components/collapsible";
@@ -25,6 +24,7 @@ import {
 } from "@reactive-resume/ui/components/dropdown-menu";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
+import { Sheet, SheetContent, SheetTitle } from "@reactive-resume/ui/components/sheet";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
 import { cn } from "@reactive-resume/utils/style";
@@ -32,10 +32,10 @@ import { useEditorStore } from "../store";
 import { EntryFields } from "./entries";
 import { useEntry, useEntryWriter } from "./fields";
 import { createEntry, describeEntry, getEntries, getPrimaryField, isDraftEntry } from "./model";
-import { entryElementId, keepOpenedEntryInView } from "./reveal";
+import { entryElementId, entryScreenId, keepOpenedEntryInView } from "./reveal";
 import { useSectionTitle } from "./section-row";
 import { useCurrentResume, useResumeStore, useUpdateResumeData } from "@/features/resume/builder/draft";
-import { D3, DRAG_SETTLE, EASE, EXIT } from "@/libs/motion";
+import { DRAG_SETTLE } from "@/libs/motion";
 import { getCompatibleMoveTargets, getSourceSectionTitle, moveItem } from "@/libs/resume/move-item";
 
 const DRAFT_HINTS: Record<string, MessageDescriptor> = {
@@ -76,6 +76,7 @@ export function EntryCard({ section, entryId, index, count, page, locked, onMove
 		transition: DRAG_SETTLE,
 	});
 	const isPhone = useBreakpoint() === "mobile";
+	const entryTrigger = useRef<HTMLButtonElement>(null);
 
 	// The first field took focus as it mounted; later openings shouldn't steal focus again.
 	useEffect(() => {
@@ -117,36 +118,38 @@ export function EntryCard({ section, entryId, index, count, page, locked, onMove
 			data-entry-id={entryId}
 			style={{ transform: CSS.Translate.toString(transform), transition: transition }}
 			className={cn(
-				"group/entry relative scroll-mt-[60px] rounded-lg border border-line bg-surface transition-[border-color,box-shadow] duration-quick ease-enter",
+				"group/entry relative rounded-lg border border-line bg-surface transition-[border-color,box-shadow] duration-quick ease-enter",
 				open && "border-accent shadow-e1",
 				isDragging && "z-10 bg-raised shadow-e2",
 			)}
 		>
-			<div className="flex items-center gap-0.5 pe-1">
+			<div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-0.5 pe-1">
 				{!locked && (
 					<IconButton
 						icon="dots-six-vertical"
 						size="icon-compact"
 						disclosure="hover"
 						label={t`Reorder ${title || t`Untitled`}`}
-						className="cursor-grab text-ink-3 group-hover/entry:opacity-100 active:cursor-grabbing"
+						className="col-start-1 row-start-1 cursor-grab text-ink-3 group-hover/entry:opacity-100 active:cursor-grabbing"
 						{...attributes}
 						{...listeners}
 					/>
 				)}
 				<button
+					ref={entryTrigger}
 					type="button"
 					aria-expanded={open}
 					aria-label={t`${title || t`Untitled`}, entry ${index + 1} of ${count}`}
 					onClick={toggle}
 					onKeyDown={onTitleKeyDown}
 					className={cn(
-						"flex min-w-0 flex-1 flex-col items-start gap-0.5 rounded-lg py-2.5 pe-2 text-start",
+						"col-start-2 row-start-1 grid min-w-0 rounded-lg pe-2 text-start",
+						meta && "row-span-2 grid-rows-subgrid",
 						locked ? "ps-3" : "ps-0.5",
 					)}
 				>
-					<span className="flex max-w-full items-center gap-2">
-						<span className={cn("truncate text-[13px] leading-[18px] font-semibold", !title && "text-ink-3")}>
+					<span data-slot="editor-entry-title" className="flex min-h-11 min-w-0 items-center gap-2">
+						<span dir="auto" className={cn("truncate type-label", !title && "text-ink-3")}>
 							{title || <Trans>Untitled</Trans>}
 						</span>
 						{draft && (
@@ -161,22 +164,26 @@ export function EntryCard({ section, entryId, index, count, page, locked, onMove
 						)}
 					</span>
 					{meta && (
-						<span dir="auto" className="max-w-full truncate text-xs leading-4 text-ink-3">
+						<span dir="auto" className="max-w-full truncate pb-2 type-metadata text-ink-3">
 							{meta}
 						</span>
 					)}
 				</button>
 
-				{open && !locked && (
-					<IconButton
-						icon="trash"
-						label={t`Delete entry`}
-						size="icon-sm"
-						className="text-ink-2 hover:bg-danger-soft hover:text-danger-text"
-						onClick={() => deleteEntry(section, entryId)}
-					/>
+				{!locked && (
+					<div className="col-start-3 row-start-1 flex items-center gap-0.5">
+						{open && (
+							<IconButton
+								icon="trash"
+								label={t`Delete entry`}
+								size="icon-sm"
+								variant="danger-soft"
+								onClick={() => deleteEntry(section, entryId)}
+							/>
+						)}
+						<EntryMenu section={section} entry={entry} />
+					</div>
 				)}
-				{!locked && <EntryMenu section={section} entry={entry} />}
 			</div>
 
 			{!isPhone && (
@@ -193,8 +200,11 @@ export function EntryCard({ section, entryId, index, count, page, locked, onMove
 			)}
 
 			<AnimatePresence>
-				{open && isPhone && (
+				{isPhone && (
 					<PhoneEntryScreen
+						entryId={entryId}
+						open={open}
+						entryTrigger={entryTrigger}
 						key="entry"
 						section={section}
 						title={title}
@@ -211,6 +221,9 @@ export function EntryCard({ section, entryId, index, count, page, locked, onMove
 }
 
 type PhoneEntryScreenProps = {
+	entryId: string;
+	open: boolean;
+	entryTrigger: RefObject<HTMLButtonElement | null>;
 	section: WriteSection;
 	title: string;
 	locked: boolean;
@@ -220,32 +233,52 @@ type PhoneEntryScreenProps = {
 };
 
 /** Phones: an open entry pushes in full screen, with a back label naming its section and 44px fields. */
-function PhoneEntryScreen({ section, title, locked, onBack, onDelete, children }: PhoneEntryScreenProps) {
+function PhoneEntryScreen({
+	entryId,
+	section,
+	title,
+	locked,
+	open,
+	entryTrigger,
+	onBack,
+	onDelete,
+	children,
+}: PhoneEntryScreenProps) {
 	const sectionTitle = useSectionTitle(section);
-	// Off-screen at the end edge: the screen pushes in from there and goes back there.
-	const offscreen = useDirection() === "rtl" ? "translateX(-100%)" : "translateX(100%)";
-
+	const backButton = useRef<HTMLButtonElement>(null);
 	return (
-		<m.div
-			role="dialog"
-			aria-label={title || t`Untitled`}
-			className="fixed inset-0 z-40 flex flex-col bg-surface pb-[env(safe-area-inset-bottom)]"
-			initial={{ transform: offscreen }}
-			animate={{ transform: "translateX(0%)", transition: { duration: D3, ease: EASE } }}
-			exit={{ transform: offscreen, transition: { duration: D3 * EXIT, ease: EASE } }}
+		<Sheet
+			open={open}
+			onOpenChange={(next) => {
+				if (!next) onBack();
+			}}
 		>
-			<div className="flex h-14 shrink-0 items-center gap-1 border-b border-line px-1.5">
-				<BackNavigation onClick={onBack}>{sectionTitle}</BackNavigation>
-				<span className="min-w-0 flex-1" />
-				{!locked && <IconButton icon="trash" label={t`Delete entry`} className="text-danger-text" onClick={onDelete} />}
-			</div>
-			<fieldset
-				disabled={locked}
-				className="m-0 grid min-w-0 flex-1 auto-rows-min gap-y-3 overflow-y-auto border-0 p-4 [&_input]:h-11"
+			<SheetContent
+				side="bottom"
+				presentation="screen"
+				showCloseButton={false}
+				initialFocus={backButton}
+				finalFocus={entryTrigger}
+				className="gap-0 bg-surface"
 			>
-				{children}
-			</fieldset>
-		</m.div>
+				<SheetTitle className="sr-only">{title || t`Untitled`}</SheetTitle>
+				<div className="flex h-14 shrink-0 items-center gap-1 border-b border-line px-1.5">
+					<BackNavigation ref={backButton} onClick={onBack}>
+						{sectionTitle}
+					</BackNavigation>
+					<span className="min-w-0 flex-1" />
+					{!locked && <IconButton icon="trash" label={t`Delete entry`} variant="danger-soft" onClick={onDelete} />}
+				</div>
+				<fieldset
+					id={entryScreenId(entryId)}
+					data-editor-section-scroll=""
+					disabled={locked}
+					className="m-0 grid min-w-0 flex-1 auto-rows-min gap-y-3 overflow-y-auto border-0 p-4"
+				>
+					{children}
+				</fieldset>
+			</SheetContent>
+		</Sheet>
 	);
 }
 
@@ -322,7 +355,7 @@ function EntryMenu({ section, entry }: EntryMenuProps) {
 				<DropdownMenuSub>
 					<DropdownMenuSubTrigger>
 						<Icon name="arrow-right" />
-						<Trans>Move to…</Trans>
+						<Trans>Move to</Trans>
 					</DropdownMenuSubTrigger>
 					<DropdownMenuSubContent className="w-56">
 						{moveTargets.map(({ pageIndex, sections }) => (

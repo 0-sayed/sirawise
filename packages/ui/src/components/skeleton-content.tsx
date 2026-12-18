@@ -1,4 +1,3 @@
-import { badgeVariants } from "./badge";
 import { buttonVariants } from "./button";
 import { CollectionGrid, CollectionGridGroup, SectionCollection } from "./collection-grid";
 import { DataTable } from "./data-table";
@@ -17,8 +16,6 @@ export type SkeletonShape =
 	| "form"
 	| "conversation"
 	| "sections"
-	| "document-groups"
-	| "workspace-documents"
 	| "documents"
 	| "document-rows"
 	| "board"
@@ -80,69 +77,35 @@ export function SkeletonContent({
 	const count = requestedCount ?? (shape === "settings" ? 1 : 3);
 	if (shape === "badge") return <Skeleton as="span" className="inline-block h-6 w-6 rounded-full align-middle" />;
 	if (shape === "control") return <Skeleton className="h-11 w-full" />;
-	if (shape === "document-groups" || shape === "workspace-documents")
-		return (
-			<div className={documentCardLayout.sections}>
-				<section className={documentCardLayout.section}>
-					<div className={documentCardLayout.sectionHeading}>
-						<Skeleton className="h-lh w-24" />
-					</div>
-					{shape === "workspace-documents" && (
-						<div data-slot="document-skeleton" data-layout="featured" className={documentCardLayout.featuredSurface}>
-							<div className={documentCardLayout.featuredPreview}>
-								<Skeleton className={documentCardLayout.featuredPaper} />
-							</div>
-							<div className={documentCardLayout.featuredDetails}>
-								<div className={documentCardLayout.featuredHeading}>
-									<Skeleton className="h-lh w-1/2 type-title-s" />
-									<Skeleton className={buttonVariants({ size: "icon-lg", variant: "ghost" })} />
-								</div>
-								<Skeleton className={badgeVariants()} />
-								<Skeleton className="h-lh w-24 type-metadata" />
-							</div>
-							<div className={documentCardLayout.featuredActionRow}>
-								<div className={documentCardLayout.featuredActions}>
-									<Skeleton className={buttonVariants({ size: "toolbar" })} />
-									<Skeleton className={buttonVariants({ size: "toolbar", variant: "control" })} />
-								</div>
-							</div>
-						</div>
-					)}
-					<SkeletonContent shape="documents" count={shape === "workspace-documents" ? count - 1 : count} />
-				</section>
-			</div>
-		);
 	if (shape === "documents")
 		return (
-			<CollectionGrid>
+			<div className={documentCardLayout.libraryGrid}>
 				{Array.from({ length: count }, (_, index) => (
-					<div key={index} data-slot="document-skeleton" className={documentCardLayout.surface({ library: true })}>
-						<div data-slot="document-skeleton-identity" className={documentCardLayout.cue}>
-							<Skeleton className={documentCardLayout.iconTile} />
-							<Skeleton className="h-lh w-1/2 type-metadata" />
-						</div>
-						<div data-slot="document-skeleton-title" className={documentCardLayout.title}>
-							<Skeleton className="h-lh w-full" />
-						</div>
-						<div className={documentCardLayout.controls}>
+					<div
+						key={index}
+						data-slot="document-skeleton"
+						data-layout="compact"
+						className={documentCardLayout.librarySurface}
+					>
+						<div className={documentCardLayout.libraryHeader}>
+							<Skeleton data-part="identity" className={documentCardLayout.libraryIcon} />
+							<div className="grid min-w-0 gap-1">
+								<div className="type-section">
+									<Skeleton data-part="title" className="h-lh w-full" />
+								</div>
+								<div className={documentCardLayout.libraryMeta}>
+									<Skeleton data-part="metadata" className="h-lh w-24" />
+								</div>
+							</div>
 							<Skeleton className={buttonVariants({ size: "icon-lg", variant: "ghost" })} />
-						</div>
-						<div data-slot="document-skeleton-metadata" className={documentCardLayout.metadata}>
-							<Skeleton className={badgeVariants()} />
-						</div>
-						<div className={documentCardLayout.application}>
-							<Skeleton className="h-lh w-3/4" />
-						</div>
-						<div data-slot="document-skeleton-date" className={documentCardLayout.date}>
-							<Skeleton className="h-lh w-24" />
 						</div>
 					</div>
 				))}
-			</CollectionGrid>
+			</div>
 		);
 	if (shape === "document-rows")
 		return (
-			<DataTable className="table-fixed">
+			<DataTable surface="grouped" className="table-fixed">
 				<thead>
 					<tr className={documentCardLayout.headerRow}>
 						<th className="w-10 ps-3" />
@@ -160,14 +123,10 @@ export function SkeletonContent({
 							<td className={documentCardLayout.cell}>
 								<span className={documentCardLayout.identity}>
 									<Skeleton className="size-4 shrink-0" />
-									<Skeleton className="h-lh w-1/3 type-body max-sm:h-[2lh]" />
+									<Skeleton className="h-lh w-1/3 type-body" />
 								</span>
 								<div className={documentCardLayout.rowMetadata}>
-									<div className={documentCardLayout.metadata}>
-										<Skeleton className={badgeVariants({ variant: "neutral" })} />
-									</div>
 									<div className={documentCardLayout.mobileDetails}>
-										<Skeleton className="h-lh w-1/2" />
 										<Skeleton className="h-lh w-1/3" />
 									</div>
 								</div>

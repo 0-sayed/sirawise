@@ -1,6 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { ORPCError } from "@orpc/client";
 import { toast } from "@reactive-resume/ui/components/toast";
+import { buildDocumentName } from "@reactive-resume/utils/file";
 import { useLetterEditorStore } from "./store";
 import { getAllowanceReason } from "@/features/usage/allowance-limit";
 import { getOrpcErrorMessage } from "@/libs/error-message";
@@ -34,7 +35,10 @@ export const showLetterChangeFailure = (
 		void client.coverLetters
 			.duplicate({
 				id: letterId,
-				name: t`${useLetterEditorStore.getState().letter?.name ?? t`Untitled letter`} (copy)`.slice(0, 100),
+				name: t`${buildDocumentName(useLetterEditorStore.getState().letter?.name ?? t`Untitled letter`)} (copy)`.slice(
+					0,
+					100,
+				),
 			})
 			.then((copy) => window.location.assign(`/builder/letter/${encodeURIComponent(copy.id)}`))
 			.catch((cause: unknown) => showRecoveryFailure(cause, t`Could not create a cover-letter copy`, createCopy));

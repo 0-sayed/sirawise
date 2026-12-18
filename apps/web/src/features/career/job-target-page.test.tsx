@@ -10,6 +10,7 @@ const { saveAndSelect, evidenceRead } = vi.hoisted(() => ({
 	evidenceRead: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
+	linkOptions: (options: unknown) => options,
 	useNavigate: () => vi.fn(),
 	Link: ({ children }: { children: React.ReactNode }) => <a href="/dashboard">{children}</a>,
 }));
@@ -23,8 +24,8 @@ vi.mock("@/libs/orpc/client", () => ({
 					queryFn: async () => ({ id: "cv", name: "Synthetic CV", updatedAt: new Date("2026-11-14T00:00:00.000Z") }),
 				}),
 			},
-			list: { queryOptions: () => ({ queryKey: ["documents"], queryFn: async () => [] }) },
 		},
+		documents: { list: { queryOptions: () => ({ queryKey: ["documents"], queryFn: async () => [] }) } },
 		career: { jobTargets: { evidence: { queryOptions: () => ({ queryKey: ["evidence"], queryFn: evidenceRead }) } } },
 	},
 }));
@@ -85,7 +86,7 @@ it("saves and selects the comparison through one atomic request before leaving t
 	expect(screen.queryByRole("alert")).toBeNull();
 	const change = screen.getByRole("button", { name: "Change job" });
 	expect(screen.getByText("Engineer").closest("bdi")).toHaveAttribute("dir", "auto");
-	expect(change.closest("section")).toContainElement(screen.getByRole("combobox", { name: "Base CV" }));
+	expect(change.closest("section")).toContainElement(screen.getByRole("combobox", { name: "Main CV" }));
 	fireEvent.click(change);
 	expect(screen.getByLabelText("Job ad")).toHaveValue("Exact ad");
 	queryClient.clear();

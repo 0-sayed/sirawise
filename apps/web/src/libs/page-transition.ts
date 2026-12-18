@@ -1,7 +1,17 @@
-type Shell = "public" | "auth" | "welcome" | "app" | "resume-editor" | "letter-editor" | "templates" | "public-resume";
+type Shell =
+	| "public"
+	| "auth"
+	| "welcome"
+	| "cv-start"
+	| "app"
+	| "resume-editor"
+	| "letter-editor"
+	| "templates"
+	| "public-resume";
 
 function shell(path: string): Shell {
 	if (/^\/dashboard\/welcome\/?$/u.test(path)) return "welcome";
+	if (/^\/cv\/start\/?$/u.test(path)) return "cv-start";
 	if (/^\/dashboard(?:\/|$)/u.test(path)) return "app";
 	if (/^\/builder\/letter(?:\/|$)/u.test(path)) return "letter-editor";
 	if (/^\/builder(?:\/|$)/u.test(path)) return "resume-editor";

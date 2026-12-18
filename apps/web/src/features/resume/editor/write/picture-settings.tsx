@@ -9,6 +9,7 @@ import { pictureSchema } from "@reactive-resume/schema/resume/data";
 import { Avatar, AvatarFallback, AvatarImage } from "@reactive-resume/ui/components/avatar";
 import { Button } from "@reactive-resume/ui/components/button";
 import { ButtonGroup } from "@reactive-resume/ui/components/button-group";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@reactive-resume/ui/components/collapsible";
 import {
 	Dialog,
 	DialogContent,
@@ -171,42 +172,47 @@ function PictureFitField({ form, onAutoSave }: PictureFieldProps) {
 	);
 }
 
-function PictureGeometryFields({ form, onAutoSave }: PictureFieldProps) {
+function PictureGeometryFields({ form, onAutoSave, advanced = false }: PictureFieldProps & { advanced?: boolean }) {
+	if (!advanced) {
+		return (
+			<>
+				<form.Field name="size">
+					{(field) => (
+						<FormItem hasError={field.state.meta.isTouched && field.state.meta.errors.length > 0}>
+							<FormLabel>
+								<Trans>Size</Trans>
+							</FormLabel>
+							<InputGroup>
+								<FormControl
+									render={
+										<NumberInput
+											name={field.name}
+											value={field.state.value}
+											min={32}
+											max={512}
+											step={1}
+											onBlur={field.handleBlur}
+											onValueChange={(value) => {
+												field.handleChange(value);
+												onAutoSave();
+											}}
+										/>
+									}
+								/>
+
+								<InputGroupAddon align="inline-end">
+									<InputGroupText>pt</InputGroupText>
+								</InputGroupAddon>
+							</InputGroup>
+							<FormMessage errors={field.state.meta.errors} />
+						</FormItem>
+					)}
+				</form.Field>
+			</>
+		);
+	}
 	return (
 		<>
-			<form.Field name="size">
-				{(field) => (
-					<FormItem hasError={field.state.meta.isTouched && field.state.meta.errors.length > 0}>
-						<FormLabel>
-							<Trans>Size</Trans>
-						</FormLabel>
-						<InputGroup>
-							<FormControl
-								render={
-									<NumberInput
-										name={field.name}
-										value={field.state.value}
-										min={32}
-										max={512}
-										step={1}
-										onBlur={field.handleBlur}
-										onValueChange={(value) => {
-											field.handleChange(value);
-											onAutoSave();
-										}}
-									/>
-								}
-							/>
-
-							<InputGroupAddon align="inline-end">
-								<InputGroupText>pt</InputGroupText>
-							</InputGroupAddon>
-						</InputGroup>
-						<FormMessage errors={field.state.meta.errors} />
-					</FormItem>
-				)}
-			</form.Field>
-
 			<form.Field name="rotation">
 				{(field) => (
 					<FormItem hasError={field.state.meta.isTouched && field.state.meta.errors.length > 0}>
@@ -799,28 +805,37 @@ export function PictureSettings() {
 
 				<PictureFitField form={form} onAutoSave={handleAutoSave} />
 
-				<div className="grid grid-cols-1 gap-4 @md:grid-cols-2">
-					<PictureGeometryFields form={form} onAutoSave={handleAutoSave} />
+				<PictureGeometryFields form={form} onAutoSave={handleAutoSave} />
+				<Collapsible>
+					<CollapsibleTrigger variant="heading" className="group justify-between gap-2">
+						<Trans>More options</Trans>
+						<Icon name="caret-down" size={16} className="group-aria-expanded:rotate-180" />
+					</CollapsibleTrigger>
+					<CollapsibleContent>
+						<div className="grid grid-cols-1 gap-4 pt-3 @lg:grid-cols-2">
+							<PictureGeometryFields form={form} onAutoSave={handleAutoSave} advanced />
 
-					<ColorWidthFields
-						form={form}
-						colorName="borderColor"
-						widthName="borderWidth"
-						colorLabel={t`Border Color`}
-						widthLabel={t`Border Width`}
-						step={1}
-						onAutoSave={handleAutoSave}
-					/>
-					<ColorWidthFields
-						form={form}
-						colorName="shadowColor"
-						widthName="shadowWidth"
-						colorLabel={t`Shadow Color`}
-						widthLabel={t`Shadow Width`}
-						step={0.5}
-						onAutoSave={handleAutoSave}
-					/>
-				</div>
+							<ColorWidthFields
+								form={form}
+								colorName="borderColor"
+								widthName="borderWidth"
+								colorLabel={t`Border Color`}
+								widthLabel={t`Border Width`}
+								step={1}
+								onAutoSave={handleAutoSave}
+							/>
+							<ColorWidthFields
+								form={form}
+								colorName="shadowColor"
+								widthName="shadowWidth"
+								colorLabel={t`Shadow Color`}
+								widthLabel={t`Shadow Width`}
+								step={0.5}
+								onAutoSave={handleAutoSave}
+							/>
+						</div>
+					</CollapsibleContent>
+				</Collapsible>
 			</form>
 		</>
 	);

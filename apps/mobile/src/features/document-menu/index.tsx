@@ -79,7 +79,7 @@ export function DocumentMenu({ id, inChrome = false }: DocumentMenuProps) {
 							<>
 								<Text variant="title">{resume.name}</Text>
 								<ListRow
-									title={t`Rename…`}
+									title={t`Rename`}
 									leading="pencil-simple"
 									disabled={resume.isLocked || operations.busy}
 									onPress={() => setPanel("rename")}

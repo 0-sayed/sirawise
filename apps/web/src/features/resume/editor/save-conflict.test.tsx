@@ -174,7 +174,7 @@ it("keeps local conflict edits and saved-copy recovery after the base allowance 
 		data.summary.content = "Unsaved facts";
 	});
 	fireEvent.click(screen.getByRole("button", { name: "Save my edits as a new copy" }));
-	await screen.findByText("1 of 1 base CVs used.");
+	await screen.findByText("Your plan includes one main CV. You already have one.");
 	expect(documents.local?.data.summary.content).toBe("Unsaved facts");
 	expect(screen.getByRole("button", { name: "Open saved copy" })).toBeEnabled();
 	expect(screen.getByRole("link", { name: "Help and contact" }).getAttribute("href")).toBe("/help");

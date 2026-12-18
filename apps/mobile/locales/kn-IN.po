@@ -11016,3 +11016,21 @@ msgstr "ಗಾತ್ರ ಕುಗ್ಗಿಸಿ"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "ಜೂಲೂ"
+
+msgid "Search or run"
+msgstr "ಹುಡುಕಿ ಅಥವಾ ಓಡಿಸಿ"
+
+msgid "Change theme to"
+msgstr "ಥೀಮ್ ಅನ್ನು… ಗೆ ಬದಲಾಯಿಸಿ"
+
+msgid "Change language to"
+msgstr "ಭಾಷೆಯನ್ನು… ಗೆ ಬದಲಾಯಿಸಿ"
+
+msgid "Search for"
+msgstr "… ಗಾಗಿ ಹುಡುಕಿ"
+
+msgid "Go to"
+msgstr "… ಗೆ ಹೋಗಿ"
+
+msgid "Connect another"
+msgstr "ಇನ್ನೊಂದನ್ನು ಸಂಪರ್ಕಿಸಿ"

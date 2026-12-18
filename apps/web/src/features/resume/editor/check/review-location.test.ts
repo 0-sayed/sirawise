@@ -60,6 +60,13 @@ it("maps split Arabic text-layer items to one precise page box and uses the sect
 		page: 7,
 		box: { x: 60, y: 80, width: 165, height: 15 },
 	});
+	const joined = { ...line, spans: spans.slice(0, 1).map((span) => ({ ...span, text: "البريد: user@example.test" })) };
+	expect(reviewTextLocation({ lines: [joined] }, "user@example.test", undefined, joined.page)).toEqual({
+		kind: "box",
+		page: joined.page,
+		box: { x: 145, y: 80, width: 80, height: 15 },
+	});
+
 	expect(reviewTextLocation(doc, "Unavailable", undefined, 7)).toEqual({ kind: "page", page: 7 });
 	expect(reviewTextLocation(doc, "Unavailable", area)).toEqual({ kind: "page", page: 7 });
 	expect(reviewTextLocation(doc, "", area)).toEqual({ kind: "page", page: 7 });

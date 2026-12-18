@@ -15,7 +15,7 @@ import { cn } from "@reactive-resume/utils/style";
 import { isImeComposing } from "@/libs/keyboard";
 
 type AskOptions = {
-	description?: string;
+	description?: React.ReactNode;
 	confirmText?: string;
 	variant?: "primary" | "danger";
 	cancelText?: string;
@@ -67,6 +67,7 @@ export function ConfirmDialogProvider({ children }: { children: React.ReactNode 
 
 					{state.withInput && (
 						<Input
+							dir="auto"
 							value={value}
 							aria-label={state.title}
 							onChange={(event) => setValue(event.target.value)}

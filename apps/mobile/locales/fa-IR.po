@@ -11016,3 +11016,21 @@ msgstr "کوچک‌نمایی"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "زولو"
+
+msgid "Search or run"
+msgstr "جستجو یا اجرا"
+
+msgid "Change theme to"
+msgstr "تغییر تم به"
+
+msgid "Change language to"
+msgstr "زبان را به… تغییر دهید"
+
+msgid "Search for"
+msgstr "جستجو برای"
+
+msgid "Go to"
+msgstr "به… بروید"
+
+msgid "Connect another"
+msgstr "اتصال دیگری"

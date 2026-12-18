@@ -32,5 +32,22 @@ it("shows the career completeness hint in Arabic", async () => {
 			<CareerCompleteness master={master} />
 		</I18nProvider>,
 	);
+	expect(screen.getByRole("progressbar")).toBeVisible();
 	expect(screen.getByRole("link")).toHaveTextContent("أضف بيانات التواصل للوصول إلى 60%");
+});
+
+it("names the one missing contact field", async () => {
+	await loadUiLocale("en-US");
+	const master = careerMasterSchema.parse({
+		profileRevision: 0,
+		sections: [],
+		facts: [],
+		contact: { name: "Sara Example", email: "sara@example.test", phone: "", location: "Riyadh" },
+	});
+	render(
+		<I18nProvider i18n={i18n}>
+			<CareerCompleteness master={master} />
+		</I18nProvider>,
+	);
+	expect(screen.getByRole("link")).toHaveTextContent("Add a phone number");
 });

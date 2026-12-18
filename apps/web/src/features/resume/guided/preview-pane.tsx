@@ -9,13 +9,17 @@ import { useResumeStore } from "../builder/draft";
 import { usePageScale } from "../editor/chrome";
 import { ResumePreview } from "../preview/preview";
 
-type PreviewPaneProps = { sample?: ResumeData; revision?: EditorIdentity | undefined };
+type PreviewPaneProps = { sample?: ResumeData | undefined; revision?: EditorIdentity | undefined };
 
 export function GuidedPreviewPane({ sample, revision }: PreviewPaneProps) {
 	const format = useResumeStore((state) => state.resume?.data.metadata.page.format ?? "a4");
 	const identity = useResumeStore((state) => state.resumeId);
 	const [zoomed, setZoomed] = useState(false);
-	const { canvasRef, fitScale } = usePageScale(sample?.metadata.page.format ?? format, { fitHeight: Boolean(sample) });
+	const { canvasRef, fitScale } = usePageScale(sample?.metadata.page.format ?? format, {
+		fitHeight: Boolean(sample),
+		gutter: 0,
+	});
+	const fitLabel = sample ? t`Zoom out` : t`Fit page to width`;
 
 	return (
 		<section
@@ -28,14 +32,10 @@ export function GuidedPreviewPane({ sample, revision }: PreviewPaneProps) {
 					<Icon name="file-pdf" />
 					{sample ? <Trans>Sample CV</Trans> : <Trans>Live preview</Trans>}
 				</span>
-				{revision ? (
-					<Button type="button" variant="quiet" size="compact" onClick={() => setZoomed(!zoomed)}>
-						<Icon name={zoomed ? "magnifying-glass-minus" : "magnifying-glass-plus"} />
-						{zoomed ? <Trans>Fit page to width</Trans> : <Trans>Zoom in</Trans>}
-					</Button>
-				) : (
-					<span dir="ltr">PDF</span>
-				)}
+				<Button type="button" variant="quiet" size="compact" onClick={() => setZoomed(!zoomed)}>
+					<Icon name={zoomed ? "magnifying-glass-minus" : "magnifying-glass-plus"} />
+					{zoomed ? fitLabel : <Trans>Zoom in</Trans>}
+				</Button>
 			</div>
 			<div
 				ref={canvasRef}
@@ -43,18 +43,19 @@ export function GuidedPreviewPane({ sample, revision }: PreviewPaneProps) {
 				// oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- A scrollable region must be reachable by keyboard.
 				tabIndex={0}
 				aria-label={t`CV pages`}
-				className="min-w-0 overflow-auto py-4"
+				className="min-w-0 overflow-auto p-4"
 				data-slot="guided-preview-pages"
 			>
-				<ResumePreview
-					key={revision ? JSON.stringify(revision) : (identity ?? "sample")}
-					identity={revision}
-					data={sample}
-					pageLayout="vertical"
-					pageScale={revision && zoomed ? Math.max(1, fitScale * 1.25) : Math.max(0.25, fitScale)}
-					className="mx-auto w-fit"
-					pageClassName="rounded-none shadow-page"
-				/>
+				<div className="grid min-h-full w-max min-w-full place-items-center">
+					<ResumePreview
+						key={revision ? JSON.stringify(revision) : (identity ?? "sample")}
+						identity={revision}
+						data={sample}
+						pageLayout="vertical"
+						pageScale={zoomed ? Math.max(1, fitScale * 1.25) : Math.max(0.25, fitScale)}
+						pageClassName="rounded-none shadow-page"
+					/>
+				</div>
 			</div>
 		</section>
 	);

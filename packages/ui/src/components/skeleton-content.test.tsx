@@ -20,17 +20,15 @@ it("loads career sections as compact empty cards, including the certification hi
 	expect(cards[4]).toHaveTextContent("Professional certificates and accredited courses, if applicable.");
 });
 
-it.each(["documents", "document-groups"] as const)(
-	"%s placeholders use compact identity instead of paper previews",
-	(shape) => {
-		const { container } = render(<SkeletonContent shape={shape} count={3} />);
-		expect(container.querySelectorAll('[data-slot="document-skeleton"]')).toHaveLength(3);
-		for (const card of container.querySelectorAll('[data-slot="document-skeleton"]')) {
-			expect(card.querySelector('[data-slot="document-skeleton-identity"]')).not.toBeNull();
-			expect(card.querySelector('[data-slot="document-skeleton-title"]')).not.toBeNull();
-			expect(card.querySelector('[data-slot="document-skeleton-metadata"]')).not.toBeNull();
-			expect(card.querySelector('[data-slot="document-skeleton-date"]')).not.toBeNull();
-			expect(card.querySelector("img, canvas, .aspect-page")).toBeNull();
-		}
-	},
-);
+it("document placeholders use compact identity without page previews", () => {
+	const { container } = render(<SkeletonContent shape="documents" count={3} />);
+	expect(container.querySelectorAll('[data-slot="document-skeleton"]')).toHaveLength(3);
+	for (const card of container.querySelectorAll('[data-slot="document-skeleton"]')) {
+		expect(card.querySelector('[data-slot="skeleton"][data-part="identity"]')).not.toBeNull();
+		expect(card.querySelector('[data-slot="skeleton"][data-part="title"]')).not.toBeNull();
+		expect(card.querySelector('[data-slot="skeleton"][data-part="metadata"]')).not.toBeNull();
+		expect(card).toHaveAttribute("data-layout", "compact");
+		expect(card.querySelector('[data-slot="document-skeleton-date"]')).toBeNull();
+		expect(card.querySelector("img, canvas, .aspect-page")).toBeNull();
+	}
+});

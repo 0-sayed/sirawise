@@ -7,9 +7,10 @@ import { ActionGroup } from "./action-group";
 
 /** Inline notices use shared type, spacing and a text-column action footer. Errors are announced (`role="alert"`); the rest are static. */
 const alertVariants = cva(
-	"group/alert relative grid w-full grid-cols-[minmax(0,1fr)] gap-1 rounded-lg p-4 text-start type-body has-[>[data-slot=icon]]:grid-cols-[auto_minmax(0,1fr)] has-[>[data-slot=icon]]:gap-x-3 has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-[>svg]:gap-x-3 [&:has(>svg,>[data-slot=icon])>:not(svg,[data-slot=icon])]:col-start-2 [&>[data-slot=icon]]:row-start-1 [&>[data-slot=icon]]:self-start [&>svg]:row-start-1 [&>svg]:self-start [&>svg]:text-current [&>svg:not([class*='size-'])]:size-5",
+	"group/alert relative grid w-full grid-cols-[minmax(0,1fr)] gap-1 rounded-lg text-start type-body has-[>[data-slot=icon]]:grid-cols-[auto_minmax(0,1fr)] has-[>[data-slot=icon]]:gap-x-3 has-[>svg]:grid-cols-[auto_minmax(0,1fr)] has-[>svg]:gap-x-3 [&:has(>svg,>[data-slot=icon])>:not(svg,[data-slot=icon])]:col-start-2 [&>[data-slot=icon]]:row-start-1 [&>[data-slot=icon]]:self-start [&>svg]:row-start-1 [&>svg]:self-start [&>svg]:text-current [&>svg:not([class*='size-'])]:size-5",
 	{
 		variants: {
+			density: { default: "p-4", compact: "gap-2 p-3" },
 			variant: {
 				default: "bg-sunken text-ink-2",
 				info: "bg-info-soft text-info-text",
@@ -19,6 +20,7 @@ const alertVariants = cva(
 			},
 		},
 		defaultVariants: {
+			density: "default",
 			variant: "default",
 		},
 	},
@@ -29,6 +31,7 @@ const AlertToneContext = createContext<NonNullable<VariantProps<typeof alertVari
 function Alert({
 	className,
 	variant = "default",
+	density,
 	...props
 }: React.ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
 	return (
@@ -38,7 +41,7 @@ function Alert({
 				data-style-part="status"
 				data-variant={variant}
 				role={variant === "error" ? "alert" : undefined}
-				className={cn(alertVariants({ variant }), className)}
+				className={cn(alertVariants({ variant, density }), className)}
 				{...props}
 			/>
 		</AlertToneContext.Provider>

@@ -1,9 +1,16 @@
 import type { PageMapTarget } from "@reactive-resume/pdf/page-map";
-import type { PdfFinding, PdfRuleCode } from "@reactive-resume/resume/ats-pdf";
+import type { PdfAtsReport, PdfFinding, PdfRuleCode } from "@reactive-resume/resume/ats-pdf";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 /** Stable across report ordering; kept choices belong to the saved CV, never the browser. */
 export const pdfFindingKey = (finding: PdfFinding) =>
 	`pdf:${finding.code}:${finding.evidence?.page ?? "document"}:${finding.evidence?.snippet ?? ""}`;
+
+export function visiblePdfFindings(report: PdfAtsReport | null | undefined, data: ResumeData) {
+	const ignored = data.metadata.check?.ignored ?? [];
+	return report
+		? [...report.findings, ...report.tips].filter((finding) => !ignored.includes(pdfFindingKey(finding)))
+		: [];
+}
 
 export function keepPdfFinding(data: ResumeData, key: string) {
 	data.metadata.check ??= { ignored: [], hiddenTerms: [] };

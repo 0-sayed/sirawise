@@ -8,7 +8,7 @@ import { Trans } from "@lingui/react/macro";
 import { ORPCError } from "@orpc/client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { use, useState } from "react";
 import { useCopyToClipboard } from "usehooks-ts";
 import { isFeatureAvailable } from "@reactive-resume/schema/personal-tools";
 import { Alert, AlertDescription, AlertTitle } from "@reactive-resume/ui/components/alert";
@@ -29,8 +29,11 @@ import {
 } from "@reactive-resume/ui/components/dropdown-menu";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { toast } from "@reactive-resume/ui/components/toast";
+import { buildDocumentName } from "@reactive-resume/utils/file";
 import { downloadWithAnchor } from "@reactive-resume/utils/file";
 import { documentTagKey, documentTagMaxLength, normalizeDocumentTag } from "@reactive-resume/utils/ui-format";
+import { useDocumentsCopy } from "./copy.generated";
+import { DocumentFamilyContext } from "./cv-kind";
 import { publicResumeUrl } from "./filter";
 import { useNewDocumentsStore } from "./new-documents";
 import { TagPicker } from "./tag-picker";
@@ -57,6 +60,13 @@ import { client, orpc } from "@/libs/orpc/client";
 
 type Ref = { type: DocumentSummary["type"]; id: string };
 const ref = (document: DocumentSummary): Ref => ({ type: document.type, id: document.id });
+
+function confirmFamilyTrash(confirm: ReturnType<typeof useConfirm>, copy: ReturnType<typeof useDocumentsCopy>) {
+	return confirm(copy("documents.family.trashTitle"), {
+		description: copy("documents.family.trashDescription"),
+		confirmText: copy("documents.family.trashAction"),
+	});
+}
 // The shared confirmation accepts plain strings. FSI/PDI give each user-supplied name its own direction.
 const isolateName = (name: string) => `\u2068${name}\u2069`;
 
@@ -78,6 +88,7 @@ function useRefreshDocuments() {
 
 export function useDocumentActions() {
 	const confirm = useConfirm();
+	const copy = useDocumentsCopy();
 	const navigate = useNavigate();
 	const openDialog = useDialogStore((state) => state.openDialog);
 	const markNew = useNewDocumentsStore((state) => state.markNew);
@@ -101,9 +112,13 @@ export function useDocumentActions() {
 		duplicate: async (document: DocumentSummary) => {
 			const copied =
 				document.type === "resume"
-					? duplicateResume.mutateAsync({ id: document.id, name: t`${document.name} (copy)`, tags: document.tags })
+					? duplicateResume.mutateAsync({
+							id: document.id,
+							name: t`${buildDocumentName(document.name)} (copy)`,
+							tags: document.tags,
+						})
 					: duplicateLetter
-							.mutateAsync({ id: document.id, name: t`${document.name} (copy)` })
+							.mutateAsync({ id: document.id, name: t`${buildDocumentName(document.name)} (copy)` })
 							.then((letter) => letter.id);
 			try {
 				markNew(await copied);
@@ -131,8 +146,8 @@ export function useDocumentActions() {
 
 		setLocked: (document: DocumentSummary, isLocked: boolean) => setLocked.mutate({ ...ref(document), isLocked }),
 
-		/** Undoable, so it doesn't ask first. */
-		trash: async (document: DocumentSummary) => {
+		trash: async (document: DocumentSummary, hasFamily = false) => {
+			if (hasFamily && !(await confirmFamilyTrash(confirm, copy))) return;
 			try {
 				await trash.mutateAsync(ref(document));
 				toast.add({
@@ -192,6 +207,7 @@ export function useDocumentActions() {
  */
 export function useBatchActions() {
 	const confirm = useConfirm();
+	const copy = useDocumentsCopy();
 	const purge = useMutation(orpc.documents.purge.mutationOptions());
 	const refresh = useRefreshDocuments();
 	const setLocked = useMutation(orpc.documents.setLocked.mutationOptions());
@@ -287,8 +303,8 @@ export function useBatchActions() {
 			report(done.length + documents.filter((document) => document.isLocked === isLocked).length, documents.length);
 		},
 
-		/** Undoable, so it doesn't ask first. */
-		trash: async (documents: readonly DocumentSummary[]) => {
+		trash: async (documents: readonly DocumentSummary[], hasFamily = false) => {
+			if (hasFamily && !(await confirmFamilyTrash(confirm, copy))) return false;
 			const done = await run(
 				documents,
 				(document) => !document.isLocked,
@@ -314,13 +330,28 @@ export function useBatchActions() {
 	};
 }
 
-type MenuEntry = { icon: IconName; label: string; onSelect: () => void; disabled?: boolean; danger?: boolean };
+type MenuEntry = {
+	icon: IconName;
+	label: string;
+	onSelect: () => void;
+	disabled?: boolean;
+	disabledReason?: string;
+	danger?: boolean;
+};
 
-/** Export the saved CV through the existing private read and PDF renderer. */
-export function useDocumentPdfDownload(id: string) {
+/** Export the saved document through its private read and PDF renderer. */
+function useDocumentPdfDownload(id: string, type: DocumentSummary["type"]) {
 	return useMutation({
 		mutationFn: () =>
 			runPersonalRequest(async (signal) => {
+				if (type === "letter") {
+					const letter = await client.coverLetters.getById({ id }, { signal });
+					const { createLetterFile, letterFileName } = await import("@/features/letters/export");
+					const blob = await createLetterFile(letter, "pdf");
+					signal.throwIfAborted();
+					downloadWithAnchor(blob, `${letterFileName(letter)}.pdf`);
+					return;
+				}
 				const resume = await client.resume.getById({ id }, { signal });
 				const { createExportFile, getDefaultFileName } = await import("@/features/resume/export/use-resume-export");
 				const blob = await createExportFile(resume, "pdf");
@@ -337,13 +368,25 @@ export function useDocumentPdfDownload(id: string) {
 	});
 }
 
+export function useDocumentPdfMenuAction(document: DocumentSummary, disabled?: boolean): MenuEntry {
+	const download = useDocumentPdfDownload(document.id, document.type);
+	return {
+		icon: "download-simple",
+		label: t`Download PDF`,
+		onSelect: () => download.mutate(),
+		disabled: Boolean(disabled || download.isPending),
+		disabledReason: download.isPending ? t`Preparing PDF…` : t`Please wait before trying again.`,
+	};
+}
+
 type DocumentMenuProps = {
 	document: DocumentSummary;
 	onOpen: () => void;
 	onRename: () => void;
 	onTags: () => void;
 	onLink: () => void;
-	/** Starts a selection with this document; absent in the list, which always shows its checkboxes, and in Trash. */
+	pdfDownload: MenuEntry;
+	/** Starts a selection with this document. */
 	onSelect?: (() => void) | undefined;
 	/** The same items as a context menu (right-click and long-press) instead of the ⋯ menu. */
 	variant?: "dropdown" | "context";
@@ -357,9 +400,14 @@ export function DocumentMenuContent({
 	onTags,
 	onLink,
 	onSelect,
+	pdfDownload,
 	variant = "dropdown",
 }: DocumentMenuProps) {
 	const actions = useDocumentActions();
+	const context = use(DocumentFamilyContext);
+	const family = document.type === "resume" ? context?.families.get(document.id) : undefined;
+	const hasFamily = Boolean(family?.copies.length || family?.letters.length);
+	const copyText = useDocumentsCopy();
 	const navigate = useNavigate();
 	const session = useCurrentSession();
 	const applicationsEnabled = usePersonalToolAvailable("applications");
@@ -377,6 +425,16 @@ export function DocumentMenuContent({
 	];
 	const liveEntries: MenuEntry[] = [
 		{ icon: "arrow-square-out", label: t`Open`, onSelect: onOpen },
+		pdfDownload,
+		...(context && hasFamily && !context.activeFamily
+			? [
+					{
+						icon: "folder-simple",
+						label: copyText("documents.family.show"),
+						onSelect: () => context.openFamily(document.id),
+					} satisfies MenuEntry,
+				]
+			: []),
 		...(isFeatureAvailable("publicSharing") && url
 			? [
 					{
@@ -393,7 +451,7 @@ export function DocumentMenuContent({
 			? [
 					{
 						icon: "briefcase",
-						label: t`Copy for a job…`,
+						label: t({ message: "Copy for a job", context: "documents.actions.copyForJob" }),
 						onSelect: () =>
 							void navigate({ to: "/dashboard/resumes/$resumeId/job", params: { resumeId: document.id } }),
 					} satisfies MenuEntry,
@@ -402,7 +460,7 @@ export function DocumentMenuContent({
 				? [
 						{
 							icon: "briefcase",
-							label: t`Link to application…`,
+							label: t`Link to application`,
 							onSelect: onLink,
 							disabled: document.isLocked,
 						} satisfies MenuEntry,
@@ -418,26 +476,39 @@ export function DocumentMenuContent({
 					} satisfies MenuEntry,
 				]
 			: []),
-		{ icon: "tag", label: t`Tags…`, onSelect: onTags, disabled: document.isLocked },
+		{
+			icon: "tag",
+			label: t({ message: "Tags", context: "documents.actions.tags" }),
+			onSelect: onTags,
+			disabled: document.isLocked,
+		},
 		document.isLocked
 			? { icon: "lock-open", label: t`Unlock`, onSelect: () => actions.setLocked(document, false) }
 			: { icon: "lock", label: t`Lock editing`, onSelect: () => actions.setLocked(document, true) },
 		{
 			icon: "trash",
 			label: t`Move to Trash`,
-			onSelect: () => void actions.trash(document),
+			onSelect: () => void actions.trash(document, hasFamily),
 			danger: true,
 			disabled: document.isLocked,
 		},
 	];
-	const entries = document.trashedAt ? trashEntries : liveEntries;
+	return <DocumentMenuItems entries={document.trashedAt ? trashEntries : liveEntries} variant={variant} />;
+}
 
+export function DocumentMenuItems({
+	entries,
+	variant = "dropdown",
+}: {
+	entries: MenuEntry[];
+	variant?: "dropdown" | "context";
+}) {
 	const Content = variant === "context" ? ContextMenuContent : DropdownMenuContent;
 	const Item = variant === "context" ? ContextMenuItem : DropdownMenuItem;
 	const Separator = variant === "context" ? ContextMenuSeparator : DropdownMenuSeparator;
 
 	return (
-		<Content align="end" className="w-60">
+		<Content align="end" className="w-60" {...(variant === "dropdown" && { containOnPhone: true })}>
 			{entries.map((entry) => (
 				<div key={entry.label} className="contents">
 					{entry.danger && <Separator />}
@@ -445,7 +516,8 @@ export function DocumentMenuContent({
 						variant={entry.danger ? "destructive" : "default"}
 						disabled={entry.disabled}
 						onClick={entry.onSelect}
-						title={entry.disabled ? t`Unlock it first` : undefined}
+						title={entry.disabled ? (entry.disabledReason ?? t`Unlock it first`) : undefined}
+						aria-description={entry.disabled ? (entry.disabledReason ?? t`Unlock it first`) : undefined}
 					>
 						<Icon name={entry.icon} />
 						{entry.label}

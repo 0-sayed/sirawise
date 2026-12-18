@@ -56,9 +56,23 @@ export function reviewTextLocation(
 	const needle = normalizeSectionHeading(text).replace(/\s/g, "");
 	if (!needle) return area ? { kind: "page", page: area.page + 1 } : { kind: "document" };
 	const candidates: { page: number; box: Box }[] = [];
+	const containingSpans: typeof candidates = [];
+	const intersects = (box: Box) =>
+		!area ||
+		(box.x < area.x + area.width &&
+			box.x + box.width > area.x &&
+			box.y < area.y + area.height &&
+			box.y + box.height > area.y);
 	for (const line of doc.lines) {
 		if ((page && line.page !== page) || (area && line.page !== area.page + 1)) continue;
 		const ordered = orderTextSpans(line.spans);
+		for (const span of ordered) {
+			const normalized = normalizeSectionHeading(span.text).replace(/\s/g, "");
+			if (normalized !== needle && normalized.includes(needle) && intersects(span)) {
+				const { x, y, width, height } = span;
+				containingSpans.push({ page: line.page, box: { x, y, width, height } });
+			}
+		}
 		for (let start = 0; start < ordered.length; start++) {
 			let value = "";
 			const spans = [];
@@ -75,22 +89,16 @@ export function reviewTextLocation(
 						width: Math.max(...spans.map((item) => item.x + item.width)) - x,
 						height: Math.max(...spans.map((item) => item.y + item.height)) - y,
 					};
-					if (
-						!area ||
-						(box.x < area.x + area.width &&
-							box.x + box.width > area.x &&
-							box.y < area.y + area.height &&
-							box.y + box.height > area.y)
-					)
-						candidates.push({ page: line.page, box });
+					if (intersects(box)) candidates.push({ page: line.page, box });
 					break;
 				}
 				if (!needle.startsWith(normalized)) break;
 			}
 		}
 	}
-	const [match] = candidates;
-	return match && candidates.length === 1
+	const matches = candidates.length ? candidates : containingSpans;
+	const [match] = matches;
+	return match && matches.length === 1
 		? { kind: "box", ...match }
 		: area
 			? { kind: "page", page: area.page + 1 }

@@ -19006,3 +19006,22 @@ msgstr "Thu nhỏ"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Go to"
+msgstr "Đi đến"
+
+msgid "Change theme to"
+msgstr "Thay đổi chủ đề thành"
+
+msgid "Change language to"
+msgstr "Thay đổi ngôn ngữ thành"
+
+msgid "Connect another"
+msgstr "Kết nối cái khác"
+
+msgid "Ask for something else"
+msgstr "Hãy yêu cầu một cái gì đó khác"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# đã chọn} other {# đã chọn}}"

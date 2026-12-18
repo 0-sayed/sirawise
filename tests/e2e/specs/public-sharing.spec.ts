@@ -57,11 +57,9 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await page.goto(`/synthetic-visitor/missing-cv?locale=${locale}`);
 		await settleScreen(page);
 		await expect(
-			page.getByRole("heading", {
-				name:
-					locale === "ar-SA"
-						? "لم تتم مشاركة هذه السيرة الذاتية في الوقت الحالي."
-						: /This resume isn[’']t shared right now/,
+			page.getByRole("alert").getByRole("heading", {
+				name: locale === "ar-SA" ? "لم نجد الصفحة" : "Page not found",
+				exact: true,
 			}),
 		).toBeVisible();
 		await expect(page.locator("canvas, a[download]")).toHaveCount(0);

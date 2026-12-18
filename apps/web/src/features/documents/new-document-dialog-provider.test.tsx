@@ -30,6 +30,7 @@ vi.mock("@/features/resume/import/pdf-text", () => ({ extractPdfText: api.extrac
 vi.mock("@/libs/orpc/client", () => ({
 	client: { resume: { import: api.importResume }, ai: { parsePdf: api.parsePdf, parseDocx: api.parseDocx } },
 	orpc: {
+		ai: { usage: { get: { queryOptions: () => ({ queryKey: ["ai-usage"], queryFn: async () => ({}) }) } } },
 		aiProviders: {
 			list: { queryOptions: () => ({ queryKey: ["providers"], queryFn: api.providers, retry: false }) },
 		},

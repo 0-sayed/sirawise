@@ -19,6 +19,7 @@ import {
 } from "@reactive-resume/schema/cover-letter/data";
 import { resumeDataSchema } from "@reactive-resume/schema/resume/data";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
+import { buildDocumentName } from "@reactive-resume/utils/file";
 import { lockDocumentOwner } from "../documents/ownership";
 import { resumeService } from "../resume/service";
 import { sanitizeCoverLetterHtml } from "./html";
@@ -418,7 +419,7 @@ export const coverLetterService = {
 			...letter,
 			sourceApplicationId: null,
 			userId: input.userId,
-			name: input.name ?? `${letter.name} (copy)`.slice(0, 100),
+			name: input.name ?? `${buildDocumentName(letter.name)} (copy)`.slice(0, 100),
 		});
 		return resolveLinks(copy, input.userId);
 	},

@@ -19006,3 +19006,22 @@ msgstr "சிறிதாக்கு"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "ஜூலு"
+
+msgid "Go to"
+msgstr "… க்குச் செல்லவும்"
+
+msgid "Change theme to"
+msgstr "தீம்மை… க்கு மாற்றவும்"
+
+msgid "Change language to"
+msgstr "மொழியை… க்கு மாற்றவும்"
+
+msgid "Connect another"
+msgstr "இன்னொன்றை இணைக்கவும்"
+
+msgid "Ask for something else"
+msgstr "வேறு ஏதாவது கேள்"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# தேர்ந்தெடுக்கப்பட்டது} other {# தேர்ந்தெடுக்கப்பட்டது}}"

@@ -4,6 +4,8 @@ import { Button } from "@reactive-resume/ui/components/button";
 import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
 import { cn } from "@reactive-resume/utils/style";
 import { useCareerCopy } from "../copy.generated";
+import { careerSections } from "./presentation";
+import { observeSectionScroll } from "@/features/resume/editor/section-scroll";
 
 type CareerSectionIndexProps = { sections: Array<{ section: Section; total: number }> };
 
@@ -18,48 +20,42 @@ export function CareerSectionIndex({ sections }: CareerSectionIndexProps) {
 	const breakpoint = useBreakpoint();
 	const desktop = breakpoint === "desktop" || breakpoint === "wide";
 	const [current, setCurrent] = useState<Section>("experience");
+	const selectedHeading = useRef<string | null>(null);
 	const navRef = useRef<HTMLElement>(null);
-	const keys = sections.map((item) => item.section).join(",");
 	useEffect(() => {
-		const root = document.getElementById("main-content");
 		const index = navRef.current;
+		const root = index?.closest<HTMLElement>("#main-content");
 		const layout = index?.parentElement;
-		const headings = keys.split(",").flatMap((section) => {
-			const heading = document.getElementById(`career-heading-${section}`);
-			return heading ? [{ section: section as Section, heading }] : [];
-		});
-		const update = () => {
-			const offset = sectionIndexOffset(index, desktop);
-			const edge = (root?.getBoundingClientRect().top ?? 0) + offset + 1;
-			const passed = headings.filter(({ heading }) => heading.getBoundingClientRect().top <= edge);
-			const active = passed.at(-1) ?? headings[0];
-			if (active) setCurrent(active.section);
-		};
-		const observer = new IntersectionObserver(update, { root, threshold: [0, 1] });
-		for (const { heading } of headings) observer.observe(heading);
+		if (!index || !root || !layout) return;
 		const updateOffset = () =>
-			layout?.style.setProperty("--career-index-offset", `${sectionIndexOffset(index, false)}px`);
-		const resizeObserver = !desktop && index ? new ResizeObserver(updateOffset) : null;
-		if (resizeObserver && index) {
+			layout.style.setProperty("--career-index-offset", `${sectionIndexOffset(index, false)}px`);
+		const resizeObserver = desktop ? null : new ResizeObserver(updateOffset);
+		if (resizeObserver) {
 			updateOffset();
 			resizeObserver.observe(index);
 		}
-		root?.addEventListener("scroll", update, { passive: true });
-		window.addEventListener("resize", update);
+		const disconnect = observeSectionScroll({
+			scroll: root,
+			content: layout,
+			selector: careerSections.map((section) => `#career-heading-${section}`).join(","),
+			selected: selectedHeading,
+			getInset: () => sectionIndexOffset(index, desktop),
+			onActive: (id) => {
+				if (id) setCurrent(id.slice("career-heading-".length) as Section);
+			},
+		});
 		return () => {
-			observer.disconnect();
+			disconnect();
 			resizeObserver?.disconnect();
-			layout?.style.removeProperty("--career-index-offset");
-			root?.removeEventListener("scroll", update);
-			window.removeEventListener("resize", update);
+			layout.style.removeProperty("--career-index-offset");
 		};
-	}, [keys, desktop]);
+	}, [desktop]);
 	return (
 		<nav
 			ref={navRef}
 			aria-label={copy("editor.career.sectionNavigation")}
 			data-slot="career-section-index"
-			className="sticky top-0 z-10 flex flex-wrap gap-1 border-b border-line bg-bg pb-2 lg:top-4 lg:w-44 lg:shrink-0 lg:flex-col lg:self-start lg:border-0"
+			className="sticky top-0 z-10 flex flex-wrap gap-1 border-b border-line bg-bg pb-2 lg:top-4 lg:w-44 lg:shrink-0 lg:flex-col lg:flex-nowrap lg:self-start lg:overflow-visible lg:border-0"
 		>
 			<p className="hidden px-3 py-2 type-metadata text-ink-2 lg:block">{copy("editor.career.sectionNavigation")}</p>
 			{sections.map(({ section, total }) => (
@@ -67,9 +63,11 @@ export function CareerSectionIndex({ sections }: CareerSectionIndexProps) {
 					key={section}
 					variant="ghost"
 					size="row"
+					nativeButton={false}
+					role="link"
 					aria-current={current === section ? "location" : undefined}
 					className={cn(
-						"justify-between gap-3 text-start whitespace-normal",
+						"shrink-0 justify-between gap-3 text-start whitespace-nowrap lg:whitespace-normal",
 						current === section && "text-brand bg-surface font-semibold",
 					)}
 					render={
@@ -78,12 +76,14 @@ export function CareerSectionIndex({ sections }: CareerSectionIndexProps) {
 							onClick={(event) => {
 								event.preventDefault();
 								const heading = document.getElementById(`career-heading-${section}`);
-								heading?.focus({ preventScroll: true });
-								heading?.scrollIntoView({
+								if (!heading) return;
+								selectedHeading.current = heading.id;
+								setCurrent(section);
+								heading.focus({ preventScroll: true });
+								heading.scrollIntoView({
 									block: "start",
 									behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
 								});
-								setCurrent(section);
 							}}
 						/>
 					}

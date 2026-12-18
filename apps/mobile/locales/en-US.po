@@ -1547,8 +1547,8 @@ msgid "Ask first"
 msgstr "Ask first"
 
 #: src/features/write/improve.tsx
-msgid "Ask for something else…"
-msgstr "Ask for something else…"
+msgid "Ask for something else"
+msgstr "Ask for something else"
 
 #: src/features/search/search-screen.tsx
 msgid "Ask the assistant “{question}”"
@@ -1925,8 +1925,8 @@ msgid "Change it in Design."
 msgstr "Change it in Design."
 
 #: src/features/search/search-screen.tsx
-msgid "Change language to…"
-msgstr "Change language to…"
+msgid "Change language to"
+msgstr "Change language to"
 
 #: src/features/settings/profile.tsx
 msgid "Change photo"
@@ -1946,8 +1946,8 @@ msgid "Change the resume's design"
 msgstr "Change the resume's design"
 
 #: src/features/search/search-screen.tsx
-msgid "Change theme to…"
-msgstr "Change theme to…"
+msgid "Change theme to"
+msgstr "Change theme to"
 
 #: src/features/career/preferences.tsx
 msgid "Change timezone"
@@ -2198,6 +2198,8 @@ msgstr "Clear the greeting or sign-off to omit it. Clearing the sign-off also re
 msgid "Clears its entries; the section stays. You can undo."
 msgstr "Clears its entries; the section stays. You can undo."
 
+#: src/features/applications-board/board-screen.tsx
+#: src/features/applications/list-screen.tsx
 #: src/features/career/facts.tsx
 #: src/features/check/page.tsx
 #: src/features/documents/document-sheets.tsx
@@ -2207,13 +2209,10 @@ msgstr "Clears its entries; the section stays. You can undo."
 msgid "Close"
 msgstr "Close"
 
+#: src/features/application-detail/detail-screen.tsx
 #: src/features/application-detail/sheets.tsx
 msgid "Close application"
 msgstr "Close application"
-
-#: src/features/application-detail/detail-screen.tsx
-msgid "Close application…"
-msgstr "Close application…"
 
 #: src/features/applications/list-screen.tsx
 msgid "Close applications"
@@ -2234,11 +2233,6 @@ msgstr "Close the assistant"
 #: src/features/application-detail/sheets.tsx
 msgid "Close this application"
 msgstr "Close this application"
-
-#: src/features/applications-board/board-screen.tsx
-#: src/features/applications/list-screen.tsx
-msgid "Close…"
-msgstr "Close…"
 
 #: src/features/application-detail/detail-screen.tsx
 #: src/features/applications/next-step.ts
@@ -2370,8 +2364,8 @@ msgid "Connect an AI provider to use the assistant. Saving and preparing jobs do
 msgstr "Connect an AI provider to use the assistant. Saving and preparing jobs doesn't need one."
 
 #: src/features/assistant/provider.tsx
-msgid "Connect another…"
-msgstr "Connect another…"
+msgid "Connect another"
+msgstr "Connect another"
 
 #: app/(tabs)/settings/ai.tsx
 msgid "Connect the tools you use for writing, job search and working with your resumes."
@@ -2485,8 +2479,8 @@ msgid "Copy created"
 msgstr "Copy created"
 
 #: src/features/documents/document-sheets.tsx
-msgid "Copy for a job…"
-msgstr "Copy for a job…"
+msgid "Copy for a job"
+msgstr "Copy for a job"
 
 #: src/features/workspace/tabs/messages.tsx
 msgid "Copy reply"
@@ -3151,6 +3145,7 @@ msgstr "Default"
 msgid "Degree"
 msgstr "Degree"
 
+#: src/features/application-detail/sections.tsx
 #: src/features/ai/provider-editor.tsx
 #: src/features/application-detail/detail-screen.tsx
 #: src/features/applications/list-screen.tsx
@@ -3182,13 +3177,10 @@ msgstr "Delete account"
 msgid "Delete Account"
 msgstr "Delete Account"
 
+#: src/features/application-detail/sheets.tsx
 #: src/features/application-detail/sections.tsx
 msgid "Delete entry"
 msgstr "Delete entry"
-
-#: src/features/application-detail/sheets.tsx
-msgid "Delete entry…"
-msgstr "Delete entry…"
 
 #: src/features/documents/library.tsx
 msgid "Delete forever"
@@ -3197,10 +3189,6 @@ msgstr "Delete forever"
 #: src/features/documents/library.tsx
 msgid "Delete forever?"
 msgstr "Delete forever?"
-
-#: src/features/documents/library.tsx
-msgid "Delete forever…"
-msgstr "Delete forever…"
 
 #: src/features/application-detail/interview-sheet.tsx
 msgid "Delete interview"
@@ -3257,12 +3245,6 @@ msgstr "Delete this provider?"
 #: src/features/history/history.tsx
 msgid "Delete this version?"
 msgstr "Delete this version?"
-
-#: src/features/application-detail/detail-screen.tsx
-#: src/features/application-detail/sections.tsx
-#: src/features/applications/list-screen.tsx
-msgid "Delete…"
-msgstr "Delete…"
 
 #: src/features/search/search-screen.tsx
 msgid "Deleted"
@@ -3651,10 +3633,6 @@ msgstr "Edit the email"
 #: src/features/check/issues.ts
 msgid "Edit the link"
 msgstr "Edit the link"
-
-#: src/features/application-detail/sections.tsx
-msgid "Edit…"
-msgstr "Edit…"
 
 #: src/features/history/history.tsx
 #: src/features/letters/share.tsx
@@ -4178,8 +4156,8 @@ msgid "Give every role and qualification a date range."
 msgstr "Give every role and qualification a date range."
 
 #: src/features/search/search-screen.tsx
-msgid "Go to…"
-msgstr "Go to…"
+msgid "Go to"
+msgstr "Go to"
 
 #: src/features/write/fields.ts
 msgid "Grade"
@@ -4426,6 +4404,7 @@ msgstr "I can see this resume. Suggestions come back as edits you can accept one
 msgid "I withdrew"
 msgstr "I withdrew"
 
+#: src/features/write/section-sheet.tsx
 #: src/features/design/advanced.tsx
 #: src/features/write/basics-screen.tsx
 #: src/features/write/entry-fields.tsx
@@ -4437,10 +4416,6 @@ msgstr "Icon"
 #: src/features/write/entry-fields.tsx
 msgid "Icon colour"
 msgstr "Icon colour"
-
-#: src/features/write/section-sheet.tsx
-msgid "Icon…"
-msgstr "Icon…"
 
 #: src/features/design/style-groups.tsx
 msgid "Icons in contact line"
@@ -5069,10 +5044,6 @@ msgstr "Link copied"
 msgid "Link to application"
 msgstr "Link to application"
 
-#: src/features/documents/document-sheets.tsx
-msgid "Link to application…"
-msgstr "Link to application…"
-
 #: src/features/check/issues.ts
 msgid "Link updated"
 msgstr "Link updated"
@@ -5528,8 +5499,8 @@ msgid "Mostly readable"
 msgstr "Mostly readable"
 
 #: src/features/write/section-sheet.tsx
-msgid "Move {title} to…"
-msgstr "Move {title} to…"
+msgid "Move {title}"
+msgstr "Move {title}"
 
 #: src/features/ats-checker/messages.ts
 msgid "Move all content inside the page boundaries and re-export."
@@ -5573,6 +5544,10 @@ msgstr "Move section to another column or page"
 msgid "Move selected applications"
 msgstr "Move selected applications"
 
+#: src/features/applications-board/board-screen.tsx
+#: src/features/applications/list-screen.tsx
+#: src/features/write/entry-sheet.tsx
+#: src/features/write/section-sheet.tsx
 #: src/features/design/layout-screen.tsx
 msgid "Move to"
 msgstr "Move to"
@@ -5590,13 +5565,6 @@ msgstr "Move to stage"
 #: src/features/documents/library.tsx
 msgid "Move to Trash"
 msgstr "Move to Trash"
-
-#: src/features/applications-board/board-screen.tsx
-#: src/features/applications/list-screen.tsx
-#: src/features/write/entry-sheet.tsx
-#: src/features/write/section-sheet.tsx
-msgid "Move to…"
-msgstr "Move to…"
 
 #: src/features/write/outline.tsx
 #: src/features/write/section-sheet.tsx
@@ -7403,6 +7371,9 @@ msgstr "Remove this file?"
 msgid "Remove this photo?"
 msgstr "Remove this photo?"
 
+#: src/features/history/history.tsx
+#: src/features/letters/share.tsx
+#: src/features/write/section-sheet.tsx
 #: src/features/document-menu/index.tsx
 #: src/features/documents/document-sheets.tsx
 msgid "Rename"
@@ -7417,13 +7388,6 @@ msgstr "Rename {0}"
 #: src/features/letters/share.tsx
 msgid "Rename version"
 msgstr "Rename version"
-
-#: src/features/document-menu/index.tsx
-#: src/features/history/history.tsx
-#: src/features/letters/share.tsx
-#: src/features/write/section-sheet.tsx
-msgid "Rename…"
-msgstr "Rename…"
 
 #: src/features/letters/page.tsx
 #: src/preview/page.tsx
@@ -8053,8 +8017,8 @@ msgid "Search failed"
 msgstr "Search failed"
 
 #: src/features/search/search-screen.tsx
-msgid "Search for…"
-msgstr "Search for…"
+msgid "Search for"
+msgstr "Search for"
 
 #: src/features/ai/web-access.tsx
 msgid "Search from Applications and the assistant, and read pages the built-in reader can't. One service covers both."
@@ -8073,8 +8037,8 @@ msgid "Search languages"
 msgstr "Search languages"
 
 #: src/shell/app-tabs.tsx
-msgid "Search or run…"
-msgstr "Search or run…"
+msgid "Search or run"
+msgstr "Search or run"
 
 #: src/features/assistant/coach-screen.tsx
 msgid "Search terms go to your web search service."
@@ -8329,8 +8293,8 @@ msgid "Share sections"
 msgstr "Share sections"
 
 #: src/features/share/link.tsx
-msgid "Share via…"
-msgstr "Share via…"
+msgid "Share via"
+msgstr "Share via"
 
 #: src/features/public/public-resume.tsx
 msgid "Shared resumes stay hidden until your device settings allow them."
@@ -9023,10 +8987,6 @@ msgstr "Tags"
 #: src/features/ats-checker/messages.ts
 msgid "Tags give software an explicit reading order. Enable them when exporting, if your tool offers it."
 msgstr "Tags give software an explicit reading order. Enable them when exporting, if your tool offers it."
-
-#: src/features/documents/document-sheets.tsx
-msgid "Tags…"
-msgstr "Tags…"
 
 #: src/features/assistant/assistant-screen.tsx
 msgid "Tailor to the {company} posting"

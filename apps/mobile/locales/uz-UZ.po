@@ -11016,3 +11016,21 @@ msgstr "Kichraytirish"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "Qidiring yoki ishga tushiring"
+
+msgid "Change theme to"
+msgstr "Mavzuni… ga o'zgartiring"
+
+msgid "Change language to"
+msgstr "Tilni… ga o'zgartiring"
+
+msgid "Search for"
+msgstr "… ni qidiring"
+
+msgid "Go to"
+msgstr "… ga o'ting"
+
+msgid "Connect another"
+msgstr "Boshqasini ulash"

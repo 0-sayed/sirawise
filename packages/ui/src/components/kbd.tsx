@@ -28,7 +28,7 @@ function Kbd({ className, keys, children, ...props }: React.ComponentProps<"kbd"
 		<kbd
 			data-slot="kbd"
 			className={cn(
-				"pointer-events-none inline-flex h-5 w-fit min-w-5 shrink-0 items-center justify-center gap-1 rounded-sm bg-sunken px-1 align-middle type-metadata font-mono font-medium whitespace-nowrap text-ink-3 select-none [unicode-bidi:isolate] in-data-[slot=tooltip-content]:bg-bg/15 in-data-[slot=tooltip-content]:text-bg [&_svg:not([class*='size-'])]:size-3",
+				"pointer-events-none inline-flex h-5 w-fit min-w-5 shrink-0 items-center justify-center gap-1 rounded-sm bg-sunken px-1 align-middle type-metadata font-mono font-medium whitespace-nowrap text-ink-2 select-none [unicode-bidi:isolate] in-data-[slot=tooltip-content]:bg-bg/15 in-data-[slot=tooltip-content]:text-bg [&_svg:not([class*='size-'])]:size-3",
 				className,
 			)}
 			{...props}

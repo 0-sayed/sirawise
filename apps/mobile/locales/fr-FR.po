@@ -11016,3 +11016,21 @@ msgstr "Zoom arrière"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zoulou"
+
+msgid "Search or run"
+msgstr "Recherchez ou exécutez"
+
+msgid "Change theme to"
+msgstr "Changer le thème en"
+
+msgid "Change language to"
+msgstr "Changer la langue en"
+
+msgid "Search for"
+msgstr "Rechercher"
+
+msgid "Go to"
+msgstr "Allez à"
+
+msgid "Connect another"
+msgstr "Connectez-en un autre"

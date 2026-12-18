@@ -40,12 +40,8 @@ async function measure(page: Page) {
 	expect(count).toBeGreaterThan(0);
 	for (const card of await cards.all()) {
 		await card.scrollIntoViewIfNeeded();
-		const preview = card.locator('[data-slot$="-thumbnail"]');
-		if (await preview.count()) {
-			await expect(preview).toHaveAttribute("data-state", /^(ready|empty)$/, { timeout: 60_000 });
-		} else {
-			await expect(card.getByRole("link").first()).toBeVisible();
-		}
+		await expect(card.locator('img, canvas, [data-slot$="-thumbnail"]')).toHaveCount(0);
+		await expect(card.getByRole("link").first()).toBeVisible();
 	}
 	await expect(page.getByRole("button", { name: /^Retry$/ })).toHaveCount(0);
 	return {

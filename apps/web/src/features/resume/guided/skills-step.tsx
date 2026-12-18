@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { useCurrentBuilderResumeSelector, useUpdateResumeData } from "../builder/draft";
@@ -13,6 +13,7 @@ export function GuidedSkills({ locked }: { locked: boolean }) {
 	const { basics, metadata, sections } = useCurrentBuilderResumeSelector((resume) => resume.data);
 	const update = useUpdateResumeData();
 	const [custom, setCustom] = useState("");
+	const hintId = useId();
 	const input = useRef<HTMLInputElement>(null);
 	const names = sections.skills.items.map(({ name }) => name);
 	const suggestions = suggestSkills(basics.headline, metadata.page.locale, names);
@@ -52,17 +53,59 @@ export function GuidedSkills({ locked }: { locked: boolean }) {
 								key={name}
 								variant="control"
 								size="chip"
-								onClick={() => {
+								onClick={(event) => {
+									if (event.detail === 0) {
+										const chip = event.currentTarget;
+										const next = chip.nextElementSibling ?? chip.previousElementSibling ?? input.current;
+										if (next instanceof HTMLElement) next.focus();
+									}
 									add(name);
-									input.current?.focus();
 								}}
 							>
 								<Icon name="plus" />
-								<bdi>{name}</bdi>
+								<bdi lang={metadata.page.locale}>{name}</bdi>
 							</Button>
 						))}
 					</div>
 				</section>
+			)}
+			{!locked && (
+				<div className="grid gap-1">
+					<div className="flex items-start gap-2">
+						<div className="min-w-0 flex-1">
+							<TextField
+								ref={input}
+								label={<Trans>Custom skill</Trans>}
+								name="custom-skill"
+								dir="auto"
+								value={custom}
+								onChange={setCustom}
+								validate={(value) => (value.trim() && duplicate(value) ? t`This skill is already listed.` : undefined)}
+								showValidation
+								onKeyDown={(event) => {
+									if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
+									event.preventDefault();
+									addCustom();
+								}}
+							/>
+						</div>
+						<Button
+							variant="secondary-accent"
+							className="self-end"
+							aria-disabled={!custom.trim() || duplicate(custom)}
+							aria-describedby={!custom.trim() ? hintId : undefined}
+							onClick={addCustom}
+						>
+							<Icon name="plus" />
+							<Trans>Add skill</Trans>
+						</Button>
+					</div>
+					{!custom.trim() && (
+						<p id={hintId} className="type-metadata text-ink-2">
+							<Trans context="guided.skills.nameFirst">Enter a skill name to add it.</Trans>
+						</p>
+					)}
+				</div>
 			)}
 			<GuidedEntryList
 				type="skills"
@@ -73,36 +116,6 @@ export function GuidedSkills({ locked }: { locked: boolean }) {
 					return <SkillName id={entry.id} name={entry.name} locked={locked} />;
 				}}
 			/>
-			{!locked && (
-				<div className="flex items-start gap-2">
-					<div className="min-w-0 flex-1">
-						<TextField
-							ref={input}
-							label={<Trans>Custom skill</Trans>}
-							name="custom-skill"
-							dir="auto"
-							value={custom}
-							onChange={setCustom}
-							validate={(value) => (value.trim() && duplicate(value) ? t`This skill is already listed.` : undefined)}
-							showValidation
-							onKeyDown={(event) => {
-								if (event.key !== "Enter" || event.nativeEvent.isComposing) return;
-								event.preventDefault();
-								addCustom();
-							}}
-						/>
-					</div>
-					<Button
-						variant="control"
-						className="self-end"
-						disabled={!custom.trim() || duplicate(custom)}
-						onClick={addCustom}
-					>
-						<Icon name="plus" />
-						<Trans>Add skill</Trans>
-					</Button>
-				</div>
-			)}
 		</div>
 	);
 }

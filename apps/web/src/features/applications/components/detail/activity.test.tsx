@@ -49,14 +49,32 @@ it("separates mixed-language notes from dates and exposes visible entry menus", 
 	expect(screen.getByRole("heading", { name: "Activity", level: 2 })).toBeTruthy();
 	const note = screen.getByText("Timeline محفوظ");
 	expect(note.getAttribute("dir")).toBe("auto");
-	expect(note.parentElement?.querySelector("time")).toBeTruthy();
+	expect(note.closest("li")?.querySelector("time")).toBeTruthy();
 	const menu = screen.getByRole("button", { name: "More actions" });
 	expect(menu.className).not.toContain("opacity-0");
 });
+it("can expand a long timeline note without dropping its saved text", () => {
+	const note = "ملاحظات حول موعد المقابلة والتفاصيل المطلوبة. ".repeat(12);
+	show(
+		<Activity
+			application={{ ...application, activity: [{ id: "long", type: "note", text: note, at: new Date("2026-11-17") }] }}
+			onOpenInterview={vi.fn()}
+		/>,
+	);
+	const expand = screen.getByRole("button", { name: "Show more" });
+	expect(expand).toHaveAttribute("aria-expanded", "false");
+	fireEvent.click(expand);
+	expect(screen.getByRole("button", { name: "Show less" })).toHaveAttribute("aria-expanded", "true");
+	expect(screen.getByText(note.trim()).textContent).toBe(note);
+});
+
 it("distinguishes an empty filter from empty history and keeps the composer", () => {
 	show(<Activity application={application} onOpenInterview={vi.fn()} />);
 	fireEvent.change(screen.getByRole("combobox", { name: "Activity type" }), { target: { value: "interview" } });
 	expect(screen.getByText("No activity matches this filter")).toBeTruthy();
+	expect(screen.queryByRole("textbox")).toBeNull();
+	fireEvent.click(screen.getByRole("button", { name: "Add a note" }));
+	expect(screen.queryByRole("button", { name: "Add a note" })).not.toBeInTheDocument();
 	expect(screen.getAllByRole("textbox")).toHaveLength(1);
 	fireEvent.click(screen.getByRole("button", { name: "Clear filter" }));
 	expect(screen.getByText("Timeline محفوظ")).toBeTruthy();
@@ -72,7 +90,7 @@ it("protects the current stage anchor after filtering", async () => {
 	);
 	fireEvent.change(screen.getByRole("combobox", { name: "Activity type" }), { target: { value: "stage" } });
 	fireEvent.click(screen.getByRole("button", { name: "More actions" }));
-	expect(await screen.findByRole("menuitem", { name: "Delete…" })).toHaveAttribute("aria-disabled", "true");
+	expect(await screen.findByRole("menuitem", { name: "Delete" })).toHaveAttribute("aria-disabled", "true");
 });
 
 it("shows interview participants and saved timezone without object coercion", () => {
@@ -90,5 +108,15 @@ it("shows interview participants and saved timezone without object coercion", ()
 	};
 	show(<Activity application={{ ...application, activity: [entry] } as Application} onOpenInterview={vi.fn()} />);
 	expect(screen.getByText("اسم Name · Recruiter")).toBeTruthy();
-	expect(screen.getByText(/Asia\/Riyadh/)).toHaveTextContent("45");
+	expect(screen.getByText(/Asia\/Riyadh/).closest("p")).toHaveTextContent("45");
+});
+
+it("keeps the unfinished timeline note after closing the composer", () => {
+	show(<Activity application={application} onOpenInterview={vi.fn()} />);
+	fireEvent.click(screen.getByRole("button", { name: "Add a note" }));
+	fireEvent.change(screen.getByRole("textbox"), { target: { value: "مسودة with an English detail" } });
+	fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+	expect(screen.queryByRole("textbox")).toBeNull();
+	fireEvent.click(screen.getByRole("button", { name: "Add a note" }));
+	expect(screen.getByRole("textbox")).toHaveValue("مسودة with an English detail");
 });

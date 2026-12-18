@@ -1,11 +1,12 @@
 import type { GuidedStep } from "./step-model";
-import type { ReactNode } from "react";
+import type { ComponentProps, ComponentPropsWithRef, ReactNode, Ref } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { getRouteApi, Link } from "@tanstack/react-router";
+import { createLink, getRouteApi, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
+import { NativeSelect } from "@reactive-resume/ui/components/native-select";
 import { SectionCard } from "@reactive-resume/ui/components/section-card";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@reactive-resume/ui/components/sheet";
 import { useKeyboardInset } from "@reactive-resume/ui/hooks/use-keyboard-inset";
@@ -32,24 +33,40 @@ import { LocaleSwitch } from "@/features/locale/switch";
 
 const builder = getRouteApi("/builder/$resumeId");
 const guided = getRouteApi("/builder/$resumeId/guided/$step");
+const StepLink = createLink(function StepAnchor({ href, children, ...props }: ComponentPropsWithRef<"a">) {
+	return (
+		<a {...props} href={href} aria-current={props["aria-current"] === "page" ? "step" : undefined}>
+			{children}
+		</a>
+	);
+});
 
 function stepIntroduction(step: GuidedStep) {
 	if (step === "job-title") return t`Enter the job title you want to apply for.`;
 	if (step === "contact") return t`Add the details employers can use to contact you.`;
 	if (step === "experience") return t`Describe what you did and what changed because of your work.`;
 	if (step === "education") return t`List the education relevant to the job you want.`;
+	if (step === "skills") return t({ context: "guided.skills.hint", message: "Add 8 to 10 skills." });
 	if (step === "summary") return t`Introduce yourself in two or three sentences using facts from your CV.`;
 	return null;
 }
 
 type GuidedShellProps = {
 	step: GuidedStep;
-	review?: { summary: ReactNode; content: ReactNode; actions: ReactNode; preview: ReactNode };
+	review?:
+		| {
+				summary: ReactNode;
+				content: ReactNode;
+				actions: ReactNode;
+				preview: ReactNode;
+				revision?: ComponentProps<typeof GuidedPreviewPane>["revision"];
+		  }
+		| undefined;
 };
 
 export function GuidedShell({ step, review }: GuidedShellProps) {
 	const { resumeId } = builder.useParams();
-	const labels = guidedStepLabels();
+	const { guidedStep: returnStep } = builder.useSearch();
 	const navigate = guided.useNavigate();
 	const { previous, next } = guidedNeighbors(step);
 	const form = useRef<HTMLFormElement>(null);
@@ -60,10 +77,7 @@ export function GuidedShell({ step, review }: GuidedShellProps) {
 	const locked = useIsResumeLocked();
 	const data = useCurrentBuilderResumeSelector((resume) => resume.data);
 	const complete = guidedProgress(data);
-	const keyboardInset = useKeyboardInset();
 	const [validationStep, setValidationStep] = useState<GuidedStep>();
-	const [stepsOpen, setStepsOpen] = useState(false);
-	const formId = "guided-cv-form";
 	const editorSearch = (search: ReturnType<typeof builder.useSearch>) => ({ ...search, guidedStep: step });
 
 	useEffect(() => {
@@ -104,7 +118,132 @@ export function GuidedShell({ step, review }: GuidedShellProps) {
 		void navigate({ to: "/builder/$resumeId/guided/$step", params: { resumeId, step: next }, search: true });
 	}
 
-	const preview = (
+	const fullEditorAction = (
+		<Link
+			to="/builder/$resumeId"
+			params={{ resumeId }}
+			search={editorSearch}
+			className={buttonVariants({ variant: "control", size: "header" })}
+		>
+			<Trans>Full editor</Trans>
+		</Link>
+	);
+
+	return (
+		<GuidedFrame
+			step={step}
+			resumeId={resumeId}
+			complete={complete}
+			review={review}
+			form={form}
+			heading={heading}
+			onSubmit={goNext}
+			onStepLink={() => setValidationStep(undefined)}
+			onSelectStep={(selected) => {
+				setValidationStep(undefined);
+				void navigate({ to: "/builder/$resumeId/guided/$step", params: { resumeId, step: selected }, search: true });
+			}}
+			header={
+				<>
+					<SaveStatus />
+					<LocaleSwitch compact />
+					{fullEditorAction}
+				</>
+			}
+			headingExtra={
+				!review &&
+				returnStep === "review" && (
+					<Link
+						to="/builder/$resumeId/guided/$step"
+						params={{ resumeId, step: "review" }}
+						search={(search: ReturnType<typeof builder.useSearch>) => ({ ...search, guidedStep: undefined })}
+						className={cn(buttonVariants({ variant: "secondary" }), "justify-self-start")}
+					>
+						<Trans context="guided.review.return">Back to review</Trans>
+					</Link>
+				)
+			}
+			replacement={conflict ? <SaveConflict /> : recovery ? <RecoveryPrompt /> : undefined}
+			beforePanel={<OfflineBanner />}
+			back={
+				previous ? (
+					<Link
+						to="/builder/$resumeId/guided/$step"
+						params={{ resumeId, step: previous }}
+						search={true}
+						className={buttonVariants({ variant: "control" })}
+					>
+						<Icon name="caret-left" />
+						<Trans>Back</Trans>
+					</Link>
+				) : (
+					<Link to="/dashboard" className={buttonVariants({ variant: "control" })}>
+						<Icon name="caret-left" />
+						<Trans>Back</Trans>
+					</Link>
+				)
+			}
+			nextAction={next && <GuidedNextButton next={next} disabled={blocked} />}
+		>
+			{locked && !review && (
+				<p className="type-body text-ink-2">
+					<Trans>This CV is locked.</Trans>
+				</p>
+			)}
+			<fieldset disabled={locked} className="min-w-0" key={step}>
+				{step === "job-title" && <JobTitleFields showValidation={validationStep === step} />}
+				{step === "contact" && <ContactFields showValidation={validationStep === step} />}
+				{step === "experience" && <ExperienceFields locked={locked} />}
+				{step === "education" && <GuidedEntries type="education" locked={locked} />}
+				{step === "skills" && <GuidedSkills locked={locked} />}
+				{step === "summary" && <SummaryFields locked={locked} />}
+			</fieldset>
+		</GuidedFrame>
+	);
+}
+
+type GuidedFrameProps = GuidedShellProps & {
+	resumeId?: string;
+	complete?: ReturnType<typeof guidedProgress>;
+	form?: Ref<HTMLFormElement>;
+	heading?: Ref<HTMLHeadingElement>;
+	onSubmit: () => void;
+	onSelectStep?: (step: GuidedStep) => void;
+	onStepLink?: () => void;
+	header: ReactNode;
+	headingExtra?: ReactNode;
+	beforePanel?: ReactNode;
+	replacement?: ReactNode;
+	back: ReactNode;
+	nextAction: ReactNode;
+	sample?: ComponentProps<typeof GuidedPreviewPane>["sample"];
+	children: ReactNode;
+};
+
+const guidedFormId = "guided-cv-form";
+
+export function GuidedNextButton({
+	next,
+	disabled,
+	loading = false,
+}: {
+	next: GuidedStep;
+	disabled?: boolean;
+	loading?: boolean;
+}) {
+	const labels = guidedStepLabels();
+	return (
+		<Button type="submit" form={guidedFormId} disabled={disabled} loading={loading}>
+			<span className="sm:hidden">
+				<Trans>Next</Trans>
+			</span>
+			<span className="max-sm:hidden">{next === "review" ? labels.review : <Trans>Next: {labels[next]}</Trans>}</span>
+		</Button>
+	);
+}
+
+export function GuidedPreviewSheet(props: ComponentProps<typeof GuidedPreviewPane>) {
+	return (
 		<Sheet>
 			<SheetTrigger render={<Button variant="control" />}>
 				<Icon name="eye" className="max-sm:hidden" />
@@ -117,56 +256,85 @@ export function GuidedShell({ step, review }: GuidedShellProps) {
 					</SheetTitle>
 				</SheetHeader>
 				<div className="landing-container grid min-h-0 max-w-3xl flex-1 pb-4">
-					<GuidedPreviewPane />
+					<GuidedPreviewPane {...props} />
 				</div>
 			</SheetContent>
 		</Sheet>
 	);
+}
 
-	const fullEditorAction = (
-		<Link
-			to="/builder/$resumeId"
-			params={{ resumeId }}
-			search={editorSearch}
-			className={buttonVariants({ variant: "control" })}
+export function GuidedFrame({
+	step,
+	resumeId,
+	complete,
+	review,
+	form,
+	heading,
+	onSubmit,
+	onSelectStep,
+	onStepLink,
+	header,
+	headingExtra,
+	beforePanel,
+	replacement,
+	back,
+	nextAction,
+	sample,
+	children,
+}: GuidedFrameProps) {
+	const labels = guidedStepLabels();
+	const keyboardInset = useKeyboardInset();
+	const stepClass = buttonVariants({ variant: "quiet", size: "mobile-nav", className: "w-full text-center" });
+
+	return (
+		<div
+			className="grid h-dvh grid-rows-[auto_auto_minmax(0,1fr)_auto] overflow-hidden bg-bg"
+			style={keyboardInset ? { paddingBottom: keyboardInset } : undefined}
 		>
-			<Trans>Full editor</Trans>
-		</Link>
-	);
-
-	function stepList(phone: boolean) {
-		return (
-			<ol className={phone ? "grid gap-1 px-4 pb-4" : "grid grid-cols-7 items-start gap-2"}>
-				{guidedSteps.map((slug, index) => {
-					const done = complete[slug];
-					return (
-						<li key={slug} className="min-w-0">
-							<Link
-								to="/builder/$resumeId/guided/$step"
-								params={{ resumeId, step: slug }}
-								search={true}
-								aria-current={slug === step ? "step" : undefined}
-								onClick={() => {
-									setStepsOpen(false);
-									setValidationStep(undefined);
-								}}
-								className={buttonVariants({
-									variant: "quiet",
-									className: cn(
-										"w-full",
-										phone ? "justify-start" : "h-auto flex-col gap-1 py-2 text-center whitespace-normal",
-									),
-								})}
-							>
+			<header className="border-b border-line bg-chrome">
+				<div className="landing-container flex items-center justify-between gap-2 py-2 max-sm:[&>*]:shrink-0">
+					<Link to="/dashboard" className="shrink-0" aria-label={t`Back to documents`}>
+						<span className="sm:hidden">
+							<BrandIcon variant="icon" />
+						</span>
+						<span className="hidden sm:inline">
+							<BrandIcon />
+						</span>
+					</Link>
+					<div className="flex min-w-0 flex-wrap items-center justify-end gap-2 sm:gap-4">{header}</div>
+				</div>
+			</header>
+			<nav aria-label={t`CV builder steps`} className="border-b border-line bg-chrome">
+				<div className="landing-container py-2 md:hidden">
+					<NativeSelect
+						aria-label={t`CV builder steps`}
+						value={step}
+						onChange={(event) => {
+							const selected = guidedSteps.find((slug) => slug === event.target.value);
+							if (selected) onSelectStep?.(selected);
+						}}
+					>
+						{guidedSteps.map((slug, index) => (
+							<option key={slug} value={slug} disabled={!resumeId && slug !== step}>
+								{index + 1} / {guidedSteps.length} · {labels[slug]}
+							</option>
+						))}
+					</NativeSelect>
+				</div>
+				<ol className="landing-container hidden grid-cols-7 gap-2 md:grid">
+					{guidedSteps.map((slug, index) => {
+						const active = slug === step;
+						const done = complete?.[slug] && !active;
+						const indicator = (
+							<>
 								<span
 									className={cn(
 										"grid size-6 shrink-0 place-items-center rounded-full border border-line bg-surface type-label",
-										slug === step
-											? "border-accent bg-accent text-on-accent"
-											: done && "bg-accent-soft text-accent-text",
+										active && "border-accent bg-accent text-on-accent",
+										done && "bg-accent-soft text-accent-text",
 									)}
 								>
-									{done && slug !== step ? (
+									{done ? (
 										<>
 											<Icon name="check" />
 											<span className="sr-only">
@@ -177,74 +345,42 @@ export function GuidedShell({ step, review }: GuidedShellProps) {
 										index + 1
 									)}
 								</span>
-								<span className="type-label">{labels[slug]}</span>
-							</Link>
-						</li>
-					);
-				})}
-			</ol>
-		);
-	}
-
-	return (
-		<div
-			className="grid h-dvh grid-rows-[auto_auto_minmax(0,1fr)_auto] overflow-hidden bg-bg"
-			style={keyboardInset ? { paddingBottom: keyboardInset } : undefined}
-		>
-			<header className="border-b border-line bg-chrome">
-				<div className="landing-container flex items-center justify-between gap-2 py-2">
-					<Link to="/dashboard" className="shrink-0" aria-label={t`Back to documents`}>
-						<span className="sm:hidden">
-							<BrandIcon variant="icon" />
-						</span>
-						<span className="hidden sm:inline">
-							<BrandIcon />
-						</span>
-					</Link>
-					<div className="flex min-w-0 items-center justify-end gap-2 sm:gap-4">
-						<SaveStatus />
-						{fullEditorAction}
-						<LocaleSwitch compact />
-					</div>
-				</div>
-			</header>
-			<nav aria-label={t`CV builder steps`} className="border-b border-line bg-chrome">
-				<div className="landing-container hidden md:block">{stepList(false)}</div>
-				<div className="landing-container flex flex-col gap-1 py-2 md:hidden">
-					<div className="grid grid-cols-7 gap-1" aria-hidden="true">
-						{guidedSteps.map((slug) => (
-							<span
-								key={slug}
-								className={cn("h-1 rounded-full bg-line", (slug === step || complete[slug]) && "bg-accent")}
-							/>
-						))}
-					</div>
-					<div className="flex items-center justify-between gap-2 type-label">
-						<Trans>
-							Step {guidedSteps.indexOf(step) + 1} of {guidedSteps.length}
-						</Trans>
-						<Sheet open={stepsOpen} onOpenChange={setStepsOpen}>
-							<SheetTrigger render={<Button variant="quiet" />}>
-								<Trans>View steps</Trans>
-								<Icon name="caret-down" />
-							</SheetTrigger>
-							<SheetContent side="bottom">
-								<SheetHeader>
-									<SheetTitle>
-										<Trans>CV builder steps</Trans>
-									</SheetTitle>
-								</SheetHeader>
-								{stepList(true)}
-							</SheetContent>
-						</Sheet>
-					</div>
-				</div>
+								<span className="type-label wrap-anywhere">{labels[slug]}</span>
+							</>
+						);
+						return (
+							<li key={slug} className="flex min-w-0">
+								{resumeId ? (
+									<StepLink
+										to="/builder/$resumeId/guided/$step"
+										params={{ resumeId, step: slug }}
+										search={true}
+										onClick={onStepLink}
+										className={stepClass}
+									>
+										{indicator}
+									</StepLink>
+								) : (
+									<button
+										type="button"
+										disabled={!active}
+										aria-disabled={!active || undefined}
+										aria-current={active ? "step" : undefined}
+										className={stepClass}
+									>
+										{indicator}
+									</button>
+								)}
+							</li>
+						);
+					})}
+				</ol>
 			</nav>
 			<main
 				id="main-content"
 				className={cn(
-					"landing-container grid min-h-0 gap-4 py-3 md:grid-cols-2 md:py-5",
-					review && "max-md:content-start max-md:overflow-auto md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]",
+					"grid min-h-0 guided-workspace gap-4 py-3 md:py-5",
+					review && "max-md:content-start max-md:overflow-auto",
 				)}
 			>
 				<SectionCard
@@ -255,35 +391,30 @@ export function GuidedShell({ step, review }: GuidedShellProps) {
 					)}
 				>
 					<form
-						id={formId}
+						id={guidedFormId}
 						ref={form}
 						noValidate
 						onSubmit={(event) => {
 							event.preventDefault();
-							goNext();
+							onSubmit();
 						}}
 						aria-labelledby="guided-step-title"
 						data-slot="guided-step-panel"
-						className={cn("min-h-0 overflow-auto p-4 md:p-6", review && "md:flex md:flex-col md:overflow-hidden")}
+						className={cn(
+							"min-h-0 overflow-auto p-4 md:p-6",
+							review && "md:flex md:flex-col md:overflow-hidden md:pb-4",
+						)}
 					>
 						<div className="mb-4 grid gap-1">
 							<h1 id="guided-step-title" ref={heading} tabIndex={-1} className="type-title-s outline-none">
 								{labels[step]}
 							</h1>
 							{stepIntroduction(step) && <p className="type-body text-ink-2">{stepIntroduction(step)}</p>}
+							{headingExtra}
 						</div>
-						{conflict ? (
-							<SaveConflict />
-						) : recovery ? (
-							<RecoveryPrompt />
-						) : (
+						{replacement ?? (
 							<div className={cn("grid gap-3", review && "min-h-0 md:flex md:flex-col")}>
-								<OfflineBanner />
-								{locked && !review && (
-									<p className="type-body text-ink-2">
-										<Trans>This CV is locked.</Trans>
-									</p>
-								)}
+								{beforePanel}
 								{review ? (
 									<>
 										<div className="shrink-0">{review.summary}</div>
@@ -295,63 +426,32 @@ export function GuidedShell({ step, review }: GuidedShellProps) {
 										</div>
 									</>
 								) : (
-									<fieldset disabled={locked} className="min-w-0" key={step}>
-										{step === "job-title" && <JobTitleFields showValidation={validationStep === step} />}
-										{step === "contact" && <ContactFields showValidation={validationStep === step} />}
-										{step === "experience" && <ExperienceFields locked={locked} />}
-										{step === "education" && <GuidedEntries type="education" locked={locked} />}
-										{step === "skills" && <GuidedSkills locked={locked} />}
-										{step === "summary" && <SummaryFields locked={locked} />}
-									</fieldset>
+									children
 								)}
 							</div>
 						)}
 					</form>
 				</SectionCard>
-				{review ? (
-					<div className="grid min-h-0 min-w-0 max-md:order-first max-md:h-80">{review.preview}</div>
-				) : (
-					<div className="hidden min-h-0 min-w-0 md:grid">
-						<GuidedPreviewPane />
+				{review && (
+					<div className="order-first md:hidden">
+						<GuidedPreviewSheet revision={review.revision} />
 					</div>
 				)}
+				<div className="hidden min-h-0 min-w-0 md:grid">
+					{review ? review.preview : <GuidedPreviewPane sample={sample} />}
+				</div>
 			</main>
 			<footer className="border-t border-line bg-chrome pb-[env(safe-area-inset-bottom)]">
-				<div className="landing-container flex items-center justify-between gap-2 py-2">
-					{previous ? (
-						<Link
-							to="/builder/$resumeId/guided/$step"
-							params={{ resumeId, step: previous }}
-							search={true}
-							className={buttonVariants({ variant: "control" })}
-						>
-							<Icon name="caret-left" />
-							<Trans>Back</Trans>
-						</Link>
+				<div className="landing-container flex items-center justify-between gap-2 py-2 max-sm:[&>*]:shrink-0">
+					{back}
+					{review ? (
+						review.actions
 					) : (
-						<Link to="/dashboard" className={buttonVariants({ variant: "control" })}>
-							<Icon name="caret-left" />
-							<Trans>Back</Trans>
-						</Link>
+						<div className="md:hidden">
+							<GuidedPreviewSheet sample={sample} />
+						</div>
 					)}
-					{review ? review.actions : preview}
-					{next && (
-						<Button type="submit" form={formId} disabled={blocked}>
-							{next === "review" ? (
-								labels.review
-							) : (
-								<>
-									<span className="sm:hidden">
-										<Trans>Next</Trans>
-									</span>
-									<span className="max-sm:hidden">
-										<Trans>Next: {labels[next]}</Trans>
-									</span>
-								</>
-							)}
-							<Icon name="caret-right" />
-						</Button>
-					)}
+					{nextAction}
 				</div>
 			</footer>
 		</div>

@@ -11016,3 +11016,21 @@ msgstr "Rimpicciolisci"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "Cerca o esegui"
+
+msgid "Change theme to"
+msgstr "Cambia il tema in"
+
+msgid "Change language to"
+msgstr "Cambia lingua in"
+
+msgid "Search for"
+msgstr "Cerca"
+
+msgid "Go to"
+msgstr "Vai a"
+
+msgid "Connect another"
+msgstr "Connetti un altro"

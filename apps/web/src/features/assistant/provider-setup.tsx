@@ -54,7 +54,7 @@ function ProviderSetupForm() {
 								type="button"
 								aria-expanded={expanded}
 								onClick={() => setOpen(expanded ? null : choice.provider)}
-								className="flex h-11 w-full items-center justify-between px-3 text-start type-label transition-colors duration-quick hover:bg-hover"
+								className="flex h-11 w-full items-center justify-between px-3 text-start type-label transition-colors duration-quick hover:bg-hover focus-visible:focus-outline-inset"
 							>
 								{choice.provider === "openai-compatible" ? <Trans>Other · OpenAI-compatible</Trans> : choice.label}
 								<Icon

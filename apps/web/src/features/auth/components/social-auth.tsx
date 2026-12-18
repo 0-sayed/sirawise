@@ -30,7 +30,6 @@ export function SocialAuth({ intent = "sign-in", showEmailDivider = true }: Soci
 	const buttons = <SocialAuthButtons providers={providers} callbackURL={callbackURL} />;
 	return (
 		<>
-			{intent === "sign-up" && buttons}
 			{showEmailDivider && (
 				<div className="flex items-center gap-x-2">
 					<hr className="flex-1" />
@@ -46,7 +45,7 @@ export function SocialAuth({ intent = "sign-in", showEmailDivider = true }: Soci
 					<hr className="flex-1" />
 				</div>
 			)}
-			{intent === "sign-in" && buttons}
+			{buttons}
 		</>
 	);
 }

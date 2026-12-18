@@ -24,7 +24,7 @@ const authTitles = [
 	["/auth/reset-password?token=synthetic-title-check", "كلمة مرور جديدة", "New password"],
 	["/auth/verify-email", "تأكيد بريدك الإلكتروني", "Verify your email address"],
 	["/auth/error", "لم يكتمل تسجيل الدخول", "Sign-in didn't complete"],
-	["/auth/verify-2fa", "المصادقة الثنائية", "Two-Factor Authentication"],
+	["/auth/verify-2fa", "التحقق بخطوتين", "Two-Factor Authentication"],
 	["/auth/verify-2fa-backup", "التحقق باستخدام رمز نسخ احتياطي", "Verify with a Backup Code"],
 	[
 		"/auth/resume-password?redirect=%2Fsynthetic%2Fdocument",
@@ -161,7 +161,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await expect(page).toHaveTitle(`${letterName} — ${locale === "ar-SA" ? "سيراوايز" : "Sirawise"}`);
 		await page.goto(`/synthetic-title-check/not-shared?locale=${locale}`);
 		await expect(page).toHaveTitle(
-			`${locale === "ar-SA" ? "لم تتم مشاركة هذه السيرة الذاتية في الوقت الحالي." : "This resume isn't shared right now."} — ${locale === "ar-SA" ? "سيراوايز" : "Sirawise"}`,
+			`${locale === "ar-SA" ? "لم نجد الصفحة" : "Page not found"} — ${locale === "ar-SA" ? "سيراوايز" : "Sirawise"}`,
 		);
 		await page.goto(`/?locale=${locale}`);
 		await expect(page).toHaveTitle(
@@ -177,6 +177,11 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			`${locale === "ar-SA" ? "تغيير البريد الإلكتروني — سيراوايز" : "Email change — Sirawise"}`,
 		);
 		await page.goto(`/deletion-requested?locale=${locale}`);
+		await expect(
+			page.getByRole("heading", {
+				name: locale === "ar-SA" ? "ماذا يحدث بعد طلب حذف الحساب؟" : "What happens after requesting account deletion?",
+			}),
+		).toBeVisible();
 		await expect(page).toHaveTitle(/.+ — (Sirawise|سيراوايز)/u);
 		await page.goto(`/templates/azurill.pdf?locale=${locale}`);
 		await expect(page).toHaveTitle(

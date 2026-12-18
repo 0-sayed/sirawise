@@ -11016,3 +11016,21 @@ msgstr "Tolinti"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulų"
+
+msgid "Search or run"
+msgstr "Ieškokite arba paleiskite"
+
+msgid "Change theme to"
+msgstr "Pakeisti temą į"
+
+msgid "Change language to"
+msgstr "Pakeisti kalbą į"
+
+msgid "Search for"
+msgstr "Ieškoti"
+
+msgid "Go to"
+msgstr "Eikite į"
+
+msgid "Connect another"
+msgstr "Prijunkite kitą"

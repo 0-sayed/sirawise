@@ -5,7 +5,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
-import { StyleLabHeaderContext, type HeaderSlot } from "./header-slot";
+import { StyleLabAccountContext, StyleLabHeaderContext, type HeaderSlot } from "./header-slot";
 import { readPanelWindow, savePanelWindow } from "./window-storage";
 import { ThemeToggleButton } from "@/features/theme/toggle-button";
 
@@ -31,6 +31,7 @@ function EnabledLauncher({ load, children }: PropsWithChildren<{ load: NonNullab
 	const minimizeButton = useRef<HTMLButtonElement>(null);
 	const focusOnOpen = useRef(false);
 	const returnFocus = useRef(false);
+	const opener = useRef<HTMLElement | null>(null);
 	const open = layout.mode !== "minimized" && Panel !== null;
 	const title = t({ message: "Style lab", context: "styleLab" });
 
@@ -39,7 +40,7 @@ function EnabledLauncher({ load, children }: PropsWithChildren<{ load: NonNullab
 			minimizeButton.current?.focus();
 			focusOnOpen.current = false;
 		} else if (!open && returnFocus.current) {
-			trigger.current?.focus();
+			(opener.current?.isConnected ? opener.current : trigger.current)?.focus();
 			returnFocus.current = false;
 		}
 	}, [open]);
@@ -60,7 +61,12 @@ function EnabledLauncher({ load, children }: PropsWithChildren<{ load: NonNullab
 		};
 	}, [layout.mode, Panel, failed, load]);
 
-	function show() {
+	function show(from: HTMLElement | null = null) {
+		opener.current = from;
+		if (open) {
+			minimizeButton.current?.focus();
+			return;
+		}
 		if (layout.mode !== "minimized" && !failed) return;
 		focusOnOpen.current = true;
 		const next = { ...layout, mode: layout.restore, seen: true };
@@ -77,17 +83,9 @@ function EnabledLauncher({ load, children }: PropsWithChildren<{ load: NonNullab
 	}
 
 	const hint = t({ message: "Try different looks here", context: "styleLab" });
-	const showLabel = header && !header.compact;
+	const showLabel = !header?.compact;
 	const launcher = (
-		<div
-			data-style-lab-trigger
-			data-first-visit={!layout.seen || undefined}
-			className={
-				header
-					? "relative flex shrink-0 items-center gap-1 print:hidden"
-					: "fixed start-2 top-[calc(env(safe-area-inset-top)+var(--space-64))] z-40 print:hidden"
-			}
-		>
+		<div data-style-lab-trigger className="relative flex shrink-0 items-center gap-1 print:hidden">
 			<Button
 				ref={trigger}
 				size={showLabel ? "header-adaptive" : "header-icon"}
@@ -101,12 +99,6 @@ function EnabledLauncher({ load, children }: PropsWithChildren<{ load: NonNullab
 			>
 				<Icon name="sliders-horizontal" />
 				{showLabel && <span className="hidden sm:inline">{title}</span>}
-				{!layout.seen && (
-					<span
-						aria-hidden="true"
-						className="pointer-events-none absolute end-1 top-1 size-2 rounded-full bg-accent motion-safe:animate-pulse"
-					/>
-				)}
 			</Button>
 			{header?.withTheme && <ThemeToggleButton size="header-icon" />}
 			{layout.mode !== "minimized" && !Panel && !failed && (
@@ -123,8 +115,13 @@ function EnabledLauncher({ load, children }: PropsWithChildren<{ load: NonNullab
 	);
 	return (
 		<StyleLabHeaderContext value={register}>
-			{children}
-			{header ? createPortal(launcher, header.node) : launcher}
+			<StyleLabAccountContext value={show}>{children}</StyleLabAccountContext>
+			{!header && failed && (
+				<p role="status" className="fixed inset-e-0 top-0 z-50 rounded-md bg-raised px-2 py-1 type-metadata">
+					{t({ message: "Style lab could not load. Try again.", context: "styleLab" })}
+				</p>
+			)}
+			{header && createPortal(launcher, header.node)}
 			{Panel && layout.mode !== "minimized" && (
 				<Panel
 					id={id}

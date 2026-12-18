@@ -1,3 +1,5 @@
+import { chooseImportReviewAction, openNewDocument } from "../fixtures/import-review";
+import { expectLabelsFit, expectNoHorizontalOverflow } from "../fixtures/layout";
 import { ownerImportPdf } from "../fixtures/owner-import-pdf";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
@@ -20,10 +22,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				data: { uiLocale: locale },
 			});
 			await page.goto(`/dashboard?locale=${locale}`);
-			await page
-				.locator("#main-content")
-				.getByRole("button", { name: ar ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV", exact: true })
-				.click();
+			await openNewDocument(page, ar);
 			await page
 				.getByRole("dialog")
 				.and(page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]'))
@@ -31,8 +30,23 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				.setInputFiles(ownerImportPdf());
 			await page.getByRole("button", { name: ar ? "متابعة إلى المراجعة" : "Continue to review", exact: true }).click();
 			await expect(page).toHaveURL(/\/dashboard\/import\//, { timeout: 30000 });
+			await expect(page.getByRole("status", { name: ar ? "تقدم المراجعة" : "Review progress" })).toBeVisible();
 			await settleScreen(page);
 			await expect(page.locator('[data-slot="dashboard-page"]')).toHaveCount(1);
+			if (width === 390) {
+				const sections = page.getByRole("tablist", { name: ar ? "أقسام المراجعة" : "Review sections" });
+				await expectLabelsFit(sections.getByRole("tab"));
+				await expectNoHorizontalOverflow(page);
+				const field = page.getByLabel(ar ? "الهاتف" : "Phone", { exact: true });
+				await field.scrollIntoViewIfNeeded();
+				await expect(field).toBeInViewport();
+				expect(
+					await field.evaluate((node) => {
+						const rect = node.getBoundingClientRect();
+						return document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2) === node;
+					}),
+				).toBe(true);
+			}
 			await expect(page.getByLabel(ar ? "الهاتف" : "Phone", { exact: true })).toHaveValue("+20 106 449 4638");
 			expect(
 				await page.evaluate(() => {
@@ -45,7 +59,12 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			).toBe(true);
 			const information = page.locator('[role="tabpanel"][id$="-information"]');
 			const source = page.locator('[role="tabpanel"][id$="-source"]');
-			expect(await information.evaluate((node) => node.nextElementSibling?.id.endsWith("-source"))).toBe(true);
+			expect(
+				await information.evaluate((node) => {
+					const source = document.querySelector('[role="tabpanel"][id$="-source"]');
+					return !!source && Boolean(node.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING);
+				}),
+			).toBe(true);
 			if (width === 1440) {
 				const a = await information.boundingBox();
 				const b = await source.boundingBox();
@@ -71,10 +90,32 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				return result;
 			});
 			expect(metadata).toEqual([true, true, true]);
+			if (width === 1440) {
+				await expect(
+					page.getByRole("progressbar", { name: ar ? "اكتمال السجل المهني" : "Career record completeness" }),
+				).toBeVisible();
+			}
+			const stopMeasuringShift = await page.evaluateHandle(async () => {
+				await document.fonts.ready;
+				let score = 0;
+				const count = (entries: PerformanceEntry[]) => {
+					for (const entry of entries) score += (entry as PerformanceEntry & { value: number }).value;
+				};
+				const observer = new PerformanceObserver((list) => count(list.getEntries()));
+				observer.observe({ type: "layout-shift" });
+				return async () => {
+					await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+					count(observer.takeRecords());
+					observer.disconnect();
+					return score;
+				};
+			});
 			await page
-				.getByRole("navigation", { name: ar ? "أقسام المراجعة" : "Review sections" })
-				.getByRole("button", { name: ar ? /^الخبرة/ : /^Experience/ })
+				.getByRole("tablist", { name: ar ? "أقسام المراجعة" : "Review sections" })
+				.getByRole("tab", { name: ar ? /^الخبرة/ : /^Experience/ })
 				.click();
+			expect(await stopMeasuringShift.evaluate((stop) => stop())).toBe(0);
+			await stopMeasuringShift.dispose();
 			await expect(page.locator("dt", { hasText: /^period$/ })).toHaveCount(0);
 			const dates = page.locator("dt", { hasText: ar ? /^التواريخ$/ : /^Dates$/ });
 			await expect(dates).toHaveCount(1);
@@ -83,12 +124,10 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await settleScreen(page);
 			await page.screenshot({ path: testInfo.outputPath("import-experience.png"), fullPage: true });
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-			await page.getByRole("button", { name: ar ? "إلغاء" : "Cancel", exact: true }).click();
+			await chooseImportReviewAction(page, ar ? "غادر وتابع لاحقًا" : "Leave and resume later", ar);
 			await expect(page).toHaveURL(/\/dashboard(?:\?|$)/);
-			// D36 (P4): Workspace creation opens Start, then the guided editor.
-			const create = ar ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV";
-			await page.getByRole("main").getByRole("link", { name: create, exact: true }).click();
-			await page.getByRole("button", { name: create, exact: true }).click();
+			await openNewDocument(page, ar);
+			await page.getByRole("button", { name: ar ? /^الكتابة من الصفر/u : /^Write from scratch/u }).click();
 			await expect(page).toHaveURL(/\/guided\/job-title/);
 			await page.getByRole("link", { name: ar ? "المحرر الكامل" : "Full editor", exact: true }).click();
 			await expect(page).toHaveURL(/\/builder\/[^/?]+(?:\?|$)/);

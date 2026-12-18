@@ -78,6 +78,7 @@ test("dense master keeps facts and CVs intact across all six layouts", async ({ 
 				element.scrollTop = 0;
 			});
 			await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
+			await expect(page.locator("main").getByRole("progressbar")).toHaveAttribute("aria-valuenow", "85");
 			await expect(page.locator('[id^="career-section-"]')).toHaveCount(5);
 			await expect(page.locator('[id^="career-heading-"]')).toHaveCount(7);
 			await expect
@@ -159,9 +160,14 @@ test("dense master keeps facts and CVs intact across all six layouts", async ({ 
 				.getByRole("button", { name: ar ? "إلغاء" : "Cancel", exact: true })
 				.click();
 			const index = page.locator('[data-slot="career-section-index"]');
-			expect(await index.evaluate((element) => element.scrollWidth)).toBe(
-				await index.evaluate((element) => element.clientWidth),
-			);
+			if (width === 390) {
+				const geometry = await index.evaluate((element) => ({
+					rows: new Set([...element.querySelectorAll("a")].map((link) => link.getBoundingClientRect().top)).size,
+					scrollable: element.scrollWidth > element.clientWidth,
+				}));
+				expect(geometry.rows).toBeGreaterThan(1);
+				expect(geometry.scrollable).toBe(false);
+			}
 			await index.locator('a[href="#career-section-skills"]').click();
 			await expect(page.locator("#career-heading-skills")).toBeFocused();
 			await expect(index.locator('a[href="#career-section-skills"]')).toHaveAttribute("aria-current", "location");
@@ -186,7 +192,14 @@ test("dense master keeps facts and CVs intact across all six layouts", async ({ 
 			await expect(
 				skills.getByRole("button", { name: ar ? "عرض الكل (18)" : "Show all 18", exact: true }),
 			).toBeFocused();
-			await index.locator('a[href="#career-section-certifications"]').click();
+			const languagesLink = index.locator('a[href="#career-section-languages"]');
+			const certificatesLink = index.locator('a[href="#career-section-certifications"]');
+			await languagesLink.click();
+			await expect(languagesLink).toHaveAttribute("aria-current", "location");
+			await expect(page.locator("#career-heading-languages")).toBeFocused();
+			await page.keyboard.press("End");
+			await expect(certificatesLink).toHaveAttribute("aria-current", "location");
+			await certificatesLink.click();
 			const certificates = page.locator("#career-section-certifications");
 			await certificates.getByRole("button", { name: ar ? "عرض الكل (6)" : "Show all 6", exact: true }).click();
 			await certificates.getByRole("article").last().scrollIntoViewIfNeeded();
@@ -282,8 +295,11 @@ test("mock-shaped inventory keeps thresholds, pending review and recovery reacha
 	expect((await api.career.master.read({})).facts.find((fact) => fact.id === target.id)?.structured).toEqual(
 		target.structured,
 	);
-	const firstCertificate = page.locator("#career-section-certifications article").first();
-	await expect(firstCertificate.getByRole("button", { name: "See more" })).toHaveCount(0);
+	const certificates = page.locator("#career-section-certifications");
+	await certificates.getByRole("button", { name: /Show all.*7/ }).click();
+	const shortCertificate = certificates.getByRole("article").filter({ hasText: "شهادة في إدارة الخدمات." });
+	await expect(shortCertificate).toBeVisible();
+	await expect(shortCertificate.getByRole("button", { name: "See more" })).toHaveCount(0);
 	await page.locator("#career-section-experience").getByRole("button", { name: "See more" }).first().click();
 	expect((await api.career.master.read({})).facts.find((fact) => fact.id === target.id)?.structured).toEqual(
 		target.structured,
@@ -330,9 +346,27 @@ for (const locale of ["ar-SA", "en-US"])
 			await page.reload();
 			const retry = page.getByRole("button", { name: ar ? "حاول مرة أخرى" : "Try again", exact: true });
 			await expect(retry).toBeVisible({ timeout: 20_000 });
+			await expect(
+				page.getByRole("alert").getByRole("heading", {
+					name: ar ? "تعذّر تحميل المعلومات المهنية" : "Couldn’t load career information",
+				}),
+			).toBeVisible();
 			await capture(page, info, locale, width, "initial-error");
 			mode = "pass";
+			const semanticsErrors: string[] = [];
+			page.on("console", (message) => {
+				if (message.type() === "error" && message.text().includes("nativeButton")) semanticsErrors.push(message.text());
+			});
 			await retry.click();
+			const contact = page
+				.locator('[data-slot="section-card"]')
+				.filter({ has: page.locator("#career-heading-contact") });
+			const editContact = contact.getByRole("button", { name: ar ? "تعديل" : "Edit", exact: true });
+			await editContact.click();
+			await expect(contact.getByRole("button", { name: ar ? "حفظ" : "Save", exact: true })).toBeVisible();
+			await contact.getByRole("button", { name: ar ? "إلغاء" : "Cancel", exact: true }).click();
+			await expect(editContact).toBeVisible();
+			expect(semanticsErrors).toEqual([]);
 			await page.getByRole("button", { name: ar ? "إضافة خبرة" : "Add experience", exact: true }).click();
 			await page.locator('input[name="position"]').fill("Service delivery director");
 			await page.locator('input[name="company"]').fill("شركة مدار الخدمات");

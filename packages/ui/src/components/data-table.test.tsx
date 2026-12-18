@@ -4,6 +4,20 @@ import { afterEach, expect, it, vi } from "vite-plus/test";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { DataTable, DataTableGroupRow, DataTableSortHeader } from "./data-table";
 
+it("offers a grouped surface while preserving native table semantics", () => {
+	render(
+		<DataTable surface="grouped" aria-label="Documents">
+			<tbody>
+				<tr>
+					<td>CV</td>
+				</tr>
+			</tbody>
+		</DataTable>,
+	);
+	expect(screen.getByRole("table", { name: "Documents" }).closest('[data-slot="data-table-surface"]')).toBeTruthy();
+	expect(screen.getByRole("cell", { name: "CV" })).toBeTruthy();
+});
+
 it.each([false, "asc", "desc"] as const)("exposes sorting state %s with a persistent indicator", (direction) => {
 	const onSort = vi.fn();
 	render(

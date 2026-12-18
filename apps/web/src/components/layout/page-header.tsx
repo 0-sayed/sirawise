@@ -1,6 +1,11 @@
 import type { DashboardWidth } from "./dashboard-width";
 import type { ComponentProps, ReactNode } from "react";
+import { createContext, use } from "react";
 import { cn } from "@reactive-resume/utils/style";
+
+export type DashboardScrollMode = "reading" | "workspace" | "viewport";
+
+const DashboardScrollModeContext = createContext<DashboardScrollMode>("reading");
 
 type DashboardPageProps = {
 	density?: "default" | "compact";
@@ -11,7 +16,7 @@ type DashboardPageProps = {
 	/** Pages without a sidebar centre their column instead of aligning it with the shell start edge. */
 	centered?: boolean;
 	/** Desktop pages with fixed controls give their body the remaining viewport height. */
-	bounded?: boolean;
+	scrollMode?: DashboardScrollMode;
 };
 
 /** Shell controls share the centered dashboard canvas. */
@@ -53,7 +58,7 @@ export function DashboardHeader({
 
 /** Center one canvas in the shell; narrower content stays at its inline start. */
 export function DashboardPage({
-	bounded,
+	scrollMode = "reading",
 	centered,
 	children,
 	density = "default",
@@ -66,7 +71,8 @@ export function DashboardPage({
 			data-width={width}
 			className={cn(
 				"dashboard-width w-full dashboard-inline type-body [view-transition-name:dashboard-body] dashboard-canvas",
-				bounded && "lg:min-h-0 lg:flex-1",
+				scrollMode === "workspace" && "lg:min-h-0 lg:flex-1",
+				scrollMode === "viewport" && "flex min-h-0 flex-1 flex-col",
 			)}
 		>
 			<div
@@ -80,10 +86,11 @@ export function DashboardPage({
 						? "gap-4 py-5 sm:gap-5 sm:py-6 short-desktop:py-4"
 						: "gap-6 py-8 max-sm:gap-4 max-sm:py-5",
 					fullScreenOnMobile && "max-sm:pt-0",
-					bounded && "lg:flex lg:h-full lg:min-h-0 lg:flex-col",
+					scrollMode === "workspace" && "lg:flex lg:h-full lg:min-h-0 lg:flex-col",
+					scrollMode === "viewport" && "flex min-h-0 flex-1 flex-col",
 				)}
 			>
-				{children}
+				<DashboardScrollModeContext value={scrollMode}>{children}</DashboardScrollModeContext>
 			</div>
 		</div>
 	);
@@ -91,19 +98,20 @@ export function DashboardPage({
 
 /** A keyboard-scrollable body within the shared dashboard canvas on desktop. */
 export function DashboardBodyPanel({ className, ...props }: ComponentProps<"div">) {
+	const workspace = use(DashboardScrollModeContext) === "workspace";
 	return (
 		<div
 			role="region"
 			data-slot="dashboard-body-panel"
-			tabIndex={-1}
-			className={cn("min-w-0 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain", className)}
+			tabIndex={workspace ? -1 : undefined}
+			className={cn("min-w-0", workspace && "lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain", className)}
 			{...props}
 		/>
 	);
 }
 
 type PageHeaderProps = {
-	layout?: "default" | "record" | "workspace";
+	layout?: "default" | "record" | "workspace" | "inline";
 	titleVariant?: "display" | "functional";
 	/** Empty collections put their actions in the empty state, without an idle toolbar. */
 	collectionState?: "empty" | "populated";
@@ -118,6 +126,9 @@ type PageHeaderProps = {
 	actions?: ReactNode;
 	/** Give a group of record actions its own row on phones. */
 	actionsFullWidthOnMobile?: boolean;
+	/** Keep the toolbar available while a desktop reading page scrolls. */
+	stickyToolbar?: boolean | "all";
+	mobileToolbarNavigation?: ReactNode;
 	/** The toolbar row under the title: navigation or view tabs first, then search, filters and sort. */
 	children?: ReactNode;
 };
@@ -133,33 +144,49 @@ export function PageHeader({
 	backOnlyOnMobile,
 	actions,
 	actionsFullWidthOnMobile,
+	stickyToolbar,
+	mobileToolbarNavigation,
 	children,
 }: PageHeaderProps) {
 	return (
 		<>
 			<header
 				className={
-					layout === "record"
-						? "record-header grid items-start gap-3"
-						: cn("flex flex-wrap items-center justify-between gap-3", layout === "workspace" && "items-start")
+					layout === "inline"
+						? "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1"
+						: layout === "record"
+							? "record-header grid items-start gap-3"
+							: cn("flex flex-wrap items-center justify-between gap-3", layout === "workspace" && "items-start")
 				}
 			>
-				{layout === "record" && back && (
+				{(layout === "record" || layout === "inline") && back && (
 					<div className={cn("col-span-full", backOnlyOnMobile && "sm:hidden")}>{back}</div>
 				)}
-				<div className="grid min-w-0 gap-1">
-					{layout !== "record" && back && <div className={cn("mb-2", backOnlyOnMobile && "sm:hidden")}>{back}</div>}
+				<div
+					className={cn(
+						"grid min-w-0 gap-1",
+						layout === "inline" && "max-sm:contents sm:flex sm:items-baseline sm:gap-3",
+					)}
+				>
+					{layout !== "record" && layout !== "inline" && back && (
+						<div className={cn("mb-2", backOnlyOnMobile && "sm:hidden")}>{back}</div>
+					)}
 					<h1
 						className={cn(
 							titleVariant === "functional" ? "type-title-functional max-sm:type-title-functional-s" : "type-title",
-							layout === "workspace" && "max-sm:type-title-s",
+							(layout === "workspace" || layout === "inline") && "max-sm:type-title-s",
+							layout === "inline" && "max-sm:self-center",
 							"wrap-anywhere",
 						)}
 					>
 						{title}
 					</h1>
 					{description && (
-						<p className={cn("text-ink-2", layout === "workspace" ? "type-metadata" : "type-body")}>{description}</p>
+						<p
+							className={cn("text-ink-2", "type-body", layout === "inline" && "max-sm:order-last max-sm:col-span-full")}
+						>
+							{description}
+						</p>
 					)}
 				</div>
 				{collectionState !== "empty" && actions && (
@@ -168,8 +195,19 @@ export function PageHeader({
 					</div>
 				)}
 			</header>
+			{collectionState !== "empty" && mobileToolbarNavigation && (
+				<div className="sm:hidden">{mobileToolbarNavigation}</div>
+			)}
 			{collectionState !== "empty" && children && (
-				<div data-slot="page-toolbar" className="flex flex-wrap items-center gap-3">
+				<div
+					data-slot="page-toolbar"
+					data-sticky-toolbar={stickyToolbar || undefined}
+					className={cn(
+						"flex flex-wrap items-center gap-3",
+						stickyToolbar === "all" && "sticky top-0 z-20 bg-bg py-2 max-sm:flex-nowrap max-sm:gap-2",
+						stickyToolbar === true && "lg:sticky lg:top-0 lg:z-20 lg:bg-bg lg:py-2",
+					)}
+				>
 					{children}
 				</div>
 			)}

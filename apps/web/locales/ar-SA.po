@@ -7,15 +7,38 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: ar-SA\n"
 
-#. js-lingui-explicit-id
-#: src/features/locale/provider.tsx
+#: src/dialogs/auth/change-email.tsx
+#: src/dialogs/auth/change-password.tsx
+#: src/dialogs/auth/confirm-account-access.tsx
+#: src/dialogs/manager.tsx
+#: src/features/applications/components/application-actions-menu.tsx
+#: src/features/applications/components/calendar-grid.tsx
+#: src/features/applications/components/interview-dialog.tsx
+#: src/features/applications/components/list-view.tsx
+#: src/features/career/coach.tsx
+#: src/features/career/information/entry-dialog.tsx
+#: src/features/career/information/usage-disclosure.tsx
+#: src/features/career/schedule-sheet.tsx
+#: src/features/career/workspace/coach-sheet.tsx
+#: src/features/career/workspace/prepare.tsx
+#: src/features/documents/new-document-dialog.tsx
+#: src/features/resume/editor/write/improve.tsx
+#: src/features/resume/stylesheet/editor-extensions.ts
+#: src/features/resume/variants/translation-review.tsx
+#: src/routes/builder/$resumeId/-components/share-sheet.tsx
+#: src/routes/builder/letter/-components/share-sheet.tsx
 msgid "Close"
 msgstr "إغلاق"
 
-#. js-lingui-explicit-id
-#: src/features/locale/provider.tsx
+#: src/features/documents/document-card.tsx
+#: src/features/documents/folder-card.tsx
 msgid "More actions"
-msgstr "المزيد من الإجراءات"
+msgstr "إجراءات إضافية"
+
+#: src/features/documents/cv-kind.tsx
+msgctxt "documents.family.sourceUnavailable"
+msgid " (main CV unavailable)"
+msgstr " (السيرة الذاتية الرئيسية غير متاحة)"
 
 #: src/features/resume/guided/steps.tsx
 msgid "“[Your role] with experience in [your field]. I use [a skill] to [achieve a result].”"
@@ -58,6 +81,10 @@ msgstr "قد يُقرأ «{value}» كنص عادي دون https://."
 msgid "“{value}” starts after today; check that the date is correct."
 msgstr "يبدأ «{value}» بعد اليوم؛ تأكد من صحة التاريخ."
 
+#: src/dialogs/resume/index.tsx
+msgid "(Copy)"
+msgstr "(نسخة)"
+
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "(no header)"
 msgstr "(بلا عنوان عمود)"
@@ -81,6 +108,11 @@ msgstr "{0, plural, zero {لا طلبات} one {طلب واحد} two {طلبان
 #: src/features/resume/editor/write/rich-text-editor.tsx
 msgid "{0, plural, one {# character} other {# characters}}"
 msgstr "{0, plural, zero {لا أحرف} one {حرف واحد} two {حرفان} few {# أحرف} many {# حرفًا} other {# حرف}}"
+
+#. placeholder {0}: confirmed.length
+#: src/features/resume/import/review.tsx
+msgid "{0, plural, one {# confirmed item} other {# confirmed items}}"
+msgstr "{0, plural, one {عنصر واحد مؤكد} two {عنصران مؤكدان} few {# عناصر مؤكدة} many {# عنصرًا مؤكدًا} other {# عنصر مؤكد}}"
 
 #. placeholder {0}: result.contactsSkipped
 #: src/features/applications/components/import-applications-sheet.tsx
@@ -380,6 +412,15 @@ msgstr "اكتمل {completed} من {total} أجزاء"
 msgid "{connection} didn't respond."
 msgstr "لم يستجب {connection}."
 
+#: src/features/documents/cv-kind.tsx
+msgid "{copies, plural, one {{copyCount} copy} other {{copyCount} copies}}"
+msgstr "{copies, plural, zero {{copyCount} نسخة} one {نسخة واحدة ({copyCount})} two {نسختان ({copyCount})} few {{copyCount} نسخ} many {{copyCount} نسخة} other {{copyCount} نسخة}}"
+
+#: src/features/documents/copy.generated.ts
+msgctxt "documents.family.moreBoth"
+msgid "{copies} and {letters}"
+msgstr "{copies} و{letters}"
+
 #: src/features/applications/insights-copy.ts
 msgctxt "applications.insights.datedReplies"
 msgid "{count, plural, one {{dated} dated reply} other {{dated} dated replies}}"
@@ -411,6 +452,16 @@ msgstr "{count, plural, one {تم حجب عنصر واحد لأنه لم يجت�
 #: src/features/resume/editor/check/review-values.ts
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, zero {# عنصر} one {# عنصر} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}"
+
+#: src/features/documents/copy.generated.ts
+msgctxt "documents.family.moreCopies"
+msgid "{count, plural, one {# more copy} other {# more copies}}"
+msgstr "{count, plural, zero {لا نسخ أخرى} one {نسخة أخرى} two {نسختان إضافيتان} few {# نسخ أخرى} many {# نسخة أخرى} other {# نسخة أخرى}}"
+
+#: src/features/documents/copy.generated.ts
+msgctxt "documents.family.moreLetters"
+msgid "{count, plural, one {# more letter} other {# more letters}}"
+msgstr "{count, plural, zero {لا خطابات أخرى} one {خطاب آخر} two {خطابان إضافيان} few {# خطابات أخرى} many {# خطابًا آخر} other {# خطاب آخر}}"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.terms.occurrences"
@@ -589,6 +640,7 @@ msgid "{count} rules"
 msgstr "{count} فحصًا"
 
 #: src/features/documents/documents-page.tsx
+#: src/components/layout/selection-bar.tsx
 msgid "{count} selected"
 msgstr "تم تحديد {count}"
 
@@ -680,6 +732,10 @@ msgstr "{facts, plural, zero {لا حقائق} one {حقيقة واحدة} two {
 msgid "{filled} of 5 parts"
 msgstr "{filled} من 5 أجزاء"
 
+#: src/features/resume/import/review.tsx
+msgid "{itemsLeft, plural, one {# item left} other {# items left}}"
+msgstr "{itemsLeft, plural, zero {لا عناصر متبقية} one {عنصر واحد متبقٍ} two {عنصران متبقيان} few {# عناصر متبقية} many {# عنصرًا متبقيًا} other {# عنصر متبقٍ}}"
+
 #: src/features/applications/next-step.ts
 #: src/features/career/today.tsx
 msgid "{kind} interview"
@@ -697,9 +753,18 @@ msgstr "{label}، {count, plural, zero {{total} عنصر} one {{total} عنصر}
 msgid "{length}m"
 msgstr "{length} د"
 
+#: src/features/documents/cv-kind.tsx
+msgid "{letters, plural, one {{letterCount} letter} other {{letterCount} letters}}"
+msgstr "{letters, plural, zero {{letterCount} خطاب} one {خطاب واحد ({letterCount})} two {خطابان ({letterCount})} few {{letterCount} خطابات} many {{letterCount} خطابًا} other {{letterCount} خطاب}}"
+
 #: src/routes/builder/$resumeId/-components/page-canvas.tsx
 msgid "{lines, plural, one {The last # line spills onto page {pageCount}} other {The last # lines spill onto page {pageCount}}}"
 msgstr "{lines, plural, zero {لا أسطر إضافية في الصفحة {pageCount}} one {آخر سطر ينتقل إلى الصفحة {pageCount}} two {آخر سطرين ينتقلان إلى الصفحة {pageCount}} few {آخر # أسطر تنتقل إلى الصفحة {pageCount}} many {آخر # سطرًا ينتقل إلى الصفحة {pageCount}} other {آخر # سطر ينتقل إلى الصفحة {pageCount}}}"
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.upload.pageLimit"
+msgid "{maxPages} PDF pages"
+msgstr "{maxPages} صفحة ⁦PDF⁩"
 
 #: src/features/career/offers.tsx
 msgid "{minimum} minimum"
@@ -717,9 +782,29 @@ msgstr "{minutes, plural, zero {لا دقائق إجمالًا} one {دقيقة 
 msgid "{minutes} min"
 msgstr "{minutes} دقيقة"
 
+#: src/features/documents/cv-kind.tsx
+msgctxt "documents.cvKind.pickerCopy"
+msgid "{name} · Copy · {reason}"
+msgstr "{name} · نسخة · {reason}"
+
+#: src/features/documents/cv-kind.tsx
+msgctxt "documents.cvKind.pickerSource"
+msgid "{name} · Copy of {main} · {reason}"
+msgstr "{name} · نسخة من {main} · {reason}"
+
+#: src/features/documents/cv-kind.tsx
+msgctxt "documents.cvKind.pickerMain"
+msgid "{name} · Main CV"
+msgstr "{name} · السيرة الرئيسية"
+
 #: src/routes/builder/letter/-components/letter-bar.tsx
 msgid "{name} (copy)"
 msgstr "{name} (نسخة)"
+
+#: src/features/documents/copy.generated.ts
+msgctxt "documents.family.letterLink"
+msgid "{name} {state}"
+msgstr "{name} {state}"
 
 #: src/features/resume/editor/check/issues.ts
 msgid "{name} added to page {page}"
@@ -856,24 +941,19 @@ msgctxt "allowance.ai.usage"
 msgid "{used} of {limit} AI uses used. {reserved} reserved for operations in progress."
 msgstr "الاستخدامات المستهلكة: {used} من {limit}. الاستخدامات المحجوزة للعمليات الجارية: {reserved}."
 
-#: src/features/usage/start-plan-usage.tsx
-msgid "{used} of {limit} base CVs used"
-msgstr "استُخدمت {used} من {limit} سير ذاتية أساسية"
-
-#: src/features/usage/allowance-limit.tsx
-msgctxt "allowance.base.usage"
-msgid "{used} of {limit} base CVs used."
-msgstr "عدد السير الذاتية الأساسية: {used} من {limit}."
-
 #: src/features/usage/allowance-limit.tsx
 msgctxt "allowance.job.usage"
-msgid "{used} of {limit} job copies used for this base CV. {reserved} being created."
-msgstr "النسخ المخصصة للوظائف المستخدمة لهذه السيرة الأساسية: {used} من {limit}. قيد الإنشاء: {reserved}."
+msgid "{used} of {limit} job copies used for this main CV. {reserved} being created."
+msgstr "النسخ المخصصة للوظائف المستخدمة لهذه السيرة الرئيسية: {used} من {limit}. قيد الإنشاء: {reserved}."
 
 #: src/features/usage/allowance-limit.tsx
 msgctxt "allowance.language.usage"
-msgid "{used} of {limit} language copies used for this base CV. {reserved} being created."
-msgstr "النسخ اللغوية المستخدمة لهذه السيرة الأساسية: {used} من {limit}. قيد الإنشاء: {reserved}."
+msgid "{used} of {limit} language copies used for this main CV. {reserved} being created."
+msgstr "النسخ اللغوية المستخدمة لهذه السيرة الرئيسية: {used} من {limit}. قيد الإنشاء: {reserved}."
+
+#: src/features/usage/start-plan-usage.tsx
+msgid "{used} of {limit} main CVs used"
+msgstr "استُخدمت {used} من {limit} سير ذاتية أساسية"
 
 #: src/features/career/offers.tsx
 msgid "{value} a month"
@@ -923,6 +1003,16 @@ msgstr "+{count} أخرى"
 msgctxt "help.contact.characterCount"
 msgid "<0>{count} / {limit}</0> characters"
 msgstr "<0>{count} / {limit}</0> حرف"
+
+#: src/features/documents/documents-page.tsx
+msgctxt "documents.family.singleCopy"
+msgid "<0>{familyName}</0> · 1 copy"
+msgstr "<0>{familyName}</0> · نسخة واحدة"
+
+#: src/features/documents/documents-page.tsx
+msgctxt "documents.family.titleWithCounts"
+msgid "<0>{familyName}</0> and its {relatedCounts}"
+msgstr "<0>{familyName}</0> وما يتبعها · {relatedCounts}"
 
 #. placeholder {0}: day(application.appliedAt)
 #. placeholder {1}: application.company
@@ -1178,6 +1268,10 @@ msgstr "مسمى وظيفي أفقي"
 msgid "A job title rotated 90°"
 msgstr "مسمى وظيفي بزاوية 90°"
 
+#: src/features/career/information/completeness.tsx
+msgid "a location"
+msgstr "الموقع"
+
 #: src/features/ats-guide/examples.ts
 msgid "A long bullet with several separate facts"
 msgstr "نقطة طويلة تضم حقائق منفصلة"
@@ -1200,6 +1294,10 @@ msgctxt "landing.pricing.paid.ai"
 msgid "A monthly allowance of AI operations"
 msgstr "رصيد شهري من عمليات الذكاء الاصطناعي"
 
+#: src/features/career/information/completeness.tsx
+msgid "a name"
+msgstr "الاسم"
+
 #: src/features/settings/account/security.tsx
 msgid "A name helps you tell passkeys apart, like \"Work laptop\"."
 msgstr "يساعدك الاسم على التمييز بين مفاتيح المرور، مثل \"كمبيوتر محمول للعمل\"."
@@ -1217,6 +1315,10 @@ msgstr "شريط جانبي أخضر فاتح وأكبر حجم للنص."
 #: src/features/ats-guide/examples.ts
 msgid "A PDF collection containing the CV"
 msgstr "مجموعة PDF تتضمن السيرة"
+
+#: src/features/career/information/completeness.tsx
+msgid "a phone number"
+msgstr "رقم الهاتف"
 
 #: src/features/ats-guide/examples.ts
 msgid "A phone number with its country code"
@@ -1423,9 +1525,9 @@ msgid "Accepted another offer"
 msgstr "قبلت عرضا آخر"
 
 #: src/routes/deletion-requested.tsx
-msgctxt "workspace.privacy.c4f7d23573b7"
-msgid "Accepted deletion requests revoke access on all devices. Active erasure may still be pending. Completion is confirmed separately after required cleanup."
-msgstr "تلغي طلبات الحذف المقبولة الوصول من جميع الأجهزة. قد تستمر إزالة البيانات النشطة. يُؤكّد الاكتمال بشكل منفصل بعد التنظيف المطلوب."
+#~ msgctxt "workspace.privacy.c4f7d23573b7"
+#~ msgid "Accepted deletion requests revoke access on all devices. Active erasure may still be pending. Completion is confirmed separately after required cleanup."
+#~ msgstr "تلغي طلبات الحذف المقبولة الوصول من جميع الأجهزة. قد تستمر إزالة البيانات النشطة. يُؤكّد الاكتمال بشكل منفصل بعد التنظيف المطلوب."
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "jobs.tailoring.acceptedForCopy"
@@ -1449,6 +1551,10 @@ msgstr "تم تأكيد الوصول"
 msgctxt "privacy.deletion.timing"
 msgid "Access is revoked when your request is accepted. Active data is then erased; completion waits for any required processor erasure and renewal cancellation."
 msgstr "يتوقف الوصول إلى حسابك عند قبول الطلب، ثم تُمحى البيانات النشطة. يكتمل الحذف بعد محو البيانات لدى جهات المعالجة وإلغاء التجديد عند الحاجة."
+
+#: src/features/applications/components/application-detail-page.tsx
+msgid "Access unavailable"
+msgstr "لا يمكنك الوصول إلى الصفحة"
 
 #: src/features/auth/pages/consent.tsx
 msgid "Access your account through the API, including reading, changing and deleting your documents and job applications."
@@ -1553,6 +1659,11 @@ msgctxt "editor.write.steps.add"
 msgid "Add {section}"
 msgstr "أضف {section}"
 
+#: src/features/resume/guided/guided-shell.tsx
+msgctxt "guided.skills.hint"
+msgid "Add 8 to 10 skills."
+msgstr "أضف 8 إلى 10 مهارات."
+
 #: src/features/ats-checker/messages.ts
 msgid "Add a clear experience heading"
 msgstr "أضف عنوانًا واضحًا للخبرات"
@@ -1592,7 +1703,7 @@ msgstr "أضف رابطًا يعرض أعمالك"
 msgid "Add a location"
 msgstr "أضف موقعًا"
 
-#: src/features/applications/components/detail/note-composer.tsx
+#: src/features/applications/components/detail/activity.tsx
 msgid "Add a note"
 msgstr "أضف ملاحظة"
 
@@ -1675,6 +1786,7 @@ msgstr "أضف وسوم إمكانية الوصول إن توفرت"
 msgid "Add AI provider"
 msgstr "إضافة مزود الذكاء الاصطناعي"
 
+#: src/features/auth/errors.ts
 #: src/features/resume/editor/write/fields.tsx
 msgid "Add an @ and the domain, like name@example.com"
 msgstr "أضف @ والمجال، مثل name@example.com"
@@ -1808,6 +1920,7 @@ msgid "Add figures you can support"
 msgstr "أضف أرقامًا يمكنك توثيقها"
 
 #: src/features/resume/editor/check/review-findings.tsx
+#: src/features/resume/guided/review-download.tsx
 #: src/features/resume/variants/clarification.tsx
 msgid "Add information"
 msgstr "إضافة معلومة"
@@ -2121,7 +2234,7 @@ msgstr "الذكاء الاصطناعي"
 #: src/features/ats-guide/copy.ts
 msgctxt "reviewGuide.tabs.aiShort"
 msgid "AI"
-msgstr "الذكاء"
+msgstr "AI"
 
 #: src/features/assistant/copy.generated.ts
 msgctxt "privacy.ai.title"
@@ -2255,6 +2368,11 @@ msgstr "الجميع"
 msgctxt "review.severity.all"
 msgid "All"
 msgstr "الكل"
+
+#: src/features/documents/documents-page.tsx
+msgctxt "documents.cvKind.all"
+msgid "All ({resumeCount})"
+msgstr "الكل ({resumeCount})"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "review.summary.allFacts"
@@ -2393,6 +2511,10 @@ msgctxt "allowance.target.letter"
 msgid "An AI review is already running for this letter."
 msgstr "تجري مراجعة بالذكاء الاصطناعي لهذا الخطاب بالفعل."
 
+#: src/features/career/information/completeness.tsx
+msgid "an email address"
+msgstr "البريد الإلكتروني"
+
 #: src/features/ats-checker/messages.ts
 #: src/features/resume/editor/check/messages.ts
 msgid "An email gives recruiters a way to reach you."
@@ -2436,8 +2558,8 @@ msgid "An unexpected application error prevented this review from starting. Your
 msgstr "منع خطأ غير متوقع في التطبيق بدء هذه المراجعة. مسودتك محفوظة. أعد تحميل الصفحة وحاول مجددًا. إذا استمر الخطأ، تواصل مع الدعم."
 
 #: src/components/layout/error-screen.tsx
-msgid "An unexpected error stopped this page from loading. You can try again or head back."
-msgstr "حدث خطأ غير متوقع منع تحميل هذه الصفحة. يمكنك المحاولة مرة أخرى أو العودة إلى الصفحة السابقة."
+#~ msgid "An unexpected error stopped this page from loading. You can try again or head back."
+#~ msgstr "حدث خطأ غير متوقع منع تحميل هذه الصفحة. يمكنك المحاولة مرة أخرى أو العودة إلى الصفحة السابقة."
 
 #: src/features/ats-guide/examples.ts
 msgid "An unexplained period between roles"
@@ -2655,6 +2777,10 @@ msgstr "مرحلة طلب التوظيف"
 msgid "application summaries"
 msgstr "ملخصات الطلبات"
 
+#: src/features/applications/components/application-detail-page.tsx
+msgid "Application unavailable"
+msgstr "طلب التقديم غير متاح"
+
 #: src/features/career/workspace/messages.tsx
 msgid "Application updated"
 msgstr "تم تحديث الطلب"
@@ -2743,8 +2869,12 @@ msgid "Applies a complete look to the interface."
 msgstr "يطبّق مظهرًا كاملًا على الواجهة."
 
 #: src/features/resume/editor/check/review-findings.tsx
-msgid "Applies to the whole document"
-msgstr "ينطبق على المستند بالكامل"
+msgid "Applies to the whole CV"
+msgstr "على مستوى السيرة الذاتية"
+
+#: src/features/resume/editor/check/review-findings.tsx
+#~ msgid "Applies to the whole document"
+#~ msgstr "ينطبق على المستند بالكامل"
 
 #: src/features/career/shared.tsx
 msgid "Apply"
@@ -2792,12 +2922,6 @@ msgctxt "language.document.arabicLabel"
 msgid "Arabic"
 msgstr "العربية"
 
-#: src/features/locale/switch.tsx
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "language.switch.arabic"
-msgid "Arabic"
-msgstr "العربية"
-
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.switch.arabicName"
 msgid "Arabic"
@@ -2810,8 +2934,8 @@ msgstr "العربية"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.originalArabic"
-msgid "Arabic · Original"
-msgstr "العربية · الأصل"
+msgid "Arabic · Main CV"
+msgstr "العربية · السيرة الرئيسية"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.readyArabic"
@@ -2860,8 +2984,8 @@ msgstr "سيرة بالعربية"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.document.originalArabic"
-msgid "Arabic CV · Original"
-msgstr "العربية · السيرة الأصلية"
+msgid "Arabic CV · Main CV"
+msgstr "العربية · السيرة الرئيسية"
 
 #: src/features/public-copy.ts
 msgctxt "landing.hero.eyebrow"
@@ -2945,8 +3069,8 @@ msgid "Ask for a new suggestion"
 msgstr "طلب اقتراح جديد"
 
 #: src/features/resume/editor/write/improve.tsx
-msgid "Ask for something else…"
-msgstr "اطلب شيئاً آخر…"
+msgid "Ask for something else"
+msgstr "اطلب شيئاً آخر"
 
 #: src/features/command-palette/pages/ask.tsx
 msgid "Ask the assistant “{question}”"
@@ -3017,9 +3141,44 @@ msgctxt "reviewGuide.ai.local"
 msgid "ATS and data checks never use AI"
 msgstr "فحص ATS وفحص البيانات لا يستخدمان الذكاء الاصطناعي"
 
+#: src/features/resume/editor/check/pdf-readiness-status.tsx
+msgctxt "export.ats.failed"
+msgid "ATS check failed."
+msgstr "تعذّر فحص ATS."
+
+#: src/features/resume/editor/check/pdf-readiness-status.tsx
+msgctxt "export.ats.notRun"
+msgid "ATS check has not run."
+msgstr "لم يُجرَ فحص ATS بعد."
+
+#: src/features/resume/editor/check/pdf-readiness-status.tsx
+msgctxt "export.ats.incomplete"
+msgid "ATS check is incomplete."
+msgstr "لم يكتمل فحص ATS."
+
+#: src/features/resume/editor/check/pdf-readiness-status.tsx
+msgctxt "export.ats.stale"
+msgid "ATS check is out of date."
+msgstr "نتيجة فحص ATS قديمة."
+
 #: src/features/command-palette/pages/navigation.tsx
 msgid "ATS Checker"
 msgstr "فاحص ATS"
+
+#: src/features/resume/editor/check/pdf-readiness-status.tsx
+msgctxt "export.ats.findings"
+msgid "ATS findings to review."
+msgstr "هناك نتائج لفحص ATS تحتاج إلى مراجعة."
+
+#: src/features/resume/editor/check/pdf-readiness-status.tsx
+msgctxt "export.ats.blocker"
+msgid "ATS found a possible reading blocker."
+msgstr "رصد فحص ATS مشكلة قد تعيق القراءة."
+
+#: src/features/resume/editor/check/pdf-readiness-status.tsx
+msgctxt "export.ats.clear"
+msgid "ATS found no reading issues."
+msgstr "لم يرصد فحص ATS مشكلات في القراءة."
 
 #: src/features/resume/editor/design/template-group.tsx
 msgid "ATS-safe"
@@ -3057,6 +3216,10 @@ msgstr "رمز تطبيق المصادقة، إن كان مفعّلًا"
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Auto-fill failed."
 msgstr "فشلت التعبئة التلقائية."
+
+#: src/features/resume/editor/write/rich-text-editor.tsx
+msgid "Automatic alignment"
+msgstr "محاذاة تلقائية"
 
 #: src/features/career/knowledge/facts.tsx
 msgid "Automatically"
@@ -3127,6 +3290,7 @@ msgstr "الأذرية"
 
 #: src/features/documents/new-document-dialog.tsx
 #: src/features/resume/guided/guided-shell.tsx
+#: src/features/resume/guided/start.tsx
 #: src/features/resume/import/assistance-guide.tsx
 msgid "Back"
 msgstr "رجوع"
@@ -3135,6 +3299,11 @@ msgstr "رجوع"
 msgctxt "styleLab.gallery"
 msgid "Back to {pageName}"
 msgstr "العودة إلى {pageName}"
+
+#: src/features/documents/documents-page.tsx
+msgctxt "documents.family.back"
+msgid "Back to all documents"
+msgstr "العودة إلى كل المستندات"
 
 #: src/features/applications/components/application-detail-page.tsx
 #: src/features/career/workspace/shell.tsx
@@ -3152,12 +3321,11 @@ msgstr "العودة إلى إعدادات المصادقة"
 msgid "Back to current"
 msgstr "العودة إلى الحالي"
 
-#: src/features/career/job-target-page.tsx
 #: src/features/documents/trash-page.tsx
 #: src/features/personal-tools/unavailable.tsx
 #: src/features/resume/editor/chrome.tsx
 #: src/features/resume/guided/guided-shell.tsx
-#: src/features/resume/variants/language-versions.tsx
+#: src/features/resume/variants/workflow-navigation.tsx
 #: src/routes/dashboard/import/$flowId.tsx
 msgid "Back to documents"
 msgstr "العودة إلى المستندات"
@@ -3180,9 +3348,22 @@ msgctxt "privacy.navigation.home"
 msgid "Back to home"
 msgstr "العودة إلى الصفحة الرئيسية"
 
+#: src/components/layout/error-screen.tsx
+#: src/components/layout/not-found-screen.tsx
+#: src/features/applications/components/application-detail-page.tsx
+#: src/features/documents/library-error.tsx
+#: src/routes/dashboard/applications/index.tsx
+msgid "Back to my documents"
+msgstr "العودة إلى مستنداتي"
+
 #: src/routes/builder/$resumeId/-components/editor-shell.tsx
 msgid "Back to panel"
 msgstr "العودة إلى اللوحة"
+
+#: src/features/resume/guided/guided-shell.tsx
+msgctxt "guided.review.return"
+msgid "Back to review"
+msgstr "العودة إلى المراجعة"
 
 #. Action returning the visitor to the sign-in page after a failed sign-in
 #. Secondary navigation button on 2FA verification screen
@@ -3201,6 +3382,7 @@ msgid "Back to stories"
 msgstr "العودة إلى القصص"
 
 #: src/features/ats-guide/copy.ts
+#: src/features/resume/variants/workflow-navigation.tsx
 msgctxt "atsGuide.backToCv"
 msgid "Back to your CV"
 msgstr "العودة إلى سيرتك الذاتية"
@@ -3217,7 +3399,7 @@ msgstr "لون الخلفية"
 #: src/dialogs/auth/enable-two-factor.tsx
 #: src/features/auth/pages/verify-2fa.tsx
 msgid "Backup code"
-msgstr "رمز النسخ الاحتياطي"
+msgstr "رمز احتياطي"
 
 #: src/dialogs/auth/enable-two-factor.tsx
 msgid "Backup codes copied to clipboard."
@@ -3242,16 +3424,6 @@ msgstr "حجم الشارات والعدادات"
 msgctxt "styleLab.newOption"
 msgid "Balanced"
 msgstr "متوازن"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "jobs.baseCv.label"
-msgid "Base CV"
-msgstr "السيرة الأساسية"
-
-#: src/features/usage/allowance-limit.tsx
-msgctxt "allowance.base.title"
-msgid "Base CV limit reached"
-msgstr "وصلت إلى حد السير الأساسية"
 
 #: src/features/career/offers.tsx
 msgid "Base salary"
@@ -3484,7 +3656,7 @@ msgstr "أعد النص إلى داخل الصفحة"
 msgid "Build a CV that grows with you"
 msgstr "ابنِ سيرة ذاتية تتطور معك"
 
-#: src/features/resume/guided/start.tsx
+#: src/routes/cv/start.tsx
 msgid "Build your CV in steps"
 msgstr "خطوات بناء السيرة"
 
@@ -3690,6 +3862,7 @@ msgstr "تعذّر المسح؟ استخدم مفتاح الإعداد اليد�
 #: src/features/applications/components/detail/contacts.tsx
 #: src/features/applications/components/detail/document-manager.tsx
 #: src/features/applications/components/detail/next-step-card.tsx
+#: src/features/applications/components/detail/note-composer.tsx
 #: src/features/applications/components/detail/properties.tsx
 #: src/features/applications/components/export-applications-sheet.tsx
 #: src/features/applications/components/import-applications-sheet.tsx
@@ -3710,7 +3883,6 @@ msgstr "تعذّر المسح؟ استخدم مفتاح الإعداد اليد�
 #: src/features/resume/editor/proposals/review-operation.tsx
 #: src/features/resume/editor/write/picture-settings.tsx
 #: src/features/resume/import/review.tsx
-#: src/features/resume/import/start.tsx
 #: src/features/resume/share/history-tab.tsx
 #: src/features/resume/variants/clarification.tsx
 #: src/features/resume/variants/term-dialog.tsx
@@ -3781,8 +3953,8 @@ msgctxt "editor.mobileNav.career"
 msgid "Career"
 msgstr "معلوماتي"
 
-#: src/features/career/copy.generated.ts
 #: src/features/documents/documents-page.tsx
+#: src/features/career/copy.generated.ts
 #: src/features/navigation.ts
 #: src/libs/route-titles.ts
 msgctxt "editor.navigation.career"
@@ -3853,24 +4025,24 @@ msgid "Change job"
 msgstr "تغيير الوظيفة"
 
 #: src/features/command-palette/pages/preferences/index.tsx
-msgid "Change language to…"
-msgstr "غيّر اللغة إلى…"
+msgid "Change language to"
+msgstr "غيّر اللغة إلى"
 
 #: src/features/settings/account/profile.tsx
 msgid "Change photo"
 msgstr "تغيير الصورة"
 
 #: src/features/applications/components/detail/next-step-card.tsx
-msgid "Change the follow-up…"
-msgstr "تغيير المتابعة..."
+msgid "Change the follow-up"
+msgstr "تغيير المتابعة"
 
 #: src/routes/builder/letter/-components/design-panel.tsx
 msgid "Change the resume's design"
 msgstr "تغيير تصميم السيرة الذاتية"
 
 #: src/features/command-palette/pages/preferences/index.tsx
-msgid "Change theme to…"
-msgstr "غيّر المظهر إلى…"
+msgid "Change theme to"
+msgstr "غيّر المظهر إلى"
 
 #: src/features/applications/components/detail/activity.tsx
 msgid "Change this timeline entry."
@@ -4278,6 +4450,7 @@ msgid "Check the order across columns"
 msgstr "راجع ترتيب القراءة بين الأعمدة"
 
 #: src/features/resume/editor/check/review-findings.tsx
+#: src/features/resume/guided/review-download.tsx
 msgid "Check the PDF again"
 msgstr "فحص ملف PDF مجددًا"
 
@@ -4324,8 +4497,8 @@ msgstr "تحقّق من العنوان وكلمة المرور ورمز تطبي
 msgid "Check your authenticator code, then try again."
 msgstr "تحقق من رمز تطبيق المصادقة، ثم حاول مرة أخرى."
 
-#: src/components/query-list-state.tsx
 #: src/features/documents/library-error.tsx
+#: src/components/query-list-state.tsx
 #: src/routes/dashboard/applications/index.tsx
 msgid "Check your connection and try again."
 msgstr "تحقق من اتصالك وحاول مرة أخرى."
@@ -4374,6 +4547,11 @@ msgstr "جارٍ التحقق مقابل المعرفة"
 msgctxt "review.progress.checking"
 msgid "Checking facts against your CV…"
 msgstr "جارٍ التحقق من المعلومات بمقارنتها بسيرتك الذاتية…"
+
+#: src/features/resume/editor/check/pdf-readiness-status.tsx
+msgctxt "export.ats.checking"
+msgid "Checking PDF readability…"
+msgstr "جارٍ التحقق من قابلية قراءة PDF…"
 
 #: src/features/resume/guided/review-download.tsx
 msgid "Checking Word availability…"
@@ -4451,6 +4629,11 @@ msgstr "اختر اسمًا آخر لهذا المظهر."
 msgid "Choose a file"
 msgstr "اختر ملفًا"
 
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.upload.dropAction"
+msgid "Choose a file or drop it here."
+msgstr "اختر ملفًا أو أفلته هنا."
+
 #: src/features/documents/new-document-dialog.tsx
 #: src/features/resume/import/start.tsx
 msgid "Choose a file to import"
@@ -4491,6 +4674,12 @@ msgstr "اختر قسمًا وحدد النص غير الواضح قبل طلب 
 #: src/features/resume/editor/proposals/review-panel.tsx
 msgid "Choose a section to improve wording or review your summary. Your results stay saved here."
 msgstr "اختر فقرة لطلب تحسين الصياغة أو مراجعة الملخص المهني. ستبقى نتائجك محفوظة هنا."
+
+#: src/features/resume/guided/review-download.tsx
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.word.shortRequirements"
+msgid "Choose a single-column Onyx template and Arabic or English for Word."
+msgstr "لتنزيل Word، اختر قالب Onyx بعمود واحد ولغة عربية أو إنجليزية للسيرة."
 
 #: src/features/applications/components/add-application-dialog.tsx
 #: src/features/applications/components/interview-dialog.tsx
@@ -4538,18 +4727,29 @@ msgid "Choose an offer"
 msgstr "اختر عرضًا"
 
 #: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.pdfProtected"
+msgid "Choose an unlocked PDF or write from scratch."
+msgstr "اختر ملف PDF غير محمي أو اكتب سيرتك من الصفر."
+
+#: src/features/resume/import/read-file.ts
 msgid "Choose an unprotected .docx file without macros."
 msgstr "اختر ملف ⁦.docx⁩ غير محمي ولا يحتوي على وحدات ماكرو."
 
 #: src/features/documents/new-document-dialog.tsx
+#: src/features/resume/import/start.tsx
 #: src/routes/dashboard/import/$flowId.tsx
 msgid "Choose another file"
 msgstr "اختر ملفًا آخر"
 
 #: src/features/resume/import/start.tsx
-msgctxt "onboarding.import.recovery"
-msgid "Choose another PDF or enter your information manually"
-msgstr "اختر ملف PDF آخر أو أدخل معلوماتك يدويًا"
+#~ msgctxt "onboarding.import.recovery"
+#~ msgid "Choose another PDF or enter your information manually"
+#~ msgstr "اختر ملف PDF آخر أو أدخل معلوماتك يدويًا"
+
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.pdfFailed"
+msgid "Choose another PDF or write from scratch."
+msgstr "اختر ملف PDF آخر أو اكتب سيرتك من الصفر."
 
 #: src/components/input/color-picker.tsx
 msgid "Choose color"
@@ -4678,9 +4878,10 @@ msgctxt "atsGuide.map.sectionsDescription"
 msgid "Clear section names"
 msgstr "عناوين تكشف بنية سيرتك"
 
-#: src/components/ui/combobox.tsx
 #: src/features/applications/components/list-view.tsx
 #: src/features/documents/documents-page.tsx
+#: src/components/layout/selection-bar.tsx
+#: src/components/ui/combobox.tsx
 msgid "Clear selection"
 msgstr "إلغاء التحديد"
 
@@ -4707,26 +4908,6 @@ msgstr "أوضح"
 msgid "Click anything on the page to style it. The rule you're in is outlined on the page."
 msgstr "انقر على أي عنصر في الصفحة لتنسيقه. يظهر العنصر الذي تنطبق عليه قاعدة التنسيق الحالية داخل إطار."
 
-#: src/dialogs/auth/change-email.tsx
-#: src/dialogs/auth/change-password.tsx
-#: src/dialogs/auth/confirm-account-access.tsx
-#: src/dialogs/manager.tsx
-#: src/features/applications/components/calendar-grid.tsx
-#: src/features/applications/components/interview-dialog.tsx
-#: src/features/career/coach.tsx
-#: src/features/career/information/entry-dialog.tsx
-#: src/features/career/information/usage-disclosure.tsx
-#: src/features/career/schedule-sheet.tsx
-#: src/features/career/workspace/coach-sheet.tsx
-#: src/features/career/workspace/prepare.tsx
-#: src/features/resume/editor/write/improve.tsx
-#: src/features/resume/stylesheet/editor-extensions.ts
-#: src/features/resume/variants/translation-review.tsx
-#: src/routes/builder/$resumeId/-components/share-sheet.tsx
-#: src/routes/builder/letter/-components/share-sheet.tsx
-msgid "Close"
-msgstr "إغلاق"
-
 #: src/features/resume/editor/write/section-row.tsx
 msgid "Close {title}"
 msgstr "أغلق {title}"
@@ -4737,8 +4918,9 @@ msgid "Close application"
 msgstr "إغلاق طلب الوظيفة"
 
 #: src/features/applications/components/application-detail-page.tsx
-msgid "Close application…"
-msgstr "إغلاق طلب التوظيف..."
+msgctxt "applications.actions.close"
+msgid "Close application"
+msgstr "إغلاق طلب التوظيف"
 
 #: src/features/style-lab/style-summary.tsx
 msgctxt "styleLab.summary"
@@ -4771,11 +4953,6 @@ msgstr "أغلق المساعد"
 #: src/features/applications/components/detail/close-dialog.tsx
 msgid "Close this application"
 msgstr "أغلق طلب الوظيفة هذا"
-
-#: src/features/applications/components/application-actions-menu.tsx
-#: src/features/applications/components/list-view.tsx
-msgid "Close…"
-msgstr "إغلاق…"
 
 #: src/features/applications/components/application-detail-page.tsx
 #: src/features/applications/components/detail/next-step-card.tsx
@@ -5154,7 +5331,7 @@ msgctxt "language.translation.approvalHint"
 msgid "Confirm or edit each term. Changes here affect only the English copy. The Arabic original stays unchanged. Review names, titles and meaning, not only literal translation."
 msgstr "أكّد كل مصطلح أو عدّله. التعديل هنا يغيّر النسخة الإنجليزية فقط، ولا يتغير الأصل العربي. راجع الاسم والمسمى والمعنى، لا الترجمة الحرفية فقط."
 
-#: src/features/resume/import/review.tsx
+#: src/features/resume/import/source-preview.tsx
 msgctxt "review.import.confirmPage"
 msgid "Confirm page reviewed"
 msgstr "تأكيد مراجعة الصفحة"
@@ -5184,6 +5361,11 @@ msgstr "قم بتأكيد الإرسال واختيار المستندات ال�
 msgctxt "language.term.confirm"
 msgid "Confirm term"
 msgstr "تأكيد المصطلح"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.pendingPages"
+msgid "Confirm the flagged PDF pages."
+msgstr "أكّد مراجعة صفحات PDF المحددة."
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "review.import.confirmBeforeCreate"
@@ -5272,8 +5454,8 @@ msgstr "قم بتوصيل التطبيق"
 
 #: src/features/assistant/assistant-panel.tsx
 #: src/features/career/coach.tsx
-msgid "Connect another…"
-msgstr "ربط آخر…"
+msgid "Connect another"
+msgstr "ربط آخر"
 
 #: src/features/settings/ai/providers.tsx
 msgid "Connected"
@@ -5318,7 +5500,7 @@ msgstr "تواريخ متسقة وتسلسل مفهوم"
 msgid "Consistent dates are easier to follow."
 msgstr "تسهل متابعة التواريخ حين تتبع صيغة واحدة."
 
-#: src/features/applications/components/detail/properties.tsx
+#: src/features/applications/components/detail/contacts.tsx
 msgid "Contact"
 msgstr "جهة الاتصال"
 
@@ -5375,6 +5557,10 @@ msgctxt "public.meta.help.description"
 msgid "Contact Sirawise support and find answers about PDF downloads, interface languages and account data controls."
 msgstr "تواصل مع دعم سيراوايز واعثر على إجابات حول تنزيل PDF ولغات الواجهة وأدوات بيانات الحساب."
 
+#: src/routes/deletion-requested.tsx
+msgid "Contact support"
+msgstr "تواصل مع الدعم"
+
 #: src/features/applications/components/detail/contacts.tsx
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Contacts"
@@ -5401,9 +5587,9 @@ msgstr "قد لا يُقرأ المحتوى الواقع خارج الصفحة."
 msgid "Context is optional and can help explain your timeline."
 msgstr "التوضيح اختياري، وقد يساعد على فهم تسلسلك المهني."
 
-#. Final action button after saving backup codes
 #: src/dialogs/auth/enable-two-factor.tsx
 #: src/features/assistant/conversation.tsx
+#: src/features/auth/pages/verify-email.tsx
 #: src/features/documents/new-document-dialog.tsx
 msgid "Continue"
 msgstr "استمر"
@@ -5523,6 +5709,16 @@ msgstr "نص منسوخ بحروف منفصلة: finance"
 msgid "Copied text: ﬁnance"
 msgstr "نص منسوخ بحروف مركّبة: ﬁnance"
 
+#: src/features/documents/documents-page.tsx
+msgctxt "documents.family.copies"
+msgid "Copies"
+msgstr "النسخ"
+
+#: src/features/documents/documents-page.tsx
+msgctxt "documents.cvKind.copyCount"
+msgid "Copies ({copyCount})"
+msgstr "النسخ ({copyCount})"
+
 #: src/features/documents/document-actions.tsx
 msgid "Copies and languages"
 msgstr "النسخ واللغات"
@@ -5537,6 +5733,11 @@ msgctxt "language.copies.title"
 msgid "Copies and languages"
 msgstr "النسخ واللغات"
 
+#: src/features/documents/copy.generated.ts
+msgctxt "documents.family.trashDescription"
+msgid "Copies and letters stay in My documents unless you selected them separately."
+msgstr "تبقى النسخ والخطابات في مستنداتي ما لم تحدّدها بشكل منفصل."
+
 #. Action button to copy two-factor backup codes to clipboard
 #: src/dialogs/auth/enable-two-factor.tsx
 #: src/features/career/coach-thread.tsx
@@ -5546,10 +5747,20 @@ msgstr "النسخ واللغات"
 msgid "Copy"
 msgstr "نسخ"
 
+#: src/features/documents/cv-kind.tsx
+#: src/features/documents/folder-card.tsx
+msgctxt "documents.cvKind.copy"
+msgid "Copy"
+msgstr "نسخة"
+
 #: src/features/style-lab/looks-panel.tsx
 msgctxt "styleLab"
 msgid "Copy"
 msgstr "نسخ"
+
+#: src/features/documents/new-document-dialog.tsx
+msgid "Copy a CV for a job"
+msgstr "انسخ سيرة ذاتية لوظيفة"
 
 #: src/features/documents/new-document-dialog.tsx
 msgid "Copy a resume for a job"
@@ -5560,16 +5771,16 @@ msgid "Copy a saved CV."
 msgstr "انسخ سيرة محفوظة."
 
 #: src/dialogs/auth/enable-two-factor.tsx
-msgid "Copy and store these backup codes in case you lose your device."
-msgstr "انسخ رموز النسخ الاحتياطي هذه واحتفظ بها في حال فقدت جهازك."
+#~ msgid "Copy and store these backup codes in case you lose your device."
+#~ msgstr "انسخ رموز النسخ الاحتياطي هذه واحتفظ بها في حال فقدت جهازك."
 
 #: src/features/career/workspace/apply.tsx
 msgid "Copy answers"
 msgstr "انسخ الإجابات"
 
 #: src/dialogs/auth/enable-two-factor.tsx
-msgid "Copy Backup Codes"
-msgstr "نسخ رموز النسخ الاحتياطي"
+#~ msgid "Copy Backup Codes"
+#~ msgstr "نسخ رموز النسخ الاحتياطي"
 
 #: src/features/resume/variants/variant-banner.tsx
 msgid "Copy context"
@@ -5584,8 +5795,14 @@ msgid "Copy for a job"
 msgstr "نسخة لوظيفة"
 
 #: src/features/documents/document-actions.tsx
-msgid "Copy for a job…"
-msgstr "نسخ لوظيفة..."
+msgctxt "documents.actions.copyForJob"
+msgid "Copy for a job"
+msgstr "نسخ لوظيفة"
+
+#: src/features/documents/copy.generated.ts
+msgctxt "documents.family.copyForJob"
+msgid "Copy for a job"
+msgstr "نسخة لوظيفة"
 
 #: src/features/settings/ai/api-keys.tsx
 msgid "Copy it now. For your security, it won't be shown again."
@@ -5610,6 +5827,11 @@ msgstr "نسخ رابط هذا الفحص"
 msgctxt "styleLab"
 msgid "Copy my look"
 msgstr "نسخ مظهري"
+
+#: src/features/documents/cv-kind.tsx
+msgctxt "documents.cvKind.source"
+msgid "Copy of <0>{baseResumeName}</0>"
+msgstr "نسخة من <0>{baseResumeName}</0>"
 
 #: src/features/documents/document-actions.tsx
 msgid "Copy public link"
@@ -5738,7 +5960,7 @@ msgctxt "workspace.privacy.6d52b5a144a2"
 msgid "Could not confirm access"
 msgstr "تعذّر تأكيد الوصول"
 
-#: src/features/resume/guided/start.tsx
+#: src/features/documents/new-document-dialog.tsx
 msgid "Could not confirm that your CV was created"
 msgstr "تعذّر التأكد من إنشاء السيرة الذاتية"
 
@@ -5812,8 +6034,8 @@ msgid "Could not load the saved preview."
 msgstr "تعذّر تحميل المعاينة المحفوظة."
 
 #: src/features/career/job-target-page.tsx
-msgid "Could not load this CV and job. Retry."
-msgstr "تعذّر تحميل السيرة والوظيفة. أعد المحاولة."
+#~ msgid "Could not load this CV and job. Retry."
+#~ msgstr "تعذّر تحميل السيرة والوظيفة. أعد المحاولة."
 
 #: src/features/resume/variants/translation-review.tsx
 msgid "Could not load this review."
@@ -6068,23 +6290,47 @@ msgstr "تعذّر الاستيراد"
 msgid "Couldn't load AI connections. Your saved connections haven't changed."
 msgstr "تعذّر تحميل اتصالات الذكاء الاصطناعي. لم تتغيّر اتصالاتك المحفوظة."
 
+#: src/features/applications/components/application-detail-page.tsx
+msgid "Couldn’t load application details"
+msgstr "تعذّر تحميل تفاصيل طلب التقديم"
+
+#: src/routes/dashboard/applications/index.tsx
+msgid "Couldn’t load applications"
+msgstr "تعذّر تحميل طلبات التقديم"
+
 #: src/routes/dashboard/applications/index.tsx
 msgid "Couldn't load applications. Try again."
 msgstr "تعذّر تحميل الطلبات. حاول مرة أخرى."
 
+#: src/features/career/information/page.tsx
+msgid "Couldn’t load career information"
+msgstr "تعذّر تحميل المعلومات المهنية"
+
 #: src/features/documents/library-error.tsx
 msgid "Couldn't load documents"
+msgstr "تعذّر تحميل المستندات"
+
+#: src/features/documents/library-error.tsx
+msgid "Couldn’t load documents"
 msgstr "تعذّر تحميل المستندات"
 
 #: src/features/career/knowledge/stories.tsx
 msgid "Couldn't load interviews. Retry"
 msgstr "تعذّر تحميل المقابلات. أعد المحاولة"
 
+#: src/features/career/job-target-page.tsx
+msgid "Couldn’t load job matching"
+msgstr "تعذّر تحميل مطابقة الوظيفة"
+
 #: src/features/career/load-state.tsx
 #: src/features/command-palette/pages/resumes.tsx
 #: src/features/documents/document-actions.tsx
 msgid "Couldn't load this. Your saved data hasn't changed."
 msgstr "تعذّر تحميل هذا. لم تتغيّر بياناتك المحفوظة."
+
+#: src/features/documents/library-error.tsx
+msgid "Couldn’t load Trash"
+msgstr "تعذّر تحميل سلة المهملات"
 
 #: src/features/resume/share/history-tab.tsx
 msgid "Couldn't load version history"
@@ -6288,6 +6534,7 @@ msgstr "ملء الإطار"
 #: src/features/applications/components/detail/sent-documents.tsx
 #: src/features/applications/components/list-view.tsx
 #: src/features/command-palette/pages/resumes.tsx
+#: src/features/documents/folder-card.tsx
 msgid "Cover letter"
 msgstr "خطاب التقديم"
 
@@ -6324,10 +6571,16 @@ msgstr "ملف خطاب التقديم"
 msgid "Cover letter imported"
 msgstr "تم استيراد خطاب التقديم"
 
-#: src/features/applications/components/add-application-dialog.tsx
 #: src/features/applications/components/application-detail-page.tsx
+#: src/features/applications/components/add-application-dialog.tsx
 msgid "Cover letter submitted (optional)"
 msgstr "تم تقديم خطاب تقديمي (اختياري)"
+
+#: src/features/applications/components/add-application-dialog.tsx
+#: src/features/applications/components/application-detail-page.tsx
+msgctxt "applications.submission.letter"
+msgid "Cover letter submitted (optional)"
+msgstr "خطاب التقديم المُرسل (اختياري)"
 
 #: src/features/command-palette/pages/navigation.tsx
 #: src/features/documents/copy.generated.ts
@@ -6393,8 +6646,8 @@ msgstr "إنشاء نسخة مخصصة لهذه الوظيفة"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "jobs.context.subtitle"
-msgid "Create a tailored copy for this job while keeping your original CV intact."
-msgstr "جهّز نسخة مخصصة لهذا الإعلان مع الحفاظ على سيرتك الأصلية."
+msgid "Create a tailored copy for this job while keeping your main CV intact."
+msgstr "جهّز نسخة مخصصة لهذا الإعلان مع الحفاظ على سيرتك الرئيسية."
 
 #: src/features/auth/components/guest-banner.tsx
 msgid "Create account"
@@ -6466,8 +6719,8 @@ msgstr "تم إنشاؤها وربطها بـ {0}"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.copyHint"
-msgid "Creates a separate copy. Your original stays unchanged."
-msgstr "تُنشئ الترجمة نسخة منفصلة. تبقى سيرتك الأصلية كما هي."
+msgid "Creates a separate copy. Your main CV stays unchanged."
+msgstr "تُنشئ الترجمة نسخة منفصلة. تبقى سيرتك الرئيسية كما هي."
 
 #: src/features/resume/import/start.tsx
 msgid "Creating your CV"
@@ -6640,6 +6893,7 @@ msgid "CV"
 msgstr "السيرة الذاتية"
 
 #: src/features/documents/document-type.tsx
+#: src/features/documents/trash-row.tsx
 msgctxt "document.type"
 msgid "CV"
 msgstr "سيرة ذاتية"
@@ -6655,7 +6909,6 @@ msgid "CV area"
 msgstr "جزء السيرة"
 
 #: src/features/resume/guided/guided-shell.tsx
-#: src/features/resume/guided/start.tsx
 msgid "CV builder steps"
 msgstr "خطوات بناء السيرة"
 
@@ -6686,7 +6939,13 @@ msgstr "مساعدة استيراد السيرة الذاتية"
 msgid "CV item"
 msgstr "عنصر في السيرة"
 
+#: src/features/documents/documents-page.tsx
+msgctxt "documents.cvKind.filter"
+msgid "CV kind"
+msgstr "نوع السيرة الذاتية"
+
 #: src/features/resume/editor/design/style-groups.tsx
+#: src/features/resume/guided/start.tsx
 #: src/features/resume/import/start.tsx
 msgid "CV language"
 msgstr "لغة السيرة الذاتية"
@@ -6832,7 +7091,6 @@ msgstr "تنسيق التاريخ"
 
 #: src/features/career/information/entry-dialog.tsx
 #: src/features/resume/editor/check/parser-view.tsx
-#: src/features/resume/editor/write/dates-field.tsx
 #: src/features/resume/import/field-label.ts
 msgid "Dates"
 msgstr "التواريخ"
@@ -6904,6 +7162,14 @@ msgstr "الدرجة العلمية"
 msgid "Delete"
 msgstr "حذف"
 
+#: src/features/applications/components/application-actions-menu.tsx
+#: src/features/applications/components/application-detail-page.tsx
+#: src/features/applications/components/detail/activity.tsx
+#: src/features/applications/components/list-view.tsx
+msgctxt "applications.actions.delete"
+msgid "Delete"
+msgstr "حذف"
+
 #: src/features/style-lab/looks-panel.tsx
 msgctxt "styleLab.gallery"
 msgid "Delete"
@@ -6920,8 +7186,8 @@ msgid "Delete “{name}” forever?"
 msgstr "حذف «{name}» نهائيًا؟"
 
 #: src/features/resume/share/history-tab.tsx
-msgid "Delete “{title}”?"
-msgstr "هل تريد حذف \"{title}\"؟"
+#~ msgid "Delete “{title}”?"
+#~ msgstr "هل تريد حذف \"{title}\"؟"
 
 #. placeholder {0}: thread.title
 #: src/features/assistant/assistant-panel.tsx
@@ -7003,16 +7269,13 @@ msgstr "هل تريد حذف هذا الإدخال؟"
 msgid "Delete this provider?"
 msgstr "هل تريد حذف هذا المزوّد؟"
 
+#: src/features/resume/share/history-tab.tsx
+msgid "Delete this version?"
+msgstr "حذف هذا الإصدار؟"
+
 #: src/features/auth/pages/consent.tsx
 msgid "Delete your documents and account data."
 msgstr "حذف مستنداتك وبيانات حسابك"
-
-#: src/features/applications/components/application-actions-menu.tsx
-#: src/features/applications/components/application-detail-page.tsx
-#: src/features/applications/components/detail/activity.tsx
-#: src/features/applications/components/list-view.tsx
-msgid "Delete…"
-msgstr "حذف…"
 
 #: src/features/command-palette/pages/navigation.tsx
 msgid "Deleted"
@@ -7114,6 +7377,7 @@ msgstr "رمال الصحراء"
 #: src/routes/builder/$resumeId/-components/design-panel.tsx
 #: src/routes/builder/$resumeId/-components/editor-bar.tsx
 #: src/routes/builder/$resumeId/-components/editor-shell.tsx
+#: src/routes/builder/letter/-components/design-panel.tsx
 #: src/routes/builder/letter/-components/letter-bar.tsx
 #: src/routes/builder/letter/-components/letter-shell.tsx
 #: src/routes/builder/letter/-components/write-panel.tsx
@@ -7126,6 +7390,7 @@ msgid "Design and research"
 msgstr "التصميم والبحث"
 
 #: src/routes/builder/$resumeId/-components/design-panel.tsx
+#: src/routes/builder/letter/-components/design-panel.tsx
 msgid "Design groups"
 msgstr "مجموعات التصميم"
 
@@ -7242,12 +7507,22 @@ msgstr "تجاهل التغييرات؟"
 
 #: src/features/applications/components/detail/note-composer.tsx
 msgid "Discard draft"
-msgstr "تجاهل المسودة"
+msgstr "حذف المسودة"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.discard"
 msgid "Discard draft"
-msgstr "تجاهل المسودة"
+msgstr "حذف المسودة"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.discardDraft"
+msgid "Discard draft"
+msgstr "حذف المسودة"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.discardTitle"
+msgid "Discard import draft?"
+msgstr "هل تريد حذف مسودة الاستيراد؟"
 
 #: src/features/resume/editor/recovery-prompt.tsx
 msgid "Discard local changes"
@@ -7370,6 +7645,7 @@ msgstr "هل يترجم تغيير لغة الواجهة سيرتي؟"
 msgid "Don't send {0}"
 msgstr "لا ترسل {0}"
 
+#: src/dialogs/auth/enable-two-factor.tsx
 #: src/features/resume/editor/write/rich-text-editor.tsx
 #: src/features/resume/import/assistance-guide.tsx
 #: src/features/settings/ai/api-keys.tsx
@@ -7434,7 +7710,7 @@ msgstr "قم بتنزيل ملف CSV"
 msgid "Download failed."
 msgstr "فشل التنزيل."
 
-#: src/features/documents/document-card.tsx
+#: src/features/documents/document-actions.tsx
 #: src/features/resume/public/public-resume.tsx
 #: src/routes/builder/$resumeId/-components/editor-bar.tsx
 #: src/routes/builder/letter/-components/letter-bar.tsx
@@ -7493,13 +7769,14 @@ msgstr "تم تحميل {file}"
 
 #: src/routes/builder/letter/-components/share-sheet.tsx
 msgid "Downloaded your resume and this letter"
-msgstr "لقد قمت بتنزيل سيرتك الذاتية وهذه الرسالة"
+msgstr "تم تنزيل سيرتك الذاتية وهذا الخطاب"
 
 #: src/features/resume/share/link-tab.tsx
 msgid "downloads"
 msgstr "التنزيلات"
 
 #: src/features/career/workspace/apply.tsx
+#: src/features/documents/folder-card.tsx
 #: src/features/documents/letter-card-content.tsx
 #: src/features/resume/editor/write/entry-card.tsx
 #: src/features/resume/guided/entry-list.tsx
@@ -7593,6 +7870,11 @@ msgstr "جارٍ إعداد الاقتراحات…"
 msgid "Drafting…"
 msgstr "صياغة…"
 
+#: src/features/resume/import/resume-drafts.tsx
+msgctxt "review.import.retention"
+msgid "Drafts stay on this device for 24 hours after you start reviewing."
+msgstr "تبقى المسودات على هذا الجهاز لمدة 24 ساعة من بدء المراجعة."
+
 #: src/routes/builder/$resumeId/-sidebar/right/sections/layout/pages.tsx
 msgid "Drag and drop sections here to move them between columns"
 msgstr "اسحب الأقسام وأسقطها هنا لنقلها بين الأعمدة"
@@ -7614,11 +7896,6 @@ msgstr "اسحب لتغيير العرض · انقر مرتين لإعادة ا�
 msgid "Drop a CSV file here or choose a file"
 msgstr "أفلت ملف CSV هنا أو اختر ملفًا"
 
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.upload.dropAction"
-msgid "Drop a PDF or Word file here or choose a file"
-msgstr "أفلت ملف ⁦PDF⁩ أو ⁦Word⁩ هنا أو اختر ملفًا"
-
 #: src/features/documents/new-document-dialog.tsx
 msgid "Drop a PDF, Word or JSON file, or browse."
 msgstr "أفلت ملف ⁦PDF⁩ أو ⁦Word⁩ أو ⁦JSON⁩، أو تصفّح."
@@ -7636,8 +7913,12 @@ msgid "Duplicate"
 msgstr "استنساخ"
 
 #: src/dialogs/resume/index.tsx
-msgid "Duplicate Resume"
+msgid "Duplicate CV"
 msgstr "استنساخ السيرة الذاتية"
+
+#: src/dialogs/resume/index.tsx
+#~ msgid "Duplicate Resume"
+#~ msgstr "استنساخ السيرة الذاتية"
 
 #: src/dialogs/resume/index.tsx
 msgid "Duplicate your resume to create a new one, just like the original."
@@ -7718,8 +7999,8 @@ msgctxt "styleLab"
 msgid "Easy to read"
 msgstr "سهل القراءة"
 
-#: src/components/input/chip-input.tsx
 #: src/features/applications/components/detail/next-step-card.tsx
+#: src/components/input/chip-input.tsx
 #: src/features/career/information/entry-dialog.tsx
 #: src/features/career/information/profile-details.tsx
 #: src/features/career/knowledge/stories.tsx
@@ -7730,6 +8011,11 @@ msgstr "سهل القراءة"
 #: src/features/resume/import/review.tsx
 #: src/features/resume/variants/translation-review.tsx
 #: src/features/settings/ai/providers.tsx
+msgid "Edit"
+msgstr "تعديل"
+
+#: src/features/applications/components/detail/activity.tsx
+msgctxt "applications.activity.edit"
 msgid "Edit"
 msgstr "تعديل"
 
@@ -7770,6 +8056,10 @@ msgstr "تعديل ملاحظة طلب التوظيف"
 msgid "Edit applied"
 msgstr "تم تطبيق التعديل"
 
+#: src/features/career/information/entry-dialog.tsx
+msgid "Edit certificate"
+msgstr "تعديل شهادة"
+
 #. placeholder {0}: shownColor.token.value
 #: src/features/resume/stylesheet/editor.tsx
 msgid "Edit color {0}"
@@ -7780,16 +8070,20 @@ msgid "Edit color {color}"
 msgstr "تعديل اللون {color}"
 
 #: src/features/documents/document-card.tsx
-msgid "Edit CV"
-msgstr "تحرير السيرة"
+#~ msgid "Edit CV"
+#~ msgstr "تحرير السيرة"
 
 #: src/features/applications/components/detail/activity.tsx
 msgid "Edit date"
 msgstr "تعديل التاريخ"
 
 #: src/features/applications/components/application-detail-page.tsx
-msgid "Edit details…"
-msgstr "تحرير التفاصيل…"
+msgid "Edit details"
+msgstr "تحرير التفاصيل"
+
+#: src/features/career/information/entry-dialog.tsx
+msgid "Edit education"
+msgstr "تعديل مؤهل"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.term.editTitle"
@@ -7814,17 +8108,18 @@ msgstr "تعديل الحقل"
 msgid "Edit follow-up"
 msgstr "تعديل المتابعة"
 
+#: src/features/applications/components/detail/activity.tsx
 #: src/features/applications/components/interview-dialog.tsx
 msgid "Edit interview"
 msgstr "تحرير المقابلة"
 
-#: src/features/applications/components/detail/activity.tsx
-msgid "Edit interview…"
-msgstr "تحرير المقابلة..."
-
 #: src/components/input/chip-input.tsx
 msgid "Edit keyword"
 msgstr "تحرير الكلمة الرئيسية"
+
+#: src/features/career/information/entry-dialog.tsx
+msgid "Edit language"
+msgstr "تعديل لغة"
 
 #: src/features/resume/editor/write/basics-card.tsx
 msgid "Edit link"
@@ -7842,6 +8137,10 @@ msgstr "عدّل السؤال"
 msgid "Edit schedule"
 msgstr "عدّل الجدول"
 
+#: src/features/career/information/entry-dialog.tsx
+msgid "Edit skill"
+msgstr "تعديل مهارة"
+
 #: src/features/applications/components/detail/properties.tsx
 msgid "Edit tags"
 msgstr "تعديل الوسوم"
@@ -7855,17 +8154,13 @@ msgid "Edit the link"
 msgstr "تحرير الرابط"
 
 #: src/features/applications/components/detail/next-step-card.tsx
-msgid "Edit this interview…"
-msgstr "تحرير هذه المقابلة..."
+msgid "Edit this interview"
+msgstr "تحرير هذه المقابلة"
 
 #: src/features/public-copy.ts
 msgctxt "legal.privacy.rights.body"
 msgid "Edit your saved information in your account. Privacy and data provides a private account archive and a deletion request. These controls require identity proof. Support cannot grant access from an unverified message."
 msgstr "عدّل معلوماتك المحفوظة في حسابك. تتيح الخصوصية والبيانات أرشيفًا خاصًا للحساب وطلب الحذف. تتطلب هذه الأدوات إثبات الهوية. لا يمنح الدعم حق الوصول بناءً على رسالة غير موثقة."
-
-#: src/features/applications/components/detail/activity.tsx
-msgid "Edit…"
-msgstr "تعديل…"
 
 #: src/features/resume/share/download-tab.tsx
 msgctxt "export.format.docx.description"
@@ -7980,6 +8275,12 @@ msgstr "البريد الإلكتروني"
 msgctxt "auth.email.label"
 msgid "Email address"
 msgstr "البريد الإلكتروني"
+
+#: src/features/auth/copy.generated.ts
+#: src/routes/__root.tsx
+msgctxt "auth.verifyEmail.success"
+msgid "Email address verified"
+msgstr "تم تأكيد بريدك الإلكتروني"
 
 #: src/features/ats-guide/examples.ts
 msgid "Email and phone near the top of page one"
@@ -8101,10 +8402,11 @@ msgid "Enabled"
 msgstr "مفعّل"
 
 #: src/features/resume/editor/write/dates-field.tsx
-msgid "End"
-msgstr "نهاية"
+#~ msgid "End"
+#~ msgstr "نهاية"
 
 #: src/features/career/information/entry-dialog.tsx
+#: src/features/resume/editor/write/dates-field.tsx
 msgid "End date"
 msgstr "تاريخ الانتهاء"
 
@@ -8142,8 +8444,8 @@ msgstr "الإنجليزية · نسخة لغة من «{documentName}»"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.originalEnglish"
-msgid "English · Original"
-msgstr "الإنجليزية · الأصل"
+msgid "English · Main CV"
+msgstr "الإنجليزية · السيرة الرئيسية"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.readyEnglish"
@@ -8220,6 +8522,7 @@ msgstr "أدخل اسمًا يصل إلى 64 حرفًا."
 
 #: src/features/applications/components/detail/contacts.tsx
 #: src/features/documents/new-document-dialog.tsx
+#: src/features/resume/guided/steps.tsx
 msgid "Enter a name."
 msgstr "أدخل اسمًا."
 
@@ -8227,6 +8530,11 @@ msgstr "أدخل اسمًا."
 #: src/features/applications/components/detail/note-composer.tsx
 msgid "Enter a note."
 msgstr "أدخل ملاحظة."
+
+#: src/features/resume/guided/skills-step.tsx
+msgctxt "guided.skills.nameFirst"
+msgid "Enter a skill name to add it."
+msgstr "أدخل اسم المهارة لإضافتها."
 
 #: src/features/applications/components/list-view.tsx
 msgid "Enter a tag."
@@ -8275,6 +8583,10 @@ msgstr "أدخل أي معرف نموذج تدعمه نقطة النهاية ا�
 #: src/features/auth/pages/verify-2fa.tsx
 msgid "Enter one of your saved backup codes to access your account"
 msgstr "أدخِل أحد رموز النسخ الاحتياطي المحفوظة للوصول إلى حسابك"
+
+#: src/features/auth/pages/verify-2fa.tsx
+msgid "Enter one of your saved backup codes."
+msgstr "أدخل أحد الرموز الاحتياطية التي حفظتها."
 
 #: src/dialogs/auth/enable-two-factor.tsx
 msgid "Enter the 6-digit code"
@@ -8532,6 +8844,7 @@ msgid "Export again with readable fonts"
 msgstr "أعد التصدير بخطوط يمكن قراءتها"
 
 #: src/routes/builder/$resumeId/-components/share-sheet.tsx
+#: src/routes/builder/letter/-components/share-sheet.tsx
 msgid "Export and history"
 msgstr "التصدير والسجل"
 
@@ -8588,8 +8901,8 @@ msgid "Export the form as a regular PDF"
 msgstr "صدّر النموذج كملف PDF عادي"
 
 #: src/routes/dashboard/applications/index.tsx
-msgid "Export to CSV…"
-msgstr "تصدير إلى CSV..."
+msgid "Export to CSV"
+msgstr "تصدير إلى CSV"
 
 #: src/features/applications/insights-copy.ts
 msgctxt "applications.insights.exported"
@@ -8665,6 +8978,11 @@ msgstr "فشل تحميل الصورة. يرجى المحاولة مرة أخر�
 msgid "Failed to verify the password. Please try again."
 msgstr "فشل التحقق من كلمة المرور. يرجى المحاولة مرة أخرى."
 
+#: src/features/documents/documents-page.tsx
+msgctxt "documents.family.title"
+msgid "Family of <0>{familyName}</0>"
+msgstr "مستندات <0>{familyName}</0> المرتبطة"
+
 #: src/features/help/page.tsx
 msgctxt "help.navigation.faq"
 msgid "FAQ"
@@ -8728,7 +9046,13 @@ msgstr "متطلبات الملف"
 msgid "File size must be less than 10MB"
 msgstr "يجب أن يكون حجم الملف أقل من 10 ميجابايت."
 
+#: src/features/resume/import/start.tsx
+#~ msgctxt "onboarding.import.unsupportedType"
+#~ msgid "File type not supported"
+#~ msgstr ""
+
 #: src/features/resume/import/read-file.ts
+#: src/features/resume/import/start.tsx
 msgctxt "onboarding.import.unsupportedTypeTitle"
 msgid "File type not supported"
 msgstr "نوع الملف غير مدعوم"
@@ -8786,6 +9110,11 @@ msgstr "تصفية حسب الوسم"
 msgctxt "review.summary.filterFacts"
 msgid "Filter facts…"
 msgstr "تصفية المعلومات…"
+
+#: src/features/documents/documents-page.tsx
+#: src/routes/dashboard/applications/index.tsx
+msgid "Filters"
+msgstr "تصفية"
 
 #: src/features/resume/stylesheet/editor-extensions.ts
 msgid "Find"
@@ -8935,6 +9264,11 @@ msgstr "إطار التركيز"
 msgid "Focus, experience, why this role"
 msgstr "التركيز، الخبرة، لماذا هذه الوظيفة"
 
+#: src/features/documents/copy.generated.ts
+msgctxt "documents.view.folders"
+msgid "Folders"
+msgstr "المجلدات"
+
 #: src/features/style-lab/choices.ts
 msgctxt "styleLab.auditOption"
 msgid "Follow density"
@@ -8944,6 +9278,11 @@ msgstr "حسب كثافة العرض"
 #: src/features/applications/next-step.ts
 msgid "Follow up"
 msgstr "تابع الطلب"
+
+#: src/features/applications/next-step.ts
+msgctxt "jobs.application.followUpSummary"
+msgid "Follow up"
+msgstr "متابعة"
 
 #. placeholder {0}: when(change.at)
 #: src/features/career/workspace/messages.tsx
@@ -9007,6 +9346,16 @@ msgstr "أوزان الخط"
 #: src/libs/error-message.ts
 msgid "Fonts could not be loaded. Try again."
 msgstr "تعذّر تحميل الخطوط. حاول مرة أخرى."
+
+#: src/features/documents/cv-kind.tsx
+msgctxt "documents.family.letterSource"
+msgid "For <0>{baseResumeName}</0>"
+msgstr "للسيرة الذاتية <0>{baseResumeName}</0>"
+
+#: src/features/documents/cv-kind.tsx
+msgctxt "documents.cvKind.job"
+msgid "For a job"
+msgstr "لوظيفة"
 
 #: src/features/resume/share/download-tab.tsx
 msgid "For applications and printing, with selectable and searchable text."
@@ -9304,8 +9653,12 @@ msgid "Go back without approving"
 msgstr "رجوع دون اعتماد"
 
 #: src/components/layout/not-found-screen.tsx
-msgid "Go home"
-msgstr "الانتقال إلى الصفحة الرئيسية"
+#~ msgid "Go home"
+#~ msgstr "الانتقال إلى الصفحة الرئيسية"
+
+#: src/features/command-palette/pages/navigation.tsx
+msgid "Go to"
+msgstr "انتقل إلى"
 
 #: src/routes/email-change.tsx
 msgid "Go to account settings"
@@ -9313,8 +9666,8 @@ msgstr "الانتقال إلى إعدادات الحساب"
 
 #: src/components/layout/error-screen.tsx
 #: src/components/layout/not-found-screen.tsx
-msgid "Go to dashboard"
-msgstr "الذهاب إلى لوحة التحكم"
+#~ msgid "Go to dashboard"
+#~ msgstr "الذهاب إلى لوحة التحكم"
 
 #: src/features/resume/editor/check/review-findings.tsx
 msgid "Go to field"
@@ -9328,10 +9681,6 @@ msgstr "الانتقال إلى سطر"
 msgctxt "help.faq.deletion.answer"
 msgid "Go to Settings, then Privacy and data."
 msgstr "من الإعدادات، ثم «الخصوصية والبيانات»."
-
-#: src/features/command-palette/pages/navigation.tsx
-msgid "Go to…"
-msgstr "انتقل إلى…"
 
 #: src/features/career/information/entry-dialog.tsx
 #: src/features/resume/editor/write/entries.tsx
@@ -9492,6 +9841,7 @@ msgctxt "workspace.privacy.b79cac926e0b"
 msgid "Help"
 msgstr "المساعدة"
 
+#: src/features/documents/base-cv-limit.tsx
 #: src/features/help/public-page.tsx
 #: src/features/help/public-shell.tsx
 #: src/features/homepage/footer.tsx
@@ -9665,7 +10015,9 @@ msgctxt "styleLab"
 msgid "Hold to compare with before"
 msgstr "اضغط باستمرار للمقارنة بالمظهر السابق"
 
+#: src/components/layout/not-found-screen.tsx
 #: src/features/command-palette/pages/navigation.tsx
+#: src/routes/templates/$.tsx
 msgid "Home"
 msgstr "الصفحة الرئيسية"
 
@@ -9799,7 +10151,7 @@ msgstr "أفهم أن الحذف نهائي بعد اكتماله"
 
 #: src/features/applications/stages.ts
 msgid "I withdrew"
-msgstr "لقد انسحبت"
+msgstr "انسحبت"
 
 #: src/features/style-lab/choices.ts
 msgctxt "styleLab"
@@ -9807,6 +10159,7 @@ msgid "IBM Plex"
 msgstr "خط IBM Plex"
 
 #: src/components/level/combobox.tsx
+#: src/features/resume/editor/write/section-row.tsx
 #: src/routes/builder/$resumeId/-sidebar/right/sections/design.tsx
 msgid "Icon"
 msgstr "الأيقونة"
@@ -9834,10 +10187,6 @@ msgstr "حجم الأيقونات"
 msgctxt "styleLab"
 msgid "Icon stroke"
 msgstr "سماكة الأيقونات"
-
-#: src/features/resume/editor/write/section-row.tsx
-msgid "Icon…"
-msgstr "رمز…"
 
 #: src/features/style-lab/choices.ts
 msgctxt "styleLab"
@@ -9922,10 +10271,6 @@ msgstr "فشلت عملية الاستيراد. تحقق من ملف CSV وحا�
 #: src/routes/dashboard/applications/index.tsx
 msgid "Import from CSV"
 msgstr "الاستيراد من ملف CSV"
-
-#: src/routes/dashboard/applications/index.tsx
-msgid "Import from CSV…"
-msgstr "استيراد من CSV..."
 
 #: src/features/applications/components/import-applications-sheet.tsx
 msgid "Import limit"
@@ -10018,6 +10363,11 @@ msgstr "تحسين النص مع الحفاظ على حقائقك."
 #: src/features/resume/editor/check/messages.ts
 msgid "In “{value}”, the end date is earlier than the start date."
 msgstr "يسبق تاريخ النهاية تاريخ البداية في «{value}»."
+
+#: src/features/documents/cv-kind.tsx
+msgctxt "documents.cvKind.language"
+msgid "In another language"
+msgstr "بلغة أخرى"
 
 #: src/features/applications/components/interview-dialog.tsx
 msgid "In person"
@@ -10286,8 +10636,8 @@ msgid "It will be deleted for good and can't be restored."
 msgstr "سيتم حذفه نهائيا ولا يمكن استعادته."
 
 #: src/features/settings/account/security.tsx
-msgid "It will no longer sign you in."
-msgstr "لن يقوم بتسجيل الدخول بعد الآن."
+#~ msgid "It will no longer sign you in."
+#~ msgstr "لن يقوم بتسجيل الدخول بعد الآن."
 
 #: src/features/applications/components/interview-dialog.tsx
 msgid "It will show on the application's timeline and on the calendar."
@@ -10578,23 +10928,19 @@ msgstr "اكتفِ بعائلتين أو ثلاث من الخطوط."
 msgid "Keep together"
 msgstr "إبقاء محتوى القسم معًا"
 
-#: src/features/documents/documents-page.tsx
-msgid "Keep your career details handy."
-msgstr "احتفظ ببياناتك المهنية."
-
 #: src/features/ats-checker/messages.ts
 msgid "Keep your email address together"
 msgstr "اكتب البريد الإلكتروني دون فواصل"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "jobs.tailoring.originalPreservedHint"
+msgid "Keep your main CV and create a fitting copy for each job."
+msgstr "احتفظ بسيرتك الرئيسية، وأنشئ نسخة مناسبة لكل وظيفة."
 
 #: src/features/help/page.tsx
 msgctxt "help.contact.messageTooLong"
 msgid "Keep your message within 10000 characters."
 msgstr "يجب ألا تتجاوز رسالتك 10000 حرف."
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "jobs.tailoring.originalPreservedHint"
-msgid "Keep your original CV and create a fitting copy for each job."
-msgstr "احتفظ بسيرتك الأصلية، وأنشئ نسخة مناسبة لكل وظيفة."
 
 #: src/features/assistant/assistant-panel.tsx
 msgid "Keeps the most specific parts"
@@ -10663,9 +11009,9 @@ msgstr "تعذّر تحميل المعرفة. حاول مرة أخرى أو أو
 msgid "Korean"
 msgstr "الكورية"
 
+#: src/features/applications/components/detail/contacts.tsx
 #. Short field label for custom display text associated with a URL
 #: src/components/input/url-input.tsx
-#: src/features/applications/components/detail/contacts.tsx
 msgid "Label"
 msgstr "وسم"
 
@@ -10673,6 +11019,10 @@ msgstr "وسم"
 msgctxt "applications.insights.label"
 msgid "Label"
 msgstr "التصنيف"
+
+#: src/features/applications/components/detail/contacts.tsx
+msgid "Label (optional)"
+msgstr "التسمية (اختياري)"
 
 #: src/features/applications/components/detail/contacts.tsx
 msgid "Label, e.g. Recruiter"
@@ -10767,8 +11117,8 @@ msgstr "آخر تعديل"
 
 #. placeholder {0}: formatInterfaceDate(document.updatedAt, i18n.locale, { dateStyle: "long" })
 #: src/features/documents/document-card.tsx
-msgid "Last edited {0}"
-msgstr "آخر تعديل {0}"
+#~ msgid "Last edited {0}"
+#~ msgstr "آخر تعديل {0}"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.copies.modifiedHint"
@@ -10827,6 +11177,11 @@ msgstr "مغادرة"
 msgctxt "Employment benefit: time off work"
 msgid "Leave"
 msgstr "الإجازات"
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.leaveDraft"
+msgid "Leave and resume later"
+msgstr "غادر وتابع لاحقًا"
 
 #: src/features/ats-checker/messages.ts
 msgid "Leave at least half an inch around the page."
@@ -10893,11 +11248,10 @@ msgid "letter"
 msgstr "خطاب"
 
 #: src/features/assistant/document.ts
-#: src/features/documents/document-card.tsx
 #: src/features/documents/trash-row.tsx
 #: src/routes/builder/letter/-components/write-panel.tsx
 msgid "Letter"
-msgstr "رسالة"
+msgstr "خطاب"
 
 #: src/features/resume/editor/design/style-groups.tsx
 #: src/routes/builder/$resumeId/-components/page-canvas.tsx
@@ -10916,7 +11270,7 @@ msgstr "الخطاب · النسخة المرسلة"
 
 #: src/routes/builder/letter/-components/write-panel.tsx
 msgid "Letter body"
-msgstr "جسم الرسالة"
+msgstr "نص الخطاب"
 
 #: src/routes/builder/letter/-components/letter-shell.tsx
 msgid "Letter details"
@@ -11071,10 +11425,6 @@ msgstr "ربط طلب الوظيفة"
 msgid "Link to application"
 msgstr "ربط بطلب تقديم"
 
-#: src/features/documents/document-actions.tsx
-msgid "Link to application…"
-msgstr "ربط بطلب تقديم…"
-
 #: src/features/resume/share/link-tab.tsx
 msgid "Link turned off. The address is kept"
 msgstr "تم إيقاف الارتباط. يتم الاحتفاظ بالعنوان"
@@ -11156,6 +11506,7 @@ msgstr "معاينة مباشرة"
 
 #: src/components/layout/loading-screen.tsx
 #: src/features/locale/switch.tsx
+#: src/features/usage/ai-usage-meter.tsx
 msgid "Loading"
 msgstr "جارٍ التحميل"
 
@@ -11370,7 +11721,7 @@ msgstr "المظهر ب"
 msgid "Look for"
 msgstr "ابحث عن"
 
-#: src/features/resume/guided/start.tsx
+#: src/features/documents/new-document-dialog.tsx
 msgid "Look for the CV in your workspace before you try again."
 msgstr "ابحث عن السيرة في مساحة عملك قبل إعادة المحاولة."
 
@@ -11451,9 +11802,39 @@ msgctxt "styleLab.newOption"
 msgid "Main actions only"
 msgstr "الإجراءات الرئيسية فقط"
 
+#: src/features/documents/cv-kind.tsx
+msgctxt "documents.cvKind.main"
+msgid "Main CV"
+msgstr "السيرة الرئيسية"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "jobs.baseCv.label"
+msgid "Main CV"
+msgstr "السيرة الرئيسية"
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "language.document.arabicOriginal"
+msgid "Main CV · Arabic"
+msgstr "السيرة الرئيسية · العربية"
+
+#: src/features/usage/allowance-limit.tsx
+msgctxt "allowance.base.title"
+msgid "Main CV limit reached"
+msgstr "وصلت إلى حد السير الرئيسية"
+
+#: src/features/documents/documents-page.tsx
+msgctxt "documents.cvKind.mainCount"
+msgid "Main CVs ({mainCount})"
+msgstr "السير الرئيسية ({mainCount})"
+
 #: src/routes/_home/-sections/header.tsx
 msgid "Main navigation"
 msgstr "التنقل الرئيسي"
+
+#: src/features/documents/base-cv-limit.tsx
+msgctxt "documents.baseCvLimit.jobCopy"
+msgid "Make a copy for a job"
+msgstr "إنشاء نسخة لوظيفة"
 
 #: src/features/settings/ai/providers.tsx
 msgid "Make default"
@@ -11518,10 +11899,6 @@ msgstr "المالايالام"
 #: src/features/applications/components/detail/sent-documents.tsx
 msgid "Manage documents"
 msgstr "إدارة المستندات"
-
-#: src/features/documents/documents-page.tsx
-msgid "Manage your account and preferences."
-msgstr "أدر حسابك وتفضيلاتك."
 
 #: src/features/settings/privacy/deletion-page.tsx
 msgctxt "privacy.deletion.appleAction"
@@ -11589,6 +11966,11 @@ msgstr "الهوامش: {pageMargin} pt على الأقل"
 #: src/features/career/workspace/apply.tsx
 msgid "Mark as applied"
 msgstr "تحديد كمُقدَّم"
+
+#: src/features/applications/components/application-detail-page.tsx
+msgctxt "applications.submission.dialogTitle"
+msgid "Mark as applied"
+msgstr "تأكيد التقديم"
 
 #: src/features/career/today.tsx
 msgid "Mark as read"
@@ -11669,6 +12051,11 @@ msgstr "مطابقة السيرة الذاتية"
 #: src/features/career/shared.tsx
 msgid "Matching your facts"
 msgstr "جارٍ مطابقة حقائقك"
+
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.upload.sizeLimit"
+msgid "Max <0>{maxMb} MB</0>"
+msgstr "حتى <0>{maxMb} MB</0>"
 
 #: src/features/settings/ai/mcp.tsx
 msgid "MCP server"
@@ -11822,6 +12209,13 @@ msgid "More language versions and job-tailored copies"
 msgstr "نسخ أكثر باللغات وللوظائف"
 
 #: src/features/resume/editor/write/fields.tsx
+#: src/features/resume/editor/write/picture-settings.tsx
+msgid "More options"
+msgstr "المزيد من الخيارات"
+
+#: src/features/resume/guided/review-download.tsx
+#: src/features/resume/share/download-tab.tsx
+msgctxt "export.options.more"
 msgid "More options"
 msgstr "المزيد من الخيارات"
 
@@ -11934,6 +12328,9 @@ msgstr "نقل الدور لأعلى"
 msgid "Move section to another column or page"
 msgstr "انقل القسم إلى عمود أو صفحة أخرى"
 
+#: src/features/applications/components/application-actions-menu.tsx
+#: src/features/applications/components/list-view.tsx
+#: src/features/resume/editor/write/entry-card.tsx
 #: src/routes/builder/$resumeId/-sidebar/right/sections/layout/pages.tsx
 msgid "Move to"
 msgstr "نقل إلى"
@@ -11954,11 +12351,15 @@ msgstr "انقل إلى {stage}"
 msgid "Move to Trash"
 msgstr "نقل إلى سلة المهملات"
 
-#: src/features/applications/components/application-actions-menu.tsx
-#: src/features/applications/components/list-view.tsx
-#: src/features/resume/editor/write/entry-card.tsx
-msgid "Move to…"
-msgstr "نقل إلى…"
+#: src/features/documents/copy.generated.ts
+msgctxt "documents.family.trashAction"
+msgid "Move to Trash"
+msgstr "نقل إلى سلة المهملات"
+
+#: src/features/documents/copy.generated.ts
+msgctxt "documents.family.trashTitle"
+msgid "Move to Trash?"
+msgstr "نقل إلى سلة المهملات؟"
 
 #: src/features/resume/editor/write/section-row.tsx
 msgid "Move up"
@@ -11998,8 +12399,11 @@ msgctxt "editor.career.title"
 msgid "My career information"
 msgstr "معلوماتي المهنية"
 
+#: src/features/documents/base-cv-limit.tsx
 #: src/features/documents/copy.generated.ts
 #: src/features/navigation.ts
+#: src/features/resume/guided/review-download.tsx
+#: src/features/resume/guided/start.tsx
 #: src/libs/route-titles.ts
 msgctxt "editor.navigation.documentsTitle"
 msgid "My documents"
@@ -12274,13 +12678,12 @@ msgstr "طلب جديد"
 msgid "New conversation"
 msgstr "محادثة جديدة"
 
-#: src/features/documents/documents-page.tsx
+#: src/features/documents/new-document-dialog.tsx
 msgctxt "editor.documents.letters.new"
 msgid "New cover letter"
 msgstr "خطاب تقديم جديد"
 
 #: src/features/documents/cv-entry-actions.tsx
-#: src/features/documents/documents-page.tsx
 msgid "New CV"
 msgstr "سيرة ذاتية جديدة"
 
@@ -12463,7 +12866,6 @@ msgid "No ATS score effect."
 msgstr "لا يؤثر في درجة قابلية القراءة الآلية (ATS)."
 
 #: src/features/resume/editor/check/review-findings.tsx
-#: src/features/resume/guided/review-download.tsx
 msgid "No blockers"
 msgstr "لا عوائق للقراءة"
 
@@ -12686,7 +13088,7 @@ msgstr "لا يوجد رابط مهني ذو صلة"
 
 #: src/features/applications/stages.ts
 msgid "No response"
-msgstr "لا يوجد رد"
+msgstr "لم أتلقَّ ردًا"
 
 #: src/components/ui/combobox.tsx
 #: src/features/applications/components/application-picker.tsx
@@ -12841,6 +13243,7 @@ msgid "Not applied yet"
 msgstr "لم يتم التقديم بعد"
 
 #: src/features/personal-tools/unavailable.tsx
+#: src/features/usage/ai-usage-meter.tsx
 msgid "Not available"
 msgstr "غير متاح"
 
@@ -12917,7 +13320,7 @@ msgstr "غير محفوظة بعد"
 
 #: src/features/applications/stages.ts
 msgid "Not selected"
-msgstr "لم يتم التحديد"
+msgstr "لم يتم اختياري"
 
 #: src/features/resume/editor/check/review-values.ts
 #: src/features/settings/account/security.tsx
@@ -12953,6 +13356,11 @@ msgstr "غير مؤكّد"
 #: src/features/applications/components/detail/activity.tsx
 msgid "Note"
 msgstr "ملاحظة"
+
+#: src/features/applications/components/detail/note-composer.tsx
+msgctxt "applications.note.field"
+msgid "Note"
+msgstr "الملاحظة"
 
 #: src/features/applications/components/application-form-sheet.tsx
 #: src/features/applications/components/detail/activity.tsx
@@ -13248,6 +13656,7 @@ msgstr "حضورية"
 
 #: src/features/career/today.tsx
 #: src/features/documents/document-actions.tsx
+#: src/features/documents/folder-card.tsx
 #: src/routes/dashboard/applications/index.tsx
 msgid "Open"
 msgstr "افتح"
@@ -13393,6 +13802,7 @@ msgid "Open tailored CV"
 msgstr "فتح النسخة المخصصة"
 
 #: src/features/resume/import/ai-assistance-panel.tsx
+#: src/features/resume/import/review.tsx
 msgctxt "review.import.help.expand"
 msgid "Open text assistance"
 msgstr "فتح المساعدة في النص"
@@ -13473,6 +13883,11 @@ msgstr "خيارات لـ {title}"
 msgid "Options for this entry"
 msgstr "خيارات لهذا الإدخال"
 
+#: src/features/auth/copy.generated.ts
+msgctxt "auth.signUp.emailDivider"
+msgid "or continue with"
+msgstr "أو تابع عبر"
+
 #: src/features/auth/components/social-auth.tsx
 msgctxt "Choose to authenticate with a social provider (Google, GitHub, etc.) instead of email and password"
 msgid "or continue with"
@@ -13485,11 +13900,6 @@ msgstr "أو أنشئ خطاب تقديم"
 #: src/features/assistant/conversation.tsx
 msgid "Or in your own words…"
 msgstr "أو بكلماتك…"
-
-#: src/features/auth/copy.generated.ts
-msgctxt "auth.signUp.emailDivider"
-msgid "or sign up with email"
-msgstr "أو أنشئ حسابًا بالبريد الإلكتروني"
 
 #: src/features/applications/components/application-form-sheet.tsx
 msgid "Or upload a resume PDF"
@@ -13532,11 +13942,6 @@ msgstr "الأصل"
 msgctxt "language.copies.originalLabel"
 msgid "Original · Arabic"
 msgstr "الأصلية · العربية"
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "language.document.arabicOriginal"
-msgid "Original CV · Arabic"
-msgstr "السيرة الأصلية · العربية"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "review.importRetainedField"
@@ -13596,8 +14001,8 @@ msgid "Other documents · {0}"
 msgstr "مستندات أخرى · {0}"
 
 #: src/features/resume/guided/review-download.tsx
-msgid "Other findings"
-msgstr "ملاحظات أخرى"
+#~ msgid "Other findings"
+#~ msgstr "ملاحظات أخرى"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.otherSection"
@@ -13686,6 +14091,11 @@ msgctxt "styleLab"
 msgid "Page max width"
 msgstr "أقصى عرض للصفحة"
 
+#: src/components/layout/not-found-screen.tsx
+#: src/libs/route-titles.ts
+msgid "Page not found"
+msgstr "لم نجد الصفحة"
+
 #: src/features/assistant/conversation.tsx
 msgid "Page reading didn't finish."
 msgstr "لم تنتهِ قراءة الصفحة"
@@ -13737,6 +14147,10 @@ msgstr "الفقرة {n}"
 #: src/features/resume/editor/check/review-findings.tsx
 msgid "Parsed text"
 msgstr "النص المستخرج"
+
+#: src/features/resume/editor/check/parser-view.tsx
+msgid "Parsed text is unavailable."
+msgstr "النص المستخرج غير متاح."
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "review.translation.partLabel"
@@ -13827,6 +14241,7 @@ msgctxt "auth.password.changedTitle"
 msgid "Password changed"
 msgstr "تم تغيير كلمة المرور"
 
+#: src/features/auth/errors.ts
 #: src/features/resume/builder/password-dialog.tsx
 msgid "Password must be between 6 and 64 characters."
 msgstr "يجب أن يتراوح طول كلمة المرور بين 6 و64 حرفًا."
@@ -13906,13 +14321,13 @@ msgstr "الصق وصف الوظيفة كاملاً هنا…"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "jobs.comparison.intro"
-msgid "Paste the job ad to see what your content supports and what is missing, then create a tailored copy. Your original CV stays unchanged."
-msgstr "الصق إعلان الوظيفة لترى ما يدعمه محتواك وما ينقصه، ثم أنشئ نسخة مخصصة. سيرتك الأصلية لا تتغير."
+msgid "Paste the job ad to see what your content supports and what is missing, then create a tailored copy. Your main CV stays unchanged."
+msgstr "الصق إعلان الوظيفة لترى ما يدعمه محتواك وما ينقصه، ثم أنشئ نسخة مخصصة. سيرتك الرئيسية لا تتغير."
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "jobs.tailoring.formHint"
-msgid "Paste the job ad. We will compare it with your confirmed information. Your original CV stays unchanged."
-msgstr "الصق إعلان الوظيفة، وسنقارنه بمعلوماتك المؤكدة. سيرتك الأصلية لن تتغير."
+msgid "Paste the job ad. We will compare it with your confirmed information. Your main CV stays unchanged."
+msgstr "الصق إعلان الوظيفة، وسنقارنه بمعلوماتك المؤكدة. سيرتك الرئيسية لن تتغير."
 
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "Paste the job description instead"
@@ -13955,6 +14370,11 @@ msgstr "فترة الدفع"
 msgid "PDF attachment"
 msgstr "مرفق PDF"
 
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.pdfUnreadableTitle"
+msgid "PDF could not be read"
+msgstr "تعذّرت قراءة ملف PDF"
+
 #: src/features/career/copy.generated.ts
 msgctxt "auth.welcome.export.description"
 msgid "PDF now, with a tailored copy for each job whenever you need it."
@@ -13962,8 +14382,8 @@ msgstr "PDF الآن، ونسخة مخصصة لكل وظيفة متى احتجت
 
 #: src/features/resume/import/start.tsx
 msgctxt "onboarding.upload.fileType"
-msgid "PDF or Word (.docx)"
-msgstr "⁦PDF⁩ أو ⁦Word (.docx)⁩"
+msgid "PDF or Word"
+msgstr "⁦PDF⁩ أو ⁦Word⁩"
 
 #: src/features/resume/import/ai-assistance-panel.tsx
 msgid "PDF page {firstPage}"
@@ -13983,6 +14403,7 @@ msgstr "معاينة PDF"
 
 #: src/features/resume/editor/check/review-findings.tsx
 #: src/features/resume/guided/review-download.tsx
+#: src/features/resume/share/download-tab.tsx
 msgid "PDF readability"
 msgstr "قابلية قراءة PDF"
 
@@ -13999,7 +14420,6 @@ msgstr "فحص قابلية قراءة ملف PDF"
 #: src/features/resume/guided/review-download.tsx
 #: src/features/resume/public/public-resume.tsx
 #: src/features/resume/share/download-tab.tsx
-#: src/routes/builder/$resumeId/-components/editor-bar.tsx
 #: src/routes/builder/letter/-components/letter-bar.tsx
 msgid "PDF ready"
 msgstr "ملف PDF جاهز"
@@ -14024,11 +14444,6 @@ msgstr "PDF بحجم 4 MB"
 #: src/features/ats-guide/examples.ts
 msgid "PDF: under 2.5 MB after image compression"
 msgstr "PDF أقل من 2.5 MB بعد ضغط الصور"
-
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.upload.pageLimit"
-msgid "PDFs up to {maxPages} pages"
-msgstr "ملفات PDF حتى {maxPages} صفحة"
 
 #: src/features/resume/variants/translation-review.tsx
 msgid "Pending"
@@ -14216,11 +14631,20 @@ msgstr "جارٍ التخطيط لأسبوعك"
 msgid "Please confirm this information"
 msgstr "يرجى تأكيد هذه المعلومة"
 
+#: src/features/applications/components/application-detail-page.tsx
+#: src/features/career/information/page.tsx
+#: src/features/career/job-target-page.tsx
+#: src/features/documents/library-error.tsx
+#: src/routes/dashboard/applications/index.tsx
+msgid "Please try again."
+msgstr "حاول مرة أخرى."
+
 #: src/features/applications/components/file-attachment-field.tsx
 msgid "Please upload a PDF file."
 msgstr "يرجى تحميل ملف PDF."
 
 #: src/features/auth/errors.ts
+#: src/features/documents/document-actions.tsx
 msgid "Please wait before trying again."
 msgstr "يرجى الانتظار قبل المحاولة مجددًا."
 
@@ -14373,6 +14797,7 @@ msgstr "جارٍ تحضير ملف {label}..."
 msgid "Preparing edits…"
 msgstr "جارٍ تحضير التعديلات..."
 
+#: src/features/documents/document-actions.tsx
 #: src/features/resume/guided/review-download.tsx
 #: src/features/resume/share/download-tab.tsx
 msgid "Preparing PDF…"
@@ -14399,7 +14824,6 @@ msgid "Preparing your resume for printing..."
 msgstr "تجهيز سيرتك الذاتية للطباعة..."
 
 #: src/features/resume/public/public-resume.tsx
-#: src/routes/builder/$resumeId/-components/editor-bar.tsx
 #: src/routes/builder/letter/-components/letter-bar.tsx
 msgid "Preparing…"
 msgstr "جارٍ التحضير…"
@@ -15114,6 +15538,10 @@ msgstr "الأخيرة"
 msgid "Recipient"
 msgstr "المستلم"
 
+#: src/features/resume/editor/save-status.tsx
+msgid "Reconnect to continue syncing."
+msgstr "اتصل بالإنترنت لمتابعة المزامنة."
+
 #: src/features/career/workspace/practise.tsx
 msgid "Record again"
 msgstr "سجّل مجددًا"
@@ -15432,25 +15860,34 @@ msgstr "أزل النص الأبيض على الخلفيات البيضاء"
 msgid "Rename"
 msgstr "إعادة تسمية"
 
+#: src/features/resume/editor/write/section-row.tsx
+#: src/features/resume/share/history-tab.tsx
+#: src/routes/builder/$resumeId/-components/document-menu.tsx
+#: src/routes/builder/letter/-components/letter-bar.tsx
+msgctxt "editor.actions.rename"
+msgid "Rename"
+msgstr "إعادة تسمية"
+
 #: src/features/settings/account/security.tsx
 msgctxt "workspace.privacy.3064d79a295c"
 msgid "Rename"
 msgstr "إعادة تسمية"
 
+#: src/dialogs/resume/index.tsx
+msgid "Rename CV"
+msgstr "إعادة تسمية السيرة الذاتية"
+
 #: src/routes/builder/letter/-components/letter-bar.tsx
 msgid "Rename letter"
-msgstr "إعادة تسمية الرسالة"
+msgstr "إعادة تسمية الخطاب"
+
+#: src/features/resume/editor/write/section-row.tsx
+msgid "Rename section"
+msgstr "إعادة تسمية القسم"
 
 #: src/features/resume/share/history-tab.tsx
 msgid "Rename version"
 msgstr "إعادة تسمية الإصدار"
-
-#: src/features/resume/editor/write/section-row.tsx
-#: src/features/resume/share/history-tab.tsx
-#: src/routes/builder/$resumeId/-components/document-menu.tsx
-#: src/routes/builder/letter/-components/letter-bar.tsx
-msgid "Rename…"
-msgstr "إعادة تسمية…"
 
 #: src/features/applications/components/application-detail-page.tsx
 #: src/features/applications/components/detail/next-step-card.tsx
@@ -15494,8 +15931,8 @@ msgstr "استبدل الخطوط التي ترسم الحروف كصور"
 #: src/features/documents/base-cv-limit.tsx
 #: src/features/resume/import/review.tsx
 msgctxt "review.import.replaceExisting"
-msgid "Replace existing base CV"
-msgstr "استبدال السيرة الأساسية الحالية"
+msgid "Replace existing main CV"
+msgstr "استبدال السيرة الرئيسية الحالية"
 
 #: src/features/resume/import/start.tsx
 msgctxt "onboarding.import.replaceFile"
@@ -15512,8 +15949,8 @@ msgstr "استبدل صور الصفحات بنص فعلي"
 
 #: src/features/resume/import/review.tsx
 msgctxt "review.import.replaceTitle"
-msgid "Replace this base CV?"
-msgstr "استبدال هذه السيرة الأساسية؟"
+msgid "Replace this main CV?"
+msgstr "استبدال هذه السيرة الرئيسية؟"
 
 #: src/features/resume/stylesheet/editor-extensions.ts
 msgid "Replaced $ matches"
@@ -15654,6 +16091,11 @@ msgstr "يغيّر عرض الشريط الجانبي عند توسيعه."
 msgid "Resolve save conflict"
 msgstr "حل تعارض الحفظ"
 
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.pendingFields"
+msgid "Resolve the highlighted fields."
+msgstr "صحّح الحقول المميزة أو أكّدها."
+
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.needsAttentionNotice"
 msgid "Resolve the items below, then review and approve your language copy."
@@ -15718,6 +16160,10 @@ msgstr "أعد المسافات بين الكلمات"
 msgid "Restore this version"
 msgstr "استعادة هذا الإصدار"
 
+#: src/features/resume/share/history-tab.tsx
+msgid "Restore this version?"
+msgstr "استعادة هذا الإصدار؟"
+
 #. placeholder {0}: document.name
 #: src/features/documents/document-actions.tsx
 msgid "Restored “{0}”"
@@ -15743,9 +16189,9 @@ msgstr "النتيجة تحتاج إلى تحديث"
 msgid "resume"
 msgstr "سيرة ذاتية"
 
-#: src/features/applications/components/application-form-sheet.tsx
 #: src/features/documents/document-card.tsx
 #: src/features/documents/trash-row.tsx
+#: src/features/applications/components/application-form-sheet.tsx
 #: src/routes/builder/letter/-components/write-panel.tsx
 msgid "Resume"
 msgstr "سيرة ذاتية"
@@ -15778,14 +16224,25 @@ msgstr "تفاصيل السيرة الذاتية"
 msgid "Resume file"
 msgstr "ملف السيرة الذاتية"
 
+#: src/features/resume/import/resume-drafts.tsx
+msgctxt "review.import.resumeDraft"
+msgid "Resume import"
+msgstr "متابعة الاستيراد"
+
 #: src/routes/builder/$resumeId/-components/page-canvas.tsx
 msgid "Resume page"
 msgstr "صفحة السيرة الذاتية"
 
-#: src/features/applications/components/add-application-dialog.tsx
 #: src/features/applications/components/application-detail-page.tsx
+#: src/features/applications/components/add-application-dialog.tsx
 msgid "Resume submitted (optional)"
 msgstr "السيرة الذاتية المقدمة (اختياري)"
+
+#: src/features/applications/components/add-application-dialog.tsx
+#: src/features/applications/components/application-detail-page.tsx
+msgctxt "applications.submission.resume"
+msgid "Resume submitted (optional)"
+msgstr "السيرة الذاتية المُرسلة (اختياري)"
 
 #: src/features/applications/insights-copy.ts
 msgctxt "applications.insights.tailored"
@@ -15893,8 +16350,8 @@ msgctxt "language.translation.blockedEmpty"
 msgid "Retry untranslated parts to get a draft you can save."
 msgstr "أعد محاولة ترجمة الأجزاء غير المترجمة للحصول على مسودة يمكنك حفظها."
 
-#: src/components/query-list-state.tsx
 #: src/features/documents/library-error.tsx
+#: src/components/query-list-state.tsx
 #: src/features/resume/share/history-tab.tsx
 msgid "Retrying…"
 msgstr "جارٍ إعادة المحاولة..."
@@ -15921,7 +16378,13 @@ msgstr "المراجعة {number} · الاقتراحات المعلّقة: {cou
 msgid "Review a job-specific letter"
 msgstr "مراجعة خطاب مخصص للوظيفة"
 
+#: src/routes/dashboard/settings/route.tsx
+#~ msgid "Review account deletion"
+#~ msgstr ""
+
+#: src/libs/route-titles.ts
 #: src/features/settings/privacy/page.tsx
+#: src/routes/dashboard/settings/route.tsx
 msgctxt "workspace.privacy.f0272a29a5d0"
 msgid "Review account deletion"
 msgstr "مراجعة حذف الحساب"
@@ -16135,6 +16598,11 @@ msgstr "راجع ملف PDF قبل التطبيق. لن يتغير نصك، وي
 msgctxt "review.launch.consentRequired"
 msgid "Review the processing notice and give consent before starting. Your draft is kept."
 msgstr "راجع إشعار المعالجة ووافق عليه قبل البدء. مسودتك محفوظة."
+
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.pendingSections"
+msgid "Review the remaining sections."
+msgstr "راجع الأقسام المتبقية."
 
 #: src/features/career/workspace/apply.tsx
 msgid "Review the selected resume and cover letter in their editors."
@@ -16620,6 +17088,10 @@ msgctxt "language.translation.saveWording"
 msgid "Save wording"
 msgstr "حفظ الصياغة"
 
+#: src/dialogs/auth/enable-two-factor.tsx
+msgid "Save your backup codes"
+msgstr "احفظ الرموز الاحتياطية"
+
 #: src/features/resume/editor/proposals/review-panel.tsx
 msgid "Save your wording to this CV only."
 msgstr "احفظ صياغتك في هذه السيرة فقط."
@@ -16782,13 +17254,19 @@ msgstr "جارٍ الحفظ…"
 msgid "Scan the QR with your authenticator app"
 msgstr "امسح رمز الاستجابة السريعة باستخدام تطبيق المصادقة"
 
-#: src/features/applications/components/interview-dialog.tsx
-msgid "Schedule an interview"
-msgstr "حدد موعدًا للمقابلة"
+#: src/features/resume/import/read-file.ts
+msgctxt "onboarding.import.pdfScanTitle"
+msgid "Scanned PDF"
+msgstr "ملف PDF ممسوح ضوئيًا"
 
 #: src/features/applications/components/detail/next-step-card.tsx
-msgid "Schedule an interview…"
-msgstr "تحديد موعد للمقابلة…"
+#~ msgid "Schedule an interview"
+#~ msgstr "حدد موعدًا للمقابلة"
+
+#: src/features/applications/components/interview-dialog.tsx
+msgctxt "applications.interview.schedule"
+msgid "Schedule an interview"
+msgstr "تحديد موعد للمقابلة"
 
 #: src/features/career/today.tsx
 msgid "Schedule deleted"
@@ -16896,15 +17374,15 @@ msgctxt "styleLab"
 msgid "Search field style"
 msgstr "نمط حقل البحث"
 
+#: src/features/command-palette/pages/resumes.tsx
+msgid "Search for"
+msgstr "ابحث عن"
+
 #. Accessible label for icon picker search input
 #. Placeholder text in icon picker search input
 #: src/components/input/icon-picker.tsx
 msgid "Search for an icon"
 msgstr "ابحث عن أيقونة"
-
-#: src/features/command-palette/pages/resumes.tsx
-msgid "Search for…"
-msgstr "ابحث عن…"
 
 #: src/features/settings/ai/web-access.tsx
 msgid "Search from Applications and the assistant, and read pages the built-in reader can't. One service covers both."
@@ -16924,8 +17402,8 @@ msgstr "ابحث عن لغة أو أدخلها"
 
 #: src/features/command-palette/trigger.tsx
 msgctxt "shell.search.trigger"
-msgid "Search or jump to…"
-msgstr "ابحث أو انتقل إلى…"
+msgid "Search or jump to"
+msgstr "ابحث أو انتقل إلى"
 
 #: src/features/career/coach.tsx
 msgid "Search terms go to your web search service."
@@ -17035,6 +17513,10 @@ msgstr "تحديد {0}"
 msgid "Select {0} at {1}"
 msgstr "حدد {0} في {1}"
 
+#: src/features/documents/document-card.tsx
+msgid "Select {title}"
+msgstr "تحديد {title}"
+
 #: src/features/career/information/entry-fields.tsx
 msgid "Select a level"
 msgstr "اختر مستوى"
@@ -17093,6 +17575,7 @@ msgid "Selected CV version"
 msgstr "نسخة السيرة المحددة"
 
 #: src/features/documents/documents-page.tsx
+#: src/features/documents/trash-page.tsx
 msgid "Selected documents"
 msgstr "المستندات المحددة"
 
@@ -17211,6 +17694,7 @@ msgstr "يرسل رسالتك، وهذا الطلب (إعلان الوظيفة،
 msgid "Sent"
 msgstr "مرسل"
 
+#: src/features/documents/folder-card.tsx
 #: src/features/documents/letter-card-content.tsx
 msgctxt "letter.card.status"
 msgid "Sent"
@@ -17260,8 +17744,8 @@ msgid "Set"
 msgstr "معيّنة"
 
 #: src/features/applications/components/detail/next-step-card.tsx
-msgid "Set a follow-up…"
-msgstr "تعيين متابعة…"
+msgid "Set a follow-up"
+msgstr "تعيين متابعة"
 
 #: src/features/settings/account/security.tsx
 msgctxt "workspace.privacy.1b10004d07d8"
@@ -17316,10 +17800,6 @@ msgctxt "styleLab.hint"
 msgid "Sets the space above and below each application row."
 msgstr "تحدد المساحة فوق كل صف طلب وتحته."
 
-#: src/features/documents/documents-page.tsx
-msgid "Settings"
-msgstr "الإعدادات"
-
 #: src/features/command-palette/pages/navigation.tsx
 #: src/features/settings/root.tsx
 #: src/features/user/dropdown-menu.tsx
@@ -17365,7 +17845,6 @@ msgid "Shape"
 msgstr "الشكل"
 
 #: src/features/resume/public/public-resume.tsx
-#: src/routes/builder/letter/-components/letter-bar.tsx
 msgid "Share"
 msgstr "مشاركة"
 
@@ -17380,8 +17859,8 @@ msgid "Share"
 msgstr "مشاركة"
 
 #: src/routes/builder/letter/-components/share-sheet.tsx
-msgid "Share & export"
-msgstr "مشاركة وتصدير"
+#~ msgid "Share & export"
+#~ msgstr "مشاركة وتصدير"
 
 #: src/routes/builder/$resumeId/-components/share-sheet.tsx
 #: src/routes/builder/letter/-components/share-sheet.tsx
@@ -17389,8 +17868,8 @@ msgid "Share sections"
 msgstr "مشاركة الأقسام"
 
 #: src/features/resume/share/link-tab.tsx
-msgid "Share via…"
-msgstr "شارك عبر…"
+msgid "Share via"
+msgstr "شارك عبر"
 
 #: src/features/style-lab/panel.tsx
 msgctxt "styleLab"
@@ -17588,6 +18067,7 @@ msgid "Show languages"
 msgstr "عرض اللغات"
 
 #: src/features/applications/components/add-application-dialog.tsx
+#: src/features/applications/components/detail/activity.tsx
 #: src/features/ats-guide/copy.ts
 #: src/features/resume/editor/check/finding-help.tsx
 #: src/features/resume/editor/check/review-diff.tsx
@@ -17612,6 +18092,7 @@ msgctxt "applications.calendar.showMonth"
 msgid "Show month"
 msgstr "عرض الشهر"
 
+#: src/features/applications/components/detail/activity.tsx
 #: src/features/ats-guide/copy.ts
 #: src/features/resume/editor/check/finding-help.tsx
 #: src/features/resume/editor/check/review-diff.tsx
@@ -17662,6 +18143,16 @@ msgstr "عرض المسافات"
 #: src/features/resume/editor/design/template-group.tsx
 msgid "Show templates"
 msgstr "إظهار القوالب"
+
+#: src/features/documents/copy.generated.ts
+msgctxt "documents.family.show"
+msgid "Show the group"
+msgstr "عرض المجموعة"
+
+#: src/features/documents/copy.generated.ts
+msgctxt "documents.family.open"
+msgid "Show the group for {name}, {counts}"
+msgstr "عرض مجموعة {name}، {counts}"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "jobs.evidence.withheldTitles"
@@ -18119,7 +18610,7 @@ msgstr "بعض أجزاء الترجمة لم تكتمل. افتح مراجعة 
 #: src/features/resume/preview/preview.browser.tsx
 #: src/routes/dashboard/import/$flowId.tsx
 msgid "Something went wrong"
-msgstr "حدث خطأ ما"
+msgstr "حدث خطأ"
 
 #: src/features/documents/new-document-dialog.tsx
 msgid "Something went wrong while importing. Try again, or start blank."
@@ -18247,6 +18738,11 @@ msgstr "تبقى المرحلة {stage}"
 msgid "Stages"
 msgstr "مراحل"
 
+#: src/features/documents/copy.generated.ts
+msgctxt "documents.family.standalone"
+msgid "Standalone documents"
+msgstr "مستندات مستقلة"
+
 #: src/features/style-lab/choices.ts
 #: src/features/style-lab/panel.tsx
 msgctxt "styleLab.auditOption"
@@ -18299,8 +18795,8 @@ msgid "Standard text"
 msgstr "نص قياسي"
 
 #: src/features/resume/editor/write/dates-field.tsx
-msgid "Start"
-msgstr "تاريخ البدء"
+#~ msgid "Start"
+#~ msgstr "تاريخ البدء"
 
 #: src/features/career/workspace/prepare.tsx
 msgid "Start a debrief"
@@ -18324,6 +18820,7 @@ msgid "Start by adding your information from the content panel."
 msgstr "ابدأ بإضافة معلوماتك من لوحة المحتوى."
 
 #: src/features/career/information/entry-dialog.tsx
+#: src/features/resume/editor/write/dates-field.tsx
 msgid "Start date"
 msgstr "تاريخ البدء"
 
@@ -18351,7 +18848,6 @@ msgid "Start from"
 msgstr "ابدأ من"
 
 #: src/features/homepage/entry-choices.tsx
-#: src/features/resume/guided/start.tsx
 msgid "Start from scratch"
 msgstr "ابدأ من الصفر"
 
@@ -18375,11 +18871,6 @@ msgstr "بدء المراجعة"
 #: src/features/usage/start-plan-usage.tsx
 msgid "Start usage is unavailable."
 msgstr "بيانات استخدام خطة البداية غير متاحة."
-
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.method.startHint"
-msgid "Start with a blank CV, or review a PDF or Word file before creating your CV."
-msgstr "ابدأ بسيرة فارغة، أو راجع ملف ⁦PDF⁩ أو ⁦Word⁩ قبل إنشاء سيرتك."
 
 #: src/features/ats-checker/messages.ts
 msgid "Start with the action instead of “I”"
@@ -18431,12 +18922,6 @@ msgstr "البقاء"
 #: src/features/documents/new-document-dialog.tsx
 msgid "Stay here"
 msgstr "ابق هنا"
-
-#. placeholder {0}: guidedSteps.indexOf(step) + 1
-#. placeholder {1}: guidedSteps.length
-#: src/features/resume/guided/guided-shell.tsx
-msgid "Step {0} of {1}"
-msgstr "الخطوة {0} من {1}"
 
 #: src/features/resume/import/assistance-guide.tsx
 msgctxt "review.import.guide.step"
@@ -18538,6 +19023,7 @@ msgid "Stronger verb"
 msgstr "فعل أقوى"
 
 #: src/features/style-lab/launcher.tsx
+#: src/features/user/dropdown-menu.tsx
 msgctxt "styleLab"
 msgid "Style lab"
 msgstr "مختبر المظهر"
@@ -18595,7 +19081,7 @@ msgstr "اقتراح تعديلات لهذه الوظيفة"
 
 #: src/features/documents/new-document-dialog.tsx
 msgid "Suggested from the source and the job. Change it anytime."
-msgstr "اسم مقترح بناءً على السيرة الأصلية والوظيفة. يمكنك تغييره في أي وقت"
+msgstr "اسم مقترح بناءً على السيرة التي اخترتها والوظيفة. يمكنك تغييره في أي وقت"
 
 #: src/features/career/workspace/messages.tsx
 msgid "Suggested reply · edit before sending"
@@ -18805,6 +19291,11 @@ msgstr "تصدير PDF بعلامات: مفعّل عند دعمه"
 msgid "Tags"
 msgstr "الوسوم"
 
+#: src/features/documents/document-actions.tsx
+msgctxt "documents.actions.tags"
+msgid "Tags"
+msgstr "الوسوم"
+
 #: src/dialogs/resume/index.tsx
 msgid "Tags can be used to categorize your resume by keywords."
 msgstr "يمكن استخدام الوسوم لتصنيف سيرتك الذاتية حسب الكلمات المفتاحية."
@@ -18821,10 +19312,6 @@ msgstr "الوسوم المعلّمة بشرطة موجودة في بعض الم
 msgid "Tags, separated by commas"
 msgstr "الوسوم، مفصولة بفواصل"
 
-#: src/features/documents/document-actions.tsx
-msgid "Tags…"
-msgstr "الوسوم…"
-
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "jobs.tailoring.hint"
 msgid "Tailor a copy to a job ad without changing your original."
@@ -18836,6 +19323,7 @@ msgid "Tailor CV for this job"
 msgstr "تخصيص سيرة لهذه الوظيفة"
 
 #: src/features/resume/variants/copy.generated.ts
+#: src/features/resume/variants/workflow-navigation.tsx
 msgctxt "jobs.tailoring.start"
 msgid "Tailor to a job"
 msgstr "تخصيص لوظيفة"
@@ -18953,6 +19441,10 @@ msgstr "تم تغيير القالب إلى {0}"
 #: src/routes/templates/$.tsx
 msgid "Template not found"
 msgstr "لم يُعثر على القالب"
+
+#: src/routes/templates/$.tsx
+msgid "Template unavailable"
+msgstr "القالب غير متاح"
 
 #: src/routes/builder/letter/-components/design-panel.tsx
 msgid "Template, type and colors follow the resume, so the pair always matches."
@@ -19158,6 +19650,10 @@ msgctxt "review.failure.providerUnavailable"
 msgid "The AI service is unavailable right now. Your draft is kept."
 msgstr "خدمة الذكاء الاصطناعي غير متاحة حاليًا. تم حفظ مسودتك."
 
+#: src/features/applications/components/application-text.tsx
+msgid "The application and its timeline will be permanently deleted. This can’t be undone."
+msgstr "سيُحذف طلب التقديم وسجلّه نهائيًا. لا يمكن التراجع عن ذلك."
+
 #: src/features/applications/components/detail/close-dialog.tsx
 msgid "The application could not be closed."
 msgstr "تعذّر إغلاق طلب التوظيف."
@@ -19179,6 +19675,10 @@ msgstr "يقارن المساعد متطلبات الإعلان بسيرتك و�
 msgctxt "review.withheldReason.extraction"
 msgid "The assistant did not verify this field against the selected text. The field was not added."
 msgstr "تعذر على المساعد التحقق من هذا الحقل بالاستناد إلى النص المحدد. لم يُضف الحقل."
+
+#: src/features/resume/editor/check/writing-tab.tsx
+msgid "The assistant is currently unavailable"
+msgstr "المساعد غير متاح حاليًا"
 
 #: src/features/assistant/copy.generated.ts
 msgctxt "review.assistant.status.disabled"
@@ -19349,8 +19849,8 @@ msgstr "انتهت جلسة مراجعة الاستيراد. استورد الم
 
 #: src/features/usage/allowance-limit.tsx
 msgctxt "allowance.job.description"
-msgid "The job copy allowance for this base CV is full."
-msgstr "وصلت إلى الحد المسموح للنسخ المخصصة للوظائف لهذه السيرة الأساسية."
+msgid "The job copy allowance for this main CV is full."
+msgstr "وصلت إلى الحد المسموح للنسخ المخصصة للوظائف لهذه السيرة الرئيسية."
 
 #: src/features/settings/ai/api-keys.tsx
 msgid "the key"
@@ -19362,8 +19862,8 @@ msgstr "يتم تشفير المفتاح على الخادم ولن يتم عر�
 
 #: src/features/usage/allowance-limit.tsx
 msgctxt "allowance.language.description"
-msgid "The language copy allowance for this base CV is full."
-msgstr "وصلت إلى الحد المسموح للنسخ اللغوية لهذه السيرة الأساسية."
+msgid "The language copy allowance for this main CV is full."
+msgstr "وصلت إلى الحد المسموح للنسخ اللغوية لهذه السيرة الرئيسية."
 
 #: src/features/style-lab/panel-copy.ts
 msgctxt "styleLab"
@@ -19455,6 +19955,11 @@ msgstr "لم يُحافَظ على اسم الجهة."
 msgid "The original document exported as PDF"
 msgstr "المستند الأصلي مُصدّر بصيغة PDF"
 
+#: src/features/resume/import/review.tsx
+msgctxt "review.import.discardDescription"
+msgid "The original file and your review edits will be removed from this device."
+msgstr "سيُحذف الملف الأصلي وتعديلات المراجعة من هذا الجهاز."
+
 #: src/features/applications/components/add-application-dialog.tsx
 msgid "The original link stays with this job."
 msgstr "يبقى الرابط الأصلي مع هذه الوظيفة."
@@ -19469,8 +19974,8 @@ msgid "The original text changed after this suggestion, so it will not be applie
 msgstr "تغيّر النص الأصلي بعد هذا الاقتراح، لذلك لن نطبّقه."
 
 #: src/components/layout/not-found-screen.tsx
-msgid "The page you're looking for may have been moved or no longer exists."
-msgstr "قد تكون الصفحة التي تبحث عنها قد نُقلت أو لم تعد موجودة."
+#~ msgid "The page you're looking for may have been moved or no longer exists."
+#~ msgstr "قد تكون الصفحة التي تبحث عنها قد نُقلت أو لم تعد موجودة."
 
 #: src/features/auth/pages/resume-password.tsx
 msgid "The password you entered is incorrect"
@@ -19652,7 +20157,7 @@ msgstr "تختلف أقسام الأصل والنسخة اللغوية أو كت
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.sourceChanged"
 msgid "The source changed after you saved this copy."
-msgstr "تغيّرت السيرة الأصلية بعد حفظ هذه النسخة."
+msgstr "تغيّرت السيرة المصدر بعد حفظ هذه النسخة."
 
 #: src/features/resume/variants/clarification.tsx
 msgid "The source changed. Your answer is kept here. Open a current review to use it."
@@ -19661,7 +20166,7 @@ msgstr "تغيّر المصدر. إجابتك محفوظة هنا. افتح مر
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.sourceUnavailable"
 msgid "The source CV is unavailable."
-msgstr "السيرة الأصلية غير متاحة."
+msgstr "السيرة المصدر غير متاحة."
 
 #: src/features/assistant/copy.generated.ts
 msgctxt "review.launch.sourceLocked"
@@ -19675,7 +20180,7 @@ msgstr "تغيّر المصدر أو هذه النسخة. احتفظ بعملك 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.blockedStale"
 msgid "The source or this copy changed. Start a new translation to save a current copy."
-msgstr "تغيّرت السيرة الأصلية أو هذه النسخة. ابدأ ترجمة جديدة لحفظ نسخة محدثة."
+msgstr "تغيّرت السيرة المصدر أو هذه النسخة. ابدأ ترجمة جديدة لحفظ نسخة محدثة."
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.copies.originalHint"
@@ -19729,7 +20234,6 @@ msgid "Theme"
 msgstr "المظهر"
 
 #: src/features/resume/guided/review-download.tsx
-#: src/features/resume/share/download-tab.tsx
 msgid "There is an issue that may block reading"
 msgstr "توجد مشكلة قد تمنع قراءة الملف"
 
@@ -19778,6 +20282,10 @@ msgstr "جارٍ التفكير"
 #: src/features/assistant/conversation.tsx
 msgid "Thinking…"
 msgstr "التفكير…"
+
+#: src/features/applications/components/application-detail-page.tsx
+msgid "This account can’t open this page."
+msgstr "هذا الحساب لا يملك صلاحية فتحها."
 
 #: src/features/usage/allowance-limit.tsx
 msgctxt "allowance.ai.next"
@@ -19845,6 +20353,11 @@ msgctxt "editor.conflict.remoteChangeHint"
 msgid "This copy was edited on another device"
 msgstr "عُدّلت هذه النسخة من جهاز آخر"
 
+#: src/features/documents/documents-page.tsx
+msgctxt "documents.family.unavailable"
+msgid "This CV family is unavailable"
+msgstr "مستندات هذه السيرة الذاتية غير متاحة"
+
 #: src/features/resume/editor/check/review-findings.tsx
 msgid "This CV is locked"
 msgstr "هذه السيرة مقفلة"
@@ -19893,6 +20406,10 @@ msgstr "أُلغي تغيير البريد الإلكتروني. ابدأ من �
 #: src/features/resume/editor/check/issues.ts
 msgid "This entry"
 msgstr "هذا الإدخال"
+
+#: src/features/applications/components/detail/activity.tsx
+msgid "This entry will be permanently removed from your activity."
+msgstr "سيُحذف هذا الإدخال نهائيًا من سجلّ النشاط."
 
 #: src/features/personal-tools/unavailable.tsx
 msgid "This feature is not available."
@@ -19947,6 +20464,10 @@ msgstr "هذا الرابط غير صالح أو انتهت صلاحيته. اط
 msgid "This link is invalid or no longer available. Start again from account settings."
 msgstr "هذا الرابط غير صالح أو لم يعد متاحًا. ابدأ من جديد من إعدادات الحساب."
 
+#: src/components/layout/not-found-screen.tsx
+msgid "This link may be incomplete or out of date."
+msgstr "قد يكون الرابط ناقصًا أو قديمًا."
+
 #: src/features/applications/components/calendar-view.tsx
 msgid "This month"
 msgstr "هذا الشهر"
@@ -19963,8 +20484,13 @@ msgstr "تصف هذه الصفحة أدوات الحساب الحالية. لا 
 
 #: src/routes/deletion-requested.tsx
 msgctxt "workspace.privacy.1ae0761f13c8"
-msgid "This page does not look up or confirm a particular request. If your submission response was lost, contact support."
-msgstr "لا تبحث هذه الصفحة عن طلب معيّن ولا تؤكد استلامه. إذا فُقد رد الإرسال، فتواصل مع الدعم."
+msgid "This page does not confirm whether we received your request."
+msgstr "لا تعرض هذه الصفحة حالة طلبك ولا تؤكد استلامه."
+
+#: src/routes/deletion-requested.tsx
+#~ msgctxt "workspace.privacy.1ae0761f13c8"
+#~ msgid "This page does not look up or confirm a particular request. If your submission response was lost, contact support."
+#~ msgstr "لا تبحث هذه الصفحة عن طلب معيّن ولا تؤكد استلامه. إذا فُقد رد الإرسال، فتواصل مع الدعم."
 
 #: src/features/assistant/conversation.tsx
 msgid "This page is clipped or incomplete. Check the original before using it."
@@ -20082,7 +20608,7 @@ msgstr "ترسل هذه المراجعة مقاطع السيرة المحددة 
 #: src/features/assistant/copy.generated.ts
 msgctxt "privacy.ai.scope.translation"
 msgid "This review sends the source CV text and the target language to the processing provider to prepare a language copy. Suggestions are optional. Review the results before you apply or use them."
-msgstr "ترسل هذه المراجعة نص السيرة الأصلية واللغة المستهدفة إلى مزوّد المعالجة لإعداد نسخة بهذه اللغة. الاقتراحات اختيارية. راجع النتائج قبل تطبيقها أو استخدامها."
+msgstr "ترسل هذه المراجعة نص السيرة المصدر واللغة المستهدفة إلى مزوّد المعالجة لإعداد نسخة بهذه اللغة. الاقتراحات اختيارية. راجع النتائج قبل تطبيقها أو استخدامها."
 
 #: src/features/assistant/copy.generated.ts
 msgctxt "review.launch.languageRequired"
@@ -20342,10 +20868,6 @@ msgstr "سجل 5 وظائف على الأقل لاستكشاف رؤى طلبات
 msgid "Track in Applications"
 msgstr "تتبّع في الطلبات"
 
-#: src/features/documents/documents-page.tsx
-msgid "Track your applications."
-msgstr "تابع حالة طلباتك."
-
 #: src/routes/dashboard/applications/index.tsx
 msgid "Track your first job"
 msgstr "تتبع وظيفتك الأولى"
@@ -20365,6 +20887,10 @@ msgstr "جارٍ التفريغ النصي باستخدام {model}…"
 #: src/features/assistant/conversation.tsx
 msgid "Transcript copied"
 msgstr "تم نسخ النص"
+
+#: src/features/resume/variants/workflow-navigation.tsx
+msgid "Translate CV"
+msgstr "ترجمة السيرة الذاتية"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.translateToArabic"
@@ -20403,7 +20929,7 @@ msgstr "الترجمة"
 #: src/features/assistant/copy.generated.ts
 msgctxt "review.launch.translationUnsupported"
 msgid "Translation does not support these sections yet: {sections}. Hide them in the source CV and language copy. Alternatively, move their text into supported sections in both CVs. Then try again. Your draft is kept."
-msgstr "لا يمكن ترجمة هذه الأقسام بعد: {sections}. أخفِ هذه الأقسام من السيرة الأصلية والنسخة اللغوية، أو انقل نصها إلى قسم مدعوم في كلتيهما، ثم أعد المحاولة. مسودتك محفوظة."
+msgstr "لا يمكن ترجمة هذه الأقسام بعد: {sections}. أخفِ هذه الأقسام من السيرة المصدر والنسخة اللغوية، أو انقل نصها إلى قسم مدعوم في كلتيهما، ثم أعد المحاولة. مسودتك محفوظة."
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "language.translation.ready"
@@ -20452,9 +20978,12 @@ msgstr "جرّب تخطيطًا بعمود واحد، ثم انسخ النص ل�
 #: src/components/layout/error-screen.tsx
 #: src/components/query-list-state.tsx
 #: src/dialogs/auth/change-email.tsx
+#: src/features/applications/components/application-detail-page.tsx
 #: src/features/ats-guide/ai-map.tsx
 #: src/features/auth/components/account-form-error.tsx
 #: src/features/career/coach-thread.tsx
+#: src/features/career/information/page.tsx
+#: src/features/career/job-target-page.tsx
 #: src/features/career/load-state.tsx
 #: src/features/career/workspace/practise.tsx
 #: src/features/career/workspace/shell.tsx
@@ -20468,6 +20997,7 @@ msgstr "جرّب تخطيطًا بعمود واحد، ثم انسخ النص ل�
 #: src/features/resume/share/history-tab.tsx
 #: src/routes/builder/$resumeId/-components/page-canvas.tsx
 #: src/routes/builder/letter/-components/write-panel.tsx
+#: src/routes/dashboard/applications/index.tsx
 #: src/routes/email-change.tsx
 msgid "Try again"
 msgstr "حاول مرة أخرى"
@@ -20514,6 +21044,11 @@ msgstr "حاول مجددًا بهذا"
 #: src/features/settings/account/profile.tsx
 msgid "Try again. Your current email is unchanged."
 msgstr "حاول مرة أخرى. لم يتغيّر بريدك الحالي."
+
+#: src/features/documents/documents-page.tsx
+msgctxt "documents.cvKind.empty"
+msgid "Try another CV kind or clear the search and filters."
+msgstr "جرّب نوعًا آخر من السير الذاتية أو امسح البحث وعوامل التصفية."
 
 #: src/features/ats-guide/copy.ts
 msgctxt "atsGuide.emptyHelp"
@@ -20631,7 +21166,7 @@ msgstr "عمودان، بسيطان مع شريط جانبي رمادي فاتح
 #: src/features/auth/pages/verify-2fa.tsx
 #: src/libs/route-titles.ts
 msgid "Two-Factor Authentication"
-msgstr "المصادقة الثنائية"
+msgstr "التحقق بخطوتين"
 
 #: src/dialogs/auth/disable-two-factor.tsx
 msgid "Two-factor authentication is now disabled."
@@ -20640,6 +21175,10 @@ msgstr "تم تعطيل المصادقة الثنائية الآن."
 #: src/dialogs/auth/enable-two-factor.tsx
 msgid "Two-factor authentication is now enabled."
 msgstr "تم تفعيل المصادقة الثنائية الآن."
+
+#: src/dialogs/auth/enable-two-factor.tsx
+msgid "Two-factor authentication is now enabled. Store these backup codes in case you lose your device."
+msgstr "التحقق بخطوتين مفعّل الآن. احفظ هذه الرموز الاحتياطية لاستخدامها إذا فقدت جهازك."
 
 #: src/features/command-palette/pages/navigation.tsx
 msgid "Two-step verification"
@@ -20650,14 +21189,21 @@ msgctxt "workspace.privacy.7c0ff7eab32d"
 msgid "Two-step verification"
 msgstr "التحقق بخطوتين"
 
-#: src/features/applications/components/interview-dialog.tsx
-#: src/features/career/workspace/practise.tsx
-#: src/features/documents/documents-page.tsx
 #: src/routes/builder/$resumeId/-components/design-panel.tsx
 #: src/routes/builder/$resumeId/-sidebar/right/sections/design.tsx
 #: src/routes/builder/letter/-components/design-panel.tsx
+#: src/features/applications/components/interview-dialog.tsx
+#: src/features/career/workspace/practise.tsx
+#: src/features/documents/documents-page.tsx
 msgid "Type"
 msgstr "النوع"
+
+#: src/routes/builder/$resumeId/-components/design-panel.tsx
+#: src/routes/builder/$resumeId/-sidebar/right/sections/design.tsx
+#: src/routes/builder/letter/-components/design-panel.tsx
+msgctxt "design.fonts"
+msgid "Type"
+msgstr "الخط"
 
 #: src/features/ats-guide/examples.ts
 msgid "Type 3 font"
@@ -20784,6 +21330,11 @@ msgctxt "import.help.undo"
 msgid "Undo this item"
 msgstr "التراجع عن هذا العنصر"
 
+#: src/features/resume/import/resume-drafts.tsx
+msgctxt "review.import.unfinishedTitle"
+msgid "Unfinished imports"
+msgstr "عمليات استيراد غير مكتملة"
+
 #: src/features/career/offers.tsx
 #: src/features/settings/account/security.tsx
 msgid "Unknown"
@@ -20812,7 +21363,7 @@ msgstr "نتيجة غير معروفة"
 msgid "Unlabeled groups of text"
 msgstr "مجموعات نص بلا عناوين"
 
-#: src/features/resume/editor/proposals/review-operation.tsx
+#: src/features/usage/ai-usage-meter.tsx
 #: src/features/usage/start-plan-usage.tsx
 msgid "Unlimited AI operations"
 msgstr "عمليات ذكاء اصطناعي بلا حد"
@@ -20906,11 +21457,6 @@ msgctxt "review.withheldFinding"
 msgid "Unverified finding"
 msgstr "نتيجة غير متحقق منها"
 
-#: src/features/resume/import/start.tsx
-msgctxt "onboarding.upload.sizeLimit"
-msgid "Up to <0>{maxMb} MB</0>"
-msgstr "حتى <0>{maxMb} MB</0>"
-
 #: src/features/career/workspace/practise.tsx
 msgid "Up to 2 minutes. Or <0>choose an audio file</0> up to 2 MB."
 msgstr "حتى دقيقتين. أو <0>اختر ملفًا صوتيًا</0> بحجم يصل إلى 2 MB."
@@ -20947,8 +21493,8 @@ msgid "Update Password"
 msgstr "تحديث كلمة المرور"
 
 #: src/dialogs/resume/index.tsx
-msgid "Update Resume"
-msgstr "تحديث السيرة الذاتية"
+#~ msgid "Update Resume"
+#~ msgstr "تحديث السيرة الذاتية"
 
 #: src/features/applications/insights-copy.ts
 msgctxt "applications.insights.correct"
@@ -20988,7 +21534,6 @@ msgid "Upload an existing CV"
 msgstr "رفع سيرة ذاتية موجودة"
 
 #: src/features/homepage/entry-choices.tsx
-#: src/features/resume/guided/start.tsx
 msgid "Upload CV"
 msgstr "ارفع السيرة"
 
@@ -21466,10 +22011,6 @@ msgctxt "language.translation.viewProgress"
 msgid "View progress"
 msgstr "عرض التقدم"
 
-#: src/features/resume/guided/guided-shell.tsx
-msgid "View steps"
-msgstr "عرض الخطوات"
-
 #: src/features/career/copy.generated.ts
 msgctxt "editor.conflict.hint"
 msgid "View the latest copy first. We will not replace your work without your approval."
@@ -21638,15 +22179,26 @@ msgstr "فحصنا الترجمة للتأكد من الأسماء والتوا�
 msgid "We could not complete this request. Please try again."
 msgstr "تعذّر إكمال هذا الطلب. حاول مجددًا."
 
-#: src/components/layout/not-found-screen.tsx
 #: src/libs/route-titles.ts
 #: src/routes/_home/index.tsx
 msgid "We couldn't find that page"
 msgstr "لم نتمكن من العثور على تلك الصفحة"
 
+#: src/features/applications/components/application-detail-page.tsx
+msgid "We couldn’t find this application."
+msgstr "لم نجد هذا الطلب."
+
+#: src/routes/templates/$.tsx
+msgid "We couldn’t find this template."
+msgstr "لم نجد هذا القالب."
+
 #: src/features/auth/pages/error.tsx
 msgid "We couldn't link that provider account. Please try again."
 msgstr "تعذّر علينا ربط حساب المزوّد هذا. يُرجى المحاولة مرة أخرى."
+
+#: src/components/layout/error-screen.tsx
+msgid "We couldn’t open this page."
+msgstr "تعذّر فتح هذه الصفحة."
 
 #. placeholder {0}: dates.raw
 #: src/features/resume/editor/write/dates-field.tsx
@@ -21676,6 +22228,11 @@ msgctxt "onboarding.method.writeHint"
 msgid "We guide you section by section: basic information, experience, education and skills."
 msgstr "نرشدك قسمًا بعد قسم: المعلومات الأساسية، والخبرات، والتعليم، والمهارات."
 
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.method.writeHint.compact"
+msgid "We guide you section by section."
+msgstr "نرشدك قسمًا قسمًا."
+
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "jobs.tailoring.identifyRequirements"
 msgid "We identify the requirements in the ad."
@@ -21695,7 +22252,6 @@ msgid "We read the page and save the posting for Check, the assistant and your l
 msgstr "نقرأ الصفحة ونحفظ إعلان الوظيفة للفحص والمساعد وخطابك."
 
 #: src/libs/route-titles.ts
-#: src/routes/deletion-requested.tsx
 msgctxt "privacy.deletion.requestedTitle"
 msgid "We received your account deletion request"
 msgstr "استلمنا طلب حذف حسابك"
@@ -21704,6 +22260,10 @@ msgstr "استلمنا طلب حذف حسابك"
 msgctxt "auth.welcome.review.description"
 msgid "We save only what you confirm. When something is unclear, we ask rather than guess."
 msgstr "لا نحفظ شيئًا لم تؤكده، ونسألك عند الشك بدل أن نخمّن."
+
+#: src/features/applications/components/add-application-dialog.tsx
+msgid "We save the pasted posting for Check, the assistant and your cover letter."
+msgstr "نحفظ نص الإعلان للفحص والمساعد وخطاب التقديم."
 
 #: src/features/auth/copy.generated.ts
 msgctxt "auth.verifyEmail.sentToHint"
@@ -21751,6 +22311,7 @@ msgid "Web search failed: {0}"
 msgstr "فشل البحث في الويب: {0}"
 
 #: src/features/resume/editor/write/basics-card.tsx
+#: src/features/resume/import/review.tsx
 msgid "Website"
 msgstr "الموقع الإلكتروني"
 
@@ -21776,6 +22337,12 @@ msgstr "جارٍ تقييم كل متطلب"
 msgctxt "auth.welcome.title"
 msgid "Welcome {name}, let us start your CV"
 msgstr "مرحبًا {name}، لنبدأ بسيرتك"
+
+#: src/features/career/copy.generated.ts
+#: src/libs/route-titles.ts
+msgctxt "auth.welcome.neutralTitle"
+msgid "Welcome, let us start your CV"
+msgstr "مرحبًا، لنبدأ بسيرتك"
 
 #: src/features/career/workspace/debrief.tsx
 msgid "Went well"
@@ -21825,8 +22392,8 @@ msgid "What did you say, as close as you remember?"
 msgstr "ماذا قلت، بأقرب ما تتذكره؟"
 
 #: src/features/resume/editor/write/section-row.tsx
-msgid "What do you want to rename this section to?"
-msgstr "بماذا تريد أن تعيد تسمية هذا القسم؟"
+#~ msgid "What do you want to rename this section to?"
+#~ msgstr "بماذا تريد أن تعيد تسمية هذا القسم؟"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "review.clarification.requirement"
@@ -21847,6 +22414,12 @@ msgctxt "applications.insights.outcomes"
 msgid "What happened after an interview?"
 msgstr "ماذا حدث بعد المقابلة؟"
 
+#: src/libs/route-titles.ts
+#: src/routes/deletion-requested.tsx
+msgctxt "privacy.deletion.requestedTitle"
+msgid "What happens after requesting account deletion?"
+msgstr "ماذا يحدث بعد طلب حذف الحساب؟"
+
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "jobs.tailoring.stepsTitle"
 msgid "What happens next?"
@@ -21854,7 +22427,7 @@ msgstr "ما الذي سيحدث؟"
 
 #: src/features/resume/variants/copy.generated.ts
 msgctxt "review.clarification.import"
-msgid "What information can you confirm from the original CV?"
+msgid "What information can you confirm from the source CV?"
 msgstr "ما المعلومات التي يمكنك تأكيدها من السيرة الذاتية الأصلية؟"
 
 #: src/features/career/coach.tsx
@@ -21970,6 +22543,11 @@ msgstr "متى يحتاجون إلى ردك؟"
 #: src/features/career/coach.tsx
 msgid "When you press send, {shared} go to {connection}."
 msgstr "عند الضغط على إرسال، تذهب {shared} إلى {connection}."
+
+#: src/routes/deletion-requested.tsx
+msgctxt "workspace.privacy.c4f7d23573b7"
+msgid "When your deletion request is accepted, you lose access on all devices. Deletion may take time. We send a separate confirmation when it is complete."
+msgstr "عند قبول طلب حذف حسابك، تفقد الوصول إليه على جميع الأجهزة. قد يستغرق الحذف بعض الوقت. نرسل لك تأكيدًا منفصلًا عند اكتماله."
 
 #: src/features/applications/components/interview-dialog.tsx
 msgid "Where"
@@ -22106,9 +22684,13 @@ msgid "Word downloads are not available."
 msgstr "تنزيل ملفات Word غير متاح."
 
 #: src/features/resume/export/use-resume-export.ts
-#: src/features/resume/guided/review-download.tsx
+#: src/features/resume/share/download-tab.tsx
 msgid "Word export is not available."
 msgstr "تصدير Word غير متاح."
+
+#: src/features/resume/guided/review-download.tsx
+msgid "Word export is not offered yet."
+msgstr "تنزيل Word غير متاح حاليًا."
 
 #: src/features/resume/share/download-tab.tsx
 msgctxt "export.format.docx.unavailableLabel"
@@ -22121,11 +22703,10 @@ msgctxt "export.word.ready"
 msgid "Word file ready"
 msgstr "ملف Word جاهز"
 
-#: src/features/resume/guided/review-download.tsx
-#: src/features/resume/share/download-tab.tsx
+#: src/features/resume/export/word-availability.ts
 msgctxt "export.format.docx.ineligible"
-msgid "Word is available for Onyx CVs in Arabic or English."
-msgstr "يتوفر Word للسير الذاتية العربية أو الإنجليزية بقالب Onyx."
+msgid "Word requires single-column Onyx and a CV in Arabic (Saudi Arabia) or English (United States)."
+msgstr "يتطلب Word قالب Onyx بعمود واحد وسيرة ذاتية بالعربية (السعودية) أو الإنجليزية (الولايات المتحدة)."
 
 #: src/features/resume/import/review.tsx
 msgid "Word text"
@@ -22157,10 +22738,6 @@ msgstr "يعمل دون ذكاء اصطناعي أو بحث جديد"
 msgid "Workspace content"
 msgstr "محتوى مساحة العمل"
 
-#: src/features/documents/documents-page.tsx
-msgid "Workspace tools"
-msgstr "أدوات العمل"
-
 #: src/features/career/workspace/fit.tsx
 msgid "Worth asking"
 msgstr "يستحق السؤال"
@@ -22181,9 +22758,10 @@ msgstr "كتابة"
 msgid "Write a letter"
 msgstr "اكتب رسالة"
 
-#: src/features/documents/documents-page.tsx
-msgid "Write a letter for each job."
-msgstr "اكتب خطابًا لكل وظيفة."
+#: src/features/resume/import/start.tsx
+msgctxt "onboarding.method.startHint"
+msgid "Write a new CV or review a file you already have."
+msgstr "اكتب سيرة جديدة أو راجع ملفًا لديك."
 
 #: src/features/public-copy.ts
 msgctxt "legal.terms.capabilities.body"
@@ -22294,9 +22872,9 @@ msgid "Yes, add a fact"
 msgstr "نعم، أضيف معلومة"
 
 #: src/features/homepage/faq.tsx
-msgctxt "landing.faq.import.answer"
-msgid "Yes, from a readable PDF or Word (.docx) file. You review the imported facts before you save them."
-msgstr "نعم، من ملف ⁦PDF⁩ أو ⁦Word (.docx)⁩ قابل للقراءة. تراجع المعلومات المستوردة قبل حفظها."
+#~ msgctxt "landing.faq.import.answer"
+#~ msgid "Yes, from a readable PDF or Word (.docx) file. You review the imported facts before you save them."
+#~ msgstr "نعم، من ملف ⁦PDF⁩ أو ⁦Word (.docx)⁩ قابل للقراءة. تراجع المعلومات المستوردة قبل حفظها."
 
 #: src/features/career/coach-thread.tsx
 msgid "Yesterday"
@@ -22321,13 +22899,9 @@ msgctxt "reviewGuide.ai.approval"
 msgid "You approve every change"
 msgstr "أنت توافق على كل تغيير"
 
-#: src/features/auth/pages/login.tsx
-msgid "You can also sign in with your username."
-msgstr "يمكنك أيضًا تسجيل الدخول باسم المستخدم."
-
 #: src/features/resume/guided/review-download.tsx
-msgid "You can download PDF."
-msgstr "يمكنك تنزيل ملف PDF."
+#~ msgid "You can download PDF."
+#~ msgstr "يمكنك تنزيل ملف PDF."
 
 #: src/features/resume/import/career-reuse.tsx
 msgid "You can fill this CV from your confirmed career information. Changes here stay in this CV."
@@ -22340,6 +22914,10 @@ msgstr "يمكنك متابعة التعديل. أعد الاتصال لحفظ �
 #: src/features/career/workspace/apply.tsx
 msgid "You can keep up to 30 application questions."
 msgstr "يمكنك الاحتفاظ بما يصل إلى 30 سؤالًا للطلب."
+
+#: src/features/resume/editor/check/writing-tab.tsx
+msgid "You can keep writing and exporting."
+msgstr "يمكنك مواصلة الكتابة والتصدير."
 
 #: src/features/settings/privacy/export-status.tsx
 msgctxt "privacy.dataExport.wait"
@@ -22417,6 +22995,11 @@ msgctxt "review.launch.allowanceUsed"
 msgid "You used all available assistant operations. Your draft is kept. Review your allowance in account settings."
 msgstr "استخدمت جميع عمليات المساعد المتاحة. مسودتك محفوظة. راجع رصيدك في إعدادات الحساب."
 
+#. placeholder {0}: passkey.name || t`Unnamed passkey`
+#: src/features/settings/account/security.tsx
+msgid "You will no longer be able to sign in with <0>{0}</0>."
+msgstr "لن تتمكن من تسجيل الدخول باستخدام <0>{0}</0>."
+
 #: src/features/career/schedule-sheet.tsx
 msgid "You'll always see it in Today. Email depends on your server's mail setup."
 msgstr "ستراه دائمًا في صفحة «اليوم». يعتمد البريد الإلكتروني على إعداد البريد في خادمك."
@@ -22424,6 +23007,10 @@ msgstr "ستراه دائمًا في صفحة «اليوم». يعتمد الب�
 #: src/features/career/workspace/shell.tsx
 msgid "You're looking at a saved version. It can't be edited."
 msgstr "أنت تعرض نسخة محفوظة. لا يمكن تعديلها."
+
+#: src/features/resume/editor/save-status.tsx
+msgid "You’re offline"
+msgstr "لا يوجد اتصال بالإنترنت"
 
 #: src/features/resume/builder/draft.ts
 msgid "You're offline. Reconnect to save your changes before leaving."
@@ -22484,11 +23071,6 @@ msgstr "مفاتيح API الخاصة بك والتطبيقات المتصلة �
 msgid "Your attempts"
 msgstr "محاولاتك"
 
-#: src/features/usage/allowance-limit.tsx
-msgctxt "allowance.base.description"
-msgid "Your base CV allowance is full."
-msgstr "وصلت إلى الحد المسموح للسير الذاتية الأساسية."
-
 #: src/features/career/workspace/prepare.tsx
 msgid "Your briefing"
 msgstr "إحاطتك"
@@ -22521,6 +23103,10 @@ msgstr "توقّف الإملاء الصوتي في متصفحك. حاول مر�
 msgctxt "privacy.deletion.careerScope.compact"
 msgid "Your career information and uploaded files"
 msgstr "معلوماتك المهنية والملفات المرفوعة"
+
+#: src/features/resume/import/review.tsx
+msgid "Your career information changed. Refresh it to review changes before saving."
+msgstr "تغيّرت معلوماتك المهنية. حدّثها لمراجعة التغييرات قبل الحفظ."
 
 #: src/features/applications/components/detail/next-step-card.tsx
 msgid "Your changes are kept. Retry Save or cancel."
@@ -22739,6 +23325,41 @@ msgctxt "styleLab"
 msgid "Your look matches Current."
 msgstr "مظهرك مطابق للمظهر الحالي."
 
+#: src/features/usage/allowance-limit.tsx
+msgctxt "allowance.base.description"
+msgid "Your main CV allowance is full."
+msgstr "وصلت إلى الحد المسموح للسير الذاتية الرئيسية."
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "jobs.copy.toast.originalPreserved"
+msgid "Your main CV is unchanged. Edit or delete the new copy any time."
+msgstr "سيرتك الرئيسية لم تتغير. يمكنك تعديل النسخة الجديدة أو حذفها في أي وقت."
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "jobs.copy.originalHint.compact"
+msgid "Your main CV stays unchanged."
+msgstr "سيرتك الرئيسية لم تتغير."
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "language.translation.originalSafe"
+msgid "Your main CV stays unchanged."
+msgstr "سيرتك الرئيسية محفوظة كما هي."
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "jobs.copy.originalHint"
+msgid "Your main CV stays unchanged. Edit this copy freely. The comparison is saved in Version history."
+msgstr "سيرتك الرئيسية لم تتغير. عدّل هذه النسخة بحرية؛ المطابقة محفوظة في «سجل النسخ»."
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "jobs.tailoring.originalHint.compact"
+msgid "Your main CV stays unchanged. See Privacy and data for processing details."
+msgstr "سيرتك الرئيسية لن تتغير. تفاصيل المعالجة في «الخصوصية والبيانات»."
+
+#: src/features/resume/variants/copy.generated.ts
+msgctxt "jobs.tailoring.copyHint"
+msgid "Your main CV stays unchanged. You review and approve every edit before saving."
+msgstr "تبقى سيرتك الرئيسية كما هي. ستراجع كل تعديل وتوافق عليه قبل الحفظ."
+
 #: src/features/career/coach.tsx
 msgid "your message"
 msgstr "رسالتك"
@@ -22794,43 +23415,13 @@ msgstr "افتتاحيتك"
 msgid "Your opening, the stories to bring and questions to ask. It becomes your checklist 10 minutes before the call."
 msgstr "افتتاحيتك، والقصص التي ستحضرها والأسئلة التي ستطرحها. تصبح قائمة التحقق الخاصة بك قبل المكالمة بـ 10 دقائق."
 
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "jobs.copy.toast.originalPreserved"
-msgid "Your original CV is unchanged. Edit or delete the new copy any time."
-msgstr "سيرتك الأصلية لم تتغير. يمكنك تعديل النسخة الجديدة أو حذفها في أي وقت."
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "jobs.copy.originalHint.compact"
-msgid "Your original CV stays unchanged."
-msgstr "سيرتك الأصلية لم تتغير."
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "language.translation.originalSafe"
-msgid "Your original CV stays unchanged."
-msgstr "سيرتك الأصلية محفوظة كما هي."
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "jobs.copy.originalHint"
-msgid "Your original CV stays unchanged. Edit this copy freely. The comparison is saved in Version history."
-msgstr "سيرتك الأصلية لم تتغير. عدّل هذه النسخة بحرية؛ المطابقة محفوظة في «سجل النسخ»."
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "jobs.tailoring.originalHint.compact"
-msgid "Your original CV stays unchanged. See Privacy and data for processing details."
-msgstr "سيرتك الأصلية لن تتغير. تفاصيل المعالجة في «الخصوصية والبيانات»."
-
-#: src/features/resume/variants/copy.generated.ts
-msgctxt "jobs.tailoring.copyHint"
-msgid "Your original CV stays unchanged. You review and approve every edit before saving."
-msgstr "تبقى سيرتك الأصلية كما هي. ستراجع كل تعديل وتوافق عليه قبل الحفظ."
-
 #: src/dialogs/auth/change-password.tsx
 msgid "Your password has been updated."
 msgstr "تم تحديث كلمة مرورك."
 
 #: src/features/resume/share/download-tab.tsx
-msgid "Your PDF is ready. The browser download has started; your original CV remains saved here."
-msgstr "ملف PDF جاهز. بدأ التنزيل عبر المتصفح، وتبقى سيرتك الأصلية محفوظة هنا."
+msgid "Your PDF is ready. The browser download has started; your CV remains saved here."
+msgstr "ملف PDF جاهز. بدأ التنزيل عبر المتصفح، وتبقى سيرتك محفوظة هنا."
 
 #: src/routes/builder/letter/-components/letter-shell.tsx
 msgid "Your phone number changed on the resume. The letter updated too."
@@ -22838,8 +23429,13 @@ msgstr "لقد تغير رقم هاتفك في السيرة الذاتية. تم
 
 #: src/features/resume/import/review.tsx
 msgctxt "review.import.baseCvLimit"
-msgid "Your plan includes 1 base CV. Replace your existing base CV, save only confirmed facts to Career information, or open your existing CV. Your review is kept."
-msgstr "تتضمن خطتك سيرة ذاتية أساسية واحدة. استبدل سيرتك الأساسية الحالية، أو احفظ المعلومات المؤكدة فقط في معلوماتك المهنية، أو افتح سيرتك الحالية. تبقى مراجعتك محفوظة."
+msgid "Your plan includes 1 main CV. Replace your existing main CV, save only confirmed facts to Career information, or open your existing CV. Your review is kept."
+msgstr "تتضمن خطتك سيرة ذاتية أساسية واحدة. استبدل سيرتك الرئيسية الحالية، أو احفظ المعلومات المؤكدة فقط في معلوماتك المهنية، أو افتح سيرتك الحالية. تبقى مراجعتك محفوظة."
+
+#: src/features/usage/allowance-limit.tsx
+msgctxt "allowance.base.single"
+msgid "Your plan includes one main CV. You already have one."
+msgstr "تشمل خطتك سيرة ذاتية رئيسية واحدة، ولديك واحدة بالفعل."
 
 #: src/features/career/coach.tsx
 msgid "your preferences"
@@ -22972,10 +23568,6 @@ msgstr "حُفظت صياغتك في هذه السيرة."
 msgid "Your work is lost when you sign out or the session ends. Create an account or sign in to keep your resumes, cover letters and applications."
 msgstr "سيُفقد عملك عند تسجيل الخروج أو انتهاء الجلسة. أنشئ حسابًا أو سجّل الدخول للاحتفاظ بسيرك الذاتية وخطابات التقديم وطلباتك."
 
-#: src/features/documents/documents-page.tsx
-msgid "Your workspace"
-msgstr "مساحة عملك"
-
 #: src/features/resume/editor/write/picture-settings.tsx
 msgid "Zoom"
 msgstr "تكبير"
@@ -22986,9 +23578,28 @@ msgid "Zoom in"
 msgstr "تكبير"
 
 #: src/features/resume/editor/chrome.tsx
+#: src/features/resume/guided/preview-pane.tsx
 msgid "Zoom out"
 msgstr "تصغير"
 
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "الزولو"
+
+
+#: src/dialogs/auth/enable-two-factor.tsx
+msgctxt "account.security.backup.done"
+msgid "Done"
+msgstr "تم"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, zero {لم يُحدَّد أي عنصر} one {تم تحديد عنصر واحد} two {تم تحديد عنصرين} few {تم تحديد # عناصر} many {تم تحديد # عنصرًا} other {تم تحديد # عنصر}}"
+
+#: src/features/auth/pages/register.tsx
+msgid "Accept the terms to continue."
+msgstr "وافق على الشروط للمتابعة."
+
+#: src/routes/builder/letter/-components/share-sheet.tsx
+msgid "Export sections"
+msgstr "أقسام التصدير"

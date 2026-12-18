@@ -19006,3 +19006,22 @@ msgstr "Zoom arrière"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zoulou"
+
+msgid "Go to"
+msgstr "Allez à"
+
+msgid "Change theme to"
+msgstr "Changer le thème en"
+
+msgid "Change language to"
+msgstr "Changer la langue en"
+
+msgid "Connect another"
+msgstr "Connectez-en un autre"
+
+msgid "Ask for something else"
+msgstr "Demandez autre chose"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# sélectionné} other {# sélectionné}}"

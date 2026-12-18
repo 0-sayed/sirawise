@@ -1,5 +1,13 @@
-import type { Locator } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
+import { test as authenticatedTest } from "../fixtures/test";
+
+async function openStyleLabOnLogin(page: Page, locale: "ar-SA" | "en-US") {
+	await page.goto(`/?locale=${locale}`);
+	await page.getByRole("button", { name: labels[locale].title, exact: true }).click();
+	await expect(page.getByRole("complementary", { name: labels[locale].title })).toBeVisible();
+	await page.goto(`/auth/login?locale=${locale}`);
+}
 
 async function bounds(locator: Locator) {
 	const box = await locator.boundingBox();
@@ -208,8 +216,7 @@ test("logo size uses the real mark and selects only the chosen card", async ({ p
 });
 
 test("Style lab keeps one Phosphor stylesheet and clears it when returning to Hugeicons", async ({ page }) => {
-	await page.goto("/auth/login?locale=en-US");
-	await page.getByRole("button", { name: "Style lab", exact: true }).click();
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	await panel.getByRole("searchbox").fill("Icon set");
 
@@ -246,7 +253,7 @@ test("landing language label fits the Pure White preset on a phone", async ({ pa
 	await expect(language).toBeVisible();
 	await page.evaluate(() => document.fonts.ready);
 	const button = await bounds(language);
-	const label = await bounds(language.getByText("Arabic", { exact: true }));
+	const label = await bounds(language.getByText("العربية", { exact: true }));
 	expect(label.x).toBeGreaterThanOrEqual(button.x);
 	expect(label.x + label.width).toBeLessThanOrEqual(button.x + button.width);
 });
@@ -255,8 +262,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 	test(`preview controls share the toolbar grid and switch locally in ${locale}`, async ({ page }) => {
 		const arabic = locale === "ar-SA";
 		await page.setViewportSize({ width: 1440, height: 900 });
-		await page.goto(`/auth/login?locale=${locale}`);
-		await page.getByRole("button", { name: labels[locale].title, exact: true }).click();
+		await openStyleLabOnLogin(page, locale);
 		const panel = page.getByRole("complementary", { name: labels[locale].title });
 		const language = panel.getByRole("radiogroup", { name: arabic ? "لغة المعاينة" : "Preview language" });
 		const width = panel.getByRole("radiogroup", { name: arabic ? "عرض المعاينة" : "Preview width" });
@@ -304,8 +310,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 	test(`Style lab uses a comparison icon and a localized settings count in ${locale}`, async ({ page }) => {
 		const label = labels[locale];
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto(`/auth/login?locale=${locale}`);
-		await page.getByRole("button", { name: label.title, exact: true }).click();
+		await openStyleLabOnLogin(page, locale);
 		const panel = page.getByRole("complementary", { name: label.title });
 		await option(panel, "preset", "clean-white").click();
 		const changed = panel.getByRole("button", { name: label.changedName, exact: true });
@@ -319,76 +324,80 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await expect(panel.locator('[data-icon*="spark"], [data-icon*="magic"]')).toHaveCount(0);
 	});
 
-	test(`Style lab keeps the workspace visible and remembers window geometry in ${locale}`, async ({ page }) => {
-		await page.setViewportSize({ width: 1440, height: 900 });
-		await page.goto(`/auth/login?locale=${locale}`);
-		const label = labels[locale];
-		const launcher = page.getByRole("button", { name: label.title, exact: true });
-		const panel = page.getByRole("complementary", { name: label.title });
-		const workspace = page.locator("[data-style-lab-workspace]");
-		await launcher.click();
-		await expect(panel).toHaveAttribute("data-style-lab-panel", "docked");
-		await expect(panel.getByRole("button", { name: label.dock })).toHaveAttribute("aria-pressed", "true");
+	authenticatedTest(
+		`Style lab keeps the workspace visible and remembers window geometry in ${locale}`,
+		async ({ authPage: page }) => {
+			await page.setViewportSize({ width: 1440, height: 900 });
+			await page.goto(`/dashboard?locale=${locale}`);
+			const label = labels[locale];
+			const launcher = page.locator('[data-slot="header-account"]');
+			const panel = page.getByRole("complementary", { name: label.title });
+			const workspace = page.locator("[data-style-lab-workspace]");
+			await launcher.click();
+			await page.getByRole("menuitem", { name: label.title, exact: true }).click();
+			await expect(panel).toHaveAttribute("data-style-lab-panel", "docked");
+			await expect(panel.getByRole("button", { name: label.dock })).toHaveAttribute("aria-pressed", "true");
 
-		const splitter = panel.getByRole("separator");
-		await splitter.press("End");
-		await expect(splitter).toHaveAttribute("aria-valuenow", "520");
-		const dock = await bounds(panel);
-		expect(dock).toEqual({ x: 920, y: 0, width: 520, height: 900 });
-		expect(await bounds(workspace)).toEqual({ x: 0, y: 0, width: 920, height: 900 });
-		const grip = await bounds(splitter);
-		await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
-		await page.mouse.down();
-		await page.mouse.move(grip.x + grip.width / 2 + 400, grip.y + grip.height / 2);
-		await page.mouse.up();
-		await expect(splitter).toHaveAttribute("aria-valuenow", "300");
-		await splitter.press("ArrowLeft");
-		await expect(splitter).toHaveAttribute("aria-valuenow", "316");
-		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(900);
+			const splitter = panel.getByRole("separator");
+			await splitter.press("End");
+			await expect(splitter).toHaveAttribute("aria-valuenow", "520");
+			const dock = await bounds(panel);
+			expect(dock).toEqual({ x: 920, y: 0, width: 520, height: 900 });
+			expect(await bounds(workspace)).toEqual({ x: 0, y: 0, width: 920, height: 900 });
+			const grip = await bounds(splitter);
+			await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+			await page.mouse.down();
+			await page.mouse.move(grip.x + grip.width / 2 + 400, grip.y + grip.height / 2);
+			await page.mouse.up();
+			await expect(splitter).toHaveAttribute("aria-valuenow", "300");
+			await splitter.press("ArrowLeft");
+			await expect(splitter).toHaveAttribute("aria-valuenow", "316");
+			expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(900);
 
-		await panel.getByRole("button", { name: label.float }).click();
-		await expect(panel).toHaveAttribute("data-style-lab-panel", "floating");
-		await expect(workspace).toHaveCSS("display", "contents");
-		const heading = await bounds(panel.getByRole("heading", { name: label.title }));
-		await page.mouse.move(heading.x + heading.width / 2, heading.y + heading.height / 2);
-		await page.mouse.down();
-		await page.mouse.move(200, 103, { steps: 3 });
-		await page.mouse.up();
-		const moved = await bounds(panel);
-		expect(moved.x).toBeLessThan(992);
-		const resize = await bounds(panel.locator("[data-style-lab-float-resize]"));
-		await page.mouse.move(resize.x + resize.width / 2, resize.y + resize.height / 2);
-		await page.mouse.down();
-		await page.mouse.move(resize.x + resize.width / 2 + 65, resize.y + resize.height / 2 - 80);
-		await page.mouse.up();
-		const resized = await bounds(panel);
-		expect(resized.width).toBeGreaterThan(moved.width);
-		expect(resized.height).toBeLessThan(moved.height);
+			await panel.getByRole("button", { name: label.float }).click();
+			await expect(panel).toHaveAttribute("data-style-lab-panel", "floating");
+			await expect(workspace).toHaveCSS("display", "contents");
+			const heading = await bounds(panel.getByRole("heading", { name: label.title }));
+			await page.mouse.move(heading.x + heading.width / 2, heading.y + heading.height / 2);
+			await page.mouse.down();
+			await page.mouse.move(200, 103, { steps: 3 });
+			await page.mouse.up();
+			const moved = await bounds(panel);
+			expect(moved.x).toBeLessThan(992);
+			const resize = await bounds(panel.locator("[data-style-lab-float-resize]"));
+			await page.mouse.move(resize.x + resize.width / 2, resize.y + resize.height / 2);
+			await page.mouse.down();
+			await page.mouse.move(resize.x + resize.width / 2 + 65, resize.y + resize.height / 2 - 80);
+			await page.mouse.up();
+			const resized = await bounds(panel);
+			expect(resized.width).toBeGreaterThan(moved.width);
+			expect(resized.height).toBeLessThan(moved.height);
 
-		await panel.getByRole("button", { name: label.minimize }).click();
-		await expect(panel).toHaveCount(0);
-		await expect(launcher).toBeFocused();
-		await page.reload();
-		await expect(launcher).toBeVisible();
-		await expect(panel).toHaveCount(0);
-		await launcher.click();
-		await expect(panel).toHaveAttribute("data-style-lab-panel", "floating");
-		expect(await bounds(panel)).toEqual(resized);
-		await page.reload();
-		await expect(panel).toHaveAttribute("data-style-lab-panel", "floating");
-		expect(await bounds(panel)).toEqual(resized);
-		await panel.getByRole("button", { name: label.dock }).click();
-		await expect(panel).toHaveAttribute("data-style-lab-panel", "docked");
-		expect((await bounds(panel)).width).toBe(316);
-	});
+			await panel.getByRole("button", { name: label.minimize }).click();
+			await expect(panel).toHaveCount(0);
+			await expect(launcher).toBeFocused();
+			await page.reload();
+			await expect(launcher).toBeVisible();
+			await expect(panel).toHaveCount(0);
+			await launcher.click();
+			await page.getByRole("menuitem", { name: label.title, exact: true }).click();
+			await expect(panel).toHaveAttribute("data-style-lab-panel", "floating");
+			expect(await bounds(panel)).toEqual(resized);
+			await page.reload();
+			await expect(panel).toHaveAttribute("data-style-lab-panel", "floating");
+			expect(await bounds(panel)).toEqual(resized);
+			await panel.getByRole("button", { name: label.dock }).click();
+			await expect(panel).toHaveAttribute("data-style-lab-panel", "docked");
+			expect((await bounds(panel)).width).toBe(316);
+		},
+	);
 }
 
 test("Style lab copies a readable message, offers selected text, and pastes a saved look", async ({ page }) => {
 	await page.addInitScript(() => {
 		Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
 	});
-	await page.goto("/auth/login?locale=en-US");
-	await page.getByRole("button", { name: "Style lab", exact: true }).click();
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	await option(panel, "preset", "warm-paper").click();
 	const search = panel.getByRole("searchbox");
@@ -447,8 +456,7 @@ test("Style lab copies a readable message, offers selected text, and pastes a sa
 
 test("Style lab fits narrow viewports in both docked and floating modes", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
-	await page.goto("/auth/login?locale=en-US");
-	await page.getByRole("button", { name: "Style lab", exact: true }).click();
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	await expect(panel).toHaveAttribute("data-style-lab-panel", "docked");
 	const box = await bounds(panel);
@@ -468,8 +476,7 @@ test("Style lab fits narrow viewports in both docked and floating modes", async 
 test("Style lab explains controls, previews an absent tag, and resets individual values", async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/auth/login?locale=en-US");
-	await page.getByRole("button", { name: "Style lab", exact: true }).click();
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	const controls = panel.getByRole("searchbox", { name: "Search controls" });
 	await controls.fill("Tag style");
@@ -518,8 +525,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 	test(`gallery preserves URL, focus, scrolling and form state in ${locale}`, async ({ page }) => {
 		const ar = locale === "ar-SA";
 		await page.setViewportSize({ width: 390, height: 844 });
-		await page.goto(`/auth/login?locale=${locale}`);
-		await page.getByRole("button", { name: labels[locale].title, exact: true }).click();
+		await openStyleLabOnLogin(page, locale);
 		const panel = page.getByRole("complementary", { name: labels[locale].title });
 		const original = page.locator("[data-style-lab-page]");
 		const workspace = page.locator("[data-style-lab-workspace]");
@@ -557,8 +563,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 
 test("Style lab previews the native color picker and saves one undo step on commit", async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
-	await page.goto("/auth/login?locale=en-US");
-	await page.getByRole("button", { name: "Style lab", exact: true }).click();
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	await panel.getByRole("searchbox").fill("Custom");
 	const picker = panel.locator('input[name="customAccent"]');
@@ -593,8 +598,7 @@ test("Style lab previews the native color picker and saves one undo step on comm
 
 test("Style lab updates the range readout and combines keyboard changes into one undo step", async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
-	await page.goto("/auth/login?locale=en-US");
-	await page.getByRole("button", { name: "Style lab", exact: true }).click();
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	await panel.getByRole("searchbox").fill("Base text size");
 	const slider = panel.locator('input[name="baseSize"]');
@@ -631,11 +635,7 @@ test("Style lab shape changes preview controls and preserves the option geometry
 	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.addInitScript(() => localStorage.setItem("sirawise:style-lab", '{"preset":"warm-paper","radius":18}'));
-	await page.goto("/auth/login?locale=en-US");
-	const launcher = page.getByRole("button", { name: "Style lab", exact: true });
-	await expect(page.locator("header").getByRole("button", { name: "Style lab", exact: true })).toBeVisible();
-	await launcher.click();
-	await expect(launcher).toHaveAttribute("aria-pressed", "true");
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	await panel.getByRole("searchbox").fill("Shape");
 	const cardOnPage = page.locator("[data-auth-card]");
@@ -673,8 +673,7 @@ test("Style lab shape changes preview controls and preserves the option geometry
 	await panel.locator('[data-style-lab-choice="corners"] input[type="radio"]').evaluateAll((inputs) => {
 		for (const input of inputs) (input as HTMLInputElement).click();
 	});
-	await launcher.click();
-	await expect(launcher).toHaveAttribute("aria-pressed", "false");
+	await panel.getByRole("button", { name: "Close Style lab" }).click();
 	await expect(panel).toHaveCount(0);
 });
 
@@ -683,8 +682,7 @@ test("Style lab applies logo, focus, tint, and borders with a full palette", asy
 	await page.addInitScript(() => {
 		localStorage.setItem("sirawise:style-lab", '{"palette":"burgundy","borderStrength":38}');
 	});
-	await page.goto("/auth/login?locale=en-US");
-	await page.getByRole("button", { name: "Style lab", exact: true }).click();
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	const card = page.locator("[data-auth-card]");
 	const search = panel.getByRole("searchbox");
@@ -738,8 +736,7 @@ test("Style lab applies logo, focus, tint, and borders with a full palette", asy
 test("layout choices stay under the pointer and apply one hover preview", async ({ page }) => {
 	test.setTimeout(90_000);
 	await page.setViewportSize({ width: 1440, height: 900 });
-	await page.goto("/auth/login?locale=en-US");
-	await page.getByRole("button", { name: "Style lab", exact: true }).click();
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	const search = panel.getByRole("searchbox");
 	await page.evaluate(() => document.fonts.ready);
@@ -966,8 +963,7 @@ for (const [setting, , , selector, property, pseudo] of auditedChoices)
 test("each style choice has a visible computed effect on its gallery component", async ({ page }) => {
 	test.setTimeout(240_000);
 	await page.setViewportSize({ width: 1920, height: 900 });
-	await page.goto("/auth/login?locale=en-US");
-	await page.getByRole("button", { name: "Style lab", exact: true }).click();
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	await panel.getByRole("radio", { name: "Component gallery" }).click();
 	const covered = new Set<string>();
@@ -1070,8 +1066,7 @@ test("advanced choices show distinct computed component styles in cards and in t
 	test.setTimeout(90_000);
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/auth/login?locale=en-US");
-	await page.getByRole("button", { name: "Style lab", exact: true }).click();
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	const search = panel.getByRole("searchbox");
 	await panel.getByRole("radio", { name: "Component gallery" }).click();
@@ -1171,8 +1166,7 @@ test("reading, tablet, and light and dark previews show their changes", async ({
 
 test("Arabic Style lab labels and copied look use Arabic", async ({ page }) => {
 	await page.addInitScript(() => Object.defineProperty(navigator, "clipboard", { value: undefined }));
-	await page.goto("/auth/login?locale=ar-SA");
-	await page.getByRole("button", { name: "مختبر المظهر", exact: true }).click();
+	await openStyleLabOnLogin(page, "ar-SA");
 	const panel = page.getByRole("complementary", { name: "مختبر المظهر" });
 	await expect(panel.getByRole("radio", { name: "English" })).toBeVisible();
 	const latinOnly = () =>
@@ -1198,8 +1192,7 @@ test("Arabic Style lab labels and copied look use Arabic", async ({ page }) => {
 test("density reaches shared controls while preserving touch height", async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/auth/login?locale=en-US");
-	await page.getByRole("button", { name: "Style lab", exact: true }).click();
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	await panel.getByRole("searchbox").fill("Density");
 	const probes = [
@@ -1259,8 +1252,7 @@ test("density reaches shared controls while preserving touch height", async ({ p
 test("page width and heading weight reach shared layouts and labels", async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.emulateMedia({ reducedMotion: "reduce" });
-	await page.goto("/auth/login?locale=en-US");
-	await page.getByRole("button", { name: "Style lab", exact: true }).click();
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	const search = panel.getByRole("searchbox");
 	await page.evaluate(() => {
@@ -1302,8 +1294,7 @@ test("page width and heading weight reach shared layouts and labels", async ({ p
 test("motion, theme, and border choices reach shared controls", async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "light" });
-	await page.goto("/auth/login?locale=en-US");
-	await page.getByRole("button", { name: "Style lab", exact: true }).click();
+	await openStyleLabOnLogin(page, "en-US");
 	const panel = page.getByRole("complementary", { name: "Style lab" });
 	const card = page.locator("[data-auth-card]");
 	const search = panel.getByRole("searchbox");
@@ -1355,3 +1346,21 @@ test("motion, theme, and border choices reach shared controls", async ({ page })
 	await option(panel, "border", "strong").click();
 	await expect(consent).toHaveCSS("border-top-width", "2px");
 });
+
+for (const [width, height] of [
+	[1440, 900],
+	[390, 844],
+]) {
+	authenticatedTest(`Style lab opens from Account and restores focus at ${width}`, async ({ authPage: page }) => {
+		await page.setViewportSize({ width, height });
+		await page.goto("/dashboard?locale=en-US");
+		await expect(page.locator("header").getByRole("button", { name: "Style lab", exact: true })).toHaveCount(0);
+		const account = page.locator('[data-slot="header-account"]');
+		await account.click();
+		await page.getByRole("menuitem", { name: "Style lab", exact: true }).click();
+		const panel = page.getByRole("complementary", { name: "Style lab" });
+		await expect(panel).toBeVisible();
+		await panel.getByRole("button", { name: "Close Style lab" }).click();
+		await expect(account).toBeFocused();
+	});
+}

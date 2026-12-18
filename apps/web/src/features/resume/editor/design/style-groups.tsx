@@ -15,6 +15,7 @@ import { SegmentedControl, SegmentedControlItem } from "@reactive-resume/ui/comp
 import { Slider } from "@reactive-resume/ui/components/slider";
 import { SwitchRow } from "@reactive-resume/ui/components/switch";
 import { contrastOnWhite } from "@reactive-resume/utils/color";
+import { isUiLocale } from "@reactive-resume/utils/locale";
 import { cn } from "@reactive-resume/utils/style";
 import {
 	ACCENTS,
@@ -34,6 +35,7 @@ import {
 import { Combobox } from "@/components/ui/combobox";
 import { getLocaleOptions } from "@/features/locale/locale-options";
 import { useResumeData, useUpdateResumeData } from "@/features/resume/builder/draft";
+import { wordRequirements } from "@/features/resume/export/word-availability";
 
 type Metadata = Pick<ResumeData["metadata"], "typography" | "design" | "page">;
 
@@ -272,6 +274,7 @@ export function ColorGroup() {
 /** Page: paper, language (section titles and date words), margins, icons and link underlines. */
 export function PageGroup() {
 	const { metadata, write } = useDesign();
+	const isLetter = Boolean(useContext(DesignSourceContext));
 	if (!metadata) return null;
 
 	const { page } = metadata;
@@ -280,7 +283,7 @@ export function PageGroup() {
 	return (
 		<div className="editor-panel-controls grid gap-4">
 			<div className="grid gap-2">
-				<span className="text-[13px] font-medium">
+				<span className="type-label">
 					<Trans>Paper</Trans>
 				</span>
 				<SegmentedControl
@@ -295,7 +298,7 @@ export function PageGroup() {
 							true,
 						)
 					}
-					className="w-full"
+					className="w-fit max-w-full"
 				>
 					<SegmentedControlItem value="a4" title="A4 (210 × 297 mm)" aria-label="A4 (210 × 297 mm)">
 						A4
@@ -316,14 +319,14 @@ export function PageGroup() {
 			<DocumentLanguageField />
 
 			<div className="grid gap-2">
-				<span className="text-[13px] font-medium">
+				<span className="type-label">
 					<Trans>Margins</Trans>
 				</span>
 				<SegmentedControl
 					aria-label={t`Margins`}
 					value={margins ?? ""}
 					onValueChange={(value) => write("margins", (draft) => applyMargins(draft, value as MarginId), true)}
-					className="w-full"
+					className="w-fit max-w-full"
 				>
 					<SegmentedControlItem value="narrow">
 						<Trans>Narrow</Trans>
@@ -339,8 +342,9 @@ export function PageGroup() {
 
 			<div className="grid">
 				<SwitchRow
+					alignment="adjacent"
 					label={t`Icons in contact line`}
-					description={t`Also shows the icons on skills, profiles and interests.`}
+					description={isLetter ? undefined : t`Also shows the icons on skills, profiles and interests.`}
 					checked={!page.hideIcons}
 					onCheckedChange={(checked) =>
 						write(
@@ -353,6 +357,7 @@ export function PageGroup() {
 					}
 				/>
 				<SwitchRow
+					alignment="adjacent"
 					label={t`Underline links`}
 					checked={!page.hideLinkUnderline}
 					onCheckedChange={(checked) =>
@@ -373,8 +378,11 @@ export function PageGroup() {
 /** The document locale only controls how the saved data is rendered. */
 export function DocumentLanguageField({ guided = false }: { guided?: boolean }) {
 	const { metadata, write } = useDesign();
+	const isLetter = Boolean(useContext(DesignSourceContext));
 	const languageId = useId();
 	if (!metadata) return null;
+	const current = metadata.page.locale;
+	const options = getLocaleOptions().filter(({ value }) => isLetter || value === current || isUiLocale(value));
 
 	return (
 		<div className="grid gap-2">
@@ -383,8 +391,8 @@ export function DocumentLanguageField({ guided = false }: { guided?: boolean }) 
 			</label>
 			<Combobox
 				id={languageId}
-				options={getLocaleOptions()}
-				value={metadata.page.locale}
+				options={options}
+				value={current}
 				onValueChange={(locale) =>
 					write(
 						"locale",
@@ -395,8 +403,9 @@ export function DocumentLanguageField({ guided = false }: { guided?: boolean }) 
 					)
 				}
 			/>
+			{!isLetter && !guided && <p className="type-body text-ink-2">{wordRequirements()}</p>}
 			{!guided && (
-				<span className="type-metadata text-ink-3">
+				<span className="type-body text-ink-2">
 					<Trans>Changes section titles and date words only, not your content.</Trans>
 				</span>
 			)}

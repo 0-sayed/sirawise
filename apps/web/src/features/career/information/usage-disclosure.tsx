@@ -50,7 +50,7 @@ export function CareerUsageDisclosure({
 		triggerRef.current?.isConnected ? triggerRef.current : (fallbackFocusRef.current ?? false);
 	if (!links.length) return null;
 	const trigger = (
-		<Button ref={triggerRef} variant="secondary" size="row" className="type-metadata text-accent-text">
+		<Button ref={triggerRef} variant="quiet" size="chip">
 			{" "}
 			<Icon name="file-text" />
 			{copy("editor.field.usageCount", { count: links.length, countLabel: String(links.length) })}

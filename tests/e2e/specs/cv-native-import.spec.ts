@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { confirmPdfSections, openPdfReview } from "../fixtures/import-review";
+import { openNewDocument, confirmPdfSections, openPdfReview } from "../fixtures/import-review";
 import { expect, test } from "../fixtures/test";
 
 for (const { uiLocale, direction, documentLocale, pdf } of [
@@ -9,12 +9,9 @@ for (const { uiLocale, direction, documentLocale, pdf } of [
 	test(`keeps the ${uiLocale} interface when saving a detected ${documentLocale} PDF`, async ({ authPage: page }) => {
 		const ar = uiLocale === "ar-SA";
 		await page.goto(`/dashboard?locale=${uiLocale}`);
-		await page
-			.locator("main")
-			.getByRole("button", { name: ar ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV", exact: true })
-			.click();
+		await openNewDocument(page, ar);
 		const dialog = page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]');
-		await expect(dialog.getByRole("radiogroup")).toHaveCount(0);
+		await expect(dialog.getByRole("radiogroup")).toBeVisible();
 		await dialog.locator('input[type="file"]').setInputFiles(`tooling/document-qualification/native/${pdf}.pdf`);
 		const language = dialog.getByRole("status");
 		await expect(language).toHaveText(
@@ -30,15 +27,16 @@ for (const { uiLocale, direction, documentLocale, pdf } of [
 		await dialog.getByRole("button", { name: ar ? "تغيير" : "Change", exact: true }).click();
 		await expect(dialog.getByRole("radio", { name: ar ? "الإنجليزية" : "Arabic", exact: true })).toBeChecked();
 		await dialog.getByRole("button", { name: ar ? "متابعة إلى المراجعة" : "Continue to review", exact: true }).click();
+		await expect(page.getByRole("status", { name: ar ? "تقدم المراجعة" : "Review progress" })).toBeVisible();
 		await expect(
 			page.getByRole("button", {
 				name: ar ? "استخدام المعلومات المهنية المؤكدة" : "Use confirmed career information",
 				exact: true,
 			}),
 		).toBeVisible();
-		const review = page.getByRole("navigation", { name: ar ? "أقسام المراجعة" : "Review sections", exact: true });
+		const review = page.getByRole("tablist", { name: ar ? "أقسام المراجعة" : "Review sections", exact: true });
 		await expect(review).toBeVisible();
-		for (const section of await review.getByRole("button").all()) {
+		for (const section of await review.getByRole("tab").all()) {
 			await section.click();
 			await page.getByRole("button", { name: ar ? "تأكيد القسم" : "Confirm section", exact: true }).click();
 		}
@@ -57,7 +55,7 @@ for (const { uiLocale, direction, documentLocale, pdf } of [
 
 test("replaces a PDF using the picker or a drop before continuing to review", async ({ authPage: page }) => {
 	await page.goto("/dashboard?locale=en-US");
-	await page.locator("main").getByRole("button", { name: "Improve my existing CV", exact: true }).click();
+	await openNewDocument(page);
 	const dialog = page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]');
 	await dialog.locator('input[type="file"]').setInputFiles("tooling/document-qualification/native/en.pdf");
 	const replace = dialog.getByRole("button", { name: "Replace file", exact: true });
@@ -139,7 +137,7 @@ test("keeps RTL job bullets through native PDF review and save", async ({ authPa
 	const buffer = await page.pdf({ tagged: true });
 
 	await openPdfReview(page, "en-US", "ar-SA", { name: "job-bullets.pdf", mimeType: "application/pdf", buffer });
-	await page.getByRole("navigation", { name: "Review sections" }).getByRole("button", { name: "Experience" }).click();
+	await page.getByRole("tablist", { name: "Review sections" }).getByRole("tab", { name: "Experience" }).click();
 	await expect(page.locator('[data-import-field="description"] dd li')).toHaveText(expected);
 	await confirmPdfSections(page);
 	await page.getByRole("button", { name: "Create CV only", exact: true }).click();

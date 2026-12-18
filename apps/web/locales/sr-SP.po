@@ -19006,3 +19006,22 @@ msgstr "Умањи"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Зулу"
+
+msgid "Go to"
+msgstr "Иди на"
+
+msgid "Change theme to"
+msgstr "Промени тему у"
+
+msgid "Change language to"
+msgstr "Промени језик у"
+
+msgid "Connect another"
+msgstr "Повежите другу"
+
+msgid "Ask for something else"
+msgstr "Питај нешто друго"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {Изабран је #} other {Изабран је #}}"

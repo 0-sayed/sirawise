@@ -24,6 +24,7 @@ import { ReviewFailureReason, TranslationPartFailure } from "./review-failure";
 import { QuerySkeleton } from "@/components/query-skeleton";
 import { useAssistantCopy } from "@/features/assistant/copy.generated";
 import { assistantAvailability } from "@/features/assistant/operation-state";
+import { AiUsageMeter } from "@/features/usage/ai-usage-meter";
 import { AllowanceLimitNotice, getAllowanceReason } from "@/features/usage/allowance-limit";
 import { client, orpc } from "@/libs/orpc/client";
 
@@ -286,12 +287,16 @@ export function ReviewLaunch({
 	const exhausted = state === "exhausted" || allowanceReason === "AI_OPERATIONS_LIMIT";
 	const startDisabled =
 		disabled || start.isPending || (!continuation && usage.data?.operations.remaining === 0) || exhausted;
+	const meter = <AiUsageMeter remaining={usage.data?.operations.remaining} />;
 	if (hideTrigger && !open && !exhausted) return null;
 	if (running)
 		return (
-			<Button id={id} variant={variant} disabled aria-busy="true">
-				{children}
-			</Button>
+			<ActionGroup>
+				<Button id={id} variant={variant} disabled aria-busy="true">
+					{children}
+				</Button>
+				{meter}
+			</ActionGroup>
 		);
 	if ((availability.error || usage.error) && allowanceReason !== "AI_OPERATIONS_LIMIT")
 		return (
@@ -329,9 +334,12 @@ export function ReviewLaunch({
 		return (
 			<>
 				{!hideTrigger && (
-					<Button id={id} variant={variant} disabled>
-						{children}
-					</Button>
+					<ActionGroup>
+						<Button id={id} variant={variant} disabled>
+							{children}
+						</Button>
+						{meter}
+					</ActionGroup>
 				)}
 				<AllowanceLimitNotice
 					reason="AI_OPERATIONS_LIMIT"
@@ -343,9 +351,12 @@ export function ReviewLaunch({
 	if (state === "busy" && !open)
 		return (
 			<>
-				<Button id={id} variant={variant} disabled>
-					{children}
-				</Button>
+				<ActionGroup>
+					<Button id={id} variant={variant} disabled>
+						{children}
+					</Button>
+					{meter}
+				</ActionGroup>
 				<AllowanceLimitNotice reason="AI_CONCURRENCY_LIMIT" />
 			</>
 		);
@@ -369,6 +380,7 @@ export function ReviewLaunch({
 						{children}
 					</Button>
 					<ProcessingDetails purpose={kind} />
+					{meter}
 				</ActionGroup>
 			)}
 			<Dialog
@@ -387,15 +399,7 @@ export function ReviewLaunch({
 					</DialogTitle>
 					{(needsConsent || processing.failed) && <ProcessingNoticeContent {...processing} />}
 					{needsConsent && !start.error && <p className="type-body text-ink-2">{copy("privacy.ai.startConsent")}</p>}
-					{usage.data && !usage.isError && (
-						<p className="type-metadata text-ink-2">
-							{usage.data.operations.remaining === null ? (
-								<Trans>Unlimited AI operations</Trans>
-							) : (
-								copy("billing.usage.remainingOperations", { remaining: usage.data.operations.remaining })
-							)}
-						</p>
-					)}
+					{meter}
 					{(allowanceReason || exhausted) && (
 						<AllowanceLimitNotice
 							reason={allowanceReason ?? "AI_OPERATIONS_LIMIT"}
@@ -565,7 +569,7 @@ export function ReviewOperationPanel({
 	if (status.data.state === "failed" || status.data.state === "cancelled") {
 		const unavailable = status.data.failureCode === "AI_PROVIDER_UNAVAILABLE";
 		return (
-			<ReviewNotice retry={unavailable ? undefined : onRetry}>
+			<ReviewNotice retry={unavailable ? undefined : onRetry} actions={!unavailable && onRetry && <AiUsageMeter />}>
 				{status.data.failureCode === "AI_INPUT_LIMIT" ? (
 					copy("review.launch.inputTooLarge")
 				) : status.data.failureCode === "AI_QUEUE_EXPIRED" && !onRetry ? (

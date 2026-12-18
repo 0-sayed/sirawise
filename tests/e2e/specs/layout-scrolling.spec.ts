@@ -237,12 +237,14 @@ for (const locale of ["ar-SA", "en-US"] as const)
 		[1440, 900],
 		[1366, 768],
 	] as const)
-		test(`${locale} ${width}×${height} workspace fits and only its named panel scrolls`, async ({ authPage: page }) => {
+		test(`${locale} ${width}×${height} Documents keeps one outer scroll panel and fixed chrome`, async ({
+			authPage: page,
+		}) => {
 			test.setTimeout(90_000);
 			await page.setViewportSize({ width, height });
 			const panel = page.locator('[data-slot="dashboard-scroll-panel"]');
 			const docs = panel.locator('[data-slot="document-card"]');
-			const shortcuts = panel.locator('[data-slot="workspace-shortcuts"]');
+			const create = panel.getByRole("button", { name: locale === "ar-SA" ? "جديد" : "New", exact: true });
 			const documentGeometry = () =>
 				page.evaluate(() => ({
 					height: document.documentElement.scrollHeight,
@@ -250,6 +252,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 					width: document.documentElement.scrollWidth,
 					scroll: scrollY,
 				}));
+			let contentWidth = 0;
 			for (const count of [0, 1, 17]) {
 				if (count === 1) await seedExistingResume(page, "Synthetic workspace CV", defaultResumeData);
 				if (count === 17)
@@ -258,16 +261,22 @@ for (const locale of ["ar-SA", "en-US"] as const)
 				await page.goto(`/dashboard?locale=${locale}&view=grid`);
 				await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar-SA" ? "rtl" : "ltr");
 				await expect(docs).toHaveCount(count);
-				await expect(shortcuts.getByRole("link")).toHaveCount(4);
+				await expect(create).toHaveCount(1);
 				await expect(panel).toHaveAccessibleName(locale === "ar-SA" ? "محتوى مساحة العمل" : "Workspace content");
+				await expect(panel).toHaveAttribute("data-scroll-mode", "reading");
 				await settleScreen(page);
+				const widthBeforeScroll = await panel
+					.locator('[data-slot="dashboard-content"]')
+					.evaluate((element) => element.clientWidth);
+				if (count === 0) contentWidth = widthBeforeScroll;
+				else expect(widthBeforeScroll).toBe(contentWidth);
 				const header = await page.locator(".shell-toolbar").boundingBox();
 				const sidebar = await page.locator('[data-slot="app-sidebar"]').boundingBox();
 				expect(sidebar?.width).toBe(236);
 				expect(await documentGeometry()).toEqual({ height, client: height, width, scroll: 0 });
 
 				if (count <= 1) {
-					await expect(shortcuts.getByRole("link").last()).toBeInViewport();
+					await expect(create).toBeInViewport();
 					expect(await panel.evaluate((element) => element.scrollHeight)).toBe(
 						await panel.evaluate((element) => element.clientHeight),
 					);
@@ -279,7 +288,8 @@ for (const locale of ["ar-SA", "en-US"] as const)
 
 				await panel.focus();
 				await page.keyboard.press("End");
-				await expect(shortcuts.getByRole("link").last()).toBeInViewport();
+				if (count > 0) await expect(docs.last()).toBeInViewport();
+				else await expect(create).toBeInViewport();
 				expect(await documentGeometry()).toEqual({ height, client: height, width, scroll: 0 });
 				expect(await page.locator(".shell-toolbar").boundingBox()).toEqual(header);
 				expect(await page.locator('[data-slot="app-sidebar"]').boundingBox()).toEqual(sidebar);

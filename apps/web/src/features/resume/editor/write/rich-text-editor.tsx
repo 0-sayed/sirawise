@@ -98,9 +98,10 @@ function useToolbarActions(): ToolbarAction[] {
 // The first list button starts a new group in the toolbar.
 const LIST_GROUP_START = 4;
 
-const ALIGNMENTS = ["left", "center", "right", "justify"] as const;
+const ALIGNMENTS = ["auto", "left", "center", "right", "justify"] as const;
 type Alignment = (typeof ALIGNMENTS)[number];
 const ALIGNMENT_ICONS: Record<Alignment, IconName> = {
+	auto: "paragraph",
 	left: "text-align-left",
 	center: "text-align-center",
 	right: "text-align-right",
@@ -121,7 +122,7 @@ type FormattingState = {
 };
 
 const readFormatting = (editor: Editor): FormattingState => ({
-	align: ALIGNMENTS.find((align) => align !== "left" && editor.isActive({ textAlign: align })) ?? "left",
+	align: ALIGNMENTS.find((align) => align !== "auto" && editor.isActive({ textAlign: align })) ?? "auto",
 	strike: editor.isActive("strike"),
 	code: editor.isActive("code"),
 	highlight: editor.isActive("highlight"),
@@ -130,7 +131,7 @@ const readFormatting = (editor: Editor): FormattingState => ({
 });
 
 const DEFAULT_FORMATTING: FormattingState = {
-	align: "left",
+	align: "auto",
 	strike: false,
 	code: false,
 	highlight: false,
@@ -219,7 +220,7 @@ export function RichTextEditor({
 				role: "textbox",
 				spellcheck: "true",
 				class: cn(
-					"wysiwyg overflow-y-auto px-3 py-2 text-sm outline-none field-content-direction",
+					"wysiwyg overflow-y-auto px-3 py-2 field-content-direction text-sm outline-none",
 					heightClassName,
 					"[&_[data-resume-whitespace=preserve]]:whitespace-pre-wrap",
 				),
@@ -409,6 +410,7 @@ type FormattingMenusProps = {
 function FormattingMenus({ editor, formatting, side, menus }: FormattingMenusProps) {
 	const chain = () => editor.chain().focus();
 	const alignLabels: Record<Alignment, string> = {
+		auto: t`Automatic alignment`,
 		left: t`Align left`,
 		center: t`Align centre`,
 		right: t`Align right`,
@@ -445,7 +447,7 @@ function FormattingMenus({ editor, formatting, side, menus }: FormattingMenusPro
 							icon={ALIGNMENT_ICONS[formatting.align]}
 							label={t`Text alignment`}
 							size="icon-sm"
-							className={cn("ms-1.5", formatting.align !== "left" && "bg-accent-soft text-accent-text")}
+							className={cn("ms-1.5", formatting.align !== "auto" && "bg-accent-soft text-accent-text")}
 						/>
 					}
 				/>
@@ -453,7 +455,7 @@ function FormattingMenus({ editor, formatting, side, menus }: FormattingMenusPro
 					<DropdownMenuRadioGroup
 						value={formatting.align}
 						onValueChange={(align: Alignment) =>
-							align === "left" ? chain().unsetTextAlign().run() : chain().setTextAlign(align).run()
+							align === "auto" ? chain().unsetTextAlign().run() : chain().setTextAlign(align).run()
 						}
 					>
 						{ALIGNMENTS.map((align) => (

@@ -234,7 +234,7 @@ export function HistoryPanel({ resume, offline }: HistoryProps) {
 					{operations.error && <Banner tone="danger" message={operations.error} />}
 					{mode === "menu" ? (
 						<>
-							<ListRow title={t`Rename…`} leading="pencil-simple" onPress={() => setMode("rename")} />
+							<ListRow title={t`Rename`} leading="pencil-simple" onPress={() => setMode("rename")} />
 							<ListRow title={t`Delete`} destructive leading="trash" onPress={() => setMode("delete")} />
 						</>
 					) : (

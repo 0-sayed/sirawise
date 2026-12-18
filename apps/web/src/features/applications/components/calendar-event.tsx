@@ -4,6 +4,7 @@ import { useLingui } from "@lingui/react";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@reactive-resume/ui/components/tooltip";
+import { cn } from "@reactive-resume/utils/style";
 import { formatDuration, interviewTypeLabel } from "../interviews";
 import { ApplicationText } from "./application-text";
 import { getInterfaceDateLocale } from "@/libs/locale";
@@ -41,7 +42,6 @@ export function CalendarEvent({ item, timeZone, presentation, tabIndex, onOpen }
 					<Button
 						size={presentation === "chip" ? "calendar-chip" : "row"}
 						variant="ghost"
-						dir="auto"
 						tabIndex={tabIndex}
 						aria-label={label}
 						data-calendar-kind={item.interview.kind}
@@ -56,19 +56,33 @@ export function CalendarEvent({ item, timeZone, presentation, tabIndex, onOpen }
 				}
 			>
 				{presentation !== "chip" && (
-					<bdi dir="ltr" className="calendar-event-time type-metadata tabular-nums">
-						{time.format(item.start)}
-					</bdi>
+					<span className="flex shrink-0 items-center gap-1">
+						<bdi dir="ltr" className="calendar-event-time type-metadata tabular-nums">
+							{time.format(item.start)}
+						</bdi>
+						<Icon name={calendarKindIcon[item.interview.kind]} />
+					</span>
 				)}
-				<Icon name={calendarKindIcon[item.interview.kind]} />
 				<span className="calendar-event-identity">
-					<ApplicationText as="bdi" className="truncate font-semibold">
-						{item.application.company}
-					</ApplicationText>
-					<span aria-hidden="true">·</span>
-					<ApplicationText as="bdi" className="truncate">
+					<ApplicationText
+						as="bdi"
+						className={cn(
+							presentation === "agenda" ? "type-body max-sm:wrap-anywhere max-sm:whitespace-normal" : "font-semibold",
+							presentation === "chip" && "line-clamp-2 wrap-anywhere whitespace-normal",
+						)}
+					>
 						{item.application.role}
 					</ApplicationText>
+					{presentation !== "chip" && (
+						<ApplicationText
+							as="bdi"
+							className={
+								presentation === "agenda" ? "type-metadata max-sm:wrap-anywhere max-sm:whitespace-normal" : undefined
+							}
+						>
+							{item.application.company}
+						</ApplicationText>
+					)}
 				</span>
 			</TooltipTrigger>
 			<TooltipContent className="grid gap-1 wrap-anywhere">

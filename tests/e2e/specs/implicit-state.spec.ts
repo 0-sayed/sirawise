@@ -72,7 +72,9 @@ test("an account switch reconciles router and reactive identity without showing 
 		// A real update-user broadcasts the session notification to the first tab.
 		await other.getByRole("textbox", { name: "Name", exact: true }).fill(next.name + " Updated");
 		await other.getByRole("textbox", { name: "Name", exact: true }).blur();
-		await page.locator('header [data-slot="header-account"]').click();
+		const accountTrigger = page.locator('header [data-slot="header-account"]');
+		await expect(accountTrigger).toContainText("SU");
+		await accountTrigger.click();
 		await expect(page.getByRole("menu").getByText(next.name + " Updated", { exact: true })).toBeVisible();
 		await other.close();
 	} finally {

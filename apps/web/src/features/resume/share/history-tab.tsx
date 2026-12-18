@@ -1,5 +1,6 @@
 import type { VersionSummary } from "./format";
 import type { RestoreUndoReceipt } from "@/features/resume/builder/draft";
+import type { ReactNode } from "react";
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
@@ -28,6 +29,7 @@ import {
 	getVersionTitle,
 	groupVersionsByDay,
 } from "./format";
+import { useResumeVersionPreview } from "./version-preview";
 import { QuerySkeleton } from "@/components/query-skeleton";
 import { savePendingChanges, useCurrentResume, useResumeStore } from "@/features/resume/builder/draft";
 import { useExportHistoryScroll } from "@/features/resume/editor/export-history-scroll";
@@ -61,6 +63,7 @@ export type HistorySource = {
 	/** How a failure reads. */
 	errorMessage: (error: unknown) => string;
 	preparePreview?: () => Promise<void>;
+	previewReady?: boolean;
 };
 
 /** History for the resume in the editor. */
@@ -70,6 +73,8 @@ export function HistoryTab() {
 
 function useResumeHistory(): HistorySource {
 	const resume = useCurrentResume();
+	const selectedId = useEditorStore((state) => state.historyVersionId);
+	const preview = useResumeVersionPreview(resume.id, selectedId);
 	const queryClient = useQueryClient();
 	const listKey = orpc.resume.listVersions.queryKey({ input: { resumeId: resume.id } });
 	const {
@@ -83,6 +88,7 @@ function useResumeHistory(): HistorySource {
 
 	return {
 		versions,
+		previewReady: preview.version !== null,
 		loading,
 		loadError,
 		retrying,
@@ -191,8 +197,12 @@ export function HistoryTimeline({ source, panel = false }: { source: HistorySour
 			const title = getVersionTitle(version);
 			const moment = formatVersionMoment(version.createdAt, i18n.locale);
 			if (
-				!(await confirm(t`Restore “${title}” from ${moment}?`, {
-					description: t`Your current work is kept as “Before restore”. Sent snapshots stay unchanged.`,
+				!(await confirm(t`Restore this version?`, {
+					description: (
+						<VersionConfirmationDetails title={title} moment={moment}>
+							<Trans>Your current work is kept as “Before restore”. Sent snapshots stay unchanged.</Trans>
+						</VersionConfirmationDetails>
+					),
 					confirmText: t`Restore`,
 					cancelText: t`Cancel`,
 					variant: "primary",
@@ -358,17 +368,21 @@ export function HistoryTimeline({ source, panel = false }: { source: HistorySour
 					)}
 					{selected && (
 						<>
-							<div role="status" className="grid gap-2 type-body">
-								<span dir="auto" className="type-label">
-									{getVersionTitle(selected)}
-								</span>
-								<span className="type-caption text-ink-2">
-									<Trans>Viewing {when(selected)} · read-only</Trans>
-								</span>
-							</div>
-							<Button disabled={source.locked || busy} onClick={() => restore(selected)}>
-								<Trans>Restore this version</Trans>
-							</Button>
+							{source.previewReady !== false && (
+								<>
+									<div role="status" className="grid gap-2 type-body">
+										<span dir="auto" className="type-label">
+											{getVersionTitle(selected)}
+										</span>
+										<span className="type-caption text-ink-2">
+											<Trans>Viewing {when(selected)} · read-only</Trans>
+										</span>
+									</div>
+									<Button disabled={source.locked || busy} onClick={() => restore(selected)}>
+										<Trans>Restore this version</Trans>
+									</Button>
+								</>
+							)}
 							{panel && phone && (
 								<Button
 									id="export-preview-history"
@@ -447,7 +461,28 @@ function TimelineItem({ title, detail, selected, last, onSelect, disabled, curre
 /** Named versions are the user's own: they can be renamed or deleted. The rest expire on their own. */
 type NamedVersionMenuProps = { version: HistoryVersion; source: HistorySource; disabled: boolean };
 
+function VersionConfirmationDetails({
+	title,
+	moment,
+	children,
+}: {
+	title: string;
+	moment: string;
+	children: ReactNode;
+}) {
+	return (
+		<span className="grid gap-2">
+			<bdi dir="auto" className="font-semibold wrap-anywhere">
+				{title}
+			</bdi>
+			<bdi className="type-meta">{moment}</bdi>
+			<span>{children}</span>
+		</span>
+	);
+}
+
 function NamedVersionMenu({ version, source, disabled }: NamedVersionMenuProps) {
+	const { i18n } = useLingui();
 	const prompt = usePrompt();
 	const confirm = useConfirm();
 	const selectedId = useEditorStore((state) => state.historyVersionId);
@@ -462,8 +497,12 @@ function NamedVersionMenu({ version, source, disabled }: NamedVersionMenuProps) 
 	};
 
 	const remove = async () => {
-		const confirmed = await confirm(t`Delete “${title}”?`, {
-			description: t`Named versions are kept until you delete them. This can't be undone.`,
+		const confirmed = await confirm(t`Delete this version?`, {
+			description: (
+				<VersionConfirmationDetails title={title} moment={formatVersionMoment(version.createdAt, i18n.locale)}>
+					<Trans>Named versions are kept until you delete them. This can't be undone.</Trans>
+				</VersionConfirmationDetails>
+			),
 			confirmText: t`Delete`,
 			variant: "danger",
 		});
@@ -486,7 +525,7 @@ function NamedVersionMenu({ version, source, disabled }: NamedVersionMenuProps) 
 			<DropdownMenuContent align="end" className="w-44">
 				<DropdownMenuItem onClick={() => void rename()}>
 					<Icon name="pencil-simple" />
-					<Trans>Rename…</Trans>
+					<Trans context="editor.actions.rename">Rename</Trans>
 				</DropdownMenuItem>
 				<DropdownMenuItem variant="destructive" onClick={() => void remove()}>
 					<Icon name="trash" />

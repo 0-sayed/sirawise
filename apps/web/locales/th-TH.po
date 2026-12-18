@@ -19006,3 +19006,22 @@ msgstr "ซูมออก"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "ซูลู"
+
+msgid "Go to"
+msgstr "ไปที่"
+
+msgid "Change theme to"
+msgstr "เปลี่ยนธีมเป็น"
+
+msgid "Change language to"
+msgstr "เปลี่ยนภาษาเป็น"
+
+msgid "Connect another"
+msgstr "เชื่อมต่ออีก"
+
+msgid "Ask for something else"
+msgstr "ขออย่างอื่น"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {เลือก # แล้ว} other {เลือก # แล้ว}}"

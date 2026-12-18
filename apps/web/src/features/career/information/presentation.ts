@@ -1,5 +1,5 @@
-import type { Section } from "./model";
 import type { CareerMaster, MasterFact } from "@reactive-resume/schema/career-master";
+import { parseCareerDate, type Section } from "./model";
 
 export const careerSections = ["experience", "education", "skills", "languages", "certifications"] as const;
 export const previewLimits: Record<Section, number> = {
@@ -37,7 +37,7 @@ export function sectionEntries(master: CareerMaster, section: Section): CareerEn
 		...(master.sections.find((item) => item.section === section)?.entityIds ?? []),
 		...grouped.keys(),
 	]);
-	return [...order].flatMap((entityId) => {
+	const entries = [...order].flatMap((entityId) => {
 		const facts = grouped.get(entityId);
 		if (!facts?.length) return [];
 		const factIds = new Set(facts.map((fact) => fact.id));
@@ -51,4 +51,14 @@ export function sectionEntries(master: CareerMaster, section: Section): CareerEn
 			},
 		];
 	});
+	if (section !== "experience") return entries;
+	return entries
+		.map((entry) => {
+			const dates = entry.facts.find((fact) => fact.confirmation === "confirmed" && fact.structured?.field === "dates")
+				?.structured?.value;
+			const start = typeof dates === "object" ? dates?.start : null;
+			return { entry, start: (start ? parseCareerDate(start)?.getTime() : undefined) ?? -Infinity };
+		})
+		.sort((a, b) => b.start - a.start)
+		.map(({ entry }) => entry);
 }

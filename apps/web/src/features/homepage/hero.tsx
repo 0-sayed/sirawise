@@ -54,6 +54,7 @@ export function Hero() {
 						<Button
 							size="lg"
 							variant="secondary"
+							boundary="subtle"
 							nativeButton={false}
 							render={<Link role="link" to="/" search={{ locale }} hash="how-it-works" />}
 						>

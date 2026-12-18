@@ -17,6 +17,7 @@ import { TemplateThumbnailVisibility } from "./thumbnail-visibility";
 import { useTemplateThumbnail } from "./thumbnails";
 import { getTemplateImageUrl, templates } from "@/dialogs/resume/template/data";
 import { useResumeData, useResumeStore, useUpdateResumeData } from "@/features/resume/builder/draft";
+import { wordRequirements } from "@/features/resume/export/word-availability";
 
 type Filter = "all" | "one" | "two" | "ats";
 
@@ -95,6 +96,7 @@ export function TemplateGroup({ layout = "grid" }: TemplateGroupProps) {
 
 	return (
 		<div className="grid gap-3">
+			<p className="type-metadata text-ink-2">{wordRequirements()}</p>
 			<FilterChips
 				aria-label={t`Show templates`}
 				value={filter}

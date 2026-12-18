@@ -106,7 +106,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 					await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar-SA" ? "rtl" : "ltr");
 					const tabs = page.getByRole("tablist");
 					await expect(tabs).toHaveAttribute("data-size", "page");
-					await expect(tabs).toHaveAttribute("data-variant", "default");
+					await expect(tabs).toHaveAttribute("data-variant", "track");
 					await expect(tabs.locator('[data-slot="tabs-count"]')).toHaveText(["77", "22", "9"]);
 					await expect(page.locator("[data-guide-area]")).toHaveCount(6);
 					for (const branch of await page.locator("[data-guide-area]").all()) await expect(branch).toBeVisible();

@@ -66,7 +66,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			}
 			await page
 				.locator(".record-header")
-				.getByRole("button", { name: locale === "ar-SA" ? "المزيد من الإجراءات" : "More actions", exact: true })
+				.getByRole("button", { name: locale === "ar-SA" ? "إجراءات إضافية" : "More actions", exact: true })
 				.click();
 			await page.getByRole("menuitem").first().click();
 			await settleScreen(page);

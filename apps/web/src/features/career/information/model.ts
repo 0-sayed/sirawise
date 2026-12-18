@@ -1,6 +1,7 @@
 import type { MasterFact, MasterFactInput } from "@reactive-resume/schema/career-master";
 import z from "zod";
 import { masterFactInputSchema } from "@reactive-resume/schema/career-master";
+import { formatInterfaceDate } from "@/libs/locale";
 
 export const sectionFields = {
 	experience: ["company", "position", "location", "description"],
@@ -26,10 +27,29 @@ export const draftSchema = z.object({
 });
 export type EntryDraft = z.infer<typeof draftSchema>;
 
-export function formatFactValue(value: MasterFactInput["value"], presentLabel: string): string {
+export function parseCareerDate(value: string): Date | null {
+	const match = /^(\d{4})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/u.exec(value);
+	if (!match) return null;
+	const date = new Date(`${match[1]}-${match[2]}-${match[3] || "01"}T00:00:00Z`);
+	return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) ? date : null;
+}
+
+function displayCareerDate(value: string, locale: string): string {
+	const date = parseCareerDate(value);
+	if (!date) return value;
+	return formatInterfaceDate(date, locale, {
+		timeZone: "UTC",
+		year: "numeric",
+		month: locale === "ar-SA" ? "long" : "short",
+		...(value.length === "YYYY-MM-DD".length && { day: "numeric" }),
+	});
+}
+
+export function formatFactValue(value: MasterFactInput["value"], presentLabel: string, locale?: string): string {
+	const date = (part?: string | null) => (part && locale ? displayCareerDate(part, locale) : part);
 	return typeof value === "string"
 		? value
-		: (value.raw ?? [value.start, value.present ? presentLabel : value.end].filter(Boolean).join(" – "));
+		: (value.raw ?? [date(value.start), value.present ? presentLabel : date(value.end)].filter(Boolean).join(" – "));
 }
 
 function dateFieldsKey(values: Record<string, string>): string {

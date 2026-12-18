@@ -11,7 +11,7 @@ it("delivers allowance limits and neutral platform recovery in both locales", as
 		"allowance.ai.title",
 		"allowance.ai.usage",
 		"allowance.ai.next",
-		"allowance.base.usage",
+		"allowance.base.single",
 		"allowance.language.usage",
 		"allowance.job.usage",
 		"allowance.concurrent.usage",

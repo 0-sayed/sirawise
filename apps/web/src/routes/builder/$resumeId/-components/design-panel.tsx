@@ -1,5 +1,5 @@
 import type { DateFormat } from "@reactive-resume/schema/resume/dates";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useEffect, useRef, useState } from "react";
@@ -27,21 +27,27 @@ import { FontReplacementNotice } from "@/features/resume/editor/design/font-repl
 import { ColorGroup, PageGroup, TypeGroup } from "@/features/resume/editor/design/style-groups";
 import { TemplateGroup } from "@/features/resume/editor/design/template-group";
 import { OfflineBanner } from "@/features/resume/editor/save-status";
-import { getScrollBehavior } from "@/features/resume/editor/write/reveal";
+import { scrollEditorSection, useEditorSectionScroll } from "@/features/resume/editor/section-scroll";
 import { D2 } from "@/libs/motion";
 import { getSectionTitle } from "@/libs/resume/section";
 
 const GROUPS = [
 	{ id: "template", label: () => t`Template` },
-	{ id: "type", label: () => t`Type` },
+	{ id: "type", label: () => t({ message: "Type", context: "design.fonts" }) },
 	{ id: "color", label: () => t`Color` },
 	{ id: "page", label: () => t`Page` },
 	{ id: "advanced", label: () => t`Advanced` },
 ] as const;
+const TYPOGRAPHY_ID = "design-advanced-typography";
 
 function Group({ id, title, children }: { id: string; title: ReactNode; children: ReactNode }) {
 	return (
-		<section id={`design-${id}`} aria-labelledby={`design-${id}-title`} className="grid scroll-mt-14 gap-3 px-4 py-5">
+		<section
+			id={`design-${id}`}
+			data-editor-section
+			aria-labelledby={`design-${id}-title`}
+			className="grid gap-3 px-4 py-5"
+		>
 			<h2 id={`design-${id}-title`} className="text-[15px] font-semibold">
 				{title}
 			</h2>
@@ -55,65 +61,43 @@ function Group({ id, title, children }: { id: string; title: ReactNode; children
  * has grown (before that its contents aren't mounted and the panel may be too short to bring them to the top).
  * `focus` then moves focus to the target's first control.
  */
-let pendingJump: ReturnType<typeof setTimeout> | undefined;
+function useDesignJump(scope: RefObject<HTMLElement | null>, open: boolean, setOpen: (open: boolean) => void) {
+	const pendingJump = useRef<ReturnType<typeof setTimeout>>(undefined);
+	useEffect(() => () => clearTimeout(pendingJump.current), []);
 
-function jumpTo(id: string, advanced: { open: boolean; setOpen: (open: boolean) => void }, focus = false) {
-	// A second tab selection cancels the delayed scroll after Advanced expands.
-	clearTimeout(pendingJump);
-	const aim = () => {
-		const target = document.getElementById(id) ?? document.getElementById("design-advanced");
-		target?.scrollIntoView({ behavior: getScrollBehavior() });
-		if (focus) target?.querySelector<HTMLElement>("input, button, textarea")?.focus({ preventScroll: true });
+	return (id: string, focus = false) => {
+		clearTimeout(pendingJump.current);
+		const aim = () => {
+			const target = scope.current?.querySelector<HTMLElement>(`#${id}`);
+			if (!target) return;
+			scrollEditorSection(target, "instant");
+			if (focus) target.querySelector<HTMLElement>("input, button, textarea")?.focus({ preventScroll: true });
+		};
+		if (id.startsWith("design-advanced") && (!open || !scope.current?.querySelector(`#${id}`))) {
+			setOpen(true);
+			pendingJump.current = setTimeout(aim, D2 * 1000);
+		}
+		aim();
 	};
-	if (id.startsWith("design-advanced") && !advanced.open) {
-		advanced.setOpen(true);
-		pendingJump = setTimeout(aim, D2 * 1000);
-	}
-	aim();
 }
 
-const TYPOGRAPHY_ID = "design-advanced-typography";
-
-/**
- * Design: a sticky nav (Template · Type · Color · Page · Advanced) over groups divided by rules. Presets cover
- * the common choices; Advanced keeps every exact value, custom CSS and the reset.
- */
-export function DesignPanel() {
+export function DesignPanel({ notices }: { notices: ReactNode }) {
 	const locked = useIsResumeLocked();
-	const root = useRef<HTMLDivElement>(null);
-	const [active, setActive] = useState<string>("template");
-	useEffect(() => {
-		const element = root.current;
-		if (!element) return;
-		let scroller: HTMLElement | null = element.parentElement;
-		while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) scroller = scroller.parentElement;
-		const target = scroller ?? document.documentElement;
-		const update = () => {
-			const edge = target.getBoundingClientRect().top + 64;
-			const visible = GROUPS.filter((group) => {
-				const section = element.querySelector(`#design-${group.id}`);
-				return section && section.getBoundingClientRect().top <= edge;
-			});
-			setActive(visible.at(-1)?.id ?? "template");
-		};
-		target.addEventListener("scroll", update, { passive: true });
-		update();
-		return () => target.removeEventListener("scroll", update);
-	}, []);
+	const { scrollRef, contentRef, active, setActive } = useEditorSectionScroll("design-template");
 	const [advancedOpen, setAdvancedOpen] = useState(false);
-	const advanced = { open: advancedOpen, setOpen: setAdvancedOpen };
+	const jumpTo = useDesignJump(scrollRef, advancedOpen, setAdvancedOpen);
 
 	return (
-		<div ref={root}>
+		<div className="flex h-full min-h-0 min-w-0 flex-col">
 			<Tabs
-				className="sticky top-0 z-10 gap-0 bg-surface"
-				value={active}
+				className="min-w-0 shrink-0 gap-0 bg-surface"
+				value={active.replace("design-", "")}
 				onValueChange={(value) => {
-					setActive(String(value));
-					jumpTo(`design-${value}`, advanced);
+					setActive(`design-${value}`);
+					jumpTo(`design-${value}`);
 				}}
 			>
-				<TabsList variant="line" aria-label={t`Design groups`} className="w-full justify-between bg-surface px-3">
+				<TabsList variant="editor-section" aria-label={t`Design groups`}>
 					{GROUPS.map((group) => (
 						<TabsTrigger key={group.id} value={group.id} aria-controls={`design-${group.id}`}>
 							{group.label()}
@@ -122,22 +106,31 @@ export function DesignPanel() {
 				</TabsList>
 			</Tabs>
 
-			<fieldset disabled={locked} className="m-0 min-w-0 divide-y divide-line border-0 p-0">
-				<Group id="template" title={<Trans>Template</Trans>}>
-					<TemplateGroup />
-				</Group>
-				<Group id="type" title={<Trans>Type</Trans>}>
-					<FontReplacement />
-					<TypeGroup onCustomFonts={() => jumpTo(TYPOGRAPHY_ID, advanced, true)} />
-				</Group>
-				<Group id="color" title={<Trans>Color</Trans>}>
-					<ColorGroup />
-				</Group>
-				<Group id="page" title={<Trans>Page</Trans>}>
-					<PageGroup />
-				</Group>
-				<AdvancedGroup open={advancedOpen} onOpenChange={setAdvancedOpen} />
-			</fieldset>
+			<div
+				ref={scrollRef}
+				data-editor-section-scroll
+				className="min-h-0 flex-1 scroll-py-2 overflow-y-auto overscroll-contain"
+			>
+				<div ref={contentRef}>
+					{notices}
+					<fieldset disabled={locked} className="m-0 min-w-0 divide-y divide-line border-0 p-0">
+						<Group id="template" title={<Trans>Template</Trans>}>
+							<TemplateGroup />
+						</Group>
+						<Group id="type" title={<Trans context="design.fonts">Type</Trans>}>
+							<FontReplacement />
+							<TypeGroup onCustomFonts={() => jumpTo(TYPOGRAPHY_ID, true)} />
+						</Group>
+						<Group id="color" title={<Trans>Color</Trans>}>
+							<ColorGroup />
+						</Group>
+						<Group id="page" title={<Trans>Page</Trans>}>
+							<PageGroup />
+						</Group>
+						<AdvancedGroup open={advancedOpen} onOpenChange={setAdvancedOpen} />
+					</fieldset>
+				</div>
+			</div>
 		</div>
 	);
 }
@@ -154,6 +147,8 @@ export function DesignSheet() {
 	const [tab, setTab] = useState<SheetTab>("template");
 	const [expanded, setExpanded] = useState(false);
 	const [advancedOpen, setAdvancedOpen] = useState(false);
+	const scrollRef = useRef<HTMLFieldSetElement>(null);
+	const jumpTo = useDesignJump(scrollRef, advancedOpen, setAdvancedOpen);
 
 	return (
 		<section
@@ -179,9 +174,9 @@ export function DesignSheet() {
 					setTab(value as SheetTab);
 					if (value === "advanced") setAdvancedOpen(true);
 				}}
-				className="min-h-0 flex-1 gap-0"
+				className="min-h-0 min-w-0 flex-1 gap-0"
 			>
-				<TabsList variant="line" className="w-full shrink-0 justify-around px-4">
+				<TabsList variant="editor-section" className="shrink-0" aria-label={t`Design groups`}>
 					{GROUPS.map((group) => (
 						<TabsTrigger key={group.id} value={group.id}>
 							{group.label()}
@@ -189,7 +184,12 @@ export function DesignSheet() {
 					))}
 				</TabsList>
 
-				<fieldset disabled={locked} className="m-0 min-h-0 min-w-0 flex-1 overflow-y-auto border-0 p-4">
+				<fieldset
+					ref={scrollRef}
+					data-editor-section-scroll
+					disabled={locked}
+					className="m-0 min-h-0 min-w-0 flex-1 overflow-y-auto border-0 p-4"
+				>
 					<TabsContent value={tab}>
 						<OfflineBanner className="mb-4" />
 						<FontReplacement />
@@ -200,7 +200,7 @@ export function DesignSheet() {
 									onCustomFonts={() => {
 										// The new tab mounts these controls before the delayed focus runs.
 										setTab("advanced");
-										jumpTo(TYPOGRAPHY_ID, { open: false, setOpen: setAdvancedOpen }, true);
+										jumpTo(TYPOGRAPHY_ID, true);
 									}}
 								/>
 							</>
@@ -275,12 +275,7 @@ function AdvancedGroup({ open, onOpenChange }: AdvancedGroupProps) {
 	};
 
 	return (
-		<Collapsible
-			id="design-advanced"
-			open={open}
-			onOpenChange={onOpenChange}
-			className="scroll-mt-14 px-4 py-5 lg:min-h-[calc(100svh-var(--editor-bar)-var(--space-64))]"
-		>
+		<Collapsible id="design-advanced" data-editor-section open={open} onOpenChange={onOpenChange} className="px-4 py-5">
 			<CollapsibleTrigger className="group/advanced flex w-full cursor-pointer items-center justify-between text-start text-[15px] font-semibold">
 				<Trans>Advanced</Trans>
 				<Icon
@@ -320,7 +315,7 @@ function AdvancedGroup({ open, onOpenChange }: AdvancedGroupProps) {
 							key={type}
 							id={`design-advanced-${type}`}
 							aria-labelledby={`design-advanced-${type}-title`}
-							className="grid scroll-mt-14 gap-3"
+							className="grid gap-3"
 						>
 							<h3 id={`design-advanced-${type}-title`} className="text-[13px] font-semibold text-ink-2">
 								{getSectionTitle(type)}

@@ -1,3 +1,4 @@
+import type { DbOrTx } from "@reactive-resume/db/client";
 import type { CareerMaster, MasterFactInput } from "@reactive-resume/schema/career-master";
 import { ORPCError } from "@orpc/server";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
@@ -9,8 +10,8 @@ import { careerMasterSchema, masterFactInputSchema, masterFactSchema } from "@re
 import { generateId } from "@reactive-resume/utils/string";
 import { careerPlainText, plainMasterFact } from "./plain-text";
 
-export async function ensureCareerProfile(userId: string) {
-	await db
+export async function ensureCareerProfile(userId: string, database: DbOrTx = db) {
+	await database
 		.insert(t.careerProfile)
 		.values({ userId, data: careerProfileDataSchema.parse({}) })
 		.onConflictDoNothing();

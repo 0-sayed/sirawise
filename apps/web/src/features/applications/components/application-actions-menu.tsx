@@ -16,6 +16,7 @@ import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { cn } from "@reactive-resume/utils/style";
 import { CLOSED_REASONS, getClosedReasonLabel, getStageColor, getStageLabel, PIPELINE } from "../stages";
 import { useApplicationActions } from "../use-application-actions";
+import { ApplicationDeletionDetails } from "./application-text";
 import { useConfirm } from "@/hooks/use-confirm";
 
 // Keep pointer and clicks from reaching the card, which would start a drag or open the detail sheet. React portals
@@ -31,8 +32,9 @@ export function ApplicationActionsMenu({ application, className }: ApplicationAc
 
 	const onDelete = async () => {
 		const confirmed = await confirm(t`Delete this application?`, {
-			description: t`“${application.role} · ${application.company}” and its timeline are deleted permanently. This can't be undone.`,
+			description: <ApplicationDeletionDetails role={application.role} company={application.company} />,
 			confirmText: t`Delete`,
+			variant: "danger",
 		});
 		if (confirmed) remove.mutate({ id: application.id });
 	};
@@ -51,13 +53,13 @@ export function ApplicationActionsMenu({ application, className }: ApplicationAc
 						/>
 					}
 				/>
-				<DropdownMenuContent align="end" className="w-48" onClick={stop}>
+				<DropdownMenuContent containOnPhone align="end" className="w-48" onClick={stop}>
 					<DropdownMenuSub>
 						<DropdownMenuSubTrigger>
 							<Icon name="arrow-right" size={18} />
-							<Trans>Move to…</Trans>
+							<Trans>Move to</Trans>
 						</DropdownMenuSubTrigger>
-						<DropdownMenuSubContent>
+						<DropdownMenuSubContent containOnPhone>
 							{PIPELINE.map((status) => (
 								<DropdownMenuItem
 									key={status}
@@ -78,9 +80,9 @@ export function ApplicationActionsMenu({ application, className }: ApplicationAc
 					<DropdownMenuSub>
 						<DropdownMenuSubTrigger>
 							<Icon name="check" size={18} />
-							<Trans>Close…</Trans>
+							<Trans>Close</Trans>
 						</DropdownMenuSubTrigger>
-						<DropdownMenuSubContent>
+						<DropdownMenuSubContent containOnPhone>
 							{CLOSED_REASONS.map((reason) => (
 								<DropdownMenuItem key={reason} onClick={() => close(application, reason)}>
 									{getClosedReasonLabel(reason)}
@@ -93,7 +95,7 @@ export function ApplicationActionsMenu({ application, className }: ApplicationAc
 
 					<DropdownMenuItem variant="destructive" onClick={onDelete}>
 						<Icon name="trash" size={18} />
-						<Trans>Delete…</Trans>
+						<Trans context="applications.actions.delete">Delete</Trans>
 					</DropdownMenuItem>
 				</DropdownMenuContent>
 			</DropdownMenu>

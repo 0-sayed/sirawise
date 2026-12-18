@@ -11016,3 +11016,21 @@ msgstr "התרחקות"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "זולו"
+
+msgid "Search or run"
+msgstr "חפש או הרץ"
+
+msgid "Change theme to"
+msgstr "שנה את התבנית ל-"
+
+msgid "Change language to"
+msgstr "שנה שפה ל-"
+
+msgid "Search for"
+msgstr "חפש"
+
+msgid "Go to"
+msgstr "עבור אל"
+
+msgid "Connect another"
+msgstr "חבר אחר"

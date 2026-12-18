@@ -90,6 +90,9 @@ type Identity = { ownerId: string; flowId: string };
 const RETENTION_MS = 24 * 60 * 60 * 1000;
 const STORE = "drafts";
 const key = (identity: Identity) => JSON.stringify([identity.ownerId, identity.flowId]);
+const isRetained = (expiresAt: number, now = Date.now()) => expiresAt > now && expiresAt <= now + RETENTION_MS;
+
+export type ReviewDraftSummary = Pick<ReviewDraft, "flowId" | "expiresAt"> & { fileName: string };
 function open(): Promise<IDBDatabase> {
 	return new Promise((resolve, reject) => {
 		const request = indexedDB.open("master-cv-import-review", 1);
@@ -117,8 +120,7 @@ async function transaction<T>(work: (store: IDBObjectStore, result: (value: T) =
 }
 export async function saveReviewDraft(value: ReviewDraft): Promise<void> {
 	const parsed = draftSchema.parse(value);
-	if (parsed.file.size > 25_000_000 || parsed.expiresAt <= Date.now() || parsed.expiresAt > Date.now() + RETENTION_MS)
-		throw new Error("Invalid import draft");
+	if (parsed.file.size > 25_000_000 || !isRetained(parsed.expiresAt)) throw new Error("Invalid import draft");
 	await transaction<void>((store) => {
 		// Retention cleanup is local only. No file is uploaded or attached to a CV.
 		const cursor = store.openCursor();
@@ -131,6 +133,49 @@ export async function saveReviewDraft(value: ReviewDraft): Promise<void> {
 		store.put(parsed, key(parsed));
 	});
 }
+// A tab that still has a review open must not recreate a discarded, completed or expired draft.
+export async function updateReviewDraft(value: ReviewDraft): Promise<void> {
+	const parsed = draftSchema.parse(value);
+	const updated = await transaction<boolean>((store, result) => {
+		const id = key(parsed);
+		const request = store.get(id);
+		request.onsuccess = () => {
+			const current = request.result;
+			if (current?.expiresAt === parsed.expiresAt && isRetained(parsed.expiresAt)) {
+				store.put(parsed, id);
+				result(true);
+			} else {
+				result(false);
+			}
+		};
+	});
+	if (!updated) throw new Error("Import draft is no longer available");
+}
+
+export function listReviewDrafts(ownerId: string): Promise<ReviewDraftSummary[]> {
+	return transaction<ReviewDraftSummary[]>((store, result) => {
+		const drafts: ReviewDraftSummary[] = [];
+		const ownerPrefix = JSON.stringify([ownerId]).slice(0, -1) + ",";
+		const cursor = store.openCursor();
+		cursor.onsuccess = () => {
+			const row = cursor.result;
+			if (!row) {
+				result(drafts.sort((a, b) => b.expiresAt - a.expiresAt));
+				return;
+			}
+			if (typeof row.key === "string" && row.key.startsWith(ownerPrefix)) {
+				const parsed = draftSchema.safeParse(row.value);
+				if (parsed.success && parsed.data.ownerId === ownerId && key(parsed.data) === row.key) {
+					const { flowId, file, expiresAt } = parsed.data;
+					if (isRetained(expiresAt)) drafts.push({ flowId, fileName: file.name, expiresAt });
+					else row.delete();
+				}
+			}
+			row.continue();
+		};
+	});
+}
+
 export function readReviewDraft(identity: Identity): Promise<ReviewDraft | null> {
 	return transaction<ReviewDraft | null>((store, result) => {
 		const request = store.get(key(identity));
@@ -140,8 +185,7 @@ export function readReviewDraft(identity: Identity): Promise<ReviewDraft | null>
 				!parsed.success ||
 				parsed.data.ownerId !== identity.ownerId ||
 				parsed.data.flowId !== identity.flowId ||
-				parsed.data.expiresAt <= Date.now() ||
-				parsed.data.expiresAt > Date.now() + RETENTION_MS
+				!isRetained(parsed.data.expiresAt)
 			) {
 				store.delete(key(identity));
 				result(null);

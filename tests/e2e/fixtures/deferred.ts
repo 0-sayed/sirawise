@@ -6,10 +6,10 @@ import { expect } from "./test";
 export async function expectDeferredRoute(page: Page, path: string): Promise<boolean> {
 	const feature = deferredRoute(new URL(path, "http://localhost").pathname);
 	if (!feature || isFeatureAvailable(feature)) return false;
-	const notice = page.locator('[data-slot="alert"][data-variant="info"]');
+	const notice = page.getByRole("alert");
 	await expect(notice).toHaveCount(1);
-	await expect(notice.locator('[data-slot="alert-title"]')).toHaveText(/^(Not available|غير متاح)$/u);
-	await expect(notice.getByRole("link", { name: /^(Back to documents|العودة إلى المستندات)$/u })).toBeVisible();
+	await expect(notice.getByRole("heading", { level: 2 })).toHaveText(/^(Not available|غير متاح)$/u);
+	await expect(notice.getByRole("link", { name: /^(Back to my documents|العودة إلى مستنداتي)$/u })).toBeVisible();
 	await expect(page.getByRole("textbox")).toHaveCount(0);
 	return true;
 }

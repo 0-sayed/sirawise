@@ -11016,3 +11016,21 @@ msgstr "បង្រួម"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "ស្វែងរក ឬដំណើរការ"
+
+msgid "Change theme to"
+msgstr "ប្ដូរ​ស្បែក​ទៅ"
+
+msgid "Change language to"
+msgstr "ប្តូរភាសាទៅ"
+
+msgid "Search for"
+msgstr "ស្វែងរក"
+
+msgid "Go to"
+msgstr "ចូលទៅកាន់"
+
+msgid "Connect another"
+msgstr "ភ្ជាប់មួយផ្សេងទៀត"

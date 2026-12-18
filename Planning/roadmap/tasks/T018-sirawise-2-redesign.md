@@ -27,7 +27,7 @@ T013 beta qualification depends on this task, because the beta must test the des
 - Remaining screens in batches. The owner sends screenshots of each batch to the client.
 - Restore the original landing page sections, navigation, and motion. Keep the separate create and upload choices in the hero.
 - Ship Style lab enabled by default in production. Set `VITE_ENABLE_STYLE_LAB=false` at build time to disable it.
-- Main desktop app screens fit 1440 × 900 and 1366 × 768 without page scrolling. The restored landing page scrolls by design.
+- Desktop working screens fit 1440 × 900 and 1366 × 768 with fixed controls and internal working areas. Reading pages scroll within the fixed shell under the 2026-12-17 D44 clarification. The restored landing page scrolls by design.
 - Long content scrolls inside its own panel. Phone steps stay short.
 
 ## Explicit exclusions
@@ -83,7 +83,7 @@ A05 still governs Word export availability through `FLAG_ENABLE_DOCX_EXPORT`.
 ## Acceptance evidence
 
 - Inspect Arabic RTL and English LTR at desktop 1440, at 1366 x 768 and at mobile 390, with the correct fonts and direction.
-- Record that no main desktop screen scrolls as a page at 1440 x 900 and 1366 x 768.
+- Record that desktop working screens fit without page scrolling at 1440 x 900 and 1366 x 768.
 - Inspect every changed page, dialog, empty state and recovery state.
 - Walk the guided builder from start to download with a fixture account, with real saving and real PDF export.
 - Make sure that the full editor, import, AI review and billing flows still work.
@@ -102,6 +102,6 @@ A05 still governs Word export availability through `FLAG_ENABLE_DOCX_EXPORT`.
 
 - The core flow and all remaining screens use the 2.0 shared components and tokens.
 - The guided builder saves and exports through the real services.
-- Main desktop app screens fit without page scrolling at the two required sizes. The restored landing page keeps its original scroll behavior.
+- Desktop working screens fit without page scrolling at the two required sizes. The restored landing page keeps its original scroll behavior.
 - Focused tests and AR/EN desktop/mobile evidence pass for the changed scope.
 - Tick the Task Graph row and update its Mermaid class when the PR is first shipped.

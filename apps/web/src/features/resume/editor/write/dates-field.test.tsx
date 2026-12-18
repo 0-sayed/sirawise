@@ -23,26 +23,33 @@ describe("DatesField", () => {
 		return onChange;
 	};
 
+	it("places a visible label above each date in a range", () => {
+		renderField({ start: null, end: null, present: false });
+		expect(screen.getByText("Start date", { selector: "label" })).toBeVisible();
+		expect(screen.getByText("End date", { selector: "label" })).toBeVisible();
+		expect(screen.queryByText("Dates", { selector: "legend" })).not.toBeInTheDocument();
+	});
+
 	it("saves and clears readable dates without committing invalid input or the review note", () => {
 		const onChange = renderField({ start: "2016-06", end: "2018", present: false, raw: "Summer 2016 - 2018" });
 		expect(screen.getByText(/We read "Summer 2016 - 2018"/)).toBeInTheDocument();
 
-		fireEvent.change(screen.getByRole("textbox", { name: "Start" }), { target: { value: "Jul 2016" } });
+		fireEvent.change(screen.getByRole("textbox", { name: "Start date" }), { target: { value: "Jul 2016" } });
 
 		expect(onChange).toHaveBeenLastCalledWith({ start: "2016-07", end: "2018", present: false });
 
 		onChange.mockClear();
-		fireEvent.change(screen.getByRole("textbox", { name: "Start" }), { target: { value: "" } });
+		fireEvent.change(screen.getByRole("textbox", { name: "Start date" }), { target: { value: "" } });
 		expect(onChange).toHaveBeenCalledWith({ start: null, end: "2018", present: false });
 
 		onChange.mockClear();
-		fireEvent.change(screen.getByRole("textbox", { name: "Start" }), { target: { value: "soon" } });
+		fireEvent.change(screen.getByRole("textbox", { name: "Start date" }), { target: { value: "soon" } });
 		expect(onChange).not.toHaveBeenCalled();
 	});
 
 	it("opens the month picker from the field and commits a selected month", async () => {
 		const onChange = renderField({ start: "2016-06", end: null, present: false });
-		fireEvent.click(screen.getByRole("textbox", { name: "Start" }));
+		fireEvent.click(screen.getByRole("textbox", { name: "Start date" }));
 		const month = await screen.findByRole("button", { name: "July" });
 		fireEvent.click(month);
 		expect(onChange).toHaveBeenCalledWith({ start: "2016-07", end: null, present: false });
@@ -51,7 +58,7 @@ describe("DatesField", () => {
 	it("formats month samples in UTC", () => {
 		const formatter = vi.spyOn(Intl, "DateTimeFormat");
 		renderField({ start: "2016-06", end: null, present: false });
-		fireEvent.focus(screen.getByRole("textbox", { name: "Start" }));
+		fireEvent.focus(screen.getByRole("textbox", { name: "Start date" }));
 		expect(formatter).toHaveBeenCalledWith("en-US", { month: "long", timeZone: "UTC" });
 		formatter.mockRestore();
 	});

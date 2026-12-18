@@ -3,7 +3,7 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Avatar, AvatarFallback, AvatarImage } from "@reactive-resume/ui/components/avatar";
 import { Button } from "@reactive-resume/ui/components/button";
-import { Collapsible, CollapsibleContent } from "@reactive-resume/ui/components/collapsible";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@reactive-resume/ui/components/collapsible";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { Input } from "@reactive-resume/ui/components/input";
@@ -48,7 +48,7 @@ export function BasicsCard({ locked }: { locked: boolean }) {
 			id="sidebar-basics"
 			aria-label={t`Basics`}
 			className={cn(
-				"scroll-mt-[60px] rounded-xl border border-line bg-surface transition-[border-color] duration-quick",
+				"rounded-xl border border-line bg-surface transition-[border-color] duration-quick",
 				selected && "border-accent",
 			)}
 		>
@@ -65,11 +65,13 @@ export function BasicsCard({ locked }: { locked: boolean }) {
 					{getInitials(basics.name || "?")}
 				</span>
 				<span className="min-w-0 flex-1">
-					<span className={cn("block truncate text-sm font-semibold", !basics.name && "text-ink-3")}>
+					<span dir="auto" className={cn("block truncate text-sm font-semibold", !basics.name && "text-ink-3")}>
 						{basics.name || <Trans>Your name</Trans>}
 					</span>
 					<span className="block truncate text-xs text-ink-3">
-						{[basics.headline, basics.location].filter((part) => part.trim()).join(" · ")}
+						{basics.headline && <bdi>{basics.headline}</bdi>}
+						{basics.headline && basics.location && " · "}
+						{basics.location && <bdi>{basics.location}</bdi>}
 					</span>
 				</span>
 				<Icon
@@ -87,23 +89,25 @@ export function BasicsCard({ locked }: { locked: boolean }) {
 						<PhotoRow locked={locked} />
 						<TextField
 							label={<Trans>Full name</Trans>}
+							dir="auto"
 							wide
 							autoComplete="name"
 							// A blank resume opens straight into the name field.
 							autoFocus={!locked && !basics.name}
 							{...text("name")}
 						/>
-						<TextField label={<Trans>Headline</Trans>} wide {...text("headline")} />
+						<TextField label={<Trans>Headline</Trans>} dir="auto" wide {...text("headline")} />
 						<TextField
 							label={<Trans>Email</Trans>}
 							type="email"
+							dir="ltr"
 							wide
 							autoComplete="email"
 							validate={validateEmail}
 							{...text("email")}
 						/>
-						<TextField label={<Trans>Phone</Trans>} type="tel" wide autoComplete="tel" {...text("phone")} />
-						<TextField label={<Trans>Location</Trans>} wide {...text("location")} />
+						<TextField label={<Trans>Phone</Trans>} type="tel" dir="ltr" wide autoComplete="tel" {...text("phone")} />
+						<TextField label={<Trans>Location</Trans>} dir="auto" wide {...text("location")} />
 						<WebsiteField
 							label={<Trans>Website</Trans>}
 							value={basics.website}
@@ -127,35 +131,37 @@ function PhotoRow({ locked }: { locked: boolean }) {
 	const hasPhoto = Boolean(picture.url);
 
 	return (
-		<div id="sidebar-picture" className="col-span-full flex items-center gap-3 rounded-lg bg-bg p-2.5">
-			<Avatar size="lg" shape="square">
-				<AvatarImage src={picture.url || undefined} />
-				<AvatarFallback>
-					<Icon name="camera-plus" />
-				</AvatarFallback>
-			</Avatar>
-			<p className="min-w-0 flex-1 text-xs leading-4 text-ink-2">
-				{!hasPhoto ? (
-					<Trans>No photo. Most ATS ignore photos; some regions expect one.</Trans>
-				) : picture.hidden ? (
-					<Trans>Photo hidden from the page.</Trans>
-				) : (
-					<Trans>Photo on the page.</Trans>
-				)}
-			</p>
-			<Popover>
-				<PopoverTrigger
+		<Collapsible id="sidebar-picture" className="col-span-full rounded-lg bg-bg">
+			<div className="flex items-center gap-3 p-2.5">
+				<Avatar size="lg" shape="square">
+					<AvatarImage src={picture.url || undefined} />
+					<AvatarFallback>
+						<Icon name="camera-plus" />
+					</AvatarFallback>
+				</Avatar>
+				<p className="min-w-0 flex-1 text-xs leading-4 text-ink-2">
+					{!hasPhoto ? (
+						<Trans>No photo. Most ATS ignore photos; some regions expect one.</Trans>
+					) : picture.hidden ? (
+						<Trans>Photo hidden from the page.</Trans>
+					) : (
+						<Trans>Photo on the page.</Trans>
+					)}
+				</p>
+				<CollapsibleTrigger
 					render={
 						<Button variant="secondary" size="sm" disabled={locked}>
 							{hasPhoto ? <Trans>Edit</Trans> : <Trans>Add</Trans>}
 						</Button>
 					}
 				/>
-				<PopoverContent align="end" className="max-h-[70svh] w-[360px] overflow-y-auto p-4">
+			</div>
+			<CollapsibleContent>
+				<div className="border-t border-line p-3">
 					<PictureSettings />
-				</PopoverContent>
-			</Popover>
-		</div>
+				</div>
+			</CollapsibleContent>
+		</Collapsible>
 	);
 }
 
@@ -229,8 +235,9 @@ function CustomFields({ fields, locked }: CustomFieldsProps) {
 						onClick={() => edit(`${field.id}.move`, (list) => list.splice(index - 1, 0, ...list.splice(index, 1)))}
 					/>
 					<IconButton
-						icon="x"
+						icon="trash"
 						label={t`Remove field`}
+						variant="danger-soft"
 						disabled={locked}
 						size="icon-sm"
 						onClick={() => edit(`${field.id}.remove`, (list) => list.splice(index, 1))}
@@ -238,7 +245,7 @@ function CustomFields({ fields, locked }: CustomFieldsProps) {
 				</div>
 			))}
 			<Button
-				variant="ghost"
+				variant="secondary-accent"
 				size="row"
 				type="button"
 				disabled={locked}

@@ -3,11 +3,11 @@ import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 const messages = {
 	"language.translation.originalArabic": msg({
-		message: "Arabic · Original",
+		message: "Arabic · Main CV",
 		context: "language.translation.originalArabic",
 	}),
 	"language.translation.originalEnglish": msg({
-		message: "English · Original",
+		message: "English · Main CV",
 		context: "language.translation.originalEnglish",
 	}),
 	"language.translation.readyArabic": msg({ message: "Arabic · Ready", context: "language.translation.readyArabic" }),
@@ -18,7 +18,7 @@ const messages = {
 	"language.translation.copyArabic": msg({ message: "Arabic copy", context: "language.translation.copyArabic" }),
 	"language.translation.copyEnglish": msg({ message: "English copy", context: "language.translation.copyEnglish" }),
 	"language.translation.copyHint": msg({
-		message: "Creates a separate copy. Your original stays unchanged.",
+		message: "Creates a separate copy. Your main CV stays unchanged.",
 		context: "language.translation.copyHint",
 	}),
 	"language.translation.reviewDraft": msg({ message: "Review draft", context: "language.translation.reviewDraft" }),
@@ -87,7 +87,7 @@ const messages = {
 		context: "language.translation.savedEnglish",
 	}),
 	"language.translation.originalSafe": msg({
-		message: "Your original CV stays unchanged.",
+		message: "Your main CV stays unchanged.",
 		context: "language.translation.originalSafe",
 	}),
 	"language.translation.translatingCv": msg({
@@ -293,7 +293,7 @@ const messages = {
 		context: "review.clarification.requirement",
 	}),
 	"review.clarification.import": msg({
-		message: "What information can you confirm from the original CV?",
+		message: "What information can you confirm from the source CV?",
 		context: "review.clarification.import",
 	}),
 	"review.explanation.checkEvidence": msg({
@@ -420,11 +420,10 @@ const messages = {
 	"review.summary.field.keywords": msg({ message: "Keywords", context: "review.summary.field.keywords" }),
 	"language.document.arabic": msg({ message: "Arabic CV", context: "language.document.arabic" }),
 	"language.switch.english": msg({ message: "EN", context: "language.switch.english" }),
-	"language.switch.arabic": msg({ message: "Arabic", context: "language.switch.arabic" }),
 	"jobs.copy.type": msg({ message: "Tailored copy", context: "jobs.copy.type" }),
 	"jobs.copy.open": msg({ message: "Open copy", context: "jobs.copy.open" }),
 	"jobs.tailoring.copyHint": msg({
-		message: "Your original CV stays unchanged. You review and approve every edit before saving.",
+		message: "Your main CV stays unchanged. You review and approve every edit before saving.",
 		context: "jobs.tailoring.copyHint",
 	}),
 	"jobs.tailoring.acceptedForCopy": msg({
@@ -459,7 +458,7 @@ const messages = {
 	"review.tailoring.section.custom": msg({ message: "Custom Sections", context: "review.tailoring.section.custom" }),
 	"jobs.copy.toast.created": msg({ message: "Tailored copy created", context: "jobs.copy.toast.created" }),
 	"jobs.copy.toast.originalPreserved": msg({
-		message: "Your original CV is unchanged. Edit or delete the new copy any time.",
+		message: "Your main CV is unchanged. Edit or delete the new copy any time.",
 		context: "jobs.copy.toast.originalPreserved",
 	}),
 	"jobs.tailoring.title": msg({ message: "A CV for every job", context: "jobs.tailoring.title" }),
@@ -469,7 +468,7 @@ const messages = {
 	}),
 	"jobs.tailoring.start": msg({ message: "Tailor to a job", context: "jobs.tailoring.start" }),
 	"language.document.originalArabic": msg({
-		message: "Arabic CV · Original",
+		message: "Arabic CV · Main CV",
 		context: "language.document.originalArabic",
 	}),
 	"language.switch.arabicName": msg({ message: "Arabic", context: "language.switch.arabicName" }),
@@ -497,7 +496,7 @@ const messages = {
 		context: "jobs.coverage.truncated",
 	}),
 	"jobs.context.subtitle": msg({
-		message: "Create a tailored copy for this job while keeping your original CV intact.",
+		message: "Create a tailored copy for this job while keeping your main CV intact.",
 		context: "jobs.context.subtitle",
 	}),
 	"jobs.context.change": msg({ message: "Change job", context: "jobs.context.change" }),
@@ -539,16 +538,13 @@ const messages = {
 	"jobs.copy.badge": msg({ message: "Tailored", context: "jobs.copy.badge" }),
 	"jobs.copy.create": msg({ message: "Create tailored copy", context: "jobs.copy.create" }),
 	"language.document.englishLabel": msg({ message: "English", context: "language.document.englishLabel" }),
-	"language.document.arabicOriginal": msg({
-		message: "Original CV · Arabic",
-		context: "language.document.arabicOriginal",
-	}),
+	"language.document.arabicOriginal": msg({ message: "Main CV · Arabic", context: "language.document.arabicOriginal" }),
 	"language.document.bilingualLabel": msg({
 		message: "Arabic and English",
 		context: "language.document.bilingualLabel",
 	}),
 	"jobs.tailoring.originalPreservedHint": msg({
-		message: "Keep your original CV and create a fitting copy for each job.",
+		message: "Keep your main CV and create a fitting copy for each job.",
 		context: "jobs.tailoring.originalPreservedHint",
 	}),
 	"language.interface.independenceLabel": msg({
@@ -580,7 +576,7 @@ const messages = {
 	}),
 	"jobs.comparison.intro": msg({
 		message:
-			"Paste the job ad to see what your content supports and what is missing, then create a tailored copy. Your original CV stays unchanged.",
+			"Paste the job ad to see what your content supports and what is missing, then create a tailored copy. Your main CV stays unchanged.",
 		context: "jobs.comparison.intro",
 	}),
 	"jobs.evidence.principleTitle": msg({
@@ -599,7 +595,7 @@ const messages = {
 	"jobs.tailoring.breadcrumb.current": msg({ message: "A CV for a job", context: "jobs.tailoring.breadcrumb.current" }),
 	"jobs.tailoring.formTitle": msg({ message: "A CV for a specific job", context: "jobs.tailoring.formTitle" }),
 	"jobs.tailoring.formHint": msg({
-		message: "Paste the job ad. We will compare it with your confirmed information. Your original CV stays unchanged.",
+		message: "Paste the job ad. We will compare it with your confirmed information. Your main CV stays unchanged.",
 		context: "jobs.tailoring.formHint",
 	}),
 	"jobs.tailoring.stepsTitle": msg({ message: "What happens next?", context: "jobs.tailoring.stepsTitle" }),
@@ -621,7 +617,7 @@ const messages = {
 		context: "jobs.tailoring.askAboutGaps",
 	}),
 	"jobs.ad.label": msg({ message: "Job ad text", context: "jobs.ad.label" }),
-	"jobs.baseCv.label": msg({ message: "Base CV", context: "jobs.baseCv.label" }),
+	"jobs.baseCv.label": msg({ message: "Main CV", context: "jobs.baseCv.label" }),
 	"jobs.comparison.submit": msg({ message: "Compare with ad", context: "jobs.comparison.submit" }),
 	"jobs.comparison.breadcrumb.root": msg({ message: "My documents", context: "jobs.comparison.breadcrumb.root" }),
 	"jobs.comparison.breadcrumb.section": msg({
@@ -692,7 +688,7 @@ const messages = {
 	}),
 	"jobs.tailoring.title.compact": msg({ message: "A CV for a job", context: "jobs.tailoring.title.compact" }),
 	"jobs.tailoring.originalHint.compact": msg({
-		message: "Your original CV stays unchanged. See Privacy and data for processing details.",
+		message: "Your main CV stays unchanged. See Privacy and data for processing details.",
 		context: "jobs.tailoring.originalHint.compact",
 	}),
 	"jobs.comparison.sectionTitle": msg({ message: "Comparison", context: "jobs.comparison.sectionTitle" }),
@@ -726,7 +722,7 @@ const messages = {
 		context: "jobs.copy.arabicDescription",
 	}),
 	"jobs.copy.originalHint": msg({
-		message: "Your original CV stays unchanged. Edit this copy freely. The comparison is saved in Version history.",
+		message: "Your main CV stays unchanged. Edit this copy freely. The comparison is saved in Version history.",
 		context: "jobs.copy.originalHint",
 	}),
 	"language.copy.englishDescription": msg({
@@ -738,7 +734,7 @@ const messages = {
 		context: "language.copy.independenceHint",
 	}),
 	"jobs.copy.originalHint.compact": msg({
-		message: "Your original CV stays unchanged.",
+		message: "Your main CV stays unchanged.",
 		context: "jobs.copy.originalHint.compact",
 	}),
 	"jobs.copy.arabicLabel": msg({ message: "Arabic · Tailored copy", context: "jobs.copy.arabicLabel" }),

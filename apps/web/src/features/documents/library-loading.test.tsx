@@ -8,6 +8,7 @@ import { I18nProvider } from "@lingui/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { DocumentsPage } from "./documents-page";
 import { TrashPage } from "./trash-page";
+import { useDialogStore } from "@/dialogs/store";
 import { LocaleProvider } from "@/features/locale/provider";
 
 const { loadDocuments } = vi.hoisted(() => ({ loadDocuments: vi.fn() }));
@@ -63,7 +64,9 @@ it.each(["documents", "trash"])("keeps %s load failures distinct from empty stat
 		</I18nProvider>,
 	);
 
-	expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load documents");
+	expect(await screen.findByRole("alert")).toHaveTextContent(
+		page === "documents" ? "Couldn’t load documents" : "Couldn’t load Trash",
+	);
 	expect(screen.queryByText("Build a CV that grows with you")).not.toBeInTheDocument();
 	expect(screen.queryByText("Trash is empty")).not.toBeInTheDocument();
 	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
@@ -115,17 +118,80 @@ it.each([
 			expect(onSearchChange).toHaveBeenCalledWith({ q: "", tags: [], type: "all", public: false });
 		} else {
 			expect(screen.queryByRole("button", { name: "Clear search and filters" })).not.toBeInTheDocument();
-			if (type === "letter") {
-				fireEvent.click(screen.getByRole("button", { name: "New cover letter" }));
-				expect(newLetter).toHaveBeenCalledOnce();
-			} else expect(screen.getByRole("link", { name: "New CV" })).toHaveAttribute("href", "/cv/start");
+			expect(screen.queryByRole("link", { name: "New CV" })).not.toBeInTheDocument();
+			expect(screen.queryByRole("button", { name: "New cover letter" })).not.toBeInTheDocument();
+			expect(screen.getAllByRole("button", { name: /^New$/ })).toHaveLength(1);
 		}
 		view.unmount();
 		queryClient.clear();
 	},
 );
 
-it("creates another letter from a populated letter collection", async () => {
+it("uses the shared no-match message when a family search hides every member", async () => {
+	i18n.loadAndActivate({ locale: "en-US", messages: {} });
+	loadDocuments.mockReset().mockResolvedValue([
+		{
+			id: "main",
+			type: "resume",
+			variantKind: "base",
+			name: "Main CV",
+			tags: [],
+			updatedAt: new Date(),
+			createdAt: new Date(),
+		},
+	]);
+	const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+	const view = render(
+		<I18nProvider i18n={i18n}>
+			<QueryClientProvider client={queryClient}>
+				<LocaleProvider locale="en-US" session={null}>
+					<DocumentsPage
+						search={{ family: "main", type: "all", q: "no match", tags: [], sort: "edited" }}
+						onSearchChange={vi.fn()}
+					/>
+				</LocaleProvider>
+			</QueryClientProvider>
+		</I18nProvider>,
+	);
+	expect(await screen.findByText("Nothing matches these filters")).toBeVisible();
+	view.unmount();
+	queryClient.clear();
+});
+
+it("only explains an unavailable family once", async () => {
+	i18n.loadAndActivate({ locale: "en-US", messages: {} });
+	loadDocuments.mockReset().mockResolvedValue([
+		{
+			id: "main",
+			type: "resume",
+			variantKind: "base",
+			name: "Main CV",
+			tags: [],
+			updatedAt: new Date(),
+			createdAt: new Date(),
+		},
+	]);
+	const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+	const view = render(
+		<I18nProvider i18n={i18n}>
+			<QueryClientProvider client={queryClient}>
+				<LocaleProvider locale="en-US" session={null}>
+					<DocumentsPage
+						search={{ family: "missing", type: "all", q: "", tags: [], sort: "edited" }}
+						onSearchChange={vi.fn()}
+					/>
+				</LocaleProvider>
+			</QueryClientProvider>
+		</I18nProvider>,
+	);
+	expect(await screen.findByText("This CV family is unavailable")).toBeVisible();
+	expect(screen.getAllByText("This CV family is unavailable")).toHaveLength(1);
+	expect(screen.queryByText("Nothing matches these filters")).not.toBeInTheDocument();
+	view.unmount();
+	queryClient.clear();
+});
+
+it("creates a cover letter directly from a populated letter collection", async () => {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	newLetter.mockClear();
 	loadDocuments
@@ -145,6 +211,7 @@ it("creates another letter from a populated letter collection", async () => {
 	);
 	fireEvent.click(await screen.findByRole("button", { name: /^New$/ }));
 	expect(within(screen.getByRole("tab", { name: /Cover letters/ })).getByText("Beta")).toBeVisible();
+	expect(useDialogStore.getState().activeDialog).toBeNull();
 	expect(newLetter).toHaveBeenCalledOnce();
 	view.unmount();
 	queryClient.clear();
@@ -175,6 +242,7 @@ it.each(["all", "resume", "letter"] as const)(
 			</I18nProvider>,
 		);
 		await screen.findByRole("table", { name: "Documents" });
+		expect(screen.queryByRole("columnheader", { name: "Application" })).not.toBeInTheDocument();
 		expect(screen.queryAllByRole("columnheader", { name: "Type" })).toHaveLength(type === "all" ? 1 : 0);
 		expect(view.container.querySelectorAll('[data-slot="document-type"]')).toHaveLength(type === "all" ? 2 : 0);
 		view.unmount();
@@ -215,7 +283,7 @@ it("retains useful cached cards during refresh and failed refresh, then retries 
 	expect(screen.getByRole("article")).toHaveTextContent("Cached CV");
 	expect(screen.queryByRole("status")).not.toBeInTheDocument();
 	await act(async () => rejectRefresh(new Error("Refresh offline")));
-	expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load documents");
+	expect(await screen.findByRole("alert")).toHaveTextContent("Couldn’t load documents");
 	expect(screen.getByRole("article")).toHaveTextContent("Cached CV");
 	expect(screen.getByRole("searchbox")).toHaveValue("Cached");
 	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
@@ -229,7 +297,7 @@ it("retains useful cached cards during refresh and failed refresh, then retries 
 	client.clear();
 });
 
-it("announces initial loading once while showing compact placeholders", async () => {
+it.each(["grid", "list"] as const)("announces loading once and uses the %s document layout", async (layout) => {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	loadDocuments.mockReset().mockImplementation(() => new Promise(() => {}));
 	const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -237,7 +305,10 @@ it("announces initial loading once while showing compact placeholders", async ()
 		<I18nProvider i18n={i18n}>
 			<QueryClientProvider client={client}>
 				<LocaleProvider locale="en-US" session={null}>
-					<DocumentsPage search={{ type: "all", q: "", tags: [], sort: "edited" }} onSearchChange={vi.fn()} />
+					<DocumentsPage
+						search={{ type: "all", q: "", tags: [], sort: "edited", view: layout }}
+						onSearchChange={vi.fn()}
+					/>
 				</LocaleProvider>
 			</QueryClientProvider>
 		</I18nProvider>,
@@ -245,8 +316,43 @@ it("announces initial loading once while showing compact placeholders", async ()
 	expect(await screen.findAllByRole("status")).toHaveLength(1);
 	expect(screen.getByRole("status")).toHaveTextContent("Loading workspace…");
 	expect(view.container.querySelector('[aria-busy="true"]')).not.toBeNull();
-	expect(view.container.querySelectorAll('[data-slot="document-skeleton"]')).toHaveLength(6);
+	if (layout === "grid") {
+		expect(view.container.querySelectorAll('[data-slot="document-skeleton"]')).toHaveLength(6);
+	} else {
+		const table = view.container.querySelector('[data-slot="data-table"]');
+		expect(table?.closest('[data-slot="data-table-surface"]')).toBeInTheDocument();
+		expect(table?.querySelectorAll("tbody tr")).toHaveLength(6);
+	}
 	expect(screen.queryByRole("button", { name: /Retry|Try again/ })).not.toBeInTheDocument();
 	view.unmount();
 	client.clear();
+});
+
+it("defaults to Grid and remembers the selected view across mounts", async () => {
+	i18n.loadAndActivate({ locale: "en-US", messages: {} });
+	loadDocuments.mockReset().mockResolvedValue([]);
+	const client = new QueryClient();
+	const show = () =>
+		render(
+			<I18nProvider i18n={i18n}>
+				<QueryClientProvider client={client}>
+					<LocaleProvider locale="en-US" session={null}>
+						<DocumentsPage search={{ type: "all", q: "", tags: [], sort: "edited" }} onSearchChange={vi.fn()} />
+					</LocaleProvider>
+				</QueryClientProvider>
+			</I18nProvider>,
+		);
+	let current = show();
+	try {
+		expect(screen.getByRole("radio", { name: "Grid" })).toHaveAttribute("aria-checked", "true");
+		for (const name of ["Grid", "List", "Folders"]) {
+			fireEvent.click(screen.getByRole("radio", { name }));
+			current.unmount();
+			current = show();
+			expect(screen.getByRole("radio", { name })).toHaveAttribute("aria-checked", "true");
+		}
+	} finally {
+		current.unmount();
+		localStorage.clear();
+	}
 });

@@ -6,8 +6,8 @@ test("Import Review removes tashkeel and keeps tatweel and whole words in the Ar
 }) => {
 	await openPdfReview(page, "en-US", "ar-SA", "tooling/document-qualification/native/arabic-summary-marks.pdf");
 	await page
-		.getByRole("navigation", { name: "Review sections" })
-		.getByRole("button", { name: "Summary", exact: true })
+		.getByRole("tablist", { name: "Review sections" })
+		.getByRole("tab", { name: "Summary", exact: true })
 		.click();
 
 	const editor = page.getByRole("textbox", { name: "Summary", exact: true });

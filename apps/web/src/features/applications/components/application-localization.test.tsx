@@ -60,7 +60,13 @@ it("translates source enum labels in the Arabic calendar, agenda and legend", ()
 	);
 	expect(container.textContent).not.toMatch(/Screening|Technical|Behavioral|Onsite|Other|[٠-٩۰-۹]/u);
 	expect(screen.getAllByText("الفحص").length).toBeGreaterThan(0);
-	expect(screen.getAllByRole("button", { name: /شركة تجريبية/ })[0]).toHaveAttribute("dir", "auto");
+	const events = screen.getAllByRole("button", { name: /شركة تجريبية/ });
+	const chip = events.find((event) => event.dataset.calendarEvent === "chip");
+	const agenda = events.find((event) => event.dataset.calendarEvent === "agenda");
+	expect(chip).not.toHaveAttribute("dir");
+	expect(chip?.querySelectorAll('bdi[dir="auto"]')).toHaveLength(1);
+	expect(agenda).not.toHaveAttribute("dir");
+	expect(agenda?.querySelectorAll('bdi[dir="auto"]')).toHaveLength(2);
 });
 it("translates complete chart labels and keeps weeks chronological in Arabic", () => {
 	const { container } = show(<ApplicationInsights applications={[app(1), app(2), app(3), app(4), app(5)]} />);

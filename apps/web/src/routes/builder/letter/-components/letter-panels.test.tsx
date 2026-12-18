@@ -19,6 +19,14 @@ const mocks = vi.hoisted(() => ({
 	change: vi.fn().mockResolvedValue(undefined),
 	setMode: vi.fn(),
 }));
+vi.mock("@/features/resume/editor/design/thumbnails", () => ({
+	useTemplateThumbnail: (template: string, sample: ResumeData) => ({
+		data:
+			sample.customSections[0]?.type === "cover-letter"
+				? `/letter-${template}-${sample.metadata.page.locale}`
+				: undefined,
+	}),
+}));
 vi.mock("@/features/letters/review", () => ({ LetterReviewComposer: () => <div>Reviewed letter composer</div> }));
 vi.mock("@/features/letters/store", () => ({
 	useLetterEditorStore: Object.assign(
@@ -46,7 +54,13 @@ vi.mock("@/features/letters/compose", async (importOriginal) => ({
 }));
 vi.mock("@/features/letters/use-letter-mode", () => ({ useLetterMode: () => ["write", mocks.setMode] }));
 vi.mock("@/features/resume/editor/write/rich-text-editor", () => ({ RichTextEditor: () => null }));
-vi.mock("@/libs/orpc/client", () => ({ client: {}, orpc: { resume: { list: { queryOptions: () => ({}) } } } }));
+vi.mock("@/libs/orpc/client", () => ({
+	client: {},
+	orpc: {
+		resume: { list: { queryOptions: () => ({}) } },
+		documents: { list: { queryOptions: () => ({}) } },
+	},
+}));
 
 beforeEach(() => {
 	i18n.loadAndActivate({ locale: "en", messages: {} });
@@ -97,6 +111,12 @@ it("offers font pairings for an unlinked letter without a loaded resume", async 
 		);
 	});
 	expect(screen.getByRole("radio", { name: /Professional/ })).toBeInTheDocument();
+	const sections = screen.getByRole("tablist", { name: "Design groups" });
+	expect(sections).toHaveAttribute("data-variant", "editor-section");
+	expect(within(sections).getByRole("tab", { name: "Type" })).toHaveAttribute(
+		"aria-controls",
+		"letter-design-type-section",
+	);
 });
 
 it("chooses letter fonts from its composed content instead of an unrelated loaded resume", async () => {
@@ -187,4 +207,32 @@ it("leaves the letter and its manual recipient untouched when its existing job i
 	await user.click(screen.getByRole("option", { name: /Engineer/ }));
 	expect(mocks.change).not.toHaveBeenCalled();
 	expect(mocks.letter.recipientCompany).toBe("Manual company");
+});
+
+it("keeps complete letter details compact and the sign-off ahead of the idle composer", () => {
+	const letter = mocks.letter;
+	assert(letter);
+	letter.recipientCompany = "Example Company";
+	letter.recipientName = "Example Team";
+	render(
+		<I18nProvider i18n={i18n}>
+			<LetterWritePanel />
+		</I18nProvider>,
+	);
+	expect(screen.getByText("Example Team · Example Company").closest("details")).not.toHaveAttribute("open");
+	expect(
+		screen.getByText("Sign-off").compareDocumentPosition(screen.getByText("Reviewed letter composer")) &
+			Node.DOCUMENT_POSITION_FOLLOWING,
+	).toBeTruthy();
+});
+
+it("uses letter samples in the design gallery", () => {
+	const view = render(
+		<I18nProvider i18n={i18n}>
+			<LetterDesignPanel />
+		</I18nProvider>,
+	);
+	expect(view.container.querySelector('[data-slot="template-thumbnail"] img')?.getAttribute("src")).toMatch(
+		/^\/letter-/,
+	);
 });

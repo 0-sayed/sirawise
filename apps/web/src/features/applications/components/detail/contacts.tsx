@@ -3,7 +3,6 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useId, useState } from "react";
 import { contactSchema } from "@reactive-resume/schema/applications/data";
-import { Avatar, AvatarFallback } from "@reactive-resume/ui/components/avatar";
 import { Button } from "@reactive-resume/ui/components/button";
 import { EmptyState } from "@reactive-resume/ui/components/empty-state";
 import { FieldError } from "@reactive-resume/ui/components/field-error";
@@ -11,8 +10,8 @@ import { Icon } from "@reactive-resume/ui/components/icon";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { Input } from "@reactive-resume/ui/components/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@reactive-resume/ui/components/popover";
+import { PropertyRow } from "@reactive-resume/ui/components/property-row";
 import { useSubmitValidation } from "@reactive-resume/ui/hooks/use-submit-validation";
-import { getInitials } from "@reactive-resume/utils/string";
 
 const EMPTY_CONTACT = { name: "", role: "", type: "", email: "", phone: "" };
 
@@ -28,22 +27,23 @@ export function Contacts({ contacts, disabled, onChange }: ContactsProps) {
 
 	return (
 		<Popover>
-			<PopoverTrigger
-				disabled={disabled}
-				aria-label={t`Contacts`}
-				render={<Button variant="secondary" size="row" />}
-				className="w-full justify-start text-start"
+			<PropertyRow
+				icon="user-circle"
+				layout="stacked"
+				label={<Trans>Contact</Trans>}
+				action={
+					<PopoverTrigger
+						disabled={disabled}
+						aria-label={t`Contacts`}
+						render={<Button variant="quiet" size="icon-compact" />}
+					>
+						<Icon name="pencil-simple" />
+					</PopoverTrigger>
+				}
 			>
-				<Avatar size="sm" aria-hidden="true">
-					<AvatarFallback>{primary ? getInitials(primary.name) : <Icon name="user-circle" />}</AvatarFallback>
-				</Avatar>
-				<span className="grid min-w-0 gap-1">
-					<span dir="auto" className="type-label wrap-anywhere">
-						{primary ? primary.name : "—"}
-					</span>
-					{others.length > 0 && <span className="type-metadata text-ink-3">{t`and ${others.length} more`}</span>}
-				</span>
-			</PopoverTrigger>
+				<span dir="auto">{primary ? primary.name : "—"}</span>
+				{others.length > 0 && <span className="block type-metadata text-ink-3">{t`and ${others.length} more`}</span>}
+			</PropertyRow>
 			<PopoverContent align="start" className="grid w-80 gap-3 p-3">
 				<h3 className="type-body font-semibold">
 					<Trans>Contacts</Trans>
@@ -89,10 +89,13 @@ function ContactList({ contacts, disabled, onChange }: ContactsProps) {
 			</label>
 			<Input
 				id={`${id}-${key}`}
+				dir={type === "text" ? "auto" : undefined}
 				aria-required={key === "name"}
 				aria-invalid={!!validation.errors[`${id}-${key}`]}
 				aria-describedby={`${id}-${key}-error`}
 				type={type}
+				list={key === "type" ? `${id}-types` : undefined}
+				placeholder={key === "type" ? t`Recruiter` : undefined}
 				value={draft[key]}
 				onChange={(event) => setDraft((current) => ({ ...current, [key]: event.target.value }))}
 			/>
@@ -146,20 +149,10 @@ function ContactList({ contacts, disabled, onChange }: ContactsProps) {
 					}}
 				>
 					{field("name", t`Name`)}
-					<div className="grid grid-cols-2 gap-2">
-						{field("role", t`Role (optional)`)}
-						<Input
-							aria-label={t`Label`}
-							placeholder={t`Label, e.g. Recruiter`}
-							list={`${id}-types`}
-							value={draft.type}
-							onChange={(event) => setDraft((current) => ({ ...current, type: event.target.value }))}
-						/>
-					</div>
-					<div className="grid grid-cols-2 gap-2">
-						{field("email", t`Email (optional)`, "email")}
-						{field("phone", t`Phone (optional)`, "tel")}
-					</div>
+					{field("role", t`Role (optional)`)}
+					{field("type", t`Label (optional)`)}
+					{field("email", t`Email (optional)`, "email")}
+					{field("phone", t`Phone (optional)`, "tel")}
 					<datalist id={`${id}-types`}>
 						<option value={t`Recruiter`} />
 						<option value={t`Hiring manager`} />

@@ -11016,3 +11016,21 @@ msgstr "സൂം ഔട്ട് ചെയ്യുക"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "സൂളു"
+
+msgid "Search or run"
+msgstr "തിരയുക അല്ലെങ്കിൽ പ്രവർത്തിപ്പിക്കുക"
+
+msgid "Change theme to"
+msgstr "തീം… ആക്കുക"
+
+msgid "Change language to"
+msgstr "ഭാഷ… ആക്കുക"
+
+msgid "Search for"
+msgstr "… തിരയുക"
+
+msgid "Go to"
+msgstr "… എന്നതിലേക്ക് പോകുക"
+
+msgid "Connect another"
+msgstr "മറ്റൊന്ന് ബന്ധിപ്പിക്കുക"

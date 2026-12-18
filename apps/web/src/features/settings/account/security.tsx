@@ -148,16 +148,33 @@ function Passkeys() {
 	});
 
 	const remove = useMutation({
-		mutationFn: async (id: string) => {
+		mutationFn: async (passkey: (typeof passkeys)[number]) => {
 			if (
 				!(await confirm(t`Remove this passkey?`, {
-					description: t`It will no longer sign you in.`,
+					description: (
+						<span className="grid gap-2">
+							<Trans>
+								You will no longer be able to sign in with{" "}
+								<bdi dir="auto" className="font-semibold wrap-anywhere">
+									{passkey.name || t`Unnamed passkey`}
+								</bdi>
+								.
+							</Trans>
+							{!passkey.name && passkey.createdAt && (
+								<span className="type-metadata">
+									{formatUiTimestamp(new Date(passkey.createdAt), i18n.locale === "en-US" ? "en-US" : "ar-SA", {
+										dateStyle: "medium",
+									})}
+								</span>
+							)}
+						</span>
+					),
 					confirmText: t`Remove`,
 					variant: "danger",
 				}))
 			)
 				return;
-			const { error } = await authClient.passkey.deletePasskey({ id });
+			const { error } = await authClient.passkey.deletePasskey({ id: passkey.id });
 			if (error) return failed(error);
 			await refresh();
 		},
@@ -236,7 +253,7 @@ function Passkeys() {
 											variant="ghost"
 											disabled={isError || passkeysPending || remove.isPending}
 											aria-label={t`Remove ${passkey.name || t`Unnamed passkey`}`}
-											onClick={() => remove.mutate(passkey.id)}
+											onClick={() => remove.mutate(passkey)}
 										>
 											<Trans context="workspace.privacy.c3812fc4acb8">Remove</Trans>
 										</Button>

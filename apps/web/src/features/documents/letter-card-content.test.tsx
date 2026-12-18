@@ -5,8 +5,36 @@ import { afterEach, expect, it, vi } from "vite-plus/test";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
-import { LetterCardDetails } from "./letter-card-content";
+import { documentFamilies } from "./filter";
+import { FolderTab } from "./folder-card";
+import { DocumentApplication, DocumentMetadata, getDocumentFact } from "./letter-card-content";
+import { indexLibraryFolders, libraryLayout } from "./library-layout";
 import { getUiLocaleMessages } from "@/libs/locale";
+
+it("picks one useful fact, preferring a job to the source CV", () => {
+	const main = { ...document, id: "main", type: "resume", variantKind: "base", name: "Sayed Ashraf--------=" } as const;
+	const copy = { ...main, id: "copy", variantKind: "language", baseResumeId: main.id } as const;
+	const letter = { ...document, sourceResumeId: main.id };
+	expect(getDocumentFact(main)).toBeUndefined();
+	expect(getDocumentFact(copy, main)).toEqual({ kind: "source", name: main.name, id: main.id });
+	expect(getDocumentFact(letter, main)).toEqual({ kind: "source", name: main.name, id: main.id });
+	expect(getDocumentFact(letter, { ...main, name: "CV · English · العربية" })).toEqual({
+		kind: "source",
+		name: "CV · العربية",
+		id: main.id,
+	});
+	expect(
+		getDocumentFact(
+			{ ...copy, application: { id: "job", role: "Engineer", company: "شركة", status: "interview" } },
+			main,
+		),
+	).toEqual({ kind: "job", name: "Engineer · شركة" });
+	expect(getDocumentFact({ ...copy, baseResumeName: main.name })).toEqual({
+		kind: "source",
+		name: main.name,
+		id: undefined,
+	});
+});
 const reads = vi.hoisted(() =>
 	vi.fn(() => {
 		throw new Error("Per-card document/history/words request forbidden");
@@ -45,16 +73,17 @@ afterEach(() => {
 function show(item: DocumentSummary) {
 	return render(
 		<I18nProvider i18n={i18n}>
-			<LetterCardDetails document={item} />
+			<DocumentMetadata document={item} />
+			<DocumentApplication document={item} />
 		</I18nProvider>,
 	);
 }
-it("uses summary-only draft identity and an explicit unlinked state", () => {
+it("uses summary-only draft identity and no unlinked placeholder", () => {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	show(document);
 	expect(screen.getByText("Draft")).toBeVisible();
 	expect(screen.getByText("English")).toBeVisible();
-	expect(screen.getByText("Not linked")).toBeVisible();
+	expect(screen.queryByText("Not linked")).not.toBeInTheDocument();
 	expect(reads).not.toHaveBeenCalled();
 });
 it("uses the saved sent identity and linked stage without loading draft/history bodies", () => {
@@ -65,7 +94,6 @@ it("uses the saved sent identity and linked stage without loading draft/history 
 		application: { id: "job", company: "شركة", role: "Engineer", status: "interview" },
 	});
 	expect(screen.getByText("Sent")).toBeVisible();
-	expect(screen.getByText("Interview")).toBeVisible();
 	expect(screen.getByText("Engineer · شركة")).toHaveAttribute("dir", "auto");
 	expect(reads).not.toHaveBeenCalled();
 });
@@ -86,5 +114,41 @@ it("does not invent language or status when unavailable", () => {
 	show({ ...document, metadata: null, letterStatus: null });
 	expect(screen.queryByText("English")).not.toBeInTheDocument();
 	expect(screen.queryByText("Draft")).not.toBeInTheDocument();
-	expect(screen.getByText("Not linked")).toBeVisible();
+	expect(screen.queryByText("Not linked")).not.toBeInTheDocument();
+});
+
+it("keeps a full accessible count on the family button when the Main CV filter is active", async () => {
+	i18n.loadAndActivate(await getUiLocaleMessages("en-US"));
+	const main: DocumentSummary = { ...document, id: "main", type: "resume", variantKind: "base" };
+	const documents = [
+		main,
+		{ ...main, id: "copy", variantKind: "job" as const, baseResumeId: main.id },
+		{ ...document, sourceResumeId: main.id },
+	];
+	const { folders } = libraryLayout(
+		documents,
+		indexLibraryFolders(documentFamilies(documents)),
+		{
+			type: "resume",
+			kind: "main",
+			q: "",
+			tags: [],
+			sort: "edited",
+		},
+		"en-US",
+		"folders",
+	);
+	const folder = folders.get(main.id);
+	if (!folder) throw new Error("Expected a folder for the main CV");
+	const openFamily = vi.fn();
+	render(
+		<I18nProvider i18n={i18n}>
+			<FolderTab folder={folder} name={main.name} onOpen={openFamily} />
+		</I18nProvider>,
+	);
+	const button = screen.getByRole("button", { name: `Show the group for ${main.name}, 1 copy · 1 letter` });
+	expect(button.textContent).toMatch(/1\s*1/);
+	expect(button).not.toHaveTextContent("Main CV");
+	button.click();
+	expect(openFamily).toHaveBeenCalledOnce();
 });

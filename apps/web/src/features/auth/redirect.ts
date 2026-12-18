@@ -61,6 +61,14 @@ export function getAuthRedirectOptions(value: unknown) {
 	return { href: callbackURL ?? "/dashboard", reloadDocument: isServerCallback, replace: true } as const;
 }
 
+export function verificationDestination(value: unknown, locale?: UiLocale) {
+	const destination = getAuthRedirectOptions(safeCallbackURL(value, locale));
+	if (!locale || destination.reloadDocument) return destination;
+	const url = new URL(destination.href, "https://callback.invalid");
+	url.searchParams.set("locale", locale);
+	return { ...destination, href: `${url.pathname}${url.search}${url.hash}` };
+}
+
 export function getOAuthSignInOptions(callback: unknown) {
 	const callbackURL = safeCallbackURL(callback);
 	if (!callbackURL) return {};

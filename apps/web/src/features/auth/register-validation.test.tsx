@@ -55,12 +55,12 @@ function setup(email = "valid@example.com", consent = true) {
 	return view;
 }
 
-it("offers Google before email signup and links to the terms", () => {
+it("offers Google after email signup and links to the terms", () => {
 	state.google = true;
 	const view = setup();
 	const google = screen.getByRole("button", { name: "Continue with Google" });
 	const form = element(view.container, "form");
-	expect(google.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	expect(form.compareDocumentPosition(google) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 	expect(screen.getByRole("link", { name: "Read the terms of use and privacy policy" })).toHaveAttribute(
 		"href",
 		"/privacy-and-terms",
@@ -75,6 +75,8 @@ it("requires terms before making an email signup request", () => {
 	expect(screen.getByLabelText("Password", { exact: true })).toHaveAttribute("autocomplete", "new-password");
 	fireEvent.submit(element(view.container, "form"));
 	expect(state.signup).not.toHaveBeenCalled();
+	expect(screen.getByRole("checkbox")).toHaveFocus();
+	expect(screen.getByRole("alert")).toHaveTextContent("Accept the terms to continue.");
 });
 
 it("submits only email credentials and a neutral account label, once while pending", () => {
@@ -114,7 +116,7 @@ it.each(["ar-SA", "en-US"])("carries %s from signup into the pending screen and 
 it("blocks an email the server rejects before sending sign-up", async () => {
 	const view = setup("a@a.a");
 	fireEvent.submit(element(view.container, "form"));
-	await screen.findByText("Enter a valid email address, such as name@example.com.");
+	await screen.findByText("Enter a valid email address.");
 	expect(state.signup).not.toHaveBeenCalled();
 	expect(element(view.container, '[name="email"]')).toHaveAttribute("aria-invalid", "true");
 });
@@ -140,6 +142,20 @@ it("rejects invalid reset email before sending a request", async () => {
 	);
 	fireEvent.change(element(view.container, '[name="email"]'), { target: { value: "a@a.a" } });
 	fireEvent.submit(element(view.container, "form"));
-	await screen.findByText("Enter a valid email address, such as name@example.com.");
+	await screen.findByText("Enter a valid email address.");
 	expect(state.reset).not.toHaveBeenCalled();
+});
+
+it("announces an invalid email response when resending a reset link", async () => {
+	state.reset.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { code: "INVALID_EMAIL" } });
+	i18n.loadAndActivate({ locale: "en-US", messages: {} });
+	const view = render(
+		<I18nProvider i18n={i18n}>
+			<ForgotPasswordPage />
+		</I18nProvider>,
+	);
+	fireEvent.change(element(view.container, '[name="email"]'), { target: { value: "valid@example.com" } });
+	fireEvent.submit(element(view.container, "form"));
+	fireEvent.click(await screen.findByRole("button", { name: "Resend link" }));
+	expect(await screen.findByRole("alert")).toHaveTextContent("Enter a valid email address.");
 });

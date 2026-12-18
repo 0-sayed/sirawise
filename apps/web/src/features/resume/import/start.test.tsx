@@ -16,6 +16,7 @@ import { getUiLocaleMessages } from "@/libs/locale";
 const mocks = vi.hoisted(() => ({
 	create: vi.fn(),
 	list: vi.fn(),
+	usageOptions: vi.fn(),
 	linkApplication: vi.fn(),
 	navigate: vi.fn(),
 	readResumeFile: vi.fn(),
@@ -38,12 +39,16 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/libs/orpc/client", () => ({
 	client: { resume: { create: mocks.create, list: mocks.list }, documents: { linkApplication: mocks.linkApplication } },
 	orpc: {
+		ai: {
+			usage: { get: { queryOptions: mocks.usageOptions } },
+		},
 		documents: { counts: { queryKey: () => ["documents", "counts"] }, key: () => ["documents"] },
 		applications: { key: () => ["applications"] },
 	},
 }));
 beforeEach(() => {
 	vi.resetAllMocks();
+	mocks.usageOptions.mockReturnValue({ queryKey: ["ai-usage"], initialData: {}, queryFn: async () => ({}) });
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	useDialogStore.getState().openDialog("document.new", undefined);
 });
@@ -64,6 +69,30 @@ it.each([
 	const alert = await screen.findByRole("alert");
 	expect(alert.querySelector('[data-slot="alert-title"]')).toHaveTextContent(title);
 	expect(alert).toHaveTextContent(explanation);
+	expect(within(alert).getByRole("button", { name: "Choose a file" })).toBeEnabled();
+	expect(within(alert).getByRole("button", { name: "Write from scratch" })).toBeEnabled();
+	expect(screen.queryByRole("button", { name: "Continue to review" })).not.toBeInTheDocument();
+});
+
+it("shows one picker for a rejected file type", async () => {
+	const upload = renderImport();
+	mocks.detectImportKind.mockResolvedValue(null);
+	upload("rejected.txt");
+	const alert = await screen.findByRole("alert");
+	expect(alert).toHaveTextContent("File type not supported");
+	expect(screen.getByText("rejected.txt")).toBeVisible();
+	expect(screen.getByRole("button", { name: "Choose another file" })).toBeEnabled();
+	expect(screen.queryByRole("button", { name: "Replace file" })).not.toBeInTheDocument();
+});
+
+it("names a PDF parse failure and offers another file or manual entry", async () => {
+	const upload = renderImport();
+	mocks.detectImportKind.mockResolvedValue("pdf");
+	const { readResumeFile } = await vi.importActual<typeof import("./read-file")>("./read-file");
+	mocks.readResumeFile.mockImplementationOnce(readResumeFile);
+	upload("broken.pdf");
+	const alert = await screen.findByRole("alert");
+	expect(alert.querySelector('[data-slot="alert-title"]')).toHaveTextContent("PDF could not be read");
 	expect(within(alert).getByRole("button", { name: "Choose a file" })).toBeEnabled();
 	expect(within(alert).getByRole("button", { name: "Write from scratch" })).toBeEnabled();
 	expect(screen.queryByRole("button", { name: "Continue to review" })).not.toBeInTheDocument();
@@ -279,7 +308,12 @@ it.each([
 		render(
 			<I18nProvider i18n={i18n}>
 				<QueryClientProvider client={new QueryClient()}>
-					<Dialog open>
+					<Dialog
+						open
+						onOpenChange={(open) => {
+							if (!open) useDialogStore.getState().closeDialog();
+						}}
+					>
 						<StartCvDialog data={{ intent }} />
 					</Dialog>
 				</QueryClientProvider>
@@ -297,13 +331,13 @@ it.each([
 			fireEvent.click(screen.getByRole("button", { name: action }));
 			expect(choose).toHaveBeenCalledOnce();
 		}
-		fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+		fireEvent.click(screen.getByRole("button", { name: "Close" }));
 		expect(mocks.create).not.toHaveBeenCalled();
 		expect(mocks.navigate).not.toHaveBeenCalled();
 		expect(useDialogStore.getState().open).toBe(false);
 	},
 );
-it("names the 1 base CV limit and opens the existing CV instead of retrying creation", async () => {
+it("names the 1 main CV limit and opens the existing CV instead of retrying creation", async () => {
 	mocks.create.mockRejectedValue(
 		new ORPCError("PRECONDITION_FAILED", {
 			data: { reason: "BASE_CV_LIMIT", allowance: { limit: 1, used: 1, reserved: 0, remaining: 0 } },
@@ -323,7 +357,8 @@ it("names the 1 base CV limit and opens the existing CV instead of retrying crea
 		</I18nProvider>,
 	);
 	fireEvent.click(screen.getByRole("button", { name: /^Write from scratch/ }));
-	await screen.findByText("1 of 1 base CVs used.");
+	await screen.findByText(/includes one main CV/);
+	expect(screen.queryByText("1 of 1 main CVs used.")).not.toBeInTheDocument();
 	await waitFor(() => expect(screen.getByRole("button", { name: "Open existing CV" })).toBeEnabled());
 	expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
 	fireEvent.click(screen.getByRole("button", { name: "Open existing CV" }));
@@ -333,32 +368,124 @@ it("names the 1 base CV limit and opens the existing CV instead of retrying crea
 		search: { mode: "write", locale: "en-US" },
 	});
 });
-it.each(["ar-SA", "en-US"])("manual creates an empty %s CV and opens Write without review", async (locale) => {
-	mocks.create.mockResolvedValue("new-cv");
+
+it("shows an over-limit recovery before creation while leaving upload available", async () => {
+	const queryClient = new QueryClient();
+	queryClient.setQueryData(["ai-usage"], { baseCvs: { limit: 1, used: 105 } });
+	mocks.list.mockResolvedValue([{ id: "existing", name: "My CV", variantKind: "base" }]);
 	render(
 		<I18nProvider i18n={i18n}>
-			<QueryClientProvider client={new QueryClient()}>
+			<QueryClientProvider client={queryClient}>
 				<Dialog open>
 					<StartCvDialog />
 				</Dialog>
 			</QueryClientProvider>
 		</I18nProvider>,
 	);
-	fireEvent.click(screen.getByRole("radio", { name: locale === "ar-SA" ? "Arabic" : "English" }));
-	fireEvent.click(screen.getByRole("button", { name: /^Write from scratch/ }));
-	await waitFor(() =>
-		expect(mocks.navigate).toHaveBeenCalledWith({
-			to: "/builder/$resumeId",
-			params: { resumeId: "new-cv" },
-			search: { mode: "write", locale: "en-US" },
-		}),
-	);
-	expect(mocks.create).toHaveBeenCalledWith(
-		expect.objectContaining({ locale, empty: true, withSampleData: false }),
-		expect.anything(),
-	);
-	expect(screen.queryByText("Review imported information")).not.toBeInTheDocument();
+	expect(screen.getByText("Your plan includes one main CV. You already have one.")).toBeVisible();
+	expect(screen.queryByText(/105/)).not.toBeInTheDocument();
+	expect(screen.queryByRole("button", { name: /^Write from scratch/ })).not.toBeInTheDocument();
+	expect(screen.getByRole("button", { name: /^Upload/ })).toBeEnabled();
+	await waitFor(() => expect(screen.getByRole("button", { name: "Open existing CV" })).toBeEnabled());
+	expect(mocks.create).not.toHaveBeenCalled();
 });
+
+it("waits for the allowance before displaying the available start choices", async () => {
+	const queryClient = new QueryClient();
+	let resolveAllowance!: (usage: { baseCvs: { limit: number; used: number } }) => void;
+	const allowance = new Promise<{ baseCvs: { limit: number; used: number } }>((resolve) => {
+		resolveAllowance = resolve;
+	});
+	mocks.usageOptions.mockReturnValue({ queryKey: ["ai-usage"], queryFn: () => allowance });
+	mocks.list.mockResolvedValue([{ id: "existing", name: "My CV", variantKind: "base" }]);
+
+	render(
+		<I18nProvider i18n={i18n}>
+			<QueryClientProvider client={queryClient}>
+				<Dialog open>
+					<StartCvDialog />
+				</Dialog>
+			</QueryClientProvider>
+		</I18nProvider>,
+	);
+
+	expect(screen.getByRole("dialog", { name: "How would you like to start?" })).toBeVisible();
+	expect(screen.queryByRole("button", { name: /^Write from scratch/ })).not.toBeInTheDocument();
+	expect(screen.queryByRole("button", { name: /^Upload an existing CV/ })).not.toBeInTheDocument();
+
+	resolveAllowance({ baseCvs: { limit: 1, used: 1 } });
+	expect(await screen.findByRole("button", { name: /^Upload an existing CV/ })).toBeVisible();
+	expect(screen.getByText("Your plan includes one main CV. You already have one.")).toBeVisible();
+});
+
+it("keeps a supplied file ready for review while the allowance loads", async () => {
+	const queryClient = new QueryClient();
+	const pending = deferredRead();
+	mocks.usageOptions.mockReturnValue({ queryKey: ["ai-usage"], queryFn: () => pending.promise });
+	mocks.detectImportKind.mockResolvedValue("pdf");
+	mockExtraction(arabicCvText);
+	const file = new File(["Synthetic CV"], "Arabic operations CV.pdf", { type: "application/pdf" });
+
+	render(
+		<I18nProvider i18n={i18n}>
+			<QueryClientProvider client={queryClient}>
+				<Dialog open>
+					<StartCvDialog data={{ file }} />
+				</Dialog>
+			</QueryClientProvider>
+		</I18nProvider>,
+	);
+
+	expect(await screen.findByRole("button", { name: "Continue to review" })).toBeEnabled();
+	expect(screen.getByText(file.name, { exact: true })).toHaveAttribute("dir", "auto");
+});
+
+it("keeps an upload-only dialog focused on upload when usage is cached", () => {
+	const queryClient = new QueryClient();
+	queryClient.setQueryData(["ai-usage"], { baseCvs: { limit: 1, used: 105 } });
+	mocks.list.mockResolvedValue([{ id: "existing", name: "My CV", variantKind: "base" }]);
+	render(
+		<I18nProvider i18n={i18n}>
+			<QueryClientProvider client={queryClient}>
+				<Dialog open>
+					<StartCvDialog data={{ intent: "improve" }} />
+				</Dialog>
+			</QueryClientProvider>
+		</I18nProvider>,
+	);
+	expect(screen.getByRole("button", { name: /^Upload/ })).toBeEnabled();
+	expect(screen.queryByText("Main CV limit reached")).not.toBeInTheDocument();
+	expect(mocks.list).not.toHaveBeenCalled();
+});
+it.each(["ar-SA", "en-US"])(
+	"manual creates an empty %s CV and opens the first guided step without review",
+	async (locale) => {
+		mocks.create.mockResolvedValue("new-cv");
+		render(
+			<I18nProvider i18n={i18n}>
+				<QueryClientProvider client={new QueryClient()}>
+					<Dialog open>
+						<StartCvDialog />
+					</Dialog>
+				</QueryClientProvider>
+			</I18nProvider>,
+		);
+		fireEvent.click(screen.getByRole("radio", { name: locale === "ar-SA" ? "Arabic" : "English" }));
+		fireEvent.click(screen.getByRole("button", { name: /^Write from scratch/ }));
+		await waitFor(() =>
+			expect(mocks.navigate).toHaveBeenCalledWith({
+				to: "/builder/$resumeId/guided/$step",
+				params: { resumeId: "new-cv", step: "job-title" },
+				search: { locale: "en-US" },
+			}),
+		);
+		expect(mocks.create).toHaveBeenCalledWith(
+			expect.objectContaining({ locale, empty: true, withSampleData: false }),
+			expect.anything(),
+		);
+		expect(screen.queryByText("Review imported information")).not.toBeInTheDocument();
+	},
+);
 it("groups language before matching option cards and keeps upload limits and file action together", () => {
 	const { container } = render(
 		<I18nProvider i18n={i18n}>
@@ -371,26 +498,31 @@ it("groups language before matching option cards and keeps upload limits and fil
 	);
 	const choices = container.ownerDocument.querySelectorAll('[data-slot="action-choice"]');
 	expect(choices).toHaveLength(2);
-	expect(choices[0]).toHaveClass("border-dashed");
+	const create = screen.getByRole("button", { name: /^Write from scratch/ });
 	const upload = screen.getByRole("button", { name: /^Upload an existing CV/ });
-	expect(upload).toHaveTextContent("Drop a PDF or Word file here or choose a file");
-	expect(upload.querySelectorAll('[data-slot="badge"]')).toHaveLength(3);
+	expect([...choices]).toEqual([create, upload]);
+	expect(create).toHaveAttribute("data-appearance", "card");
+	expect(upload).toHaveAttribute("data-appearance", "card");
+	expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
+	expect(upload).toHaveTextContent("Choose a file or drop it here.");
 	const requirements = screen.getByRole("list", { name: "File requirements" });
 	expect(upload).toContainElement(requirements);
+	expect(upload).toHaveAccessibleDescription(/PDF or Word/);
 	expect(
 		within(requirements)
 			.getAllByRole("listitem")
 			.map((item) => item.textContent),
-	).toEqual(["PDF or Word (.docx)", "Up to 25 MB", "PDFs up to 30 pages"]);
+	).toEqual(["PDF or Word", "Max 25 MB", "30 PDF pages"]);
 	expect(within(requirements).getByText("25 MB")).toHaveAttribute("dir", "ltr");
 	expect(within(requirements).getByText("25 MB").tagName).toBe("BDI");
 	expect(upload).not.toHaveTextContent("Scanned");
 	expect(upload).not.toHaveTextContent("unfinished review");
 	fireEvent.dragOver(upload);
 	expect(upload).toHaveAttribute("data-dragging", "true");
+	expect(upload).toHaveClass("bg-accent-soft");
 	fireEvent.dragLeave(upload);
 	expect(upload).not.toHaveAttribute("data-dragging");
-	expect(upload).toHaveTextContent("Up to 25 MB");
+	expect(requirements).toHaveTextContent("Max 25 MB");
 	const picker = screen.getByLabelText("Choose a file to import");
 	expect(picker.getAttribute("accept")?.split(",")).toEqual(
 		expect.arrayContaining([
@@ -403,10 +535,10 @@ it("groups language before matching option cards and keeps upload limits and fil
 	fireEvent.click(upload);
 	expect(choose).toHaveBeenCalledOnce();
 	expect(
-		screen.getByRole("group", { name: "CV language" }).compareDocumentPosition(upload) &
+		screen.getByRole("radiogroup", { name: "CV language" }).compareDocumentPosition(upload) &
 			Node.DOCUMENT_POSITION_FOLLOWING,
 	).toBeTruthy();
-	expect(screen.getByRole("button", { name: "Cancel" })).toHaveClass("border-line", "bg-surface");
+	expect(screen.queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
 });
 
 it("keeps the Arabic size value and unit together while retaining the page-count wording", async () => {
@@ -432,7 +564,7 @@ it("keeps the Arabic size value and unit together while retaining the page-count
 		within(requirements)
 			.getAllByRole("listitem")
 			.map((item) => item.textContent),
-	).toEqual(["\u2066PDF\u2069 أو \u2066Word (.docx)\u2069", "حتى 25 MB", "ملفات PDF حتى 30 صفحة"]);
+	).toEqual(["\u2066PDF\u2069 أو \u2066Word\u2069", "حتى 25 MB", "30 صفحة \u2066PDF\u2069"]);
 });
 
 it("offers creation retry after a manual start fails, rather than opening the file picker", async () => {
@@ -480,9 +612,9 @@ it("blocks dialog dismissal while manual creation is pending and opens the creat
 	complete("new-cv");
 	await waitFor(() =>
 		expect(mocks.navigate).toHaveBeenCalledWith({
-			to: "/builder/$resumeId",
-			params: { resumeId: "new-cv" },
-			search: { mode: "write", locale: "en-US" },
+			to: "/builder/$resumeId/guided/$step",
+			params: { resumeId: "new-cv", step: "job-title" },
+			search: { locale: "en-US" },
 		}),
 	);
 	expect(useDialogStore.getState().open).toBe(false);

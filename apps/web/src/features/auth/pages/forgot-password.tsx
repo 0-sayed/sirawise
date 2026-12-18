@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
+import { ActionGroup } from "@reactive-resume/ui/components/action-group";
 import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
+import { FieldError } from "@reactive-resume/ui/components/field-error";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { Input } from "@reactive-resume/ui/components/input";
 import { AuthErrorSummary } from "../components/auth-error-summary";
@@ -22,6 +23,7 @@ export function ForgotPasswordPage() {
 		setInvalidEmail(false);
 		if (!validAuthEmail(email)) {
 			setInvalidEmail(true);
+			document.getElementById("reset-email")?.focus();
 			setError(authErrorMessage("INVALID_EMAIL"));
 			return;
 		}
@@ -60,16 +62,16 @@ export function ForgotPasswordPage() {
 			>
 				{copy(submitted ? "auth.reset.sentTitle" : "auth.reset.title")}
 			</AuthHeading>
-			<AuthErrorSummary message={error} field={!submitted && invalidEmail ? "reset-email" : undefined} />
+			<AuthErrorSummary message={invalidEmail && !submitted ? null : error} />
 			{!submitted && (
-				<form className="grid gap-3" onSubmit={submit}>
+				<form noValidate className="grid gap-3" onSubmit={submit}>
 					<label className="grid gap-1.5 type-label">
 						{copy("auth.email.label")}
 						<Input
 							className="font-normal"
 							id="reset-email"
 							aria-invalid={invalidEmail || undefined}
-							aria-errormessage={invalidEmail ? "reset-email-error" : undefined}
+							aria-describedby={invalidEmail ? "reset-email-error" : undefined}
 							type="email"
 							name="email"
 							dir="ltr"
@@ -78,26 +80,31 @@ export function ForgotPasswordPage() {
 							value={email}
 							onChange={(e) => setEmail(e.target.value)}
 						/>
+						<FieldError id="reset-email-error">{invalidEmail ? error : null}</FieldError>
 					</label>
-					<Button type="submit" loading={pending} size="lg" className="sm:justify-self-start">
-						{copy("auth.reset.sendLink")}
-					</Button>
+					<ActionGroup tone="inherit">
+						<Button type="submit" loading={pending} size="lg" className="w-full">
+							{copy("auth.reset.sendLink")}
+						</Button>
+						<Link
+							to="/auth/login"
+							className={buttonVariants({ variant: "secondary", size: "lg", className: "w-full" })}
+						>
+							{copy("auth.navigation.backToSignIn")}
+						</Link>
+					</ActionGroup>
 				</form>
 			)}
 			{submitted ? (
-				<div className="flex flex-wrap gap-2">
-					<Button variant="secondary" size="lg" loading={pending} onClick={() => void requestReset()}>
+				<ActionGroup responsive="fit" tone="inherit">
+					<Button size="lg" loading={pending} onClick={() => void requestReset()}>
 						{copy("auth.verifyEmail.resend")}
 					</Button>
-					<Link to="/auth/login" className={buttonVariants({ size: "lg" })}>
+					<Link to="/auth/login" className={buttonVariants({ variant: "secondary", size: "lg" })}>
 						{copy("auth.navigation.backToSignIn")}
 					</Link>
-				</div>
-			) : (
-				<BackNavigation className="justify-self-start" render={<Link to="/auth/login" />}>
-					{copy("auth.navigation.backToSignIn")}
-				</BackNavigation>
-			)}
+				</ActionGroup>
+			) : null}
 		</>
 	);
 }

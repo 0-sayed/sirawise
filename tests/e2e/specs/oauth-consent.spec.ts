@@ -97,3 +97,16 @@ test("requires explicit OAuth consent before denying or allowing access", async 
 		expect(wrongAudience.status()).toBe(401);
 	}
 });
+
+test("email registration precedes Google when the provider is available", async ({ page }) => {
+	await page.goto("/auth/register?locale=en-US");
+	const google = page.getByRole("button", { name: "Continue with Google" });
+	const submit = page.locator('form button[type="submit"]');
+	await expect(submit).toBeVisible();
+	if (await google.isVisible()) {
+		await expect(page.getByText("or continue with", { exact: true })).toBeVisible();
+		const [submitBounds, googleBounds] = await Promise.all([submit.boundingBox(), google.boundingBox()]);
+		if (!submitBounds || !googleBounds) throw new Error("Expected both sign-up actions");
+		expect(submitBounds.y).toBeLessThan(googleBounds.y);
+	}
+});

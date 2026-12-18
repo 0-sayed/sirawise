@@ -25,7 +25,7 @@ function Row({ icon, label, value }: RowProps) {
 }
 
 const rowClass =
-	"flex h-14 items-center gap-3 px-3.5 type-label transition-colors duration-quick ease-enter active:bg-press";
+	"flex h-14 items-center gap-3 px-3.5 type-label transition-colors duration-quick ease-enter focus-visible:focus-outline-inset active:bg-press";
 
 /** Phones: the Settings tab opens the available account and preference pages. */
 export function SettingsRoot() {

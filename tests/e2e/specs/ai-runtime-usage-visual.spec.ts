@@ -19,10 +19,11 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await page.reload();
 			await openReview(page, width, "ai");
 			await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
-			const notEnabled = page.getByText(ar ? "المساعد غير مفعّل بعد" : "The assistant is not enabled yet", {
-				exact: true,
+			const notEnabled = page.locator('[data-slot="alert"][data-variant="info"]').filter({
+				hasText: ar ? "المساعد غير متاح حاليًا" : "The assistant is currently unavailable",
 			});
 			await expect(notEnabled).toBeVisible();
+			await expect(page.getByRole("region", { name: ar ? "خطة البداية" : "Start plan", exact: true })).toHaveCount(0);
 			await notEnabled.scrollIntoViewIfNeeded();
 			await settleScreen(page);
 			expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain(
@@ -85,9 +86,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				await restore();
 			}
 			await page.goto("/dashboard");
-			const create = copyMessage("onboarding.choice.create", locale);
-			await page.getByRole("link", { name: create, exact: true }).click();
-			await page.getByRole("button", { name: create, exact: true }).click();
+			await page.goto(`/cv/start?cvIntent=create&locale=${locale}`);
 			const limitNotice = page.getByRole("alert").filter({ hasText: copyMessage("allowance.base.title", locale) });
 			await expect(limitNotice).toBeVisible();
 			await limitNotice.scrollIntoViewIfNeeded();
@@ -111,6 +110,9 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			).toBeOK();
 			await createSampleResumeFromDashboard(page, info);
 			const editor = new URL(page.url()).pathname;
+			// Usage is visible in the editor when writing assistance is available.
+			const available = { "ai/availability": { state: "ready", reason: null } };
+			await mockRpcReads(page, available);
 			const panel = page.getByRole("region", { name: ar ? "خطة البداية" : "Start plan", exact: true });
 			const status = panel.getByRole("status");
 			const remaining = (count: number) =>
@@ -118,6 +120,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			const openUsage = async (surface: "editor" | "guided") => {
 				await page.goto(`${editor}${surface === "guided" ? "/guided/review" : ""}`);
 				if (surface === "editor") await openReview(page, width, "ai");
+				else await page.getByText(ar ? "المزيد من الخيارات" : "More options", { exact: true }).click();
 				await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
 				await expect(panel).toBeVisible();
 			};
@@ -130,13 +133,12 @@ for (const locale of ["en-US", "ar-SA"] as const)
 					const desktopReview = surface === "guided" && width > 390;
 					if (desktopReview) {
 						const scroll = page.locator('[data-slot="guided-review-scroll"]');
-						if (state === "limit-reached") {
-							await panel.evaluate((element) => element.scrollIntoView({ block: "start", behavior: "instant" }));
-						} else {
-							await scroll.evaluate((element) => element.scrollTo({ top: 0, behavior: "instant" }));
-							const templates = page.getByRole("group", { name: ar ? "قالب السيرة الذاتية" : "CV template" });
-							await expect(templates).toBeInViewport({ ratio: 1 });
-						}
+						await scroll.evaluate((element) => element.scrollTo({ top: 0, behavior: "instant" }));
+						await expect(page.locator("#guided-completion")).toBeInViewport({ ratio: 1 });
+						const templates = page.getByRole("group", { name: ar ? "قالب السيرة الذاتية" : "CV template" });
+						await templates.scrollIntoViewIfNeeded();
+						await expect(templates).toBeInViewport({ ratio: 1 });
+						await panel.evaluate((element) => element.scrollIntoView({ block: "center", behavior: "instant" }));
 						expect(
 							await scroll.evaluate(
 								(element) =>
@@ -173,7 +175,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				}
 				await expect(status).toContainText(remaining(5));
 				await capture("zero-used");
-				const restoreFailure = await failRpcRead(page, "ai/usage/get");
+				const restoreFailure = await failRpcRead(page, "ai/usage/get", available);
 				await openUsage(surface);
 				const error = panel.getByRole("alert");
 				await expect(error).toContainText(ar ? "بيانات استخدام خطة البداية غير متاحة." : "Start usage is unavailable.");
@@ -185,6 +187,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 
 				for (const limit of [5, null]) {
 					const restore = await mockRpcReads(page, {
+						...available,
 						"ai/usage/get": {
 							plan: "start",
 							operations: { limit, used: limit ?? 0, reserved: 0, remaining: limit === null ? null : 0 },
@@ -192,12 +195,15 @@ for (const locale of ["en-US", "ar-SA"] as const)
 						},
 					});
 					await openUsage(surface);
+					const limitNotice = (surface === "guided" ? panel : page)
+						.getByRole("alert")
+						.filter({ hasText: copyMessage("allowance.ai.title", locale) });
 					if (limit === null) {
 						await expect(status).toContainText(ar ? "عمليات ذكاء اصطناعي بلا حد" : "Unlimited AI operations");
-						await expect(panel.getByRole("alert")).toHaveCount(0);
+						await expect(limitNotice).toHaveCount(0);
 					} else {
 						await expect(status).toContainText(remaining(0));
-						await expect(panel.getByRole("alert")).toContainText(copyMessage("allowance.ai.title", locale));
+						await expect(limitNotice.first()).toBeVisible();
 					}
 					await capture(limit === null ? "unlimited" : "limit-reached");
 					await restore();

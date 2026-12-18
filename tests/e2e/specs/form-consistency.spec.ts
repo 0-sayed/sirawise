@@ -113,4 +113,31 @@ test("editor picture URL and adjacent visibility action share a height", async (
 	const actionBox = await action.boundingBox();
 	if (!fieldBox || !actionBox) throw new Error("Picture URL/action missing");
 	expect(Math.abs(fieldBox.height - actionBox.height)).toBeLessThanOrEqual(1);
+	const photo = page.locator("#sidebar-picture");
+	const disclosure = photo.getByRole("button", { name: "More options", exact: true });
+	const settings = photo.locator('[data-slot="collapsible-content"]').filter({ has: input });
+	await expect
+		.poll(() => settings.evaluate((node) => Math.abs(node.getBoundingClientRect().width - node.offsetWidth)))
+		.toBeLessThan(1);
+	const [compactBox, compactField] = await Promise.all([settings.boundingBox(), input.boundingBox()]);
+	await expect(disclosure).toHaveAttribute("aria-expanded", "false");
+	await expect(page.getByText("Rotation", { exact: true })).toBeHidden();
+	await disclosure.focus();
+	await page.keyboard.press("Space");
+	await expect(disclosure).toHaveAttribute("aria-expanded", "true");
+	await expect(page.getByText("Rotation isn't supported by PDF rendering.")).toBeVisible();
+	await expect(input).toBeVisible();
+	await expect
+		.poll(async () => {
+			const [expandedBox, expandedField] = await Promise.all([settings.boundingBox(), input.boundingBox()]);
+			return Boolean(
+				compactBox &&
+				compactField &&
+				expandedBox &&
+				expandedField &&
+				Math.abs(expandedBox.x - compactBox.x) <= 1 &&
+				Math.abs(expandedField.width - compactField.width) <= 1,
+			);
+		})
+		.toBe(true);
 });

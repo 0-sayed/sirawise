@@ -48,6 +48,17 @@ it("keeps the sample image when only account details are filled, without queuing
 	expect(mocks.pdf).not.toHaveBeenCalled();
 });
 
+it("contains malformed section data within the thumbnail and keeps the sample usable", async () => {
+	const data = structuredClone(sampleResumeData);
+	const entry = data.sections.education.items[0];
+	if (!entry) throw new Error("The sample must contain an education entry");
+	Reflect.deleteProperty(entry, "website");
+	const { result } = renderHook(() => useTemplateThumbnail("onyx", data, true), { wrapper });
+	await waitFor(() => expect(result.current.isError).toBe(true));
+	expect(result.current.data).toBeUndefined();
+	expect(mocks.pdf).not.toHaveBeenCalled();
+});
+
 it("renders the user's own content, then drops the previous thumbnail when the resume becomes blank", async () => {
 	const original = structuredClone(sampleResumeData);
 	const { result, rerender } = renderHook(

@@ -1,7 +1,7 @@
 import type { Application } from "../types";
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
-import { Plural, Trans } from "@lingui/react/macro";
+import { Trans } from "@lingui/react/macro";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useId, useMemo, useState } from "react";
@@ -29,7 +29,7 @@ import { CLOSED_REASONS, getClosedReasonLabel, getStageColor, getStageLabel, LIS
 import { useInvalidateApplications } from "../use-application-actions";
 import { ApplicationText, ApplicationTextLine } from "./application-text";
 import { useApplicationGroupCollapse, type ApplicationGroupCollapseState } from "./list-group-collapse";
-import { SelectionBar } from "@/components/layout/selection-bar";
+import { SelectionBar, SelectionBarAction } from "@/components/layout/selection-bar";
 import { useNow } from "@/features/career/shared";
 import { useConfirm } from "@/hooks/use-confirm";
 import { formatInterfaceDate, formatRelativeTime } from "@/libs/locale";
@@ -187,7 +187,6 @@ export function ApplicationList({ applications, showClosed, onOpen, groupBy = "s
 					const summary = summarizeApplicationGroup(rows, now);
 					const step = summary.upcoming;
 					const stepLabel = step?.kind === "interview" ? t`Interview` : t`Follow up`;
-					const stepDescription = step?.kind === "follow-up" && step.note ? step.note : stepLabel;
 					const stepDate =
 						step &&
 						formatInterfaceDate(step.at, i18n.locale, {
@@ -197,31 +196,46 @@ export function ApplicationList({ applications, showClosed, onOpen, groupBy = "s
 								: { day: "numeric", month: "numeric" }),
 						});
 					return (
-						<tbody key={status ?? "ungrouped"} aria-labelledby={status === null ? undefined : groupId}>
+						<tbody
+							key={status ?? "ungrouped"}
+							aria-labelledby={status === null ? undefined : groupId}
+							data-table-grouped={status !== null || undefined}
+						>
 							{status !== null && (
 								<DataTableGroupRow
 									id={groupId}
 									labelColumns={phone ? 1 : 2}
 									aria-expanded={open}
+									className={phone && step ? "grid grid-cols-[auto_auto_1fr] gap-y-0" : undefined}
 									title={
 										step
-											? `${stepDescription} · ${formatInterfaceDate(step.at, i18n.locale, { dateStyle: "full", timeStyle: "short", ...(step.kind === "interview" ? { timeZone: step.interview.timezone } : {}) })}`
+											? `${stepLabel} · ${formatInterfaceDate(step.at, i18n.locale, { dateStyle: "full", timeStyle: "short", ...(step.kind === "interview" ? { timeZone: step.interview.timezone } : {}) })}`
 											: undefined
 									}
 									onClick={() => toggleGroup(status)}
 									label={
 										<>
 											<Icon name={open ? "caret-down" : "caret-right"} size={18} className="text-ink-3" />
+											<span className="flex items-center gap-2">
+												<span
+													aria-hidden="true"
+													data-style-part="status"
+													className="size-2 rounded-full"
+													style={{ background: getStageColor(status) }}
+												/>
+												{getStageLabel(status)}
+											</span>
 											<span
-												aria-hidden="true"
-												data-style-part="status"
-												className="size-2 rounded-full"
-												style={{ background: getStageColor(status) }}
-											/>
-											{getStageLabel(status)}
-											<span data-slot="table-group-count" className="type-metadata font-mono font-normal text-ink-3">
+												data-slot="table-group-count"
+												className="rounded-full bg-sunken px-2 type-metadata font-medium text-ink-2"
+											>
 												{rows.length}
 											</span>
+											{phone && step && (
+												<span aria-hidden="true" className="col-span-2 col-start-2 type-metadata text-ink-2">
+													{stepLabel} · {stepDate}
+												</span>
+											)}
 										</>
 									}
 								>
@@ -229,10 +243,7 @@ export function ApplicationList({ applications, showClosed, onOpen, groupBy = "s
 										<>
 											<td>
 												{step && (
-													<span
-														className="flex min-w-0 items-center gap-1.5"
-														title={`${stepDescription} · ${stepDate}`}
-													>
+													<span className="flex min-w-0 items-center gap-1.5" title={`${stepLabel} · ${stepDate}`}>
 														<Icon name="calendar-dot" size={16} className="shrink-0" />
 														<span dir="auto" className="truncate">
 															{stepLabel}
@@ -305,7 +316,7 @@ function ApplicationRow({
 }: ApplicationRowProps) {
 	const { i18n } = useLingui();
 	const step = getNextStep(application);
-	const next = describeNextStep(step, application, i18n.locale);
+	const next = describeNextStep(step, application, i18n.locale, "summary");
 	const overdue = step.kind === "follow-up" && step.overdue;
 	const sent = application.status !== "saved";
 	const tone =
@@ -327,7 +338,7 @@ function ApplicationRow({
 
 	if (phone) {
 		return (
-			<tr aria-selected={selected} className={cn("relative border-b border-line", selected && "bg-accent-soft/50")}>
+			<tr aria-selected={selected} className="relative border-b border-line">
 				<td className="py-2.5 ps-1">
 					<div className="flex min-w-0 items-center gap-3">
 						<Checkbox
@@ -348,10 +359,7 @@ function ApplicationRow({
 		<tr
 			aria-selected={selected}
 			title={next.title}
-			className={cn(
-				"relative border-b border-line transition-colors duration-quick hover:bg-hover",
-				selected && "bg-accent-soft/50",
-			)}
+			className="relative border-b border-line transition-colors duration-quick"
 		>
 			<td className="relative z-10 w-10 ps-3">
 				<Checkbox
@@ -480,19 +488,14 @@ function BulkBar({ ids, onDone }: BulkBarProps) {
 	});
 
 	return (
-		<SelectionBar count={ids.length} label={t`Selected applications`}>
-			<span className="px-2 type-label" aria-live="polite">
-				<Plural value={ids.length} one="# selected" other="# selected" />
-			</span>
-
+		<SelectionBar count={ids.length} label={t`Selected applications`} onClear={onDone}>
 			<DropdownMenu>
 				<DropdownMenuTrigger
 					render={
-						<Button size="sm" variant="secondary" loading={bulkUpdate.isPending} disabled={bulkUpdate.isPending} />
+						<SelectionBarAction icon="arrow-right" loading={bulkUpdate.isPending} disabled={bulkUpdate.isPending} />
 					}
 				>
-					<Icon name="arrow-right" size={16} />
-					<Trans>Move to…</Trans>
+					<Trans>Move to</Trans>
 				</DropdownMenuTrigger>
 				<DropdownMenuContent align="start">
 					{PIPELINE.map((status) => (
@@ -506,11 +509,8 @@ function BulkBar({ ids, onDone }: BulkBarProps) {
 
 			<Popover>
 				<PopoverTrigger
-					render={
-						<Button size="sm" variant="secondary" loading={bulkUpdate.isPending} disabled={bulkUpdate.isPending} />
-					}
+					render={<SelectionBarAction icon="tag" loading={bulkUpdate.isPending} disabled={bulkUpdate.isPending} />}
 				>
-					<Icon name="tag" size={16} />
 					<Trans>Add tag</Trans>
 				</PopoverTrigger>
 				<PopoverContent align="start" className="w-60 p-2">
@@ -545,13 +545,11 @@ function BulkBar({ ids, onDone }: BulkBarProps) {
 
 			<DropdownMenu>
 				<DropdownMenuTrigger
-					render={
-						<Button size="sm" variant="secondary" loading={bulkUpdate.isPending} disabled={bulkUpdate.isPending} />
-					}
+					render={<SelectionBarAction icon="x-circle" loading={bulkUpdate.isPending} disabled={bulkUpdate.isPending} />}
 				>
-					<Trans>Close…</Trans>
+					<Trans>Close</Trans>
 				</DropdownMenuTrigger>
-				<DropdownMenuContent align="start">
+				<DropdownMenuContent align="start" containOnPhone>
 					{CLOSED_REASONS.map((reason) => (
 						<DropdownMenuItem
 							key={reason}
@@ -563,26 +561,22 @@ function BulkBar({ ids, onDone }: BulkBarProps) {
 				</DropdownMenuContent>
 			</DropdownMenu>
 
-			<Button
-				size="sm"
-				variant="secondary"
-				className="text-danger-text"
+			<SelectionBarAction
+				icon="trash"
+				tone="danger"
 				loading={bulkDelete.isPending}
 				disabled={bulkDelete.isPending}
 				onClick={async () => {
 					const confirmed = await confirm(t`Delete ${ids.length} applications?`, {
 						description: t`They and their timelines are deleted permanently. This can't be undone.`,
 						confirmText: t`Delete`,
+						variant: "danger",
 					});
 					if (confirmed) bulkDelete.mutate({ ids });
 				}}
 			>
-				<Trans>Delete…</Trans>
-			</Button>
-
-			<Button size="sm" variant="ghost" className="ms-auto" onClick={onDone}>
-				<Trans>Clear selection</Trans>
-			</Button>
+				<Trans context="applications.actions.delete">Delete</Trans>
+			</SelectionBarAction>
 		</SelectionBar>
 	);
 }

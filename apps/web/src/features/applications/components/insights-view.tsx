@@ -35,7 +35,13 @@ function ChartCard({ id, title, children }: { id: string; title: string; childre
 	);
 }
 
-export function ApplicationInsights({ applications }: { applications: Application[] }) {
+export function ApplicationInsights({
+	applications,
+	firstActions,
+}: {
+	applications: Application[];
+	firstActions?: ReactNode;
+}) {
 	const { i18n } = useLingui();
 	const now = useNow();
 	const [exporting, setExporting] = useState(false);
@@ -102,23 +108,30 @@ export function ApplicationInsights({ applications }: { applications: Applicatio
 		}
 	};
 	if (data.tracked < 5)
-		return <EmptyState icon="chart-line-up" title={copy("emptyTitle")} description={copy("empty")} />;
+		return (
+			<EmptyState
+				icon="chart-line-up"
+				title={copy("emptyTitle")}
+				description={copy("empty")}
+				actions={data.tracked === 0 ? firstActions : undefined}
+			/>
+		);
 	return (
 		<div className="grid gap-4">
-			<dl data-slot="insights-summary" className="grid grid-cols-1 gap-4 py-4 sm:grid-cols-3">
-				<div className="grid min-w-0 content-start gap-2 text-start">
+			<dl data-slot="insights-summary" className="grid grid-cols-3 gap-2 py-4 sm:gap-4">
+				<div className="row-span-2 grid min-w-0 grid-rows-subgrid gap-2 text-center">
 					<dt className="type-body text-ink-2">{copy("sent")}</dt>
-					<dd className="grid min-w-0 gap-2 text-start">
-						<bdi dir="ltr" className="justify-self-start type-title tabular-nums">
+					<dd className="grid min-w-0 content-start gap-2 text-center">
+						<bdi dir="ltr" className="justify-self-center type-title tabular-nums">
 							{data.sent}
 						</bdi>
 						<p className="type-metadata text-ink-3">{copy("tracked", { count: data.tracked })}</p>
 					</dd>
 				</div>
-				<div className="grid min-w-0 content-start gap-2 text-start">
+				<div className="row-span-2 grid min-w-0 grid-rows-subgrid gap-2 text-center">
 					<dt className="type-body text-ink-2">{copy("reply")}</dt>
-					<dd className="grid min-w-0 gap-2 text-start">
-						<bdi dir="ltr" className="justify-self-start type-title tabular-nums">
+					<dd className="grid min-w-0 content-start gap-2 text-center">
+						<bdi dir="ltr" className="justify-self-center type-title tabular-nums">
 							{data.sent >= 5 ? `${Math.round((data.replied / data.sent) * 100)}%` : "—"}
 						</bdi>
 						<p className="type-metadata text-ink-3">
@@ -131,10 +144,10 @@ export function ApplicationInsights({ applications }: { applications: Applicatio
 						)}
 					</dd>
 				</div>
-				<div className="grid min-w-0 content-start gap-2 text-start">
+				<div className="row-span-2 grid min-w-0 grid-rows-subgrid gap-2 text-center">
 					<dt className="type-body text-ink-2">{copy("median")}</dt>
-					<dd className="grid min-w-0 gap-2 text-start">
-						<bdi dir="auto" className="justify-self-start type-title tabular-nums">
+					<dd className="grid min-w-0 content-start gap-2 text-center">
+						<bdi dir="auto" className="justify-self-center type-title tabular-nums">
 							{data.datedReplies >= 5 && data.medianDays !== null
 								? copy("days", { count: Math.round(data.medianDays * 10) / 10 })
 								: "—"}
@@ -148,11 +161,11 @@ export function ApplicationInsights({ applications }: { applications: Applicatio
 								</>
 							)}
 						</p>
-						{data.datedReplies < 5 && <p className="type-metadata text-ink-3">{copy("medianSample")}</p>}
+						{data.datedReplies < 5 && <p className="type-body text-ink-2">{copy("medianSample")}</p>}
 					</dd>
 				</div>
 			</dl>
-			<div className="insights-grid">
+			<div className="insights-grid items-start">
 				<ChartCard id="insights-funnel" title={copy("funnel")}>
 					<p className="type-metadata text-ink-3">
 						{copy("sent")}: <bdi dir="ltr">{data.sent}</bdi>
@@ -212,9 +225,7 @@ export function ApplicationInsights({ applications }: { applications: Applicatio
 					<p className="type-metadata text-ink-3">
 						{data.weeks[7] && weekLabel(data.weeks[7].start)} · {copy("current")}
 					</p>
-					{periodSent < 5 && (
-						<p className="type-metadata text-ink-3">{periodSent ? copy("sample") : copy("noWeeks")}</p>
-					)}
+					{periodSent < 5 && <p className="type-body text-ink-2">{periodSent ? copy("sample") : copy("noWeeks")}</p>}
 				</ChartCard>
 				<ChartCard id="insights-sources" title={copy("sources")}>
 					<p className="type-metadata text-ink-3">
@@ -248,7 +259,13 @@ export function ApplicationInsights({ applications }: { applications: Applicatio
 							<ul>
 								<InsightBar {...data.sources.missing} label={copy("missing")} maximum={maxSource} />
 							</ul>
-							<Button variant="link" render={<a href="/dashboard/applications?view=list" />}>
+							<Button
+								variant="secondary"
+								size="sm"
+								nativeButton={false}
+								role="link"
+								render={<a href="/dashboard/applications?view=list" />}
+							>
 								{copy("correct")}
 							</Button>
 						</>
@@ -270,7 +287,7 @@ export function ApplicationInsights({ applications }: { applications: Applicatio
 								))}
 							</ul>
 						) : (
-							<p className="type-body text-ink-3">{copy("noInterviews")}</p>
+							<p className="type-body text-ink-2">{copy("noInterviews")}</p>
 						)}
 						{data.interviewed > 0 && data.interviewed < 5 && (
 							<p className="type-metadata text-ink-3">{copy("sample")}</p>
@@ -313,11 +330,11 @@ export function ApplicationInsights({ applications }: { applications: Applicatio
 												</li>
 											))}
 										</ul>
-										<p className="type-metadata text-ink-3">{copy("comparisonSample")}</p>
+										<p className="type-body text-ink-2">{copy("comparisonSample")}</p>
 									</>
 								)}
 								<p className="type-metadata text-ink-3">{copy("excluded", { count: comparison.excluded })}</p>
-								<p className="type-metadata text-ink-3">{copy("noncausal")}</p>
+								<p className="type-body text-ink-2">{copy("noncausal")}</p>
 							</>
 						) : !documentsQuery.isError ? (
 							<p role="status" className="type-body text-ink-3">
@@ -327,19 +344,24 @@ export function ApplicationInsights({ applications }: { applications: Applicatio
 					</ChartCard>
 				</div>
 			</div>
-			<Collapsible>
-				<CollapsibleTrigger variant="heading">{copy("method")}</CollapsibleTrigger>
-				<CollapsibleContent>
-					<div className="grid min-w-0 gap-4 pt-3">
-						<p className="type-body text-ink-2">{copy("methodText")}</p>
-						<InsightDataTable caption={copy("funnel")} rows={funnel} />
-						<InsightDataTable caption={copy("weekly")} rows={weeks} />
-						<InsightDataTable caption={copy("sources")} rows={sources} />
-						<InsightDataTable caption={copy("outcomes")} rows={outcomes} />
-						{comparison && <InsightDataTable caption={copy("comparison")} rows={groups} />}
-					</div>
-				</CollapsibleContent>
-			</Collapsible>
+			<SectionCard>
+				<Collapsible>
+					<CollapsibleTrigger variant="heading" className="group justify-between gap-2">
+						{copy("method")}
+						<Icon name="caret-down" size={16} className="group-aria-expanded:rotate-180" />
+					</CollapsibleTrigger>
+					<CollapsibleContent>
+						<div className="grid min-w-0 gap-4 pt-3">
+							<p className="type-body text-ink-2">{copy("methodText")}</p>
+							<InsightDataTable caption={copy("funnel")} rows={funnel} />
+							<InsightDataTable caption={copy("weekly")} rows={weeks} />
+							<InsightDataTable caption={copy("sources")} rows={sources} />
+							<InsightDataTable caption={copy("outcomes")} rows={outcomes} />
+							{comparison && <InsightDataTable caption={copy("comparison")} rows={groups} />}
+						</div>
+					</CollapsibleContent>
+				</Collapsible>
+			</SectionCard>
 		</div>
 	);
 }

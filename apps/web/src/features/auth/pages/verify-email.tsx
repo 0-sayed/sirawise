@@ -1,24 +1,40 @@
 import { Trans } from "@lingui/react/macro";
 import { Link, useSearch } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Alert, AlertDescription } from "@reactive-resume/ui/components/alert";
-import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
+import { ActionGroup } from "@reactive-resume/ui/components/action-group";
 import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
+import { FieldError } from "@reactive-resume/ui/components/field-error";
 import { Icon } from "@reactive-resume/ui/components/icon";
+import { Input } from "@reactive-resume/ui/components/input";
 import { AuthErrorSummary } from "../components/auth-error-summary";
 import { AuthHeading } from "../components/auth-heading";
 import { useAuthCopy } from "../copy.generated";
-import { authErrorMessage } from "../errors";
+import { authErrorMessage, validAuthEmail } from "../errors";
 import { verificationCallback } from "../redirect";
 import { useUiLocale } from "@/features/locale/provider";
 import { authClient } from "@/libs/auth/client";
 
-export function VerifyEmailPage() {
+export function VerifyEmailPage({ verifiedServerCallback }: { verifiedServerCallback?: string | undefined }) {
+	const copy = useAuthCopy();
+	if (!verifiedServerCallback) return <EmailVerificationRecovery />;
+	return (
+		<>
+			<AuthHeading>{copy("auth.verifyEmail.success")}</AuthHeading>
+			<Button render={<a href={verifiedServerCallback} />} nativeButton={false}>
+				<Trans>Continue</Trans>
+			</Button>
+		</>
+	);
+}
+
+function EmailVerificationRecovery() {
 	const { email, error: tokenError } = useSearch({ from: "/auth/verify-email" });
 	const { callbackURL } = useSearch({ from: "/auth" });
 	const { locale } = useUiLocale();
 	const copy = useAuthCopy();
 	const [error, setError] = useState<string | null>(null);
+	const [addressInvalid, setAddressInvalid] = useState(false);
+	const [enteredEmail, setEnteredEmail] = useState("");
 	const [pending, setPending] = useState(false);
 	const [remaining, setRemaining] = useState(0);
 	useEffect(() => {
@@ -27,13 +43,20 @@ export function VerifyEmailPage() {
 		return () => clearTimeout(timer);
 	}, [remaining]);
 	async function resend() {
-		if (!email) return;
+		const address = email ?? enteredEmail.trim();
+		setAddressInvalid(false);
+		if (!validAuthEmail(address)) {
+			setAddressInvalid(true);
+			document.getElementById("verify-email-address")?.focus();
+			setError(authErrorMessage("INVALID_EMAIL"));
+			return;
+		}
 		setPending(true);
 		setError(null);
 		try {
 			const result = await authClient.sendVerificationEmail({
-				email,
-				callbackURL: verificationCallback(email, callbackURL, locale),
+				email: address,
+				callbackURL: verificationCallback(address, callbackURL, locale),
 			});
 			if (result.error) {
 				setError(authErrorMessage(result.error.code));
@@ -62,36 +85,56 @@ export function VerifyEmailPage() {
 			>
 				{copy(tokenError ? "auth.verifyEmail.error.expiredTitle" : "auth.verifyEmail.title")}
 			</AuthHeading>
-			<AuthErrorSummary message={error} />
-			<Alert variant="info">
-				<Icon name="info" />
+			<AuthErrorSummary message={addressInvalid ? null : error} />
+			<div className="grid gap-1 type-metadata text-ink-2">
 				<h2 className="type-label">{copy("auth.verifyEmail.deliveryTitle")}</h2>
-				<AlertDescription>
+				<div className="grid gap-1">
 					<p>{copy("auth.verifyEmail.deliveryHint")}</p>
 					<p>{copy("auth.verifyEmail.expiryHint")}</p>
-				</AlertDescription>
-			</Alert>
-			{email && (
-				<Button
-					variant="secondary"
-					size="lg"
-					className="justify-self-start"
-					onClick={() => void resend()}
-					loading={pending}
-					disabled={remaining > 0}
-				>
-					<Icon name="arrows-clockwise" size={18} />
-					{copy("auth.verifyEmail.resend")}
-					{remaining > 0 ? ` (${remaining})` : ""}
-				</Button>
-			)}
-			<div>
-				<div aria-live="polite" className="type-body text-ink-2">
-					{remaining > 0 && <Trans>Verification email requested. Check your inbox.</Trans>}
 				</div>
-				<BackNavigation render={<Link to="/auth/login" search={{ callbackURL, locale }} />}>
-					{copy("auth.navigation.backToSignIn")}
-				</BackNavigation>
+			</div>
+			<form
+				noValidate
+				className="grid gap-3"
+				onSubmit={(event) => {
+					event.preventDefault();
+					void resend();
+				}}
+			>
+				{!email && (
+					<label className="grid gap-1.5 type-label">
+						{copy("auth.email.label")}
+						<Input
+							id="verify-email-address"
+							aria-invalid={addressInvalid || undefined}
+							aria-describedby={addressInvalid ? "verify-email-address-error" : undefined}
+							type="email"
+							autoComplete="email"
+							dir="ltr"
+							required
+							value={enteredEmail}
+							onChange={(event) => setEnteredEmail(event.target.value)}
+						/>
+						<FieldError id="verify-email-address-error">{addressInvalid ? error : null}</FieldError>
+					</label>
+				)}
+				<ActionGroup responsive="fit" tone="inherit">
+					<Button type="submit" size="lg" loading={pending} disabled={remaining > 0}>
+						<Icon name="arrows-clockwise" />
+						{copy("auth.verifyEmail.resend")}
+						{remaining > 0 ? ` (${remaining})` : ""}
+					</Button>
+					<Link
+						to="/auth/login"
+						search={{ callbackURL, locale }}
+						className={buttonVariants({ variant: "secondary", size: "lg" })}
+					>
+						{copy("auth.navigation.backToSignIn")}
+					</Link>
+				</ActionGroup>
+			</form>
+			<div aria-live="polite" className="type-body text-ink-2 empty:hidden">
+				{remaining > 0 && <Trans>Verification email requested. Check your inbox.</Trans>}
 			</div>
 			<div className="border-t border-line">
 				<Link

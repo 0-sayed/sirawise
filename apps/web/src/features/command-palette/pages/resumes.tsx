@@ -7,11 +7,13 @@ import { isFeatureAvailable } from "@reactive-resume/schema/personal-tools";
 import { CommandGroup, CommandItem, CommandShortcut } from "@reactive-resume/ui/components/command";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { Kbd } from "@reactive-resume/ui/components/kbd";
+import { displayDocumentName } from "@reactive-resume/utils/file";
 import { useCommandPaletteStore } from "../store";
 import { BaseCommandGroup } from "./base";
 import { QueryListState } from "@/components/query-list-state";
 import { useDialogStore } from "@/dialogs/store";
 import { applicationsListQueryOptions } from "@/features/applications/queries";
+import { CvKind } from "@/features/documents/cv-kind";
 import { DocumentType } from "@/features/documents/document-type";
 import { orpc } from "@/libs/orpc/client";
 
@@ -39,7 +41,7 @@ export function ResumesCommandGroup() {
 
 	return (
 		<>
-			<BaseCommandGroup heading={<Trans>Search for…</Trans>}>
+			<BaseCommandGroup heading={<Trans>Search for</Trans>}>
 				<CommandItem
 					keywords={[t`Documents`, t`Resumes`, t`Cover letter`]}
 					value="search.resumes"
@@ -80,7 +82,12 @@ function ResumesPage() {
 	const search = useCommandPaletteStore((state) => state.search);
 	const query = useQuery(orpc.documents.list.queryOptions({ input: { trashed: false } }));
 	const filteredResumes = (query.data ?? []).filter((resume) =>
-		matchesSearch(search, [resume.name, ...resume.tags, resume.application?.company, resume.application?.role]),
+		matchesSearch(search, [
+			displayDocumentName(resume.name, "library"),
+			...resume.tags,
+			resume.application?.company,
+			resume.application?.role,
+		]),
 	);
 
 	const onCreate = () => {
@@ -112,7 +119,7 @@ function ResumesPage() {
 						key={`${resume.type}:${resume.id}`}
 						value={`${resume.type}.${resume.id}`}
 						keywords={[
-							resume.name,
+							displayDocumentName(resume.name, "library"),
 							...resume.tags,
 							...(resume.application ? [resume.application.company, resume.application.role] : []),
 						]}
@@ -122,9 +129,9 @@ function ResumesPage() {
 					>
 						<Icon name={resume.type === "resume" ? "file-text" : "envelope-simple"} size={16} />
 						<span dir="auto" className="min-w-0 truncate">
-							{resume.name}
+							{displayDocumentName(resume.name, "library")}
 						</span>
-						<DocumentType type={resume.type} />
+						{resume.variantKind ? <CvKind document={resume} compact /> : <DocumentType type={resume.type} />}
 
 						<CommandShortcut className="opacity-0 group-data-[selected=true]/command-item:opacity-100">
 							<Trans comment="Command palette hint that pressing Enter opens the selected resume">

@@ -11016,3 +11016,21 @@ msgstr "Умањи"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Зулу"
+
+msgid "Search or run"
+msgstr "Претражите или покрените"
+
+msgid "Change theme to"
+msgstr "Промени тему у"
+
+msgid "Change language to"
+msgstr "Промени језик у"
+
+msgid "Search for"
+msgstr "Претражи"
+
+msgid "Go to"
+msgstr "Иди на"
+
+msgid "Connect another"
+msgstr "Повежите другу"

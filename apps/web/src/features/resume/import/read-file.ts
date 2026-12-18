@@ -44,14 +44,16 @@ export class PdfReadError extends ImportError {
 		pageLimit?: number,
 		readonly pageCount?: number,
 	) {
+		const scan = quality.reasons.some(({ code }) => code === "scan");
+		const unreliable = quality.tier === "warn";
 		super(
-			quality.tier === "warn"
+			unreliable
 				? t({
 						context: "onboarding.import.unreliable",
 						message:
 							"Some text could not be read reliably. Export a new PDF from the original document, or enter your information manually.",
 					})
-				: quality.reasons.some(({ code }) => code === "scan")
+				: scan
 					? t({
 							context: "onboarding.import.scan",
 							message: "This PDF is a scan. Choose a PDF with selectable text or enter your information manually.",
@@ -60,6 +62,11 @@ export class PdfReadError extends ImportError {
 							context: "onboarding.import.unreadable",
 							message: "This PDF has no readable text. Choose another PDF or enter your information manually.",
 						}),
+			unreliable
+				? t({ context: "onboarding.import.pdfUnreadableTitle", message: "PDF could not be read" })
+				: scan
+					? t({ context: "onboarding.import.pdfScanTitle", message: "Scanned PDF" })
+					: t({ context: "onboarding.import.noSelectableTextTitle", message: "No selectable text found" }),
 		);
 		if (pageLimit !== undefined)
 			this.pageLimitNotice = t({
@@ -277,7 +284,15 @@ export async function readResumeFile(
 		import("./pdf-text"),
 		import("@reactive-resume/import/pdf-lines"),
 	]);
-	const extracted = await extractPdfText(file, options.signal);
+	const extracted = await extractPdfText(file, options.signal).catch((error: unknown) => {
+		options.signal?.throwIfAborted();
+		throw new ImportError(
+			error instanceof Error && error.name === "PdfPasswordRequiredError"
+				? t({ context: "onboarding.import.pdfProtected", message: "Choose an unlocked PDF or write from scratch." })
+				: t({ context: "onboarding.import.pdfFailed", message: "Choose another PDF or write from scratch." }),
+			t({ context: "onboarding.import.pdfUnreadableTitle", message: "PDF could not be read" }),
+		);
+	});
 	const { pageCount } = extracted;
 	const { data, issues, partial, pages, quality, flaggedPages, pageLimit } = readPdfImport(extracted);
 	if (!data) throw new PdfReadError(quality, pages, pageLimit, pageCount);

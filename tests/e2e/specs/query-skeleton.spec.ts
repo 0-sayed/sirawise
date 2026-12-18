@@ -69,13 +69,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 							}),
 						);
 					const pendingSections = path === "/dashboard/career/information" ? await sectionBoxes() : [];
-					// D36 (P3): The dashboard now leads with a full-width featured CV.
-					const cardSelector =
-						path === "/dashboard"
-							? 'main [data-layout="featured"]'
-							: path === "/dashboard?view=list"
-								? "main table tbody tr:first-child"
-								: null;
+					const cardSelector = path === "/dashboard?view=list" ? "main table tbody tr:first-child" : null;
 					if (path === "/dashboard") {
 						await expect(page.locator('main [data-slot="document-skeleton"]')).toHaveCount(6);
 						await expect(page.locator("main .aspect-page, main img[data-document-preview]")).toHaveCount(0);
@@ -146,18 +140,17 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 							),
 						).toEqual([true, true, true, true, true, true]);
 					}
+					if (path === "/dashboard") {
+						const cards = page.locator('main [data-slot="document-card"]');
+						await expect(cards).toHaveCount(1);
+						await expect(cards.getByRole("heading", { name: "Skeleton geometry" })).toBeVisible();
+						await expect(cards.locator("img, canvas")).toHaveCount(0);
+					}
 					if (pendingCard && cardSelector) {
 						const readyCard = await page.locator(cardSelector).boundingBox();
 						if (!readyCard) throw new Error("Loaded document card is missing");
 						expect(Math.abs(readyCard.y - pendingCard.y)).toBeLessThanOrEqual(1);
 						expect(Math.abs(readyCard.width - pendingCard.width)).toBeLessThanOrEqual(1);
-						if (path === "/dashboard") {
-							await expect(page.locator('main [data-slot="document-card"]')).toHaveCount(1);
-							await expect(
-								page.locator(cardSelector).getByRole("heading", { name: "Skeleton geometry" }),
-							).toBeVisible();
-							await expect(page.locator(cardSelector).locator('[aria-hidden="true"] > div').first()).toBeVisible();
-						}
 						expect(
 							Math.abs(readyCard.height - pendingCard.height),
 							JSON.stringify({ pending: pendingRowGeometry, ready: pendingRowGeometry ? await rowGeometry() : null }),

@@ -7,7 +7,7 @@ import { resolveUiLocale } from "@reactive-resume/utils/locale";
 import { useAuthCopy } from "./copy.generated";
 import { BrandIcon } from "@/components/ui/brand-icon";
 import { LocaleSwitch } from "@/features/locale/switch";
-import { StyleLabHeaderSlot } from "@/features/style-lab/header-slot";
+import { ThemeToggleButton } from "@/features/theme/toggle-button";
 
 export function AuthLayout() {
 	const copy = useAuthCopy();
@@ -26,15 +26,33 @@ export function AuthLayout() {
 					</Link>
 					<div className="flex items-center gap-1.5">
 						<LocaleSwitch />
-						<StyleLabHeaderSlot withTheme />
+						<ThemeToggleButton size="header-icon" />
 					</div>
 				</div>
 			</header>
-			<main className="flex min-h-0 min-w-0 flex-1">
+			<main className="relative isolate flex min-h-0 min-w-0 flex-1">
+				<div
+					data-auth-backdrop
+					aria-hidden="true"
+					className="pointer-events-none absolute inset-0 landing-glow opacity-50"
+				>
+					<span data-auth-guide className="auth-guide landing-guide inset-y-0 start-1/6 hidden w-px md:block" />
+					<span data-auth-guide className="auth-guide landing-guide inset-y-0 end-1/6 hidden w-px md:block" />
+					<span
+						data-auth-guide
+						data-axis="x"
+						className="auth-guide landing-guide inset-x-0 top-1/6 hidden h-px md:block"
+					/>
+					<span
+						data-auth-guide
+						data-axis="x"
+						className="auth-guide landing-guide inset-x-0 bottom-1/6 hidden h-px md:block"
+					/>
+				</div>
 				<ScrollArea
 					role="region"
 					aria-label={t({ message: "Account", context: "account.settings.accountTab" })}
-					className="flex flex-1 flex-col items-center px-(--space-18) py-6 md:[scrollbar-gutter:stable_both-edges]"
+					className="relative flex flex-1 flex-col items-center px-(--space-18) py-6 md:[scrollbar-gutter:stable_both-edges]"
 				>
 					<SectionCard data-auth-card variant="spacious" className="w-full max-w-md md:my-auto">
 						<Outlet />

@@ -19006,3 +19006,22 @@ msgstr "Tolinti"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulų"
+
+msgid "Go to"
+msgstr "Eikite į"
+
+msgid "Change theme to"
+msgstr "Pakeisti temą į"
+
+msgid "Change language to"
+msgstr "Pakeisti kalbą į"
+
+msgid "Connect another"
+msgstr "Prijunkite kitą"
+
+msgid "Ask for something else"
+msgstr "Paprašykite dar kažko"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {Pasirinktas #} other {Pasirinktas #}}"

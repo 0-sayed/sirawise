@@ -2,17 +2,19 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
-import { ActionGroup } from "@reactive-resume/ui/components/action-group";
+import { useId, useRef, useState } from "react";
 import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Checkbox } from "@reactive-resume/ui/components/checkbox";
 import { EmptyState } from "@reactive-resume/ui/components/empty-state";
+import { Icon } from "@reactive-resume/ui/components/icon";
+import { SectionCard } from "@reactive-resume/ui/components/section-card";
 import { useSkeletonLoading } from "@reactive-resume/ui/components/skeleton";
 import { useBatchActions } from "./document-actions";
 import { LibraryError } from "./library-error";
 import { TrashDocumentRow } from "./trash-row";
 import { PageHeader } from "@/components/layout/page-header";
+import { SelectionBar, SelectionBarAction } from "@/components/layout/selection-bar";
 import { QuerySkeleton } from "@/components/query-skeleton";
 import { orpc } from "@/libs/orpc/client";
 
@@ -29,9 +31,13 @@ export function TrashPage() {
 	} = useQuery(orpc.documents.list.queryOptions({ input: { trashed: true } }));
 
 	const [selection, setSelection] = useState<Set<string>>(new Set());
+	const selectAllControl = useRef<HTMLSpanElement>(null);
+	const selectAllId = useId();
+	const selectAllLabel = t({ message: "Select all trash", context: "trash.selection.all" });
 	const [busy, setBusy] = useState(false);
 	const actions = useBatchActions();
 	const selected = documents?.filter((document) => selection.has(`${document.type}:${document.id}`)) ?? [];
+	const count = selected.length;
 	const batch = async (action: "restore" | "purge" | "empty") => {
 		if (busy) return;
 		setBusy(true);
@@ -46,6 +52,8 @@ export function TrashPage() {
 	return (
 		<div className="contents">
 			<PageHeader
+				layout="inline"
+				backOnlyOnMobile
 				back={
 					<BackNavigation render={<Link to="/dashboard" />}>
 						<Trans>Back to documents</Trans>
@@ -53,9 +61,25 @@ export function TrashPage() {
 				}
 				title={<Trans>Trash</Trans>}
 				description={<Trans>Items are deleted permanently after 30 days.</Trans>}
+				actions={
+					!skeletonWait1.pending &&
+					documents &&
+					documents.length > 0 && (
+						<Button
+							variant="secondary"
+							size="sm"
+							className={count > 0 ? "invisible" : undefined}
+							disabled={busy || isError || count > 0}
+							onClick={() => void batch("empty")}
+						>
+							<Icon name="trash" />
+							<Trans context="trash.bulk.empty">Empty trash</Trans>
+						</Button>
+					)
+				}
 			/>
 
-			{isError && <LibraryError retrying={isFetching} onRetry={() => void refetch()} />}
+			{isError && <LibraryError trash retrying={isFetching} onRetry={() => void refetch()} />}
 
 			{isError && !documents ? null : skeletonWait1.pending || isPending ? (
 				<QuerySkeleton shape="rows" count={6} />
@@ -67,41 +91,36 @@ export function TrashPage() {
 				/>
 			) : (
 				<div className="grid min-w-0 gap-4" aria-busy={busy || undefined}>
-					<ActionGroup responsive="stack" data-trash-actions="" data-has-selection={selected.length > 0}>
-						<Button
-							data-requires-selection=""
-							variant="secondary"
-							disabled={busy || selected.length === 0}
-							onClick={() => void batch("restore")}
-						>
-							<Trans context="trash.bulk.restore">Restore selected</Trans>
-						</Button>
-						<Button
-							data-requires-selection=""
-							variant="danger"
-							disabled={busy || selected.length === 0}
-							onClick={() => void batch("purge")}
-						>
-							<Trans context="trash.bulk.purge">Delete selected forever</Trans>
-						</Button>
-						<Button variant="secondary" disabled={busy || isError} onClick={() => void batch("empty")}>
-							<Trans context="trash.bulk.empty">Empty trash</Trans>
-						</Button>
-					</ActionGroup>
-					<label className="flex w-fit items-center gap-2 type-label">
+					<div className="flex w-fit items-center gap-2 type-label">
 						<Checkbox
+							id={selectAllId}
+							aria-label={selectAllLabel}
+							ref={selectAllControl}
+							checked={count === documents.length}
+							indeterminate={count > 0 && count < documents.length}
 							disabled={busy}
-							checked={selected.length > 0 && selected.length === documents?.length}
-							indeterminate={selected.length > 0 && selected.length !== documents?.length}
-							onCheckedChange={(checked) =>
-								setSelection(
-									checked ? new Set(documents?.map((document) => `${document.type}:${document.id}`)) : new Set(),
-								)
-							}
+							onCheckedChange={(checked) => {
+								setSelection(new Set(checked ? documents.map((document) => `${document.type}:${document.id}`) : []));
+							}}
 						/>
-						{t({ message: "Select all trash", context: "trash.selection.all" })}
-					</label>
-					<ul aria-label={t`Trash`} className="grid min-w-0 gap-3">
+						<label htmlFor={selectAllId}>{selectAllLabel}</label>
+					</div>
+					<SelectionBar
+						count={count}
+						label={t`Selected documents`}
+						onClear={() => {
+							setSelection(new Set());
+							selectAllControl.current?.focus();
+						}}
+					>
+						<SelectionBarAction icon="arrow-counter-clockwise" disabled={busy} onClick={() => void batch("restore")}>
+							<Trans context="trash.bulk.restore">Restore selected</Trans>
+						</SelectionBarAction>
+						<SelectionBarAction icon="trash" tone="danger" disabled={busy} onClick={() => void batch("purge")}>
+							<Trans context="trash.bulk.purge">Delete selected forever</Trans>
+						</SelectionBarAction>
+					</SelectionBar>
+					<SectionCard as="ul" variant="collection" aria-label={t`Trash`}>
 						{documents?.map((document) => (
 							<TrashDocumentRow
 								key={`${document.type}:${document.id}`}
@@ -121,7 +140,7 @@ export function TrashPage() {
 								onLink={noop}
 							/>
 						))}
-					</ul>
+					</SectionCard>
 				</div>
 			)}
 		</div>

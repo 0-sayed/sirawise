@@ -38,7 +38,7 @@ export function CareerEntryRow({
 	usage,
 }: CareerEntryRowProps): ReactNode {
 	const copy = useCareerCopy();
-	const { t } = useLingui();
+	const { t, i18n } = useLingui();
 	const titleKey =
 		entry.section === "certifications" ? "editor.certificates.title" : (`editor.${entry.section}.title` as const);
 	const label = careerEntryLabel(entry, copy(titleKey));
@@ -79,6 +79,7 @@ export function CareerEntryRow({
 		...metadata.filter((value) => value.field === "dates"),
 		...metadata.filter((value) => value.field !== "dates"),
 	];
+	const hasDetails = Boolean(organization || orderedMetadata.length);
 
 	const descriptionId = useId();
 	const descriptionRef = useRef<HTMLParagraphElement>(null);
@@ -111,6 +112,18 @@ export function CareerEntryRow({
 			document.fonts?.removeEventListener("loadingdone", measure);
 		};
 	}, [text]);
+	const descriptionAction = overflows && (
+		<Button
+			variant="link"
+			size="chip"
+			aria-expanded={descriptionExpanded}
+			aria-controls={descriptionId}
+			onClick={() => onDescriptionExpandedChange(!descriptionExpanded)}
+		>
+			{copy(descriptionExpanded ? "editor.career.seeLess" : "editor.career.seeMore")}
+		</Button>
+	);
+	const groupDescriptionActions = !compact && Boolean(usage);
 	return (
 		<SectionCardRow
 			variant="plain"
@@ -120,13 +133,10 @@ export function CareerEntryRow({
 			id={`career-entry-${entry.section}-${entry.entityId}`}
 			tabIndex={-1}
 		>
-			<div className="min-w-0 flex-1 space-y-2">
+			<div className="min-w-0 flex-1 space-y-1">
 				<div className="flex items-start justify-between gap-2">
 					<div
-						className={cn(
-							"min-w-0 flex-1",
-							entry.section === "languages" ? "flex flex-wrap items-baseline gap-x-3 gap-y-1" : "space-y-1",
-						)}
+						className={cn("min-w-0 flex-1", compact ? "flex flex-wrap items-baseline gap-x-3 gap-y-1" : "space-y-1")}
 					>
 						<h3 className="type-body font-semibold wrap-anywhere" dir="auto">
 							{label}
@@ -136,35 +146,38 @@ export function CareerEntryRow({
 								</Badge>
 							)}
 						</h3>
-						{organization && (
-							<p className="type-body wrap-anywhere text-ink-2" dir="auto">
-								{formatFactValue(organization.value, t`Present`)}
-							</p>
+						{hasDetails && (
+							<div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+								{organization && (
+									<span className="type-body wrap-anywhere text-ink-2" dir="auto">
+										{formatFactValue(organization.value, t`Present`)}
+									</span>
+								)}
+								{orderedMetadata.map((value) => (
+									<span
+										key={value.field}
+										className={cn(
+											"type-metadata wrap-anywhere text-ink-2",
+											entry.section === "skills" && "rounded-full px-2 py-0.5",
+											entry.section === "skills" &&
+												(typeof value.value === "string" && /advanced|expert|متقدم|خبير/i.test(value.value)
+													? colors[0]
+													: typeof value.value === "string" && /intermediate|متوسط/i.test(value.value)
+														? colors[1]
+														: colors[2]),
+										)}
+										dir="auto"
+									>
+										{formatFactValue(value.value, t`Present`, i18n.locale)}
+									</span>
+								))}
+								{!overflows && !compact && usage}
+							</div>
 						)}
-						<div className="flex flex-wrap gap-x-3 gap-y-1">
-							{orderedMetadata.map((value) => (
-								<span
-									key={value.field}
-									className={cn(
-										"type-metadata wrap-anywhere text-ink-2",
-										entry.section === "skills" && "rounded-full px-2 py-0.5",
-										entry.section === "skills" &&
-											(typeof value.value === "string" && /advanced|expert|متقدم|خبير/i.test(value.value)
-												? colors[0]
-												: typeof value.value === "string" && /intermediate|متوسط/i.test(value.value)
-													? colors[1]
-													: colors[2]),
-									)}
-									dir="auto"
-								>
-									{formatFactValue(value.value, t`Present`)}
-								</span>
-							))}
-						</div>
 					</div>
-					{compact && usage}
+					{(compact || (!hasDetails && !overflows)) && usage}
 					<IconButton
-						size="icon-lg"
+						size="icon-compact"
 						data-career-edit=""
 						label={copy("editor.career.editEntry", { name: label })}
 						onClick={onEdit}
@@ -172,37 +185,30 @@ export function CareerEntryRow({
 					/>
 				</div>
 				{text && (
-					<p
-						ref={descriptionRef}
-						id={descriptionId}
-						dir="auto"
-						className={cn(
-							"max-w-prose type-body wrap-anywhere whitespace-pre-line text-ink-2",
-							!descriptionExpanded && "line-clamp-2",
-						)}
-					>
-						{text}
-					</p>
+					<div className="flex items-end gap-2">
+						<p
+							ref={descriptionRef}
+							id={descriptionId}
+							dir="auto"
+							className={cn(
+								"max-w-prose min-w-0 type-body wrap-anywhere whitespace-pre-line text-ink-2",
+								!descriptionExpanded && "line-clamp-2",
+							)}
+						>
+							{text}
+						</p>
+						{!groupDescriptionActions && descriptionAction}
+					</div>
 				)}
 				{entry.needsReview && (
 					<p className="type-metadata text-ink-2">
 						<Trans>Draft — review before confirming</Trans>
 					</p>
 				)}
-				{(overflows || (!compact && usage)) && (
-					<div className="flex flex-wrap items-center justify-between gap-x-3">
-						{overflows && (
-							<Button
-								variant="secondary"
-								size="default"
-								aria-expanded={descriptionExpanded}
-								aria-controls={descriptionId}
-								onClick={() => onDescriptionExpandedChange(!descriptionExpanded)}
-							>
-								{copy(descriptionExpanded ? "editor.career.seeLess" : "editor.career.seeMore")}
-							</Button>
-						)}
-						<div className="ms-auto">{!compact && usage}</div>
+				{groupDescriptionActions && descriptionAction && (
+					<div className="flex flex-wrap items-center gap-x-3">
+						{descriptionAction}
+						{usage}
 					</div>
 				)}
 			</div>

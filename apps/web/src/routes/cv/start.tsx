@@ -8,17 +8,39 @@ import { createNoindexFollowMeta } from "@/libs/seo";
 
 export const Route = createFileRoute("/cv/start")({
 	validateSearch: z.object({ cvIntent: cvIntentSchema.optional().catch(undefined) }),
-	beforeLoad: ({ context, search }) => {
-		if (!context.session?.user.isAnonymous) return;
+	beforeLoad: ({ context, search, location }) => {
 		const { flags, locale } = context;
-		const to = flags.disableSignups || flags.disableEmailAuth ? "/auth/login" : "/auth/register";
-		const callbackURL = search.cvIntent ? cvIntentCallback(search.cvIntent, locale) : "/cv/start";
-		throw redirect({ to, search: { locale, callbackURL }, replace: true });
+		const user = context.session?.user;
+		const intent = search.cvIntent;
+		if (!intent && !user?.isAnonymous) return;
+		const callbackURL = intent ? cvIntentCallback(intent, locale) : "/cv/start";
+		if (!user || user.isAnonymous) {
+			const to =
+				flags.disableSignups || flags.disableEmailAuth || (!user && flags.allowGuestLogin)
+					? "/auth/login"
+					: "/auth/register";
+			throw redirect({ to, search: { locale, callbackURL }, replace: true });
+		}
+		if (!user.emailVerified)
+			throw redirect({ to: "/auth/verify-email", search: { locale, callbackURL, email: user.email }, replace: true });
+		if (intent === "improve")
+			throw redirect({
+				to: "/dashboard",
+				search: { locale, cvIntent: intent },
+				state: location.state,
+				replace: true,
+			});
 	},
 	component: StartPage,
-	head: () => ({
+	head: ({ match }) => ({
 		meta: [
-			{ title: formatPageTitle(t({ context: "onboarding.method.title", message: "How would you like to start?" })) },
+			{
+				title: formatPageTitle(
+					match.search.cvIntent === "create"
+						? t`Build your CV in steps`
+						: t({ context: "onboarding.method.title", message: "How would you like to start?" }),
+				),
+			},
 			createNoindexFollowMeta(),
 		],
 	}),

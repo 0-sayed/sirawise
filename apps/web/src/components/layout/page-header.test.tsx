@@ -47,3 +47,9 @@ it("spans the record action row on mobile when requested", () => {
 	);
 	expect(screen.getByRole("button", { name: "Open coach" }).parentElement).toHaveClass("max-sm:col-span-full");
 });
+
+it("uses body text for the workspace subtitle", () => {
+	render(<PageHeader title="Documents" layout="workspace" description="Hello" />);
+	expect(screen.getByText("Hello").classList.contains("type-body")).toBe(true);
+	expect(screen.getByText("Hello").classList.contains("type-metadata")).toBe(false);
+});

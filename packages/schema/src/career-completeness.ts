@@ -11,6 +11,10 @@ export const CAREER_COMPLETENESS_WEIGHTS = {
 export type CompletenessPart = keyof typeof CAREER_COMPLETENESS_WEIGHTS;
 
 /** Contact 20, summary 15, described experience 25, education 15, skills 15, languages 10. Only saved master data counts. */
+export function missingCareerContactFields(contact: CareerMaster["contact"]) {
+	return (["name", "email", "phone", "location"] as const).filter((field) => !contact?.[field].trim());
+}
+
 export function careerCompleteness(master: CareerMaster) {
 	const fields = (section: string, field: string) =>
 		master.facts
@@ -24,11 +28,8 @@ export function careerCompleteness(master: CareerMaster) {
 					fact.structured.value.trim(),
 			)
 			.flatMap((fact) => (fact.structured ? [fact.structured] : []));
-	const contact = master.contact;
 	const complete: Record<CompletenessPart, boolean> = {
-		contact: Boolean(
-			contact && [contact.name, contact.email, contact.phone, contact.location].every((value) => value.trim()),
-		),
+		contact: missingCareerContactFields(master.contact).length === 0,
 		summary: Boolean(master.summary?.trim()),
 		experience: fields("experience", "description").some((description) =>
 			["company", "position"].every((field) =>

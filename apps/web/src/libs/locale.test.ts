@@ -2,7 +2,14 @@ import { beforeEach, describe, expect, it, vi, afterEach } from "vite-plus/test"
 import { setupI18n } from "@lingui/core";
 // @vitest-environment happy-dom
 import Cookies from "js-cookie";
-import { formatInterfaceDate, formatRelativeTime, getLocale, getLocaleMessages, getUiLocaleMessages } from "./locale";
+import {
+	formatInterfaceDate,
+	formatRelativeTime,
+	formatRelativeTimeUnit,
+	getLocale,
+	getLocaleMessages,
+	getUiLocaleMessages,
+} from "./locale";
 import { themeMap } from "./theme";
 
 describe("web UI locale resolution", () => {
@@ -66,4 +73,8 @@ it.each(["ar-SA", "en-US"])("formats interface dates with Gregorian Latin digits
 	expect(result).toContain("17");
 	expect(result).toContain("2026");
 	expect(result).not.toMatch(/[٠-٩۰-۹]/u);
+});
+
+it("uses Latin digits in short Arabic relative times", () => {
+	expect(formatRelativeTimeUnit(-26, "minute", "ar-SA", "short")).toContain("26");
 });

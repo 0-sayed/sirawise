@@ -1957,6 +1957,9 @@
 		[data-style-lab-layout]:has(> [data-style-lab-panel="docked"]) {
 			--lab-dock-height: min(58dvh, var(--space-64) * 8);
 		}
+		[data-style-lab-layout]:has(> [data-style-lab-panel="docked"]):has(.dashboard-shell, [data-style-lab-gallery]) {
+			--lab-dock-height: calc(100dvh - var(--space-64) * 3);
+		}
 	}
 }
 

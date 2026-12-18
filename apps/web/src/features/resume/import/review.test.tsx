@@ -6,6 +6,7 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { ORPCError } from "@orpc/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useEffect } from "react";
 import { buildCareerFactCandidates } from "@reactive-resume/import/career-facts";
 import { parseDocxResume, parseResumeText, type ImportReviewIssue } from "@reactive-resume/import/plain-text";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
@@ -33,7 +34,7 @@ beforeEach(() => {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 });
 
-it("recovers from the base CV limit with confirmed facts only and keeps the review", async () => {
+it("recovers from the main CV limit with confirmed facts only and keeps the review", async () => {
 	mocks.read.mockResolvedValue({ profileRevision: 0, facts: [] });
 	mocks.confirm
 		.mockRejectedValueOnce(new ORPCError("PRECONDITION_FAILED", { data: { reason: "BASE_CV_LIMIT" } }))
@@ -43,7 +44,7 @@ it("recovers from the base CV limit with confirmed facts only and keeps the revi
 	fireEvent.click(screen.getByRole("button", { name: "Confirm all remaining" }));
 	fireEvent.click(saveButton());
 	await screen.findByText(
-		"Your plan includes 1 base CV. Replace your existing base CV, save only confirmed facts to Career information, or open your existing CV. Your review is kept.",
+		"Your plan includes 1 main CV. Replace your existing main CV, save only confirmed facts to Career information, or open your existing CV. Your review is kept.",
 	);
 	fireEvent.click(screen.getByRole("button", { name: "Save confirmed facts only" }));
 	await screen.findByText("Confirmed facts saved to Career information. Your existing CV and import review are kept.");
@@ -52,11 +53,11 @@ it("recovers from the base CV limit with confirmed facts only and keeps the revi
 		acceptedFacts: expect.any(Array),
 	});
 	expect(mocks.confirm.mock.calls[1]?.[0].acceptedFacts.length).toBeGreaterThan(0);
-	expect(screen.getByRole("navigation", { name: "Review sections" })).toBeVisible();
+	expect(screen.getByRole("tablist", { name: "Review sections" })).toBeVisible();
 	expect(checkpoint).toHaveBeenCalled();
 });
 
-it("requires explicit approval before replacing the selected base CV", async () => {
+it("requires explicit approval before replacing the selected main CV", async () => {
 	mocks.read.mockResolvedValue({ profileRevision: 0, facts: [] });
 	mocks.confirm
 		.mockRejectedValueOnce(new ORPCError("PRECONDITION_FAILED", { data: { reason: "BASE_CV_LIMIT" } }))
@@ -65,18 +66,18 @@ it("requires explicit approval before replacing the selected base CV", async () 
 	mocks.get.mockResolvedValue({ id: "existing", name: "My CV", updatedAt });
 	importedReview();
 	fireEvent.click(saveButton());
-	await waitFor(() => expect(screen.getByRole("button", { name: "Replace existing base CV" })).toBeEnabled());
-	fireEvent.click(screen.getByRole("button", { name: "Replace existing base CV" }));
+	await waitFor(() => expect(screen.getByRole("button", { name: "Replace existing main CV" })).toBeEnabled());
+	fireEvent.click(screen.getByRole("button", { name: "Replace existing main CV" }));
 	const dialog = await screen.findByRole("alertdialog");
 	expect(mocks.confirm).toHaveBeenCalledOnce();
-	fireEvent.click(within(dialog).getByRole("button", { name: "Replace existing base CV" }));
+	fireEvent.click(within(dialog).getByRole("button", { name: "Replace existing main CV" }));
 	await waitFor(() => expect(mocks.confirm).toHaveBeenCalledTimes(2));
 	expect(mocks.confirm.mock.calls[1]?.[0]).toMatchObject({
 		destination: { kind: "replace", resumeId: "existing", expectedUpdatedAt: updatedAt.toISOString() },
 	});
 });
 
-it("requires review after an edit and preserves the CV-only choice when replacing a base CV", async () => {
+it("requires review after an edit and preserves the CV-only choice when replacing a main CV", async () => {
 	mocks.read.mockResolvedValue({ profileRevision: 0, facts: [] });
 	mocks.confirm
 		.mockRejectedValueOnce(new ORPCError("PRECONDITION_FAILED", { data: { reason: "BASE_CV_LIMIT" } }))
@@ -85,14 +86,14 @@ it("requires review after an edit and preserves the CV-only choice when replacin
 	importedReview(vi.fn(), { pages: [{ page: 1, text: "Sara Example" }], issues: () => [] });
 	fireEvent.click(screen.getByRole("button", { name: "Confirm all remaining" }));
 	fireEvent.click(screen.getByRole("button", { name: "Create CV only" }));
-	const replace = await screen.findByRole("button", { name: "Replace existing base CV" });
+	const replace = await screen.findByRole("button", { name: "Replace existing main CV" });
 	await waitFor(() => expect(replace).toBeEnabled());
 	fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Sara Edited" } });
 	expect(replace).toBeDisabled();
 	fireEvent.click(screen.getByRole("button", { name: "Confirm section" }));
 	fireEvent.click(replace);
 	const dialog = await screen.findByRole("alertdialog");
-	fireEvent.click(within(dialog).getByRole("button", { name: "Replace existing base CV" }));
+	fireEvent.click(within(dialog).getByRole("button", { name: "Replace existing main CV" }));
 	await waitFor(() => expect(mocks.confirm).toHaveBeenCalledTimes(2));
 	expect(mocks.confirm.mock.calls[1]?.[0]).toMatchObject({
 		name: "Sara Edited",
@@ -100,13 +101,13 @@ it("requires review after an edit and preserves the CV-only choice when replacin
 		acceptedFacts: [],
 	});
 });
-vi.mock("./source-preview", async (importOriginal) => {
-	const { SourcePreview } = await importOriginal<typeof import("./source-preview")>();
-	return {
-		SourcePreview: (props: Parameters<typeof SourcePreview>[0]) =>
-			"kind" in props && props.kind === "docx" ? <SourcePreview {...props} /> : <div>PDF fixture</div>,
-	};
-});
+vi.mock("../preview/pdf-canvas", () => ({
+	PdfCanvasDocument: ({ children }: { children: (document: object) => React.ReactNode }) => children({}),
+	PdfCanvasPage: ({ onRenderSuccess }: { onRenderSuccess: () => void }) => {
+		useEffect(() => onRenderSuccess(), [onRenderSuccess]);
+		return <div>PDF fixture</div>;
+	},
+}));
 const flowId = "550e8400-e29b-41d4-a716-446655440000";
 const saveButton = () => screen.getByRole("button", { name: /^Create CV (?:only|and save career information)$/ });
 
@@ -116,6 +117,8 @@ function importedReview(
 		state?: ReviewState;
 		initial?: ReturnType<typeof parseResumeText>;
 		partial?: boolean;
+		flaggedPages?: number[];
+		onDiscard?: () => void;
 		onCheckpoint?: (state: ReviewState) => Promise<void>;
 		file?: File;
 		docxSourceText?: string;
@@ -149,6 +152,30 @@ function importedReview(
 		</I18nProvider>,
 	);
 }
+it("gives the import fields their own scroll area above the save bar", () => {
+	const { container } = importedReview();
+	const actions = container.querySelector('[data-slot="sticky-actions"]');
+	const fields = container.querySelector('[data-slot="sticky-actions-content"]');
+
+	expect(fields).toHaveClass("overflow-y-auto");
+	expect(fields?.nextElementSibling).toBe(actions);
+	expect(actions).not.toHaveClass("sticky");
+});
+
+it("reveals a field focused below the import scroll area", async () => {
+	const { container } = importedReview();
+	const fields = container.querySelector('[data-slot="sticky-actions-content"]');
+	const input = fields?.querySelector("input");
+	if (!fields || !input) throw new Error("Expected an input in the import scroll area");
+	vi.spyOn(fields, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 0, 300, 400));
+	vi.spyOn(input, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 390, 300, 40));
+	const scroll = vi.spyOn(input, "scrollIntoView");
+
+	input.focus({ preventScroll: true });
+
+	await waitFor(() => expect(scroll).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" }));
+});
+
 it("shows marked Word source text safely and blocks bulk confirmation when extraction is partial", () => {
 	importedReview(vi.fn(), {
 		file: new File(["PK"], "fictional.docx"),
@@ -212,70 +239,73 @@ it("reveals the flagged Word job rather than another occurrence of its title", (
 
 it("confirms uncertain fields directly and keeps section review available", () => {
 	importedReview();
-	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("0 of 3 sections reviewed");
+	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("4 items left");
 	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Experience/ }),
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: /^Experience/ }),
 	);
 	const entry = screen.getByRole("article", { name: /Engineer/ });
 	expect(within(entry).getByText("Position").closest("div")).toHaveAttribute("data-uncertain", "true");
 	expect(within(entry).getByRole("button", { name: "Confirm" })).toBeVisible();
 	fireEvent.click(within(entry).getByRole("button", { name: "Confirm" }));
 	expect(within(entry).queryByText("Please confirm this information")).not.toBeInTheDocument();
+	expect(within(entry).getByRole("button", { name: "1 confirmed item" })).toBeVisible();
+	expect(within(entry).getByText("Position")).not.toBeVisible();
 	fireEvent.click(screen.getByRole("button", { name: "Confirm all remaining" }));
-	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("3 of 3 sections reviewed");
+	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("0 items left");
+	fireEvent.click(screen.getByRole("button", { name: "1 confirmed item" }));
 	expect(screen.getByRole("article", { name: /Engineer/ })).toBeVisible();
 });
 
-it.each(["ar-SA", "en-US"] as const)(
-	"keeps entry confirmation primary until each entry is reviewed in %s",
-	async (locale) => {
-		await loadUiLocale(locale);
-		const arabic = locale === "ar-SA";
-		importedReview(vi.fn(), {
-			initial: parseResumeText(
-				"Sara Example\nEXPERIENCE\nExample Labs | Engineer | 2024-07 – Present\nOther Labs | Designer | 2022-01 – 2024-06",
-			),
-			issues: () => [],
-		});
-		fireEvent.click(
-			within(screen.getByRole("navigation", { name: arabic ? "أقسام المراجعة" : "Review sections" })).getByRole(
-				"button",
-				{ name: arabic ? "الخبرة" : /^Experience/ },
-			),
-		);
-		const sectionConfirm = screen.getByRole("button", { name: arabic ? "تأكيد القسم" : "Confirm section" });
-		const entries = screen.getAllByRole("article");
-		expect(entries).toHaveLength(2);
-		expect(sectionConfirm).toHaveAttribute("data-variant", "secondary");
-		for (const [index, entry] of entries.entries()) {
-			const confirm = within(entry).getByRole("button", { name: arabic ? "تأكيد العنصر" : "Confirm entry" });
-			expect(confirm).toHaveAttribute("data-variant", "primary");
-			expect(entry.querySelectorAll('button[data-variant="primary"]')).toHaveLength(1);
-			fireEvent.click(confirm);
-			expect(within(entry).getByRole("button", { name: arabic ? "مؤكد" : "Confirmed" })).toHaveAttribute(
-				"data-variant",
-				"ghost",
-			);
-			expect(entry.querySelectorAll('button[data-variant="primary"]')).toHaveLength(0);
-			if (index === 0) expect(sectionConfirm).toHaveAttribute("data-variant", "secondary");
+it.each(["ar-SA", "en-US"] as const)("fills only the next pending entry confirmation in %s", async (locale) => {
+	await loadUiLocale(locale);
+	const arabic = locale === "ar-SA";
+	importedReview(vi.fn(), {
+		initial: parseResumeText(
+			"Sara Example\nEXPERIENCE\nExample Labs | Engineer | 2024-07 – Present\nOther Labs | Designer | 2022-01 – 2024-06",
+		),
+		pages: [{ page: 1, text: "Synthetic source" }],
+		issues: () => [],
+	});
+	fireEvent.click(
+		within(screen.getByRole("tablist", { name: arabic ? "أقسام المراجعة" : "Review sections" })).getByRole("tab", {
+			name: arabic ? "الخبرة" : /^Experience/,
+		}),
+	);
+	const sectionConfirm = screen.getByRole("button", { name: arabic ? "تأكيد القسم" : "Confirm section" });
+	const entries = screen.getAllByRole("article");
+	expect(entries).toHaveLength(2);
+	expect(sectionConfirm).toHaveAttribute("data-variant", "secondary");
+	const confirmEntry = arabic ? "تأكيد العنصر" : "Confirm entry";
+	for (const [index, entry] of entries.entries()) {
+		const confirm = within(entry).getByRole("button", { name: confirmEntry });
+		expect(confirm).toHaveAttribute("data-variant", "primary");
+		for (const pending of entries.slice(index + 1)) {
+			expect(within(pending).getByRole("button", { name: confirmEntry })).toHaveAttribute("data-variant", "secondary");
 		}
-		expect(sectionConfirm).toHaveAttribute("data-variant", "ghost");
-		expect(sectionConfirm).toHaveTextContent(arabic ? "مؤكد" : "Confirmed");
-	},
-);
+		fireEvent.click(confirm);
+		expect(within(entry).getByRole("button", { name: arabic ? "مؤكد" : "Confirmed", hidden: true })).toHaveAttribute(
+			"data-variant",
+			"ghost",
+		);
+		expect(entry.querySelectorAll('button[data-variant="primary"]')).toHaveLength(0);
+		if (index === 0) expect(sectionConfirm).toHaveAttribute("data-variant", "secondary");
+	}
+	expect(sectionConfirm).toHaveAttribute("data-variant", "ghost");
+	expect(sectionConfirm).toHaveTextContent(arabic ? "مؤكد" : "Confirmed");
+});
 
-it.each(["basics", "summary"] as const)("makes %s section confirmation primary until reviewed", (section) => {
+it.each(["basics", "summary"] as const)("makes %s section confirmation secondary until reviewed", (section) => {
 	const initial = structuredClone(defaultResumeData);
 	initial.basics.name = "Sara Example";
 	initial.summary.content = "<p>Synthetic summary</p>";
 	importedReview(vi.fn(), { initial, issues: () => [] });
 	if (section === "summary") {
 		fireEvent.click(
-			within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Summary/ }),
+			within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: /^Summary/ }),
 		);
 	}
 	const confirm = screen.getByRole("button", { name: "Confirm section" });
-	expect(confirm).toHaveAttribute("data-variant", "primary");
+	expect(confirm).toHaveAttribute("data-variant", "secondary");
 	fireEvent.click(confirm);
 	expect(confirm).toHaveAttribute("data-variant", "ghost");
 	expect(confirm).toHaveTextContent("Confirmed");
@@ -292,10 +322,10 @@ it.each(["section", "entry"] as const)(
 		const expected = buildCareerFactCandidates(initial, { kind: "manual", id: flowId, quote: "" });
 		expect(expected.length).toBeGreaterThan(0);
 		importedReview(vi.fn(), { initial });
-		const navigation = screen.getByRole("navigation", { name: "Review sections" });
+		const navigation = screen.getByRole("tablist", { name: "Review sections" });
 		fireEvent.click(screen.getByRole("button", { name: "Confirm section" }));
 		for (const section of [/^Experience/, /^Skills/]) {
-			fireEvent.click(within(navigation).getByRole("button", { name: section }));
+			fireEvent.click(within(navigation).getByRole("tab", { name: section }));
 			if (mode === "section") fireEvent.click(screen.getByRole("button", { name: "Confirm section" }));
 			else if (mode === "entry") fireEvent.click(screen.getByRole("button", { name: "Confirm entry" }));
 		}
@@ -318,7 +348,7 @@ it("saves a fact when the user confirms its import warning without confirming th
 	mocks.confirm.mockResolvedValue({ resumeId: "created" });
 	importedReview();
 	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Experience/ }),
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: /^Experience/ }),
 	);
 	fireEvent.click(within(screen.getByRole("article", { name: /Engineer/ })).getByRole("button", { name: "Confirm" }));
 	fireEvent.click(saveButton());
@@ -335,7 +365,7 @@ it("names whether creating the CV also saves career information", () => {
 	importedReview();
 	expect(screen.getByRole("button", { name: "Create CV only" })).toBeVisible();
 	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Experience/ }),
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: /^Experience/ }),
 	);
 	fireEvent.click(screen.getByRole("button", { name: "Confirm entry" }));
 	expect(screen.getByRole("button", { name: "Create CV and save career information" })).toBeVisible();
@@ -404,9 +434,22 @@ it("shows and opens the first unresolved import issue", async () => {
 	expect(screen.queryByText("Sara Example", { selector: "li span" })).not.toBeInTheDocument();
 	fireEvent.click(screen.getByRole("button", { name: "Review now" }));
 	expect(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Experience/ }),
-	).toHaveAttribute("aria-current", "step");
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: /^Experience/ }),
+	).toHaveAttribute("aria-selected", "true");
 });
+it("switches to a distinct section panel while keeping the section controls mounted", () => {
+	importedReview();
+	const sections = screen.getByRole("tablist", { name: "Review sections" });
+	const basics = screen.getByRole("tabpanel", { name: /^Basic information/ });
+	const experience = within(sections).getByRole("tab", { name: /^Experience/ });
+
+	fireEvent.click(experience);
+
+	expect(basics).not.toBeInTheDocument();
+	expect(screen.getByRole("tabpanel", { name: /^Experience/ })).toBeVisible();
+	expect(experience).toBeInTheDocument();
+});
+
 it("routes and resolves a legacy experience issue without saved section or entry indexes", async () => {
 	let saved: ReviewState | undefined;
 	importedReview(vi.fn(), {
@@ -416,10 +459,10 @@ it("routes and resolves a legacy experience issue without saved section or entry
 		},
 	});
 	fireEvent.click(screen.getByRole("button", { name: "Review now" }));
-	const experience = within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", {
+	const experience = within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", {
 		name: /^Experience/,
 	});
-	expect(experience).toHaveAttribute("aria-current", "step");
+	expect(experience).toHaveAttribute("aria-selected", "true");
 	const entry = screen.getByRole("article", { name: /Engineer/ });
 	expect(within(entry).getByText("Please confirm this information")).toBeVisible();
 	fireEvent.click(within(entry).getByRole("button", { name: "Confirm" }));
@@ -431,26 +474,62 @@ it("invalidates review after editing and removes entries from the submitted CV",
 	mocks.confirm.mockResolvedValue({ resumeId: "created" });
 	importedReview();
 	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Experience/ }),
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: /^Experience/ }),
 	);
 	fireEvent.click(screen.getByRole("button", { name: "Confirm section" }));
 	fireEvent.click(screen.getByRole("button", { name: "Edit" }));
 	fireEvent.change(screen.getByLabelText("Position"), { target: { value: "Senior Engineer" } });
-	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("0 of 3 sections reviewed");
+	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("3 items left");
 	fireEvent.click(screen.getByRole("button", { name: "Remove" }));
-	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("0 of 2 sections reviewed");
+	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("2 items left");
 	fireEvent.click(saveButton());
 	await waitFor(() => expect(mocks.confirm).toHaveBeenCalledTimes(1));
 	expect(mocks.confirm.mock.calls[0]?.[0].data.sections.experience.items).toEqual([]);
 	expect(mocks.confirm.mock.calls[0]?.[0].acceptedFacts).toEqual([]);
 });
-it("cancel performs no server write", () => {
-	const cancel = vi.fn();
-	importedReview(cancel);
-	fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-	expect(cancel).toHaveBeenCalledOnce();
+it("leaving performs no server write", () => {
+	const leave = vi.fn();
+	importedReview(leave);
+	fireEvent.click(screen.getByRole("button", { name: "More actions" }));
+	fireEvent.click(screen.getByRole("menuitem", { name: "Leave and resume later" }));
+	expect(leave).toHaveBeenCalledOnce();
 	expect(mocks.confirm).not.toHaveBeenCalled();
 });
+it("discards only after the user confirms", async () => {
+	const onDiscard = vi.fn();
+	importedReview(vi.fn(), { onDiscard });
+	const actions = screen.getByRole("button", { name: "More actions" });
+	const discard = () => screen.getByRole("menuitem", { name: "Discard draft" });
+	fireEvent.click(actions);
+	fireEvent.click(discard());
+	const dialog = await screen.findByRole("alertdialog", { name: "Discard import draft?" });
+	fireEvent.click(within(dialog).getByRole("button", { name: "Cancel" }));
+	expect(onDiscard).not.toHaveBeenCalled();
+	await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+	fireEvent.click(actions);
+	fireEvent.click(discard());
+	const reopened = await screen.findByRole("alertdialog", { name: "Discard import draft?" });
+	fireEvent.click(within(reopened).getByRole("button", { name: "Discard draft" }));
+	await waitFor(() => expect(onDiscard).toHaveBeenCalledOnce());
+	expect(mocks.confirm).not.toHaveBeenCalled();
+});
+
+it("confirms a flagged page in the PDF viewer and explains the remaining blockers", () => {
+	importedReview(vi.fn(), {
+		file: new File(["pdf"], "synthetic.pdf"),
+		pages: [{ page: 1, text: "Sara Example" }],
+		flaggedPages: [1],
+	});
+	expect(screen.getByText("Review the remaining sections.")).toBeVisible();
+	expect(screen.getByText("Resolve the highlighted fields.")).toBeVisible();
+	expect(screen.getByText("Confirm the flagged PDF pages.")).toBeVisible();
+	const viewer = screen.getByRole("region", { name: "Original PDF" });
+	fireEvent.click(within(viewer).getByRole("button", { name: "Confirm page reviewed" }));
+	expect(screen.queryByText("Confirm the flagged PDF pages.")).not.toBeInTheDocument();
+	expect(screen.getByText("Resolve the highlighted fields.")).toBeVisible();
+	expect(saveButton()).toBeDisabled();
+});
+
 it("disables assistance while the final import confirmation is pending", async () => {
 	mocks.read.mockResolvedValue({ profileRevision: 0, facts: [] });
 	mocks.confirm.mockImplementation(() => new Promise(() => {}));
@@ -458,7 +537,7 @@ it("disables assistance while the final import confirmation is pending", async (
 	expect(saveButton()).toBeDisabled();
 	fireEvent.click(screen.getByRole("button", { name: "Confirm all remaining" }));
 	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: "Experience" }),
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: "Experience" }),
 	);
 	expect(screen.getByRole("button", { name: "Confirm section" })).toBeDisabled();
 	fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
@@ -476,17 +555,17 @@ it("requires individual section review for a partially read file instead of offe
 		),
 	).toBeVisible();
 	fireEvent.click(screen.getByRole("button", { name: "Confirm section" }));
-	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("1 of 3 sections reviewed");
+	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("3 items left");
 });
 it("opens the first flagged field when the user chooses Review now", async () => {
 	importedReview();
 	const scrollIntoView = vi.fn();
 	HTMLElement.prototype.scrollIntoView = scrollIntoView;
 	fireEvent.click(screen.getByRole("button", { name: "Review now" }));
-	const experience = within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", {
+	const experience = within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", {
 		name: /^Experience/,
 	});
-	await waitFor(() => expect(experience).toHaveAttribute("aria-current", "step"));
+	await waitFor(() => expect(experience).toHaveAttribute("aria-selected", "true"));
 	const flagged = screen.getByRole("textbox", { name: "Position" });
 	await waitFor(() => expect(flagged).toBe(document.activeElement));
 	expect(screen.getByText("Please confirm this information")).toBeVisible();
@@ -506,19 +585,17 @@ it("opens the matching experience entry for an uncertain experience location", a
 		],
 	});
 	fireEvent.click(screen.getByRole("button", { name: "Review now" }));
-	const experience = within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", {
+	const experience = within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", {
 		name: /^Experience/,
 	});
-	await waitFor(() => expect(experience).toHaveAttribute("aria-current", "step"));
+	await waitFor(() => expect(experience).toHaveAttribute("aria-selected", "true"));
 	const flagged = document.querySelector('[data-import-entry] [data-entry-field="location"]');
 	await waitFor(() => expect(flagged).toBe(document.activeElement));
 });
 it("uses the Arabic please-confirm copy for flagged values", async () => {
 	await loadUiLocale("ar-SA");
 	importedReview();
-	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "أقسام المراجعة" })).getByRole("button", { name: "الخبرة" }),
-	);
+	fireEvent.click(within(screen.getByRole("tablist", { name: "أقسام المراجعة" })).getByRole("tab", { name: "الخبرة" }));
 	expect(screen.getByText("يرجى تأكيد هذه المعلومة")).toBeVisible();
 });
 it("keeps earlier AI fields highlighted until the entry is reviewed", () => {
@@ -547,7 +624,7 @@ it("keeps earlier AI fields highlighted until the entry is reviewed", () => {
 	fireEvent.click(screen.getByRole("button", { name: "Confirm all remaining" }));
 	expect(saveButton()).toBeDisabled();
 	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: "Experience" }),
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: "Experience" }),
 	);
 	expect(screen.getByText("Review this suggested field")).toBeVisible();
 	fireEvent.click(screen.getByRole("button", { name: "Confirm section" }));
@@ -582,7 +659,7 @@ it("restores edits, section progress and the exact retry payload after a page re
 	first.unmount();
 	importedReview(vi.fn(), { state: checkpoint, onCheckpoint });
 	expect(screen.getByLabelText("Full name")).toHaveValue("Reviewed English name");
-	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("2 of 3 sections reviewed");
+	expect(screen.getByRole("status", { name: "Review progress" })).toHaveTextContent("1 item left");
 	expect(screen.getByLabelText("Full name")).toBeDisabled();
 	fireEvent.click(saveButton());
 	await waitFor(() => expect(mocks.confirm).toHaveBeenCalledTimes(2));
@@ -605,7 +682,7 @@ it.each(["ar-SA", "en-US"])("isolates imported English values in %s", (locale) =
 	importedReview();
 	expect(screen.getByLabelText("Full name")).toHaveAttribute("dir", "auto");
 	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Experience/ }),
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: /^Experience/ }),
 	);
 	expect(screen.getByText("Engineer", { selector: "dd" })).toHaveAttribute("dir", "auto");
 });
@@ -654,7 +731,7 @@ it("shows the uncertain field's value and ongoing dates in the review", () => {
 	);
 	expect(screen.getByRole("listitem")).toHaveTextContent("Position: Engineer");
 	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Experience/ }),
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: /^Experience/ }),
 	);
 	expect(screen.getAllByText("Jul 2024 – Present")[0]).toBeInTheDocument();
 });
@@ -725,18 +802,21 @@ it("reconciles a rejected master revision without replacing local corrections or
 	review();
 	fireEvent.click(screen.getByRole("button", { name: "Use confirmed career information" }));
 	fireEvent.click(
-		await within(screen.getByRole("navigation", { name: "Review sections" })).findByRole("button", { name: /^Skills/ }),
+		await within(screen.getByRole("tablist", { name: "Review sections" })).findByRole("tab", { name: /^Skills/ }),
 	);
+	fireEvent.click(screen.getByRole("button", { name: "1 confirmed item" }));
 	expect(screen.getByText("Original skill", { selector: "dd" })).toBeVisible();
-	fireEvent.click(screen.getByRole("button", { name: /^Basic information/ }));
+	fireEvent.click(screen.getByRole("tab", { name: /^Basic information/ }));
 	fireEvent.change(screen.getByLabelText("Full name"), { target: { value: "Local correction" } });
 	fireEvent.click(saveButton());
-	await screen.findByRole("alert");
-	fireEvent.click(screen.getByRole("button", { name: "Refresh career information for review" }));
+	const conflict = await screen.findByRole("alert");
+	expect(conflict).toHaveTextContent("Your career information changed. Refresh it to review changes before saving.");
+	expect(conflict.closest('[data-slot="sticky-actions"]')).toContainElement(saveButton());
+	fireEvent.click(within(conflict).getByRole("button", { name: "Refresh career information for review" }));
 	await waitFor(() => expect(saveButton()).toBeEnabled());
 	expect(screen.getByLabelText("Full name")).toHaveValue("Local correction");
 	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Skills/ }),
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: /^Skills/ }),
 	);
 	expect(screen.getByText("Original skill", { selector: "dd" })).toBeVisible();
 	fireEvent.click(saveButton());
@@ -754,6 +834,10 @@ it("gives partial extraction a titled warning and a visible review recovery acti
 	const notice = screen.getByText(/Only part of this file/).closest('[data-slot="alert"]') as HTMLElement;
 	expect(notice.querySelector('[data-slot="alert-title"]')).toHaveTextContent("Review imported information");
 	expect(within(notice).getByRole("button", { name: "Review now" })).toBeEnabled();
+	expect(
+		notice.compareDocumentPosition(screen.getByRole("tablist", { name: "Review sections" })) &
+			Node.DOCUMENT_POSITION_FOLLOWING,
+	).toBeTruthy();
 });
 
 it.each(["en-US", "ar-SA"])("places information before the source in DOM and tabs for %s", (locale) => {
@@ -761,7 +845,7 @@ it.each(["en-US", "ar-SA"])("places information before the source in DOM and tab
 	importedReview(vi.fn(), { file: new File(["pdf"], "fixture.pdf") });
 	const panels = screen.getAllByRole("tabpanel");
 	expect(panels.map((panel) => panel.id.endsWith("-information"))).toEqual([true, false]);
-	expect(screen.getAllByRole("tab")[0]).toHaveTextContent("Extracted information");
+	expect(screen.getByRole("tab", { name: "Extracted information" })).toHaveAttribute("aria-selected", "true");
 });
 it("keeps source navigation quiet and opens the original page", () => {
 	importedReview(vi.fn(), { file: new File(["pdf"], "fixture.pdf"), pages: [{ page: 1, text: "Sara Example" }] });
@@ -781,7 +865,7 @@ it.each(["position", "dates", "description"] as const)(
 		});
 		fireEvent.click(screen.getByRole("button", { name: "Edit field" }));
 		const target = await screen.findByRole("textbox", {
-			name: field === "dates" ? "Start" : field === "position" ? "Position" : "Description",
+			name: field === "dates" ? "Start date" : field === "position" ? "Position" : "Description",
 		});
 		await waitFor(() => expect(target).toHaveFocus());
 		expect(screen.getByRole("button", { name: "Save field changes" })).toBeVisible();
@@ -802,7 +886,8 @@ it.each(["", "Designer"])("shows the second job's position %j and focuses that f
 		pages: [{ page: 2, text: source }],
 		issues: () => [{ field: "position", source, section: "experience", entryIndex: 1 }],
 	});
-	const warning = screen.getByRole("listitem");
+	const warning = screen.getByRole("button", { name: "Edit field" }).closest("li");
+	if (!warning) throw new Error("Missing highlighted field");
 	expect(warning).toHaveTextContent(`Position: ${position || "Missing information"}`);
 	expect(warning).not.toHaveTextContent(source);
 	expect(within(warning).getByRole("button", { name: "View original PDF" })).toBeVisible();
@@ -845,7 +930,7 @@ it("keeps changes local until Save and opens the warning's original PDF page", a
 it("renders the structured date once instead of the legacy period label", () => {
 	importedReview();
 	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Experience/ }),
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: /^Experience/ }),
 	);
 	const entry = screen.getByRole("article", { name: /Engineer/ });
 	expect(within(entry).queryByText("period")).not.toBeInTheDocument();
@@ -865,7 +950,7 @@ it("does not attribute repeated source text to an arbitrary PDF page", async () 
 	expect(screen.queryByRole("button", { name: "PDF page 1" })).not.toBeInTheDocument();
 	fireEvent.click(screen.getByRole("button", { name: "Confirm all remaining" }));
 	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: "Experience" }),
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: "Experience" }),
 	);
 	fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
 	fireEvent.click(screen.getByRole("button", { name: "Confirm section" }));
@@ -882,9 +967,9 @@ it("allows partial imports to save only after every current section is reviewed"
 	expect(saveButton()).toBeDisabled();
 	fireEvent.click(screen.getByRole("button", { name: "Confirm section" }));
 	expect(saveButton()).toBeDisabled();
-	const navigation = screen.getByRole("navigation", { name: "Review sections" });
+	const navigation = screen.getByRole("tablist", { name: "Review sections" });
 	for (const section of [/^Experience/, /^Skills/]) {
-		fireEvent.click(within(navigation).getByRole("button", { name: section }));
+		fireEvent.click(within(navigation).getByRole("tab", { name: section }));
 		if (section.source.includes("Experience")) fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
 		fireEvent.click(screen.getByRole("button", { name: "Confirm section" }));
 	}
@@ -909,7 +994,7 @@ it("preserves decoded description text in the accepted source quote", async () =
 	const data = parseResumeText("Sara Example\nEXPERIENCE\nExample Labs | Engineer | 2020 - 2024\nSaved <5 hours>.");
 	importedReview(vi.fn(), { state: createReviewState(data, flowId) });
 	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Experience/ }),
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: /^Experience/ }),
 	);
 	fireEvent.click(screen.getByRole("button", { name: "Confirm section" }));
 	fireEvent.click(saveButton());
@@ -932,7 +1017,7 @@ it.each([
 	entry.description = `<p>${first.replaceAll("&", "&amp;")}</p><p>${second}</p><ul><li>${bullet}</li></ul>`;
 	importedReview(vi.fn(), { initial, issues: () => [] });
 	fireEvent.click(
-		within(screen.getByRole("navigation", { name: "Review sections" })).getByRole("button", { name: /^Experience/ }),
+		within(screen.getByRole("tablist", { name: "Review sections" })).getByRole("tab", { name: /^Experience/ }),
 	);
 	const description = screen.getByText("Description", { selector: "dt" }).nextElementSibling as HTMLElement;
 	expect(
@@ -941,4 +1026,60 @@ it.each([
 			.map((paragraph) => paragraph.textContent),
 	).toEqual([first, second]);
 	expect(within(within(description).getByRole("list")).getByRole("listitem")).toHaveTextContent(bullet);
+});
+
+it("places the review fields before extraction details and reports what remains", () => {
+	importedReview(vi.fn(), {
+		pages: [{ page: 1, text: "Synthetic candidate" }],
+		flaggedPages: [1],
+		onDiscard: vi.fn(),
+	});
+	const firstField = screen.getByRole("textbox", { name: "Full name" });
+	const details = screen.getByText("Confirm the flagged PDF pages.", { exact: true });
+	expect(screen.getByRole("status", { name: "Review progress" }).textContent).toMatch(/\d+ items? left/i);
+	expect(firstField.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	expect(saveButton()).toBeDisabled();
+	expect(saveButton()).toHaveAccessibleDescription(
+		"Review the remaining sections. Resolve the highlighted fields. Confirm the flagged PDF pages.",
+	);
+});
+
+it("reviews uncertain fields first, advances focus, and submits the same CV-only payload", async () => {
+	const initial = parseResumeText("Synthetic Person\nQA analyst\n+966501234567");
+	mocks.read.mockResolvedValue({ profileRevision: 7, facts: [] });
+	mocks.confirm.mockResolvedValue({ resumeId: "saved", profileRevision: 7 });
+	importedReview(vi.fn(), {
+		initial,
+		pages: [{ page: 1, text: "Synthetic Person\nQA analyst\n+966501234567" }],
+		issues: () => [
+			{ field: "headline", source: "QA analyst" },
+			{ field: "phone", source: "+966501234567" },
+		],
+	});
+
+	const title = screen.getByRole("textbox", { name: "Headline" });
+	const phone = screen.getByRole("textbox", { name: "Phone" });
+	const name = screen.getByRole("textbox", { name: "Full name" });
+	expect(title.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	const confirmField = (field: HTMLElement) => {
+		const row = field.closest<HTMLElement>("[data-import-field]");
+		if (!row) throw new Error("Expected a review field");
+		const confirm = within(row).getByRole("button", { name: "Confirm" });
+		expect(confirm).toHaveAttribute("data-variant", "primary");
+		fireEvent.click(confirm);
+	};
+	confirmField(title);
+	await waitFor(() => expect(phone).toHaveFocus());
+	expect(await screen.findByRole("button", { name: "1 confirmed item" })).toBeVisible();
+	confirmField(phone);
+	fireEvent.click(screen.getByRole("button", { name: "Confirm all remaining" }));
+	fireEvent.click(screen.getByRole("button", { name: "Create CV only" }));
+	await waitFor(() => expect(mocks.confirm).toHaveBeenCalledTimes(1));
+	expect(mocks.confirm.mock.calls[0]?.[0]).toEqual({
+		flowId,
+		name: initial.basics.name.trim(),
+		data: initial,
+		expectedProfileRevision: 7,
+		acceptedFacts: [],
+	});
 });
