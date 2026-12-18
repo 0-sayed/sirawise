@@ -89,7 +89,7 @@ export function SectionSheet({ resumeId, section, open, onClose, onMove }: Secti
 						: page === "keywords"
 							? t`Keyword layout`
 							: page === "move"
-								? t`Move ${title} to…`
+								? t`Move ${title}`
 								: title
 				}
 				detents={[0.9]}
@@ -207,7 +207,7 @@ export function SectionSheet({ resumeId, section, open, onClose, onMove }: Secti
 							</>
 						) : null}
 						<ListRow
-							title={t`Move to…`}
+							title={t`Move to`}
 							subtitle={
 								placement
 									? placement.column === "main"
@@ -219,9 +219,9 @@ export function SectionSheet({ resumeId, section, open, onClose, onMove }: Secti
 							chevron
 							onPress={() => setPage("move")}
 						/>
-						<ListRow title={t`Rename…`} leading="pencil-simple" onPress={() => setRenaming(true)} />
+						<ListRow title={t`Rename`} leading="pencil-simple" onPress={() => setRenaming(true)} />
 						<ListRow
-							title={t`Icon…`}
+							title={t`Icon`}
 							subtitle={settings.icon && settings.icon !== "none" ? settings.icon : t`None`}
 							leading="bookmark-simple"
 							chevron

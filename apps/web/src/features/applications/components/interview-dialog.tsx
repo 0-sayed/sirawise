@@ -342,7 +342,13 @@ export function InterviewDialog({
 				className={cn("flex max-h-[min(820px,calc(100svh-2rem))] flex-col gap-0 overflow-hidden p-0 sm:max-w-xl")}
 			>
 				<div className="grid gap-0.5 ps-6 pe-14 pt-5">
-					<DialogTitle>{editing ? <Trans>Edit interview</Trans> : <Trans>Schedule an interview</Trans>}</DialogTitle>
+					<DialogTitle>
+						{editing ? (
+							<Trans>Edit interview</Trans>
+						) : (
+							<Trans context="applications.interview.schedule">Schedule an interview</Trans>
+						)}
+					</DialogTitle>
 					<DialogDescription>
 						{application ? (
 							<ApplicationTextLine value={application.role} detail={application.company} />
@@ -354,16 +360,25 @@ export function InterviewDialog({
 
 				{editing && application && (
 					<div className="grid gap-2 px-6 pt-4 type-metadata">
-						<p>
-							{interviewTypeLabel(editing.kind)} · {formatDuration(editing.durationMinutes, i18n.locale)} ·{" "}
-							<bdi dir="ltr">
+						<p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+							<span>
+								{interviewTypeLabel(editing.kind)} · {formatDuration(editing.durationMinutes, i18n.locale)}
+							</span>
+							<bdi dir="auto" className="whitespace-nowrap">
 								{formatInterfaceDate(new Date(editing.at), i18n.locale, {
-									dateStyle: "medium",
-									timeStyle: "short",
+									dateStyle: "long",
 									timeZone: draft.timezone,
-								})}{" "}
-								· {draft.timezone}
+								})}
 							</bdi>
+							<span dir="ltr" className="whitespace-nowrap">
+								<bdi>
+									{formatInterfaceDate(new Date(editing.at), i18n.locale, {
+										timeStyle: "short",
+										timeZone: draft.timezone,
+									})}
+								</bdi>{" "}
+								<bdi>{draft.timezone}</bdi>
+							</span>
 						</p>
 						{editing.location && <ApplicationText className="wrap-anywhere">{editing.location}</ApplicationText>}
 						<div className="flex flex-wrap gap-2">

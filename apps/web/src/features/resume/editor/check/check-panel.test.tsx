@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEditorStore } from "../store";
 vi.mock("./job-match", () => ({
 	JobComparisonLink: () => <a href="/dashboard/resumes/synthetic/job">Compare with a job</a>,
@@ -43,6 +44,12 @@ const documentState = vi.hoisted(() => ({
 	startFix: vi.fn(),
 	ignorePdf: vi.fn(),
 	restoreIgnored: vi.fn(),
+	retryCheck: vi.fn(),
+	refetchParser: vi.fn(),
+}));
+
+vi.mock("./parser-view", () => ({
+	useParserQuery: (enabled: boolean) => ({ isError: enabled, refetch: documentState.refetchParser }),
 }));
 
 vi.mock("@/features/resume/builder/draft", async () => {
@@ -83,7 +90,7 @@ vi.mock("./use-readiness", async () => {
 						tips: [{ code: "NO_SUMMARY_SECTION", severity: "tip" }],
 					}
 				: null,
-			requestRetry: vi.fn(),
+			requestRetry: documentState.retryCheck,
 			introduced: true,
 			setIntroduced: vi.fn(),
 		}),
@@ -116,15 +123,19 @@ beforeEach(() => {
 	documentState.startFix.mockReset();
 	documentState.restoreIgnored.mockReset();
 	documentState.ignorePdf.mockReset();
+	documentState.retryCheck.mockReset();
+	documentState.refetchParser.mockReset();
 	i18n.load("en", {});
 	i18n.activate("en");
 });
 afterEach(cleanup);
 
-const panel = () =>
+const panel = (sharedRetry = false) =>
 	render(
 		<I18nProvider i18n={i18n}>
-			<CheckPanel />
+			<QueryClientProvider client={new QueryClient()}>
+				<CheckPanel sharedRetry={sharedRetry} />
+			</QueryClientProvider>
 		</I18nProvider>,
 	);
 
@@ -133,6 +144,8 @@ it.each([undefined, null])("keeps the unavailable AI tab label without a visible
 	panel();
 	const tab = screen.getByRole("tab", { name: /AI.*AI unavailable/ });
 	expect(tab).toHaveTextContent("AI");
+	expect(tab.querySelector("[data-review-label]")).toHaveClass("@max-xs:hidden");
+	expect(tab.querySelector("[data-review-compact-label]")).toHaveClass("hidden", "@max-xs:inline");
 	expect(tab).not.toHaveTextContent("Off");
 	expect(tab.querySelector('[data-slot="tabs-count"]')).toBeNull();
 });
@@ -161,10 +174,20 @@ it.each(["stale", "checking", "failed"])("does not show old counts while %s", (s
 	documentState.pdfState = state;
 	documentState.findings = true;
 	panel();
+	expect(screen.queryByRole("radiogroup", { name: "Severity filter" })).not.toBeInTheDocument();
 	expect(screen.queryByText(/Blocker \(1\)/)).not.toBeInTheDocument();
 	const tab = screen.getByRole("tab", { name: /Machine readability \(ATS\)/ });
 	expect(tab.textContent).not.toMatch(/[–—-]/);
 	if (state === "checking") expect(tab).toHaveAttribute("aria-busy", "true");
+});
+
+it.each([true, false])("limits the parser retry to the visible split view (%s)", async (split) => {
+	documentState.pdfState = "failed";
+	useEditorStore.setState({ pageView: "parser" });
+	panel(split);
+	await userEvent.click(screen.getByRole("button", { name: "Check the PDF again" }));
+	expect(documentState.retryCheck).toHaveBeenCalledOnce();
+	expect(documentState.refetchParser).toHaveBeenCalledTimes(split ? 1 : 0);
 });
 
 it.each(["ar-SA", "en-US"] as const)(
@@ -187,8 +210,8 @@ it.each(["ar-SA", "en-US"] as const)(
 			screen.getByRole("tab", { name: locale === "ar-SA" ? /^اكتمال المعلومات/ : /^Information completeness/ }),
 		).toBeVisible();
 		expect(screen.getAllByRole("tab").map((element) => element.textContent)).toEqual([
-			expect.stringContaining(locale === "ar-SA" ? "قابلية القراءة الآلية (ATS)" : "Machine readability (ATS)"),
-			expect.stringContaining(locale === "ar-SA" ? "اكتمال المعلومات" : "Information completeness"),
+			expect.stringContaining("ATS"),
+			expect.stringContaining(locale === "ar-SA" ? "بيانات" : "Data"),
 			expect.stringContaining(locale === "ar-SA" ? "الذكاء الاصطناعي" : "AI"),
 		]);
 		expect(documentState.locale).toBe("en-US");
@@ -199,7 +222,9 @@ it.each(["ar-SA", "en-US"] as const)(
 it("shows the CV from the full-screen phone findings", async () => {
 	render(
 		<I18nProvider i18n={i18n}>
-			<CheckPanel phone />
+			<QueryClientProvider client={new QueryClient()}>
+				<CheckPanel phone />
+			</QueryClientProvider>
 		</I18nProvider>,
 	);
 	await userEvent.click(screen.getByRole("button", { name: "Show CV" }));

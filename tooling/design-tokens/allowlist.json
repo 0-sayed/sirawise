@@ -623,7 +623,7 @@
 			"context": "function:AddApplicationForm/jsx:p@className",
 			"literal": "text-xs",
 			"kind": "typography",
-			"count": 7,
+			"count": 2,
 			"reason": "Inherited shared component or UI occurrence from b617646fa; D35 permits current defaults, no new occurrences."
 		},
 		{
@@ -5604,14 +5604,6 @@
 		},
 		{
 			"file": "apps/web/src/features/resume/editor/design/style-groups.tsx",
-			"context": "function:PageGroup/jsx:span@className",
-			"literal": "text-[13px]",
-			"kind": "typography",
-			"count": 2,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/design/style-groups.tsx",
 			"context": "function:TypeGroup/jsx:div@className",
 			"literal": "text-[13px]",
 			"kind": "typography",
@@ -5876,14 +5868,6 @@
 		},
 		{
 			"file": "apps/web/src/features/resume/editor/write/basics-card.tsx",
-			"context": "function:BasicsCard/jsx:section@className",
-			"literal": "scroll-mt-[60px]",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/write/basics-card.tsx",
 			"context": "function:BasicsCard/jsx:span@className",
 			"literal": "text-sm",
 			"kind": "typography",
@@ -5915,33 +5899,9 @@
 			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
 		},
 		{
-			"file": "apps/web/src/features/resume/editor/write/basics-card.tsx",
-			"context": "function:PhotoRow/jsx:PopoverContent@className",
-			"literal": "w-[360px]",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
 			"file": "apps/web/src/features/resume/editor/write/dates-field.tsx",
 			"context": "function:DatesField/jsx:label@className",
 			"literal": "text-sm",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/write/dates-field.tsx",
-			"context": "function:DatesField/jsx:legend@className",
-			"literal": "leading-4",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/write/dates-field.tsx",
-			"context": "function:DatesField/jsx:legend@className",
-			"literal": "text-[13px]",
 			"kind": "typography",
 			"count": 1,
 			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
@@ -6005,46 +5965,6 @@
 		{
 			"file": "apps/web/src/features/resume/editor/write/entry-card.tsx",
 			"context": "function:EntryCard/const:fields/jsx:p@className",
-			"literal": "text-xs",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/write/entry-card.tsx",
-			"context": "function:EntryCard/jsx:div@className",
-			"literal": "scroll-mt-[60px]",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/write/entry-card.tsx",
-			"context": "function:EntryCard/jsx:span@className",
-			"literal": "leading-[18px]",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/write/entry-card.tsx",
-			"context": "function:EntryCard/jsx:span@className",
-			"literal": "leading-4",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/write/entry-card.tsx",
-			"context": "function:EntryCard/jsx:span@className",
-			"literal": "text-[13px]",
-			"kind": "typography",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/write/entry-card.tsx",
-			"context": "function:EntryCard/jsx:span@className",
 			"literal": "text-xs",
 			"kind": "typography",
 			"count": 1,
@@ -6300,14 +6220,6 @@
 		},
 		{
 			"file": "apps/web/src/features/resume/editor/write/section-row.tsx",
-			"context": "function:SectionRow/jsx:div@className",
-			"literal": "scroll-mt-[60px]",
-			"kind": "geometry",
-			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
-		},
-		{
-			"file": "apps/web/src/features/resume/editor/write/section-row.tsx",
 			"context": "function:SectionRow/jsx:span@className",
 			"literal": "text-xs",
 			"kind": "typography",
@@ -6557,18 +6469,18 @@
 		{
 			"file": "apps/web/src/features/resume/preview/resume-thumbnail.shared.test.ts",
 			"context": "const:target/property:height",
-			"literal": "7071",
+			"literal": "56568",
 			"kind": "geometry",
 			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
+			"reason": "Synthetic oversized canvas dimensions verify the thumbnail safety cap."
 		},
 		{
 			"file": "apps/web/src/features/resume/preview/resume-thumbnail.shared.test.ts",
 			"context": "const:target/property:width",
-			"literal": "5000",
+			"literal": "40000",
 			"kind": "geometry",
 			"count": 1,
-			"reason": "Protected inherited document rendering, editor data or color-picker occurrence from b617646fa."
+			"reason": "Synthetic oversized canvas dimensions verify the thumbnail safety cap."
 		},
 		{
 			"file": "apps/web/src/features/resume/public/pdf-viewer.css",
@@ -8412,7 +8324,7 @@
 		},
 		{
 			"file": "packages/ui/src/styles/globals.css",
-			"context": ":root, [data-style-lab-mode]/--on-accent",
+			"context": ":root, [data-style-lab-mode]/--brand-on-primary",
 			"literal": "#f7fef8",
 			"kind": "color",
 			"count": 1,
@@ -9871,8 +9783,16 @@
 			"context": "property:height/property:box",
 			"literal": "15",
 			"kind": "geometry",
-			"count": 2,
-			"reason": "Synthetic PDF text-span and section coordinates for the owner-requested location regression. These values do not define interface styles."
+			"count": 3,
+			"reason": "Intrinsic synthetic PDF page and evidence-box dimensions for coordinate tests; these values never define interface geometry."
+		},
+		{
+			"file": "apps/web/src/features/resume/editor/check/review-location.test.ts",
+			"context": "property:width/property:box",
+			"literal": "80",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Synthetic geometry used to verify finding routing."
 		},
 		{
 			"file": "apps/web/src/features/resume/editor/design/fit.test.ts",
@@ -13313,6 +13233,14 @@
 			"kind": "geometry",
 			"count": 1,
 			"reason": "The tablet preview needs a fixed reference viewport width."
+		},
+		{
+			"file": "apps/web/src/features/resume/editor/section-scroll.test.tsx",
+			"context": "property:top",
+			"literal": "299.5",
+			"kind": "geometry",
+			"count": 1,
+			"reason": "Fractional synthetic geometry reproduces clipping in the editor scroll regression."
 		}
 	]
 }

@@ -1,13 +1,16 @@
 import type { RouterOutput } from "@/libs/orpc/client";
 import type { UiLocale } from "@reactive-resume/utils/locale";
+import { displayDocumentName } from "@reactive-resume/utils/string";
 import { countDocumentTags, normalizeSearchText } from "@reactive-resume/utils/ui-format";
 
 export type DocumentSummary = RouterOutput["documents"]["list"][number];
 export type DocumentTypeFilter = "all" | "resume" | "letter";
+export type DocumentKindFilter = "all" | "main" | "copies";
 export type DocumentSort = "edited" | "name" | "created";
 
 type DocumentFilters = {
 	type: DocumentTypeFilter;
+	kind?: DocumentKindFilter | undefined;
 	q: string;
 	tags: readonly string[];
 	sort: DocumentSort;
@@ -23,11 +26,20 @@ export function filterDocuments(documents: readonly DocumentSummary[], filters: 
 
 	return documents
 		.filter((document) => filters.type === "all" || document.type === filters.type)
+		.filter((document) => {
+			if (filters.type !== "resume" || !filters.kind || filters.kind === "all") return true;
+			return filters.kind === "main" ? document.variantKind === "base" : isResumeCopy(document);
+		})
 		.filter((document) => filters.tags.every((tag) => document.tags.includes(tag)))
 		.filter((document) => !filters.public || document.isPublic)
 		.filter((document) => {
 			if (!query) return true;
-			const haystack = [document.name, ...document.tags, document.application?.company, document.application?.role];
+			const haystack = [
+				displayDocumentName(document.name, "library"),
+				...document.tags,
+				document.application?.company,
+				document.application?.role,
+			];
 			return haystack.some((text) => text !== undefined && compareText(text).includes(query));
 		})
 		.sort((a, b) => {
@@ -60,3 +72,54 @@ export const publicResumeUrl = (document: DocumentSummary, username: string | nu
 	document.type === "resume" && document.isPublic && document.slug && username
 		? `${window.location.origin}/${username}/${document.slug}`
 		: null;
+
+export function isResumeCopy(document: DocumentSummary) {
+	return document.variantKind === "language" || document.variantKind === "job";
+}
+
+type DocumentFamily = {
+	main: DocumentSummary;
+	copies: DocumentSummary[];
+	letters: DocumentSummary[];
+};
+
+export function documentFamilies(documents: readonly DocumentSummary[]) {
+	const families = new Map<string, DocumentFamily>();
+	const resumes = new Map<string, DocumentSummary>();
+	const jobs = new Map<string, Set<string>>();
+	for (const document of documents) {
+		if (document.type !== "resume") continue;
+		resumes.set(document.id, document);
+		if (document.variantKind === "base" && !document.trashedAt) {
+			families.set(document.id, { main: document, copies: [], letters: [] });
+		}
+	}
+	for (const resume of resumes.values()) {
+		if (resume.trashedAt) continue;
+		const family = families.get(resume.baseResumeId ?? resume.id);
+		if (!family) continue;
+		if (isResumeCopy(resume)) family.copies.push(resume);
+		const job = resume.application?.id;
+		if (!job) continue;
+		const candidates = jobs.get(job) ?? new Set<string>();
+		candidates.add(family.main.id);
+		jobs.set(job, candidates);
+	}
+	for (const letter of documents) {
+		if (letter.type !== "letter" || letter.trashedAt) continue;
+		const source = letter.sourceResumeId ? resumes.get(letter.sourceResumeId) : undefined;
+		const candidates = letter.application ? jobs.get(letter.application.id) : undefined;
+		const familyId = letter.sourceResumeId
+			? (letter.sourceFamilyId ?? source?.baseResumeId ?? source?.id)
+			: candidates?.size === 1
+				? candidates.values().next().value
+				: undefined;
+		if (familyId) families.get(familyId)?.letters.push(letter);
+	}
+	const newest = (a: DocumentSummary, b: DocumentSummary) => b.createdAt.getTime() - a.createdAt.getTime();
+	for (const { copies, letters } of families.values()) {
+		copies.sort(newest);
+		letters.sort(newest);
+	}
+	return families;
+}

@@ -78,6 +78,7 @@ export const crudRouter = {
 				locale: input.locale ?? context.locale,
 				userId: context.user.id,
 				data: createResumeData({
+					...(input.headline !== undefined ? { headline: input.headline } : {}),
 					withSampleData: input.withSampleData,
 					...(input.empty !== undefined ? { empty: input.empty } : {}),
 					name: context.user.name,

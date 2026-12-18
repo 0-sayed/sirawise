@@ -14,12 +14,12 @@ export function PreferencesCommandGroup() {
 			<BaseCommandGroup heading={<Trans>Preferences</Trans>}>
 				<CommandItem onSelect={() => pushPage("theme")}>
 					<Icon name="palette" size={16} />
-					<Trans>Change theme to…</Trans>
+					<Trans>Change theme to</Trans>
 				</CommandItem>
 
 				<CommandItem onSelect={() => pushPage("language")}>
 					<Icon name="translate" size={16} />
-					<Trans>Change language to…</Trans>
+					<Trans>Change language to</Trans>
 				</CommandItem>
 			</BaseCommandGroup>
 

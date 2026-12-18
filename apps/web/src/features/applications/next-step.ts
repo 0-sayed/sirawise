@@ -2,6 +2,7 @@ import type { Application } from "./types";
 import type { InterviewTimelineEntry } from "@reactive-resume/schema/applications/data";
 import type { IconName } from "@reactive-resume/ui/components/icon";
 import { plural, t } from "@lingui/core/macro";
+import { dayKey } from "./interviews";
 import { interviewTypeLabel, isInterview } from "./interviews";
 import { getClosedReasonLabel } from "./stages";
 import { formatInterfaceDate } from "@/libs/locale";
@@ -58,7 +59,7 @@ export function getNextStep(application: NextStepSource, now = new Date()): Next
 
 	if (application.followUpAt) {
 		const at = new Date(application.followUpAt);
-		return { kind: "follow-up", at, note: application.followUpNote ?? "", overdue: at.getTime() < now.getTime() };
+		return { kind: "follow-up", at, note: application.followUpNote ?? "", overdue: dayKey(at) < dayKey(now) };
 	}
 
 	if (application.status === "saved") return { kind: "not-applied" };
@@ -84,6 +85,7 @@ export function describeNextStep(
 	step: NextStep,
 	application: Pick<Application, "status" | "closedReason">,
 	locale: string,
+	presentation: "detail" | "summary" = "detail",
 ): NextStepText {
 	switch (step.kind) {
 		case "interview": {
@@ -98,8 +100,13 @@ export function describeNextStep(
 		case "follow-up":
 			return {
 				icon: step.overdue ? "clock" : "calendar-dot",
-				title: step.note || t`Follow up`,
-				sub: formatWhen(step.at, locale, false),
+				title:
+					presentation === "summary"
+						? t({ message: "Follow up", context: "jobs.application.followUpSummary" }) +
+							" · " +
+							formatInterfaceDate(step.at, locale, { month: "short", day: "numeric" })
+						: step.note || t`Follow up`,
+				sub: presentation === "summary" ? "" : formatWhen(step.at, locale, false),
 				tone: step.overdue ? "warn" : "normal",
 			};
 		case "no-reply":

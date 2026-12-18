@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { t } from "@lingui/core/macro";
 import { Plural, Trans } from "@lingui/react/macro";
 import { useMutation } from "@tanstack/react-query";
@@ -29,7 +30,7 @@ import { orpc } from "@/libs/orpc/client";
  * Write: the Basics card, then the outline of sections in print order with their entries, then Add
  * section. Every field saves as you type; a locked resume shows the same panel read-only.
  */
-export function WritePanel({ onFinish }: { onFinish: () => void }) {
+export function WritePanel({ onFinish, notices }: { onFinish: () => void; notices: ReactNode }) {
 	const copy = useAssistantCopy();
 	const resumeId = useCurrentBuilderResumeSelector((resume) => resume.id);
 	const locked = useIsResumeLocked();
@@ -43,46 +44,49 @@ export function WritePanel({ onFinish }: { onFinish: () => void }) {
 	const keys = <Kbd keys="Alt+ArrowUp/ArrowDown" />;
 
 	return (
-		<div className="grid gap-4 p-4">
-			<WriteStepper locked={locked} onFinish={onFinish} />
-			{locked && <LockedNote />}
-			<ImportedNote />
-			<CareerReuseNotice key={resumeId} available={isEmpty && !locked} />
+		<WriteStepper locked={locked} onFinish={onFinish}>
+			<div className="grid gap-4 p-4">
+				{notices}
+				{locked && <LockedNote />}
+				<ImportedNote />
+				<CareerReuseNotice key={resumeId} available={isEmpty && !locked} />
 
-			<BasicsCard locked={locked} />
-			<Link
-				to="/dashboard/resumes/$resumeId/job"
-				params={{ resumeId }}
-				className={buttonVariants({ variant: "secondary" })}
-			>
-				{copy("review.launch.cvJobLink")}
-			</Link>
+				<BasicsCard locked={locked} />
+				<Link
+					to="/dashboard/resumes/$resumeId/job"
+					search={{ origin: "write" }}
+					params={{ resumeId }}
+					className={buttonVariants({ variant: "secondary" })}
+				>
+					{copy("review.launch.cvJobLink")}
+				</Link>
 
-			<div>
-				<div className="mb-1.5 grid gap-1 px-1 type-metadata text-ink-2">
-					<p className="font-semibold">
-						<Trans>Sections · print order</Trans>
-					</p>
-					{!locked && (
-						<p data-slot="reorder-hint">
-							<Trans>Drag or press {keys} to reorder</Trans>
+				<div>
+					<div className="mb-1.5 grid gap-1 px-1 type-metadata text-ink-2">
+						<p className="font-semibold">
+							<Trans>Sections · print order</Trans>
 						</p>
+						{!locked && (
+							<p data-slot="reorder-hint">
+								<Trans>Drag or press {keys} to reorder</Trans>
+							</p>
+						)}
+					</div>
+
+					{isEmpty && !locked ? (
+						<StartSuggestions onImport={() => openDialog("document.new", undefined)} />
+					) : (
+						<Outline locked={locked} page={page} />
 					)}
+
+					{!locked && <AddSectionMenu />}
 				</div>
 
-				{isEmpty && !locked ? (
-					<StartSuggestions onImport={() => openDialog("document.new", undefined)} />
-				) : (
-					<Outline locked={locked} page={page} />
-				)}
-
-				{!locked && <AddSectionMenu />}
+				<p className="px-1 text-xs leading-4 text-ink-3">
+					<Trans>Hidden sections keep their content but aren't printed or shared. Fields save as you type.</Trans>
+				</p>
 			</div>
-
-			<p className="px-1 text-xs leading-4 text-ink-3">
-				<Trans>Hidden sections keep their content but aren't printed or shared. Fields save as you type.</Trans>
-			</p>
-		</div>
+		</WriteStepper>
 	);
 }
 

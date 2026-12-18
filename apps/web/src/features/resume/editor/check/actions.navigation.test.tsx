@@ -2,6 +2,7 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test";
 import { useEditorStore } from "../store";
+import { revealSelectionInPanel } from "../write/reveal";
 import { useCheckActions } from "./actions";
 const mocks = vi.hoisted(() => ({ mode: vi.fn(), scroll: vi.fn(), state: "complete" }));
 vi.mock("../use-editor-mode", () => ({ useEditorMode: () => ["check", mocks.mode] }));
@@ -74,6 +75,15 @@ it("keeps whole-file findings on the human preview and rejects stale results", (
 	expect(useEditorStore.getState().checkIssue).toBeNull();
 });
 
+it.each(["complete", "checking"])("opens parsed text directly on phone while readiness is %s", (state) => {
+	mocks.state = state;
+	useEditorStore.getState().setMobileView("check");
+	const { result } = renderHook(useCheckActions);
+	result.current.showPdfOnPage({ code: "NO_TEXT_LAYER", category: "parseability", severity: "blocker" }, "parser");
+	expect(useEditorStore.getState()).toMatchObject({ mobileView: "page", pageView: "parser" });
+	expect(useEditorStore.getState().checkIssue).toBe(state === "complete" ? "pdf:NO_TEXT_LAYER:document:" : null);
+	expect(mocks.scroll).not.toHaveBeenCalled();
+});
 it("scrolls to the selected box marker instead of the page heading", () => {
 	document.body.innerHTML = '<div data-review-page="2"></div><div data-issue-pin="pdf:NO_PHONE:2:"></div>';
 	const marker = document.querySelector("[data-issue-pin]");
@@ -91,4 +101,12 @@ it("scrolls to the selected box marker instead of the page heading", () => {
 		pageView: "page",
 		mobileView: "page",
 	});
+});
+
+it("reveals the exact missing description field when Check opens an experience entry", () => {
+	const { result } = renderHook(useCheckActions);
+	const target = { kind: "item", sectionId: "experience", itemId: "experience-id" } as const;
+	result.current.goToField(target, "experience-description", "description");
+
+	expect(revealSelectionInPanel).toHaveBeenCalledWith(target, { field: "description" });
 });

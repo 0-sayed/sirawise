@@ -163,9 +163,10 @@ export async function downloadWordExport(
 export function getDefaultFileName(resume: ExportableResume, target: ResumeExportTarget = "resume") {
 	const words = (text: string) => sanitizeFileName(text).split(/\s+/).filter(Boolean);
 	const person = words(resume.data.basics.name);
-	const suffix = target === "cover-letter" ? ["Cover", "Letter"] : ["Resume"];
+	const cvName = resume.data.metadata.page.locale.split("-")[0] === "ar" ? "سيرة-ذاتية" : "Resume";
+	const suffix = target === "cover-letter" ? ["Cover", "Letter"] : [cvName];
 	if (person.length > 0) return [...person, ...suffix].join("-");
-	return [...words(resume.name || resume.slug), ...(target === "cover-letter" ? suffix : [])].join("-") || "Resume";
+	return [...words(resume.name || resume.slug), ...(target === "cover-letter" ? suffix : [])].join("-") || cvName;
 }
 
 // The file still downloads, with "?" for each character no font can draw.

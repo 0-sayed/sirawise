@@ -43,8 +43,11 @@ it("keeps the preview mounted when switching between Review and other modes", ()
 
 it("keeps the full-screen phone findings above the hidden preview", () => {
 	const view = render(wrap(<ReviewWorkspace phone pageVisible={false} preview={<p>One CV</p>} />));
+	expect(view.container.firstChild).toHaveClass("editor-phone-layout");
+	expect(view.container.firstChild).not.toHaveClass("editor-standard-layout");
 	expect(screen.getByRole("main", { hidden: true })).toHaveAttribute("inert");
 	expect(screen.getByRole("region", { name: "Review findings" })).toBeVisible();
+	expect(screen.getByRole("region", { name: "Review findings" }).parentElement).not.toHaveClass("border-e");
 	view.rerender(wrap(<ReviewWorkspace phone pageVisible preview={<p>One CV</p>} />));
 	expect(screen.getByRole("main")).not.toHaveAttribute("inert");
 });

@@ -36,7 +36,7 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("reviewed career ma
 			migrationsFolder: fileURLToPath(new URL("../../../../../migrations", import.meta.url)),
 		});
 		await pool.query(
-			`INSERT INTO "user" (id,name,email,username,display_username,email_verified) VALUES ('alice','Alice','alice@example.test','alice','alice',true),('bob','Bob','bob@example.test','bob','bob',true)`,
+			`INSERT INTO "user" (id,name,email,username,display_username,email_verified) VALUES ('alice','Alice','alice@example.test','alice','alice',true),('bob','Bob','bob@example.test','bob','bob',true),('fresh','Fresh','fresh@example.test','fresh','fresh',true)`,
 		);
 		await pool.query(
 			`INSERT INTO resume (id,user_id,name,slug,data) VALUES ('ar','alice','Arabic','ar','{"facts":"سارة مثال"}'),('en','alice','English','en','{"facts":"Sarah Example"}'),('foreign','bob','Bob','b','{}')`,
@@ -58,11 +58,20 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("reviewed career ma
 				careerProfileDataSchema.parse({}),
 			]);
 			const before = (await pool.query("SELECT data FROM career_profile WHERE user_id='alice'")).rows;
-			expect(await workspace.state("alice")).toMatchObject({ welcomeCompletedAt: null, hasDocuments: true });
+			expect(await workspace.state("alice")).toMatchObject({
+				welcomeCompletedAt: null,
+				hasDocuments: true,
+				hasResume: true,
+			});
 			await workspace.completeWelcome("alice");
 			await workspace.completeWelcome("alice");
 			expect(await workspace.state("alice")).toMatchObject({ welcomeCompletedAt: expect.any(Date) });
-			expect(await workspace.state("bob")).toMatchObject({ welcomeCompletedAt: null });
+			expect(await workspace.state("bob")).toMatchObject({ welcomeCompletedAt: null, hasResume: true });
+			expect(await workspace.state("fresh")).toMatchObject({
+				welcomeCompletedAt: null,
+				hasDocuments: false,
+				hasResume: false,
+			});
 			expect((await pool.query("SELECT data FROM career_profile WHERE user_id='alice'")).rows).toEqual(before);
 		}));
 	it("confirms drafts atomically, detects concurrent tabs and never rewrites independent CVs", async () =>

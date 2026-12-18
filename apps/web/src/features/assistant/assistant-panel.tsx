@@ -361,7 +361,7 @@ function ModelMenu({ open, onOpenChange, providers, current, label, onChoose, pe
 				))}
 				<DropdownMenuSeparator />
 				<DropdownMenuItem onClick={() => void navigate({ to: "/dashboard/settings/ai" })}>
-					<Trans>Connect another…</Trans>
+					<Trans>Connect another</Trans>
 				</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>

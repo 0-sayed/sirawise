@@ -9,6 +9,7 @@ import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { Fragment, useMemo } from "react";
+import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { useEditorStore } from "../store";
 import { addEntryTo } from "./actions";
@@ -163,14 +164,10 @@ function OutlineSection({ sectionId, locked, page, onMove }: OutlineSectionProps
 				<>
 					<EntryList section={stableSection} locked={locked} page={page} />
 					{!locked && (
-						<button
-							type="button"
-							onClick={() => addEntryTo(stableSection)}
-							className="flex h-9 items-center gap-1.5 rounded-lg px-2 type-label text-accent-text hover:bg-hover"
-						>
-							<Icon name="plus" size={18} />
+						<Button size="row" variant="secondary-accent" onClick={() => addEntryTo(stableSection)} className="w-fit">
+							<Icon name="plus" />
 							{i18n._(ADD_LABELS[stableSection.type])}
-						</button>
+						</Button>
 					)}
 				</>
 			)}

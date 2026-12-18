@@ -595,7 +595,7 @@ function SheetForTrash({ document, busy, onClose, onRestore, onDelete }: SheetFo
 				onPress={() => onRestore(document)}
 			/>
 			<ListRow
-				title={t`Delete forever…`}
+				title={t`Delete forever`}
 				leading="trash"
 				destructive
 				disabled={busy}

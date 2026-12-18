@@ -1,4 +1,5 @@
 import type { EditorMode } from "@/features/resume/editor/store";
+import type { ReactNode } from "react";
 import { DesignPanel } from "./design-panel";
 import { useResumeStore } from "@/features/resume/builder/draft";
 import { CheckPanel } from "@/features/resume/editor/check/check-panel";
@@ -10,13 +11,14 @@ import { selectionFromPanelElement } from "@/features/resume/editor/write/reveal
 import { WritePanel } from "@/features/resume/editor/write/write-panel";
 import { VariantBanner } from "@/features/resume/variants/variant-banner";
 
-function WriteMode({ onFinish }: { onFinish: () => void }) {
+function WriteMode({ onFinish, notices }: { onFinish: () => void; notices: ReactNode }) {
 	const select = useEditorStore((state) => state.select);
 
 	return (
 		// Focus events bubble here from every field; the handler only reads where focus landed.
 		// oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- not an interactive element, see above.
 		<div
+			className="h-full min-h-0"
 			onFocus={(event) => {
 				// Fields only: buttons (an entry's title, the chevrons) change the selection themselves.
 				if (!event.target.matches("input, textarea, select, [contenteditable='true']")) return;
@@ -24,7 +26,7 @@ function WriteMode({ onFinish }: { onFinish: () => void }) {
 				if (selection) select(selection);
 			}}
 		>
-			<WritePanel onFinish={onFinish} />
+			<WritePanel onFinish={onFinish} notices={notices} />
 		</div>
 	);
 }
@@ -35,11 +37,13 @@ export function ModePanel({ mode, onFinish }: { mode: EditorMode; onFinish: () =
 	const recovery = useResumeStore((state) => !!state.recoveryDraft);
 	if (conflict) return <SaveConflict />;
 	if (recovery) return <RecoveryPrompt />;
-	return (
+	const notices = (
 		<>
-			<OfflineBanner className="mx-4 mt-4 w-auto" />
-			{resumeId && <VariantBanner resumeId={resumeId} className="mx-4 mt-4 w-auto" />}
-			{mode === "design" ? <DesignPanel /> : mode === "check" ? <CheckPanel /> : <WriteMode onFinish={onFinish} />}
+			<OfflineBanner />
+			{resumeId && <VariantBanner resumeId={resumeId} />}
 		</>
 	);
+	if (mode === "design") return <DesignPanel notices={notices} />;
+	if (mode === "check") return <CheckPanel />;
+	return <WriteMode onFinish={onFinish} notices={notices} />;
 }

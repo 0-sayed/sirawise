@@ -50,6 +50,7 @@ it("uses one composer without merging legacy and timeline storage", async () => 
 	api.add.mockResolvedValue({});
 	api.save.mockResolvedValue({ ...application, notes: "Edited legacy", updatedAt: new Date("2026-11-19") });
 	show(<Activity application={application} onOpenInterview={vi.fn()} />);
+	fireEvent.click(screen.getByRole("button", { name: "Add a note" }));
 	expect(screen.getAllByRole("textbox")).toHaveLength(1);
 	expect(screen.getByText("Application note")).toBeTruthy();
 	expect(screen.getByText("Timeline محفوظ")).toBeTruthy();
@@ -117,6 +118,7 @@ it("recovers a legacy draft into the single composer and clears legacy through g
 
 it("clears an empty note error on text and mode changes", () => {
 	show(<Activity application={application} onOpenInterview={vi.fn()} />);
+	fireEvent.click(screen.getByRole("button", { name: "Add a note" }));
 	fireEvent.click(screen.getByRole("button", { name: "Add note" }));
 	expect(screen.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
 	fireEvent.change(screen.getByRole("textbox"), { target: { value: "Valid text" } });

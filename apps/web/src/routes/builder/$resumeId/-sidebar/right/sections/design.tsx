@@ -291,7 +291,7 @@ function LevelSectionForm() {
 					{(field) => (
 						<FormItem className="flex-1" hasError={field.state.meta.isTouched && field.state.meta.errors.length > 0}>
 							<FormLabel>
-								<Trans>Type</Trans>
+								<Trans context="design.fonts">Type</Trans>
 							</FormLabel>
 							<FormControl
 								render={

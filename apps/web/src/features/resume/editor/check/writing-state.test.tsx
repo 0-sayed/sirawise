@@ -19,7 +19,8 @@ it("shows a clear disabled state without offering unavailable review controls", 
 			<WritingTab />
 		</I18nProvider>,
 	);
-	expect(screen.getByRole("heading", { name: "The assistant is not enabled yet" })).toBeVisible();
-	expect(screen.getByText(/Nothing was sent to any provider/)).toBeVisible();
+	expect(screen.getByText("The assistant is currently unavailable")).toBeVisible();
+	expect(screen.getByText("You can keep writing and exporting.")).toBeVisible();
+	expect(screen.queryByText("Start plan")).not.toBeInTheDocument();
 	expect(screen.queryByText("Review controls")).toBeNull();
 });

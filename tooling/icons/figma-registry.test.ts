@@ -32,7 +32,8 @@ test("all interface keys use named glyphs exported by the free Hugeicons set", (
 			?.split(",")
 			.map((name) => name.trim()),
 	);
-	expect(registry.size).toBe(201);
+	expect(registry.size).toBe(202);
+	expect(registry.get("folder-simple")).toBe("Folder01Icon");
 	const invalid = Array.from(registry, ([name, glyph]) => ({ name, glyph })).filter(({ glyph }) => {
 		if (!glyph) return true;
 		const definition = exports[glyph];

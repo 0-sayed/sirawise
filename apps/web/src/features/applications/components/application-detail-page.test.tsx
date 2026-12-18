@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import type { Application } from "../types";
 import type { ReactNode } from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, assert, beforeEach, expect, it, vi } from "vite-plus/test";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
@@ -27,7 +27,9 @@ vi.mock("@/libs/orpc/client", () => ({
 			list: {
 				queryOptions: () => ({
 					queryKey: ["documents"],
-					queryFn: async () => [{ id: "resume-1", type: "resume", name: "Submitted CV" }],
+					queryFn: async () => [
+						{ id: "resume-1", type: "resume", name: "Submitted CV", variantKind: "job", baseResumeName: "Portfolio" },
+					],
 				}),
 			},
 		},
@@ -143,6 +145,10 @@ it("opens the owned record while withholding the excluded interview workspace", 
 	expect(columns?.querySelector("aside")).toHaveTextContent("CV version and documents");
 	expect(columns?.querySelector("aside")).toHaveTextContent("Details");
 	expect(screen.getByRole("region", { name: "Details" })).toBeTruthy();
+	expect(screen.getByRole("region", { name: "Details" }).querySelector('[data-slot="property-list"]')).toHaveAttribute(
+		"data-layout",
+		"centered",
+	);
 	expect(screen.getByRole("region", { name: "Job summary" })).toBeTruthy();
 	expect(screen.queryByRole("button", { name: "Open workspace" })).toBeNull();
 	expect(api.navigate).not.toHaveBeenCalled();
@@ -151,10 +157,17 @@ it("opens the owned record while withholding the excluded interview workspace", 
 it("keeps unavailable or unauthorized records behind a recoverable error", async () => {
 	api.get.mockRejectedValue(Object.assign(new Error("NOT_FOUND"), { code: "NOT_FOUND" }));
 	mount();
-	await screen.findByRole("alert");
+	await screen.findByRole("heading", { name: "Application unavailable" });
+	expect(screen.getByRole("link", { name: "Back to applications" })).toBeVisible();
 	expect(screen.queryByText("Synthetic Company")).toBeNull();
+});
+
+it("retries a failed load without showing a missing record", async () => {
+	api.get.mockRejectedValueOnce(new Error("Network unavailable"));
+	mount();
+	await screen.findByRole("heading", { name: "Couldn’t load application details" });
 	api.get.mockResolvedValue(application);
-	fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+	fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 	await screen.findByRole("heading", { name: "Engineer", level: 1 });
 });
 
@@ -162,7 +175,7 @@ it("opens the existing edit form from the page menu", async () => {
 	mount();
 	await screen.findByRole("heading", { name: "Engineer", level: 1 });
 	fireEvent.click(screen.getByRole("button", { name: "More actions" }));
-	fireEvent.click(await screen.findByRole("menuitem", { name: "Edit details…" }));
+	fireEvent.click(await screen.findByRole("menuitem", { name: "Edit details" }));
 	expect(screen.getByRole("dialog", { name: "Edit application" })).toBeInTheDocument();
 });
 
@@ -171,7 +184,7 @@ it("records the selected submitted document and offers neutral cancellation", as
 	mount();
 	await screen.findByRole("heading", { name: "Engineer", level: 1 });
 	fireEvent.change(screen.getByRole("combobox", { name: "Application stage" }), { target: { value: "applied" } });
-	await screen.findByRole("option", { name: "Submitted CV" });
+	await screen.findByRole("option", { name: /Submitted CV.*Copy of.*Portfolio.*For a job/ });
 	fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 	expect(screen.queryByRole("dialog")).toBeNull();
 	expect(api.update).not.toHaveBeenCalled();
@@ -246,6 +259,8 @@ it("keeps posting provenance, requirements and incomplete-text recovery", async 
 	await screen.findByRole("heading", { name: "Engineer" });
 	fireEvent.click(screen.getByRole("button", { name: "Job summary" }));
 	fireEvent.click(screen.getByRole("button", { name: "View full posting" }));
+	expect(screen.getByRole("dialog")).toHaveAccessibleName(application.role);
+	expect(within(screen.getByRole("dialog")).getByText(application.company, { exact: true })).toBeVisible();
 	expect(screen.getByRole("dialog")).toHaveTextContent("TypeScript");
 	expect(screen.getByRole("dialog")).toHaveTextContent("Pasted description");
 	expect(screen.getByRole("alert")).toHaveTextContent("incomplete");
@@ -289,11 +304,11 @@ it("keeps closure failure visible with the selected reason until acknowledgement
 	const view = mount();
 	await screen.findByRole("heading", { name: "Engineer" });
 	fireEvent.click(screen.getByRole("button", { name: "More actions" }));
-	fireEvent.click(await screen.findByRole("menuitem", { name: "Close application…" }));
+	fireEvent.click(await screen.findByRole("menuitem", { name: "Close application" }));
 	fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
 	expect(api.close).not.toHaveBeenCalled();
 	fireEvent.click(screen.getByRole("button", { name: "More actions" }));
-	fireEvent.click(await screen.findByRole("menuitem", { name: "Close application…" }));
+	fireEvent.click(await screen.findByRole("menuitem", { name: "Close application" }));
 	fireEvent.click(screen.getByRole("radio", { name: "I withdrew" }));
 	fireEvent.click(screen.getByRole("button", { name: "Close application" }));
 	expect(api.close).toHaveBeenCalledExactlyOnceWith(application, "withdrew");
@@ -324,6 +339,6 @@ it("does not present a failed stage move as a closure failure", async () => {
 	mount();
 	await screen.findByRole("heading", { name: "Engineer" });
 	fireEvent.click(screen.getByRole("button", { name: "More actions" }));
-	fireEvent.click(await screen.findByRole("menuitem", { name: "Close application…" }));
+	fireEvent.click(await screen.findByRole("menuitem", { name: "Close application" }));
 	expect(screen.queryByText("The application could not be closed.")).toBeNull();
 });

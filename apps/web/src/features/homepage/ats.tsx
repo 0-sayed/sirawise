@@ -37,7 +37,12 @@ export function AtsShowcase() {
 					<Link
 						to={ATS_GUIDE_ROUTE}
 						search={{ locale }}
-						className={buttonVariants({ variant: "secondary", size: "lg", className: "justify-self-start" })}
+						className={buttonVariants({
+							variant: "secondary",
+							boundary: "subtle",
+							size: "lg",
+							className: "justify-self-start",
+						})}
 					>
 						{copy("landing.ats.link")}
 						<Icon name="arrow-right" />

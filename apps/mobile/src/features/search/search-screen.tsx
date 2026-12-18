@@ -36,7 +36,7 @@ function useThreads(enabled: boolean) {
 
 /**
  * The command palette as a full-screen search: documents, applications, assistant conversations and actions, grouped
- * by kind. "Search for…" rows open one kind's list, as web's palette pages do; Ask is always last.
+ * by kind. "Search for" rows open one kind's list, as web's palette pages do; Ask is always last.
  */
 export function SearchScreen() {
 	const { t } = useLingui();
@@ -204,7 +204,7 @@ export function SearchScreen() {
 		{
 			key: "theme",
 			icon: "circle-half",
-			title: t`Change theme to…`,
+			title: t`Change theme to`,
 			keywords: [t`Theme`, t`Dark theme`, t`Light theme`],
 			root: true,
 			onPress: () => open("theme"),
@@ -212,7 +212,7 @@ export function SearchScreen() {
 		{
 			key: "language",
 			icon: "translate",
-			title: t`Change language to…`,
+			title: t`Change language to`,
 			keywords: [t`Language`],
 			account: true,
 			root: true,
@@ -282,7 +282,7 @@ export function SearchScreen() {
 		if (signedIn)
 			groups.push({
 				key: "search-for",
-				heading: t`Search for…`,
+				heading: t`Search for`,
 				rows: [
 					{ key: "resumes", icon: "file-text", title: t`Resumes`, onPress: () => open("resumes") },
 					{ key: "applications", icon: "briefcase", title: t`Applications`, onPress: () => open("applications") },
@@ -291,7 +291,7 @@ export function SearchScreen() {
 			});
 		groups.push({
 			key: "go-to",
-			heading: t`Go to…`,
+			heading: t`Go to`,
 			rows: available.filter((action) => action.root && action.key !== "theme" && action.key !== "language"),
 		});
 		groups.push({

@@ -4,7 +4,6 @@ import type { Template } from "@reactive-resume/schema/templates";
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Plural, Trans } from "@lingui/react/macro";
-import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Alert, AlertTitle, AlertDescription, AlertActions } from "@reactive-resume/ui/components/alert";
 import { Button } from "@reactive-resume/ui/components/button";
@@ -28,8 +27,8 @@ import { revealSelectionInPanel } from "@/features/resume/editor/write/reveal";
 import { hashPdfInput } from "@/features/resume/export/pdf-artifact";
 import { ResumePreview } from "@/features/resume/preview/preview";
 import { formatVersionTime, getVersionTitle } from "@/features/resume/share/format";
+import { useResumeVersionPreview } from "@/features/resume/share/version-preview";
 import { browserStorage, storageKey } from "@/libs/browser-storage";
-import { orpc } from "@/libs/orpc/client";
 
 const NONE: readonly never[] = [];
 
@@ -37,7 +36,7 @@ const NONE: readonly never[] = [];
  * The page canvas: the live resume on the sunken desk, with a caption above the first page, a pointer layer
  * that links lines to entries, and the zoom bar.
  */
-export function PageCanvas() {
+export function PageCanvas({ sharedRetry = false }: { sharedRetry?: boolean } = {}) {
 	const data = useResumeData();
 	const identity = useEditorStore((state) => state.identity);
 	const format = useCurrentBuilderResumeSelector((resume) => resume.data.metadata.page.format);
@@ -57,15 +56,10 @@ export function PageCanvas() {
 
 	// History: the picked version is drawn on the page, read-only, until the user restores it or goes back to now.
 	const {
-		data: version,
-		isPending: versionPending,
-		isError: versionError,
-		refetch: retryVersion,
-	} = useQuery({
-		...orpc.resume.getVersion.queryOptions({ input: { resumeId, versionId: historyVersionId ?? "" } }),
-		enabled: historyVersionId !== null,
-	});
-	const viewing = historyVersionId !== null && version?.id === historyVersionId ? version : null;
+		version: viewing,
+		loading: versionPending,
+		retry: retryVersion,
+	} = useResumeVersionPreview(resumeId, historyVersionId);
 
 	const marked = assistantProposals;
 	const pendingOnPage = data ? pendingProposals(data, assistantProposals).length : 0;
@@ -90,7 +84,7 @@ export function PageCanvas() {
 	};
 
 	const reviewFeedback = useEditorStore((state) => state.reviewFeedback);
-	if (historyVersionId !== null && (versionError || (!versionPending && !viewing)))
+	if (historyVersionId !== null && !versionPending && !viewing)
 		return (
 			<div className="p-6">
 				<Alert variant="error">
@@ -183,7 +177,7 @@ export function PageCanvas() {
 							)
 						}
 					/>
-					{parser && <ParserView />}
+					{parser && <ParserView sharedRetry={sharedRetry} />}
 				</section>
 
 				{!parser && <ZoomBar fitScale={fitScale} pageCount={Math.max(1, rendered.pageCount)} />}

@@ -2,6 +2,25 @@ import type { CareerMaster, MasterFact } from "@reactive-resume/schema/career-ma
 import { expect, it } from "vite-plus/test";
 import { careerSections, distinctDocuments, previewLimits, sectionEntries } from "./presentation";
 
+it("shows dated experience newest first and keeps undated entries in source order", () => {
+	const dated = (id: string, start: string): MasterFact => ({
+		...fact(id, id),
+		structured: {
+			section: "experience",
+			entityId: id,
+			field: "dates",
+			value: { start, end: null, present: false },
+			source: { kind: "manual", id: "test", quote: "" },
+		},
+	});
+	expect(
+		sectionEntries(
+			{ ...master, facts: [fact("undated", "undated"), dated("old", "2006-01"), dated("new", "2008-01")] },
+			"experience",
+		).map((entry) => entry.entityId),
+	).toEqual(["new", "old", "undated"]);
+});
+
 const fact = (id: string, entityId: string): MasterFact => ({
 	id,
 	text: id,

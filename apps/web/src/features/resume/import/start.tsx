@@ -1,16 +1,16 @@
 import type { NewDocumentDialogData } from "@/features/documents/new-document-dialog";
 import type { ImportReviewIssue } from "@reactive-resume/import/plain-text";
+import type { ReactNode } from "react";
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useRouteContext } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { DocxImportError } from "@reactive-resume/import/docx-zip";
 import { HARVEST_DEFAULTS } from "@reactive-resume/resume/ats-pdf";
 import { ActionChoice } from "@reactive-resume/ui/components/action-choice";
 import { Alert, AlertTitle, AlertDescription, AlertActions } from "@reactive-resume/ui/components/alert";
-import { Badge } from "@reactive-resume/ui/components/badge";
 import { Button } from "@reactive-resume/ui/components/button";
 import {
 	DialogContent,
@@ -20,8 +20,10 @@ import {
 	DialogFooter,
 } from "@reactive-resume/ui/components/dialog";
 import { Icon } from "@reactive-resume/ui/components/icon";
-import { RadioGroup, RadioGroupItem } from "@reactive-resume/ui/components/radio-group";
+import { SegmentedControl, SegmentedControlItem } from "@reactive-resume/ui/components/segmented-control";
 import { Spinner } from "@reactive-resume/ui/components/spinner";
+import { cn } from "@reactive-resume/utils/style";
+import { guidedResumeDestination } from "../guided/step-model";
 import { detectCvLanguage } from "./detect-language";
 import { ImportFileRow } from "./file-row";
 import {
@@ -34,6 +36,7 @@ import {
 	wordImportError,
 } from "./read-file";
 import { createReviewState, saveReviewDraft, type ReviewDraft } from "./review-draft";
+import { QuerySkeleton } from "@/components/query-skeleton";
 import { useDialogStore } from "@/dialogs/store";
 import { MAX_UPLOAD_BYTES } from "@/features/ats-checker/extract-client";
 import { BaseCvLimitNotice } from "@/features/documents/base-cv-limit";
@@ -43,13 +46,17 @@ import { useNewDocumentsStore } from "@/features/documents/new-documents";
 import { getOrpcErrorMessage } from "@/libs/error-message";
 import { client, orpc } from "@/libs/orpc/client";
 
-type StartCvDialogProps = { data?: NewDocumentDialogData | undefined };
+type StartCvDialogProps = { data?: NewDocumentDialogData | undefined; secondaryAction?: ReactNode };
 type ExtractedCv = Pick<ReviewDraft, "initial" | "pages" | "partial" | "flaggedPages" | "issues" | "docxSourceText">;
-export function StartCvDialog({ data: initial }: StartCvDialogProps) {
+export function StartCvDialog({ data: initial, secondaryAction }: StartCvDialogProps) {
 	const queryClient = useQueryClient();
 	const intent = initial?.intent;
 	const isImprove = intent === "improve";
 	const { session } = useRouteContext({ strict: false });
+	const checksAllowance = Boolean(session) && !isImprove;
+	const usage = useQuery({ ...orpc.ai.usage.get.queryOptions(), enabled: checksAllowance });
+	const baseCvs = usage.data?.baseCvs;
+	const baseFull = checksAllowance && baseCvs?.limit != null && baseCvs.used >= baseCvs.limit;
 	const { i18n } = useLingui();
 	const uiLocale = i18n.locale === "ar-SA" ? "ar-SA" : "en-US";
 	const [locale, setLocale] = useState<"ar-SA" | "en-US">(uiLocale);
@@ -66,13 +73,15 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 	const [dragging, setDragging] = useState(false);
 	const maxMb = String(MAX_UPLOAD_BYTES / 1_000_000);
 	const maxPages = String(HARVEST_DEFAULTS.maxPages);
-	const [error, setError] = useState<ImportNotice | null>(null);
+	const [error, setError] = useState<(ImportNotice & { unsupportedType?: boolean }) | null>(null);
 	const [pdfError, setPdfError] = useState<PdfReadError | null>(null);
 	const [inspectText, setInspectText] = useState(false);
 	const [baseCvLimit, setBaseCvLimit] = useState<unknown>(null);
 	const [failedAction, setFailedAction] = useState<"read" | "create" | "review">("read");
 	const input = useRef<HTMLInputElement>(null);
 	const languageGroup = useRef<HTMLDivElement>(null);
+	const creationBlocked = baseFull || Boolean(baseCvLimit);
+	const checkingAllowance = checksAllowance && usage.isPending;
 	useEffect(() => {
 		if (showLanguageOptions)
 			languageGroup.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')?.focus();
@@ -88,8 +97,17 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 			if (useDialogStore.getState().openCount === generation) setOnBeforeClose(null);
 		};
 	}, [busy, generation]);
+	const startWriting = () => {
+		close();
+		void navigate({
+			to: "/cv/start",
+			search: { locale: uiLocale, cvIntent: "create" },
+			state: (state) => ({ ...state, guidedDocumentLocale: locale }),
+		});
+	};
+
 	const manual = async () => {
-		if (attempt.current) return;
+		if (attempt.current || creationBlocked || checkingAllowance) return;
 		const controller = new AbortController();
 		attempt.current = controller;
 		setBusy("creating");
@@ -121,7 +139,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 			void queryClient.invalidateQueries({ queryKey: orpc.documents.key() });
 			useNewDocumentsStore.getState().markNew(resumeId);
 			close();
-			void navigate({ to: "/builder/$resumeId", params: { resumeId }, search: { mode: "write", locale: uiLocale } });
+			void navigate(guidedResumeDestination(resumeId, uiLocale));
 		} catch (error) {
 			if (!controller.signal.aborted) {
 				setFailedAction("create");
@@ -141,12 +159,13 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 		const controller = new AbortController();
 		attempt.current = controller;
 		setBusy("reading");
-		if (extractedCv) languageChosenManually.current = false;
 		setSelectedFile({ file });
 		setExtractedCv(null);
 		setLanguageDetected(false);
+		if (extractedCv) languageChosenManually.current = false;
 		setShowLanguageOptions(false);
-		if (isImprove) setLocale(uiLocale);
+		const shouldDetectLanguage = isImprove || !languageChosenManually.current;
+		if (shouldDetectLanguage) setLocale(uiLocale);
 		setError(null);
 		setPdfError(null);
 		setInspectText(false);
@@ -155,7 +174,11 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 			const kind = await detectNativeImportKind(file);
 			if (!kind) {
 				setFailedAction("read");
-				setError({ message: t`Choose a readable PDF or Word (.docx) file.` });
+				setError({
+					title: t({ context: "onboarding.import.unsupportedTypeTitle", message: "File type not supported" }),
+					message: t`Choose a readable PDF or Word (.docx) file.`,
+					unsupportedType: true,
+				});
 				return;
 			}
 			const sourceDetails: {
@@ -169,7 +192,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 			const issues: ImportReviewIssue[] = [];
 			const data = await readResumeFile(file, kind, {
 				aiAvailable: false,
-				fallbackLocale: isImprove ? uiLocale : locale,
+				fallbackLocale: shouldDetectLanguage ? uiLocale : locale,
 				onUncertain: (issue) => issues.push(issue),
 				signal: controller.signal,
 				onDocxSource: (source) => {
@@ -187,7 +210,7 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 			});
 			controller.signal.throwIfAborted();
 			const { partial, pages, flaggedPages, pageCount, docxSourceText } = sourceDetails;
-			if (isImprove || !languageChosenManually.current) {
+			if (shouldDetectLanguage) {
 				const detected =
 					kind === "pdf" ? detectCvLanguage(pages.map((page) => page.text).join("\n")) : sourceDetails.detected;
 				if (detected) {
@@ -298,42 +321,67 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 		};
 	}, [generation]);
 	const languageOptions = (
-		<fieldset disabled={busy === "creating" || busy === "saving"} className="grid gap-2">
-			<legend className="type-label">
+		<div className="flex flex-wrap items-center gap-3">
+			<span id="cv-language-label" className="type-label">
 				<Trans>CV language</Trans>
-			</legend>
-			<div>
-				<RadioGroup
-					ref={languageGroup}
-					value={locale}
-					onValueChange={(value) => {
-						markManualLanguageChoice();
-						setLocale(value);
-						setLanguageDetected(false);
-					}}
-					className="flex flex-wrap gap-4"
-				>
-					<label htmlFor="cv-language-ar" className="flex items-center gap-2 type-body">
-						<RadioGroupItem id="cv-language-ar" value="ar-SA" onClick={markManualLanguageChoice} />
-						<Trans>Arabic</Trans>
-					</label>
-					<label htmlFor="cv-language-en" className="flex items-center gap-2 type-body">
-						<RadioGroupItem id="cv-language-en" value="en-US" onClick={markManualLanguageChoice} />
-						<Trans>English</Trans>
-					</label>
-				</RadioGroup>
-				<div role="status">
-					{!isImprove && languageDetected && (
-						<p className="mt-2 type-metadata text-ink-2">
-							<Trans context="onboarding.import.languageDetected">CV language detected.</Trans>
-						</p>
-					)}
-				</div>
-			</div>
-		</fieldset>
+			</span>
+			<SegmentedControl
+				aria-labelledby="cv-language-label"
+				ref={languageGroup}
+				value={locale}
+				disabled={busy === "creating" || busy === "saving"}
+				onValueChange={(value) => {
+					markManualLanguageChoice();
+					setLocale(value);
+					setLanguageDetected(false);
+				}}
+			>
+				<SegmentedControlItem value="ar-SA" onClick={markManualLanguageChoice} showLabelTooltip={false}>
+					<Trans>Arabic</Trans>
+				</SegmentedControlItem>
+				<SegmentedControlItem value="en-US" onClick={markManualLanguageChoice} showLabelTooltip={false}>
+					<Trans>English</Trans>
+				</SegmentedControlItem>
+			</SegmentedControl>
+		</div>
 	);
+	const uploadRequirements = (
+		<span
+			id="cv-upload-requirements"
+			role="list"
+			aria-label={t({ context: "onboarding.upload.requirements", message: "File requirements" })}
+			className="flex flex-wrap items-center gap-x-1 type-metadata text-ink-2"
+		>
+			<span role="listitem">
+				<Trans context="onboarding.upload.fileType">PDF or Word</Trans>
+			</span>
+			<span aria-hidden="true">·</span>
+			<span role="listitem">
+				<Trans context="onboarding.upload.sizeLimit">
+					Max <bdi dir="ltr">{maxMb} MB</bdi>
+				</Trans>
+			</span>
+			<span aria-hidden="true">/</span>
+			<span role="listitem">
+				<Trans context="onboarding.upload.pageLimit">{maxPages} PDF pages</Trans>
+			</span>
+		</span>
+	);
+	if (!intent && !initial?.file && checkingAllowance) {
+		return (
+			<DialogContent key="loading" size="wide">
+				<DialogHeader>
+					<DialogTitle>
+						<Trans context="onboarding.method.title">How would you like to start?</Trans>
+					</DialogTitle>
+				</DialogHeader>
+				<QuerySkeleton shape="form" label={t`Loading`} />
+			</DialogContent>
+		);
+	}
+
 	return (
-		<DialogContent>
+		<DialogContent size="wide">
 			<DialogHeader>
 				<DialogTitle>
 					{intent === "create" ? (
@@ -344,17 +392,16 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 						<Trans context="onboarding.method.title">How would you like to start?</Trans>
 					)}
 				</DialogTitle>
-				{!intent && (
+				{!intent && !creationBlocked && (
 					<DialogDescription>
-						<Trans context="onboarding.method.startHint">
-							Start with a blank CV, or review a PDF or Word file before creating your CV.
-						</Trans>
+						<Trans context="onboarding.method.startHint">Write a new CV or review a file you already have.</Trans>
 					</DialogDescription>
 				)}
 			</DialogHeader>
-			{!!baseCvLimit && (
+			{creationBlocked && !selectedFile && (
 				<BaseCvLimitNotice
 					error={baseCvLimit}
+					usage={usage.data}
 					busy={busy !== null}
 					onOpen={(resumeId) => {
 						close();
@@ -369,45 +416,41 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 			{error && (
 				<Alert variant={pdfError ? "warn" : "error"}>
 					<Icon name="warning-circle" />
-					<AlertTitle>
-						{pdfError ? (
-							<Trans context="onboarding.import.recovery">Choose another PDF or enter your information manually</Trans>
-						) : (
-							(error.title ?? <Trans>Something went wrong</Trans>)
-						)}
-					</AlertTitle>
+					<AlertTitle>{error.title ?? <Trans>Something went wrong</Trans>}</AlertTitle>
 					<AlertDescription>
 						{pdfError?.pageLimitNotice && <p>{pdfError.pageLimitNotice}</p>}
 						<p>{error.message}</p>
 					</AlertDescription>
-					<AlertActions>
-						{failedAction !== "review" && (
-							<Button
-								variant="secondary"
-								disabled={busy !== null}
-								onClick={() => {
-									if (failedAction === "create") {
-										void manual();
-										return;
-									}
-									setError(null);
-									input.current?.click();
-								}}
-							>
-								{failedAction === "create" ? <Trans>Try again</Trans> : <Trans>Choose a file</Trans>}
-							</Button>
-						)}
-						{failedAction === "read" && (
-							<Button variant="secondary" disabled={busy !== null} onClick={() => void manual()}>
-								<Trans context="onboarding.method.write">Write from scratch</Trans>
-							</Button>
-						)}
-						{pdfError?.pages.some(({ text }) => text.trim()) && (
-							<Button variant="secondary" aria-expanded={inspectText} onClick={() => setInspectText(!inspectText)}>
-								<Trans context="review.import.extractedText">View extracted text</Trans>
-							</Button>
-						)}
-					</AlertActions>
+					{!error.unsupportedType && (
+						<AlertActions>
+							{failedAction !== "review" && !(failedAction === "create" && creationBlocked) && (
+								<Button
+									variant="secondary"
+									disabled={busy !== null}
+									onClick={() => {
+										if (failedAction === "create") {
+											void manual();
+											return;
+										}
+										setError(null);
+										input.current?.click();
+									}}
+								>
+									{failedAction === "create" ? <Trans>Try again</Trans> : <Trans>Choose a file</Trans>}
+								</Button>
+							)}
+							{failedAction === "read" && !creationBlocked && (
+								<Button variant="secondary" disabled={busy !== null} onClick={startWriting}>
+									<Trans context="onboarding.method.write">Write from scratch</Trans>
+								</Button>
+							)}
+							{pdfError?.pages.some(({ text }) => text.trim()) && (
+								<Button variant="secondary" aria-expanded={inspectText} onClick={() => setInspectText(!inspectText)}>
+									<Trans context="review.import.extractedText">View extracted text</Trans>
+								</Button>
+							)}
+						</AlertActions>
+					)}
 					{inspectText && pdfError && (
 						<pre dir="auto" className="max-h-64 overflow-auto type-body whitespace-pre-wrap">
 							{pdfError.pages.map(({ text }) => text).join("\n\n")}
@@ -416,92 +459,85 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 				</Alert>
 			)}
 			<div className="grid gap-4">
-				{!isImprove && languageOptions}
-				{intent !== "create" && (
-					<>
-						<div
-							className="grid min-w-0"
-							onDragOver={(event) => {
-								event.preventDefault();
-								if (!busy) setDragging(true);
-							}}
-							onDragLeave={(event) => {
-								if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
-							}}
-							onDrop={(event) => {
-								event.preventDefault();
-								setDragging(false);
-								const file = event.dataTransfer.files[0];
-								if (file && !busy) void read(file);
-							}}
-						>
-							{selectedFile ? (
-								<ImportFileRow
-									file={selectedFile.file}
-									pageCount={selectedFile.pageCount}
-									dragging={dragging}
-									actions={
-										<Button variant="secondary" size="sm" disabled={!!busy} onClick={() => input.current?.click()}>
-											<Trans context="onboarding.import.replaceFile">Replace file</Trans>
-										</Button>
-									}
-								/>
-							) : (
-								<ActionChoice
-									disabled={!!busy}
-									dropzone
-									dragging={dragging}
-									aria-label={t({ context: "onboarding.upload.title", message: "Upload an existing CV" })}
-									aria-describedby="cv-upload-requirements"
-									icon={<Icon name="upload-simple" />}
-									title={t({ context: "onboarding.upload.title", message: "Upload an existing CV" })}
-									description={
-										<Trans context="onboarding.upload.dropAction">Drop a PDF or Word file here or choose a file</Trans>
-									}
-									details={
-										<span
-											id="cv-upload-requirements"
-											role="list"
-											aria-label={t({ context: "onboarding.upload.requirements", message: "File requirements" })}
-											className="flex flex-wrap items-center gap-2"
-										>
-											<Badge role="listitem">
-												<Icon name="file-pdf" />
-												<span>
-													<Trans context="onboarding.upload.fileType">PDF or Word (.docx)</Trans>
-												</span>
-											</Badge>
-											<Badge role="listitem">
-												<Icon name="scales" />
-												<span>
-													<Trans context="onboarding.upload.sizeLimit">
-														Up to <bdi dir="ltr">{maxMb} MB</bdi>
-													</Trans>
-												</span>
-											</Badge>
-											<Badge role="listitem">
-												<Icon name="files" />
-												<span>
-													<Trans context="onboarding.upload.pageLimit">PDFs up to {maxPages} pages</Trans>
-												</span>
-											</Badge>
-										</span>
-									}
-									onClick={() => input.current?.click()}
-								/>
-							)}
-						</div>
-						<p className="flex items-start gap-2 type-metadata text-ink-2">
-							<Icon name="info" />
-							<span>
-								<Trans context="onboarding.upload.storageHint">
-									CV and career info saved after review; unfinished review stays on this device for 24 hours.
-								</Trans>
-							</span>
-						</p>
-					</>
+				{!isImprove && !selectedFile && !creationBlocked && languageOptions}
+				<div
+					className={cn("grid gap-3", !intent && !selectedFile && !creationBlocked && "auto-rows-fr sm:grid-cols-2")}
+				>
+					{!intent && !selectedFile && !creationBlocked && (
+						<ActionChoice
+							appearance="card"
+							disabled={!!busy || checkingAllowance}
+							icon={<Icon name="pencil-simple" />}
+							title={t({ context: "onboarding.method.write", message: "Write from scratch" })}
+							description={t({
+								context: "onboarding.method.writeHint.compact",
+								message: "We guide you section by section.",
+							})}
+							onClick={() => void manual()}
+						/>
+					)}
+					{intent !== "create" && (
+						<>
+							<div
+								className="grid min-w-0"
+								onDragOver={(event) => {
+									event.preventDefault();
+									if (!busy) setDragging(true);
+								}}
+								onDragLeave={(event) => {
+									if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+								}}
+								onDrop={(event) => {
+									event.preventDefault();
+									setDragging(false);
+									const file = event.dataTransfer.files[0];
+									if (file && !busy) void read(file);
+								}}
+							>
+								{selectedFile ? (
+									<ImportFileRow
+										file={selectedFile.file}
+										pageCount={selectedFile.pageCount}
+										dragging={dragging}
+										actions={
+											error?.unsupportedType ? undefined : (
+												<Button variant="secondary" size="sm" disabled={!!busy} onClick={() => input.current?.click()}>
+													<Trans context="onboarding.import.replaceFile">Replace file</Trans>
+												</Button>
+											)
+										}
+									/>
+								) : (
+									<ActionChoice
+										disabled={!!busy}
+										appearance="card"
+										dragging={dragging}
+										aria-label={t({ context: "onboarding.upload.title", message: "Upload an existing CV" })}
+										aria-describedby="cv-upload-requirements"
+										icon={<Icon name="upload-simple" />}
+										title={t({ context: "onboarding.upload.title", message: "Upload an existing CV" })}
+										description={<Trans context="onboarding.upload.dropAction">Choose a file or drop it here.</Trans>}
+										details={uploadRequirements}
+										onClick={() => input.current?.click()}
+									/>
+								)}
+							</div>
+						</>
+					)}
+				</div>
+				{error?.unsupportedType && (
+					<div className="flex flex-wrap gap-2">
+						<Button disabled={busy !== null} onClick={() => input.current?.click()}>
+							<Trans>Choose another file</Trans>
+						</Button>
+						{!creationBlocked && (
+							<Button variant="secondary" disabled={busy !== null} onClick={startWriting}>
+								<Trans context="onboarding.method.write">Write from scratch</Trans>
+							</Button>
+						)}
+					</div>
 				)}
-				{isImprove && extractedCv && languageDetected && !showLanguageOptions && (
+				{extractedCv && languageDetected && !showLanguageOptions && (
 					<div className="flex flex-wrap items-center justify-between gap-2">
 						<p className="type-metadata text-ink-2" role="status">
 							<Trans context="onboarding.import.detectedLanguageSummary">
@@ -513,19 +549,10 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 						</Button>
 					</div>
 				)}
-				{isImprove && (showLanguageOptions || (extractedCv && !languageDetected) || pdfError) && languageOptions}
-				{!intent && (
-					<ActionChoice
-						disabled={!!busy}
-						icon={<Icon name="pencil-simple" />}
-						title={t({ context: "onboarding.method.write", message: "Write from scratch" })}
-						description={t({
-							context: "onboarding.method.writeHint",
-							message: "We guide you section by section: basic information, experience, education and skills.",
-						})}
-						onClick={() => void manual()}
-					/>
-				)}
+				{(isImprove || selectedFile) &&
+					(showLanguageOptions || (extractedCv && !languageDetected) || pdfError) &&
+					languageOptions}
+				{!intent && !selectedFile && !busy && secondaryAction}
 			</div>
 			{(busy === "reading" || busy === "creating") && (
 				<p role="status" className="flex items-center gap-2 type-body">
@@ -537,21 +564,30 @@ export function StartCvDialog({ data: initial }: StartCvDialogProps) {
 					)}
 				</p>
 			)}
-			<DialogFooter>
-				<Button variant="secondary" disabled={busy === "creating"} onClick={close}>
-					<Trans>Cancel</Trans>
-				</Button>
-				{intent === "create" && (
-					<Button loading={busy === "creating"} onClick={() => void manual()}>
-						<Trans context="onboarding.choice.createAction">Create CV</Trans>
-					</Button>
-				)}
-				{extractedCv && (
-					<Button loading={busy === "saving"} disabled={!!busy} onClick={() => void continueToReview()}>
-						<Trans context="onboarding.import.continueToReview">Continue to review</Trans>
-					</Button>
-				)}
-			</DialogFooter>
+			{((intent === "create" && !creationBlocked) || !!extractedCv) && (
+				<DialogFooter>
+					{intent === "create" && !creationBlocked && (
+						<Button loading={busy === "creating"} disabled={checkingAllowance} onClick={() => void manual()}>
+							<Trans context="onboarding.choice.createAction">Create CV</Trans>
+						</Button>
+					)}
+					{extractedCv && (
+						<Button loading={busy === "saving"} disabled={!!busy} onClick={() => void continueToReview()}>
+							<Trans context="onboarding.import.continueToReview">Continue to review</Trans>
+						</Button>
+					)}
+				</DialogFooter>
+			)}
+			{intent !== "create" && (
+				<p className="flex items-start gap-2 type-metadata text-ink-2">
+					<Icon name="info" />
+					<span>
+						<Trans context="onboarding.upload.storageHint">
+							CV and career info saved after review; unfinished review stays on this device for 24 hours.
+						</Trans>
+					</span>
+				</p>
+			)}
 			{intent !== "create" && (
 				<input
 					ref={input}

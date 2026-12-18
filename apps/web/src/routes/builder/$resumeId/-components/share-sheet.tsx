@@ -38,7 +38,7 @@ function ShareContent({ mobile = false }: { mobile?: boolean }) {
 				}}
 				className="min-h-0 flex-1 gap-0"
 			>
-				<TabsList variant="line" layout="equal" size="panel" aria-label={t`Share sections`}>
+				<TabsList variant="track" layout="equal" size="panel" aria-label={t`Share sections`}>
 					<TabsTrigger value="download">
 						<Icon name="download-simple" />
 						<Trans>Download</Trans>

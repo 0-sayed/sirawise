@@ -87,6 +87,7 @@ export function LandingHeader({
 					icon="user-circle"
 					label={t({ message: "Sign in", context: "common.navigation.signIn" })}
 					variant="secondary"
+					boundary="subtle"
 					size="header-icon"
 					className="sm:hidden"
 					render={<Link to="/auth/login" search={{ locale, callbackURL }} />}
@@ -97,7 +98,7 @@ export function LandingHeader({
 					to="/auth/login"
 					search={{ locale, callbackURL }}
 					className={cn(
-						buttonVariants({ variant: "secondary", size: workspaceOnly ? "compact" : "default" }),
+						buttonVariants({ variant: "secondary", boundary: "subtle", size: workspaceOnly ? "compact" : "default" }),
 						!workspaceOnly && compact && "hidden sm:inline-flex",
 					)}
 				>
@@ -171,7 +172,6 @@ export function LandingCompactActions() {
 	const destination = useRef<string>(null);
 	return (
 		<>
-			<LocaleSwitch compact />
 			<LandingHeader presentation="menu" />
 			<Sheet
 				onOpenChangeComplete={(open) => {
@@ -218,7 +218,7 @@ export function LandingCompactActions() {
 							<Link
 								to="/auth/login"
 								search={{ locale, callbackURL: "/dashboard" }}
-								className={buttonVariants({ variant: "secondary", size: "lg" })}
+								className={buttonVariants({ variant: "secondary", boundary: "subtle", size: "lg" })}
 							>
 								<Trans context="common.navigation.signIn">Sign in</Trans>
 							</Link>

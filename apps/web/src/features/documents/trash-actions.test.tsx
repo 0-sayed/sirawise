@@ -70,8 +70,12 @@ function show() {
 it("names the document, requires confirmation and permits cancelling permanent deletion", async () => {
 	show();
 	const row = await screen.findByRole("listitem", { name: "First CV" });
-	fireEvent.click(within(row).getByRole("button", { name: "Delete forever" }));
+	const trigger = within(row).getByRole("button", { name: "Delete forever" });
+	expect(trigger).toHaveAttribute("data-variant", "danger-soft");
+	expect(within(row).getByRole("button", { name: "Restore" })).toHaveAttribute("data-variant", "secondary-accent");
+	fireEvent.click(trigger);
 	const dialog = await screen.findByRole("alertdialog");
+	expect(within(dialog).getByRole("button", { name: "Delete forever" })).toHaveAttribute("data-variant", "danger");
 	expect(within(dialog).getByRole("heading").textContent).toMatch(/Delete.*First CV.*forever/);
 	expect(dialog).toHaveTextContent("can't be restored");
 	expect(fixture.purge).not.toHaveBeenCalled();
@@ -118,4 +122,27 @@ it("empty trash reviews the complete named scope before any deletion", async () 
 	expect(fixture.purge).not.toHaveBeenCalled();
 	fireEvent.click(within(dialog).getByRole("button", { name: "Delete forever" }));
 	expect(await screen.findByText("Trash is empty")).toBeVisible();
+});
+
+it("offers Empty trash before selection and removes bulk actions when selection is cleared", async () => {
+	show();
+	const row = await screen.findByRole("listitem", { name: "First CV" });
+	expect(screen.getByRole("button", { name: "Empty trash" })).toBeVisible();
+	expect(screen.queryByRole("button", { name: "Restore selected" })).not.toBeInTheDocument();
+	const select = within(row).getByRole("checkbox");
+	fireEvent.click(select);
+	expect(screen.getByRole("button", { name: "Restore selected" })).toBeVisible();
+	fireEvent.click(select);
+	expect(screen.queryByRole("button", { name: "Restore selected" })).not.toBeInTheDocument();
+});
+
+it("keeps focus on Select all when the bulk actions appear and restores it when they close", async () => {
+	show();
+	const selectAll = await screen.findByRole("checkbox", { name: "Select all trash" });
+	selectAll.focus();
+	fireEvent.click(selectAll);
+	expect(selectAll).toHaveFocus();
+	expect(screen.getByRole("button", { name: "Restore selected" })).toBeVisible();
+	fireEvent.click(screen.getByRole("button", { name: "Clear selection" }));
+	expect(screen.getByRole("checkbox", { name: "Select all trash" })).toHaveFocus();
 });

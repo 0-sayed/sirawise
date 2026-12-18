@@ -18,6 +18,7 @@ import { Icon } from "@reactive-resume/ui/components/icon";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { Input } from "@reactive-resume/ui/components/input";
 import { toast } from "@reactive-resume/ui/components/toast";
+import { buildDocumentName } from "@reactive-resume/utils/string";
 import { generateRandomName } from "@reactive-resume/utils/string";
 import { useDialogStore } from "../store";
 import { ChipInput } from "@/components/input/chip-input";
@@ -90,7 +91,7 @@ export function UpdateResumeDialog({ data }: DialogProps<"resume.update">) {
 			<DialogHeader>
 				<DialogTitle className="flex items-center gap-x-2">
 					<Icon name="pencil-simple" size={16} />
-					<Trans>Update Resume</Trans>
+					<Trans>Rename CV</Trans>
 				</DialogTitle>
 				<DialogDescription>
 					<Trans>Changed your mind? Rename your resume to something more descriptive.</Trans>
@@ -130,7 +131,7 @@ export function DuplicateResumeDialog({ data }: DialogProps<"resume.duplicate">)
 	const form = useAppForm({
 		defaultValues: {
 			id: data.id,
-			name: `${data.name} (Copy)`,
+			name: `${buildDocumentName(data.name)} ${t`(Copy)`}`,
 			tags: data.tags,
 		},
 		validators: { onSubmit: formSchema },
@@ -159,7 +160,7 @@ export function DuplicateResumeDialog({ data }: DialogProps<"resume.duplicate">)
 			<DialogHeader>
 				<DialogTitle className="flex items-center gap-x-2">
 					<Icon name="pencil-simple" size={16} />
-					<Trans>Duplicate Resume</Trans>
+					<Trans>Duplicate CV</Trans>
 				</DialogTitle>
 				<DialogDescription>
 					<Trans>Duplicate your resume to create a new one, just like the original.</Trans>
@@ -218,6 +219,7 @@ const ResumeForm = withForm({
 								<FormControl
 									render={
 										<Input
+											dir="auto"
 											minLength={1}
 											maxLength={64}
 											name={field.name}

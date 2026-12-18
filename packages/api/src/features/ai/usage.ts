@@ -47,7 +47,13 @@ async function readUsage(tx: OwnerTransaction, ownerId: string): Promise<StartUs
 }
 
 export const usageService = {
-	getStartUsage: (userId: string): Promise<StartUsageView> => withOwnerDatabase(userId, (tx) => readUsage(tx, userId)),
+	getStartUsage: (userId: string): Promise<StartUsageView> =>
+		withOwnerDatabase(userId, async (tx) => {
+			const usage = await readUsage(tx, userId);
+			const { limit, used } = usage.baseCvs;
+			// Report occupied plan slots while admission still sees all retained base CVs.
+			return limit !== null && used > limit ? { ...usage, baseCvs: { limit, used: limit } } : usage;
+		}),
 };
 
 /** The owner lock must precede operation/document locks throughout admission and settlement. */

@@ -50,24 +50,32 @@ export function useTemplateThumbnail(template: Template, data: ResumeData, enabl
 	const queryClient = useQueryClient();
 	const hash = fingerprint(data);
 	// New resumes inherit account details; those alone don't show a template's section layout.
-	const hasContent = Boolean(
-		buildMarkdown({ ...data, basics: defaultResumeData.basics }).trim() || (!data.picture.hidden && data.picture.url),
-	);
+	// Route malformed draft data through the thumbnail query so its sample image remains usable.
+	let content: boolean | { error: unknown };
+	try {
+		content = Boolean(
+			buildMarkdown({ ...data, basics: defaultResumeData.basics }).trim() || (!data.picture.hidden && data.picture.url),
+		);
+	} catch (error) {
+		content = { error };
+	}
+	const shouldFetch = enabled && content !== false;
 
 	useEffect(() => {
 		releaseThumbnailUrls(queryClient, QUERY_KEY);
 	}, [queryClient]);
 	useEffect(() => {
-		if (!enabled || !hasContent) return;
+		if (!shouldFetch) return;
 		return () => {
 			void queryClient.cancelQueries({ queryKey: [QUERY_KEY, template, hash], exact: true });
 		};
-	}, [enabled, hasContent, queryClient, template, hash]);
+	}, [shouldFetch, queryClient, template, hash]);
 
 	return useQuery({
 		queryKey: [QUERY_KEY, template, hash],
-		queryFn: ({ signal }) =>
-			enqueue(signal, async () => {
+		queryFn: ({ signal }) => {
+			if (typeof content === "object") throw content.error;
+			return enqueue(signal, async () => {
 				signal.throwIfAborted();
 				const pdf = await createResumePdfBlob(
 					{ ...data, metadata: { ...data.metadata, template } },
@@ -77,11 +85,12 @@ export function useTemplateThumbnail(template: Template, data: ResumeData, enabl
 				);
 				signal.throwIfAborted();
 				return createPdfFirstPageImageUrl(pdf, SIZE, signal);
-			}),
-		enabled: enabled && hasContent,
+			});
+		},
+		enabled: shouldFetch,
 		staleTime: Number.POSITIVE_INFINITY,
 		gcTime: 5 * 60 * 1000,
 		// Keep the previous image while the content changes, so thumbnails don't flash back to the sample.
-		placeholderData: (previous) => (hasContent ? previous : undefined),
+		placeholderData: (previous) => (content === true ? previous : undefined),
 	});
 }

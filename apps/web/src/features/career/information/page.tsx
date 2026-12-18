@@ -1,11 +1,11 @@
 import type { Section } from "./model";
 import type { CareerMaster } from "@reactive-resume/schema/career-master";
+import { Trans } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { createRef, useMemo, useRef, useState } from "react";
 import z from "zod";
 import { masterSectionSchema } from "@reactive-resume/schema/career-master";
 import { Button } from "@reactive-resume/ui/components/button";
-import { EmptyState } from "@reactive-resume/ui/components/empty-state";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { SectionCard, SectionCardHeader } from "@reactive-resume/ui/components/section-card";
 import { Skeleton, useSkeletonLoading } from "@reactive-resume/ui/components/skeleton";
@@ -23,6 +23,7 @@ import { careerSections, previewLimits, sectionEntries } from "./presentation";
 import { CareerProfileDetails } from "./profile-details";
 import { CareerSectionIndex } from "./section-index";
 import { CareerUsageDisclosure } from "./usage-disclosure";
+import { PageFailureCard } from "@/components/layout/error-screen";
 import { PageHeader } from "@/components/layout/page-header";
 import { QuerySkeleton } from "@/components/query-skeleton";
 import { orpc } from "@/libs/orpc/client";
@@ -91,11 +92,14 @@ export function CareerInformationPage() {
 	const content = data ? (
 		<>
 			<CareerCompleteness master={data} />
-			{query.isError && <CareerLoadError retrying={query.isFetching} onRetry={() => void query.refetch()} />}
+			{query.isError && query.data && (
+				<CareerLoadError retrying={query.isFetching} onRetry={() => void query.refetch()} />
+			)}
 			<div className="flex min-w-0 flex-col gap-6 [--career-index-offset:var(--app-toolbar-height)] lg:flex-row">
 				<CareerSectionIndex sections={groups.map(({ section, entries }) => ({ section, total: entries.length }))} />
 				<div className="min-w-0 flex-1 space-y-6">
 					<CareerProfileDetails master={data} />
+					<p className="type-body text-ink-2">{copy("editor.career.sectionEmptyHint")}</p>
 					{groups.map(({ section, entries }) => {
 						const title = copy(
 							section === "certifications" ? "editor.certificates.title" : (`editor.${section}.title` as const),
@@ -152,13 +156,7 @@ export function CareerInformationPage() {
 										{copy("editor.career.reviewPending", { count: String(pending.length) })}
 									</Button>
 								)}
-								{entries.length === 0 ? (
-									<EmptyState
-										density="compact"
-										title={copy("editor.career.emptyTitle")}
-										description={copy("editor.career.sectionEmptyHint")}
-									/>
-								) : (
+								{entries.length > 0 && (
 									<div
 										id={`career-entries-${section}`}
 										className={cn("grid", section === "skills" && "lg:grid-cols-2 lg:gap-x-4")}
@@ -260,7 +258,14 @@ export function CareerInformationPage() {
 					}
 				/>
 			) : query.isError && !data ? (
-				<CareerLoadError retrying={query.isFetching} onRetry={() => void query.refetch()} />
+				<PageFailureCard
+					title={<Trans>Couldn’t load career information</Trans>}
+					description={<Trans>Please try again.</Trans>}
+				>
+					<Button loading={query.isFetching} onClick={() => void query.refetch()}>
+						<Trans>Try again</Trans>
+					</Button>
+				</PageFailureCard>
 			) : (
 				content
 			)}

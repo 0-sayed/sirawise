@@ -185,3 +185,12 @@ it("preserves long descriptions while bounding the provenance excerpt", () => {
 	expect(facts.find((f) => f.field === "description")?.value).toBe(value);
 	expect(facts.every((f) => f.source.quote.length <= 4000)).toBe(true);
 });
+
+it("localizes clean career months while preserving typed date text", () => {
+	const dates = { start: "2006-01", end: "2008-01", present: false };
+	expect(formatFactValue(dates, "Present", "en-US")).toBe("Jan 2006 – Jan 2008");
+	expect(formatFactValue(dates, "الآن", "ar-SA")).toBe("يناير 2006 – يناير 2008");
+	expect(formatFactValue({ start: null, end: null, present: false, raw: "Spring 2006" }, "Present", "en-US")).toBe(
+		"Spring 2006",
+	);
+});

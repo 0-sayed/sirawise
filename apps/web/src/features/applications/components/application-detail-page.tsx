@@ -8,7 +8,7 @@ import { useId, useState } from "react";
 import { isFeatureAvailable } from "@reactive-resume/schema/personal-tools";
 import { Alert, AlertTitle, AlertDescription, AlertActions } from "@reactive-resume/ui/components/alert";
 import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
-import { Button } from "@reactive-resume/ui/components/button";
+import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
 import { Checkbox } from "@reactive-resume/ui/components/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@reactive-resume/ui/components/collapsible";
 import {
@@ -36,7 +36,7 @@ import { useSubmitValidation } from "@reactive-resume/ui/hooks/use-submit-valida
 import { getClosedReasonLabel, getStageLabel, PIPELINE } from "../stages";
 import { useApplicationActions, useInvalidateApplications } from "../use-application-actions";
 import { ApplicationFormSheet } from "./application-form-sheet";
-import { ApplicationText, ApplicationTextLine } from "./application-text";
+import { ApplicationDeletionDetails, ApplicationText, ApplicationTextLine } from "./application-text";
 import { ApplicationWriteBoundary } from "./application-write-boundary";
 import { Activity } from "./detail/activity";
 import { CloseDialog } from "./detail/close-dialog";
@@ -45,10 +45,13 @@ import { ApplicationProperties } from "./detail/properties";
 import { SentDocuments } from "./detail/sent-documents";
 import { InterviewDialog } from "./interview-dialog";
 import { CalendarDateInput } from "@/components/input/calendar-date-input";
+import { PageFailureCard } from "@/components/layout/error-screen";
 import { DashboardBodyPanel, PageHeader } from "@/components/layout/page-header";
 import { RecordLayout } from "@/components/layout/record-layout";
 import { QuerySkeleton } from "@/components/query-skeleton";
 import { defaultWorkspaceTab } from "@/features/career/workspace/shell";
+import { cvPickerLabel } from "@/features/documents/cv-kind";
+import { documentFamilies } from "@/features/documents/filter";
 import { useConfirm } from "@/hooks/use-confirm";
 import { getOrpcErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
@@ -59,33 +62,50 @@ export function ApplicationDetailPage({ applicationId }: { applicationId: string
 	const query = useQuery(orpc.applications.getById.queryOptions({ input: { id: applicationId } }));
 	const back = () => void navigate({ to: "/dashboard/applications" });
 	if (query.isPending) return <QuerySkeleton shape="form" />;
-	if (!query.data)
+	if (!query.data) {
+		const code = query.error && "code" in query.error ? query.error.code : null;
+		const missing = code === "NOT_FOUND";
+		const forbidden = code === "FORBIDDEN";
 		return (
 			<>
 				<PageHeader title={<Trans>Applications</Trans>} />
-				<Alert variant="error">
-					<Icon name="warning" />
-					<AlertTitle>
-						{query.error && "code" in query.error && query.error.code === "NOT_FOUND" ? (
-							<Trans>Application not found</Trans>
+				<PageFailureCard
+					title={
+						missing ? (
+							<Trans>Application unavailable</Trans>
+						) : forbidden ? (
+							<Trans>Access unavailable</Trans>
 						) : (
-							<Trans>This application couldn't be opened.</Trans>
-						)}
-					</AlertTitle>
-					<AlertDescription>
-						<Trans>Return to applications or try again.</Trans>
-					</AlertDescription>
-					<AlertActions>
-						<BackNavigation render={<Link to="/dashboard/applications" />}>
-							<Trans>Back to applications</Trans>
-						</BackNavigation>
-						<Button variant="secondary" onClick={() => void query.refetch()}>
-							<Trans>Retry</Trans>
+							<Trans>Couldn’t load application details</Trans>
+						)
+					}
+					description={
+						missing ? (
+							<Trans>We couldn’t find this application.</Trans>
+						) : forbidden ? (
+							<Trans>This account can’t open this page.</Trans>
+						) : (
+							<Trans>Please try again.</Trans>
+						)
+					}
+				>
+					{!missing && !forbidden && (
+						<Button onClick={() => void query.refetch()}>
+							<Trans>Try again</Trans>
 						</Button>
-					</AlertActions>
-				</Alert>
+					)}
+					<Button
+						variant={missing || forbidden ? "primary" : "secondary"}
+						nativeButton={false}
+						role="link"
+						render={<Link to={forbidden ? "/dashboard" : "/dashboard/applications"} />}
+					>
+						{forbidden ? <Trans>Back to my documents</Trans> : <Trans>Back to applications</Trans>}
+					</Button>
+				</PageFailureCard>
 			</>
 		);
+	}
 	return (
 		<>
 			{query.isError && (
@@ -134,8 +154,9 @@ function Detail({ application, onEditDetails, onDeleted }: DetailProps) {
 
 	const onDelete = async () => {
 		const confirmed = await confirm(t`Delete this application?`, {
-			description: t`“${application.role} · ${application.company}” and its timeline are deleted permanently. This can't be undone.`,
+			description: <ApplicationDeletionDetails role={application.role} company={application.company} />,
 			confirmText: t`Delete`,
+			variant: "danger",
 		});
 		if (!confirmed) return;
 		remove.mutate({ id: application.id }, { onSuccess: onDeleted });
@@ -161,13 +182,13 @@ function Detail({ application, onEditDetails, onDeleted }: DetailProps) {
 						<DropdownMenuContent align="end">
 							<DropdownMenuItem onClick={() => onEditDetails(application)}>
 								<Icon name="pencil-simple" size={18} />
-								<Trans>Edit details…</Trans>
+								<Trans>Edit details</Trans>
 							</DropdownMenuItem>
 							<DropdownMenuItem
 								disabled={update.isPending}
 								onClick={() => (closed ? moveTo(application, "applied") : setClosing(true))}
 							>
-								{closed ? <Trans>Reopen</Trans> : <Trans>Close application…</Trans>}
+								{closed ? <Trans>Reopen</Trans> : <Trans context="applications.actions.close">Close application</Trans>}
 							</DropdownMenuItem>
 							{(application.sourceUrl || application.jobDescription) && (
 								<DropdownMenuItem onClick={() => setPostingOpen(true)}>
@@ -177,7 +198,7 @@ function Detail({ application, onEditDetails, onDeleted }: DetailProps) {
 							<DropdownMenuSeparator />
 							<DropdownMenuItem variant="destructive" onClick={onDelete}>
 								<Icon name="trash" size={18} />
-								<Trans>Delete…</Trans>
+								<Trans context="applications.actions.delete">Delete</Trans>
 							</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
@@ -230,10 +251,18 @@ function Detail({ application, onEditDetails, onDeleted }: DetailProps) {
 					onScheduleInterview={(entry) => setInterview({ open: true, entry })}
 				/>
 				<nav aria-label={t`On this page`} className="flex flex-wrap gap-4 type-label">
-					<a href="#application-activity" onClick={() => document.getElementById("application-activity")?.focus()}>
+					<a
+						className={buttonVariants({ variant: "link", size: "link-touch" })}
+						href="#application-activity"
+						onClick={() => document.getElementById("application-activity")?.focus()}
+					>
 						<Trans>Jump to Activity</Trans>
 					</a>
-					<a href="#application-sent" onClick={() => document.getElementById("application-sent")?.focus()}>
+					<a
+						className={buttonVariants({ variant: "link", size: "link-touch" })}
+						href="#application-sent"
+						onClick={() => document.getElementById("application-sent")?.focus()}
+					>
 						<Trans>Jump to Documents</Trans>
 					</a>
 				</nav>
@@ -250,7 +279,7 @@ function Detail({ application, onEditDetails, onDeleted }: DetailProps) {
 									</CollapsibleTrigger>
 									<CollapsibleContent className="grid gap-3 pt-3">
 										{application.jobDescription ? (
-											<p dir="auto" className="type-body whitespace-pre-wrap text-ink-2">
+											<p dir="auto" className="text-start type-body whitespace-pre-wrap text-ink-2">
 												{application.jobDescription}
 											</p>
 										) : (
@@ -269,7 +298,7 @@ function Detail({ application, onEditDetails, onDeleted }: DetailProps) {
 											{application.jobDescription || application.sourceUrl ? (
 												<Trans>View full posting</Trans>
 											) : (
-												<Trans>Edit details…</Trans>
+												<Trans>Edit details</Trans>
 											)}
 										</Button>
 									</CollapsibleContent>
@@ -318,6 +347,9 @@ function MarkAppliedDialog({ application, onClose }: MarkAppliedDialogProps) {
 	const [resumeFileSent, setResumeFileSent] = useState(true);
 	const [letterFileSent, setLetterFileSent] = useState(true);
 	const { data: documents } = useQuery(orpc.documents.list.queryOptions({ input: { trashed: false } }));
+	const cvFamilies = documentFamilies(documents ?? []);
+	const selectedResume = documents?.find((document) => document.id === resumeId && document.type === "resume");
+	const selectedLetter = documents?.find((document) => document.id === coverLetterId && document.type === "letter");
 	const update = useMutation({
 		...orpc.applications.update.mutationOptions(),
 		onSuccess: () => {
@@ -353,7 +385,7 @@ function MarkAppliedDialog({ application, onClose }: MarkAppliedDialogProps) {
 				>
 					<DialogHeader>
 						<DialogTitle>
-							<Trans>Mark as applied</Trans>
+							<Trans context="applications.submission.dialogTitle">Mark as applied</Trans>
 						</DialogTitle>
 						<DialogDescription>
 							<Trans>
@@ -379,26 +411,32 @@ function MarkAppliedDialog({ application, onClose }: MarkAppliedDialogProps) {
 					</div>
 					<div className="grid gap-1.5">
 						<label htmlFor={`${id}-resume`}>
-							<Trans>Resume submitted (optional)</Trans>
+							<Trans context="applications.submission.resume">Resume submitted (optional)</Trans>
 						</label>
-						<NativeSelect id={`${id}-resume`} value={resumeId} onChange={(event) => setResumeId(event.target.value)}>
+						<NativeSelect
+							id={`${id}-resume`}
+							value={resumeId}
+							wrappedLabel={selectedResume ? cvPickerLabel(selectedResume, cvFamilies) : undefined}
+							onChange={(event) => setResumeId(event.target.value)}
+						>
 							<option value="">{t`None`}</option>
 							{documents
 								?.filter((document) => document.type === "resume")
 								.map((document) => (
-									<option key={document.id} value={document.id}>
-										{document.name}
+									<option key={document.id} value={document.id} dir="auto">
+										{cvPickerLabel(document, cvFamilies)}
 									</option>
 								))}
 						</NativeSelect>
 					</div>
 					<div className="grid gap-1.5">
 						<label htmlFor={`${id}-letter`}>
-							<Trans>Cover letter submitted (optional)</Trans>
+							<Trans context="applications.submission.letter">Cover letter submitted (optional)</Trans>
 						</label>
 						<NativeSelect
 							id={`${id}-letter`}
 							value={coverLetterId}
+							wrappedLabel={selectedLetter?.name}
 							onChange={(event) => setCoverLetterId(event.target.value)}
 						>
 							<option value="">{t`None`}</option>
@@ -449,8 +487,13 @@ function PostingDialog({ application, open, onOpenChange }: PostingDialogProps) 
 			<DialogContent className="max-h-[85svh] overflow-y-auto sm:max-w-xl">
 				<DialogHeader>
 					<DialogTitle>
-						<ApplicationTextLine value={application.role} detail={application.company} />
+						<ApplicationText as="bdi" className="wrap-anywhere">
+							{application.role}
+						</ApplicationText>
 					</DialogTitle>
+					{application.company && (
+						<ApplicationText className="type-body wrap-anywhere text-ink-2">{application.company}</ApplicationText>
+					)}
 					<DialogDescription>
 						{application.sourceUrl ? (
 							<a
@@ -498,7 +541,7 @@ function PostingDialog({ application, open, onOpenChange }: PostingDialogProps) 
 					</section>
 				)}
 				{application.jobDescription && (
-					<p dir="auto" className="type-body whitespace-pre-wrap text-ink-2">
+					<p dir="auto" className="text-start type-body whitespace-pre-wrap text-ink-2">
 						{application.jobDescription}
 					</p>
 				)}

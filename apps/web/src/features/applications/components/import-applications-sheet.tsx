@@ -57,6 +57,9 @@ const fieldLabel = (field: CsvField) =>
 
 type ImportSheetProps = { open: boolean; onOpenChange: (open: boolean) => void };
 
+const panelClassName =
+	"grid min-w-0 content-start gap-4 absolute inset-0 overflow-y-auto overscroll-contain px-6 pb-6 [scrollbar-gutter:stable] data-[hidden]:invisible data-[hidden]:grid!";
+
 /** File selection, column matching and explicit review share the existing CSV validation contract. */
 export function ImportApplicationsSheet({ open, onOpenChange }: ImportSheetProps) {
 	const id = useId();
@@ -198,7 +201,13 @@ export function ImportApplicationsSheet({ open, onOpenChange }: ImportSheetProps
 					className="min-h-0 flex-1 gap-0 overflow-hidden"
 				>
 					<div className="px-6 py-4">
-						<TabsList variant="line" size="toolbar" aria-label={t`Import steps`} className="w-full gap-3">
+						<TabsList
+							variant="track"
+							size="toolbar"
+							layout="wrap"
+							aria-label={t`Import steps`}
+							className="w-full gap-3"
+						>
 							{[t`Choose file`, t`Match columns`, t`Review and import`].map((label, index) => (
 								<TabsTrigger
 									key={index}
@@ -212,8 +221,8 @@ export function ImportApplicationsSheet({ open, onOpenChange }: ImportSheetProps
 							))}
 						</TabsList>
 					</div>
-					<div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-6 pb-6">
-						<TabsContent value={1} className="grid min-w-0 content-start gap-4">
+					<div data-slot="csv-step-workspace" className="relative min-h-0 min-w-0 flex-1 overflow-hidden">
+						<TabsContent value={1} keepMounted className={panelClassName}>
 							<div
 								className="flex min-h-52 flex-col items-center justify-center gap-4 rounded-lg border border-dashed border-line-2 bg-sunken p-6 text-center"
 								onDragOver={(event) => event.preventDefault()}
@@ -310,7 +319,7 @@ export function ImportApplicationsSheet({ open, onOpenChange }: ImportSheetProps
 								</div>
 							)}
 						</TabsContent>
-						<TabsContent value={2} className="grid min-w-0 content-start gap-4">
+						<TabsContent value={2} keepMounted className={panelClassName}>
 							<p className="type-body text-ink-2">
 								<Trans>
 									We matched columns automatically. Company and Role are required; leave out any columns you do not
@@ -323,8 +332,8 @@ export function ImportApplicationsSheet({ open, onOpenChange }: ImportSheetProps
 								aria-label={t`Column matching table`}
 								tabIndex={0}
 							>
-								<DataTable aria-label={t`Match columns`} className="w-full text-start type-body">
-									<thead className="bg-sunken type-label">
+								<DataTable aria-label={t`Match columns`} className="w-full text-start type-body max-sm:block">
+									<thead className="bg-sunken type-label max-sm:sr-only">
 										<tr>
 											<th scope="col" className="p-3 text-start">
 												<Trans>CSV column</Trans>
@@ -337,13 +346,13 @@ export function ImportApplicationsSheet({ open, onOpenChange }: ImportSheetProps
 											</th>
 										</tr>
 									</thead>
-									<tbody>
+									<tbody className="max-sm:block">
 										{headers.map((header, index) => (
-											<tr key={index} className="border-t border-line">
-												<th scope="row" dir="auto" className="p-3 text-start font-medium">
+											<tr key={index} className="border-t border-line max-sm:grid">
+												<th scope="row" dir="auto" className="p-3 text-start font-medium wrap-anywhere">
 													{header || t`(no header)`}
 												</th>
-												<td className="min-w-60 p-3">
+												<td className="p-3 max-sm:py-0 sm:min-w-60">
 													<NativeSelect
 														id={index === 0 ? `${id}-step-2` : undefined}
 														aria-invalid={!!validation.errors[`${id}-step-2`]}
@@ -367,7 +376,7 @@ export function ImportApplicationsSheet({ open, onOpenChange }: ImportSheetProps
 														))}
 													</NativeSelect>
 												</td>
-												<td dir="auto" className="max-w-60 p-3 wrap-anywhere">
+												<td dir="auto" className="p-3 wrap-anywhere sm:max-w-60">
 													{table?.[1]?.[index] || "—"}
 												</td>
 											</tr>
@@ -376,7 +385,7 @@ export function ImportApplicationsSheet({ open, onOpenChange }: ImportSheetProps
 								</DataTable>
 							</div>
 						</TabsContent>
-						<TabsContent value={3} className="grid min-w-0 content-start gap-4">
+						<TabsContent value={3} keepMounted className={panelClassName}>
 							<p role="status" className="type-label">
 								<Trans>
 									{importable.length} ready, {errors} with errors
@@ -392,8 +401,8 @@ export function ImportApplicationsSheet({ open, onOpenChange }: ImportSheetProps
 								aria-label={t`Preview table`}
 								tabIndex={0}
 							>
-								<DataTable aria-label={t`Application preview`} className="w-full text-start type-body">
-									<thead className="bg-sunken type-label">
+								<DataTable aria-label={t`Application preview`} className="w-full text-start type-body max-sm:block">
+									<thead className="bg-sunken type-label max-sm:sr-only">
 										<tr>
 											<th scope="col" className="p-3 text-start">
 												<Trans>Row</Trans>
@@ -409,14 +418,14 @@ export function ImportApplicationsSheet({ open, onOpenChange }: ImportSheetProps
 											))}
 										</tr>
 									</thead>
-									<tbody>
+									<tbody className="max-sm:block">
 										{preview?.map(({ row, number, result: rowResult }) => (
-											<tr key={number} className="border-t border-line">
+											<tr key={number} className="border-t border-line max-sm:grid">
 												<th scope="row" className="p-3 text-start type-count">
 													{number}
 												</th>
 
-												<td className="min-w-60 p-3 align-top">
+												<td className="p-3 align-top wrap-anywhere sm:min-w-32">
 													{rowResult.skipped || rowResult.invalidValues.length ? (
 														<Alert variant="warn">
 															<Icon name="warning-circle" />
@@ -444,9 +453,10 @@ export function ImportApplicationsSheet({ open, onOpenChange }: ImportSheetProps
 														</span>
 													)}
 												</td>
-												{headers.map((_, index) => (
-													<td key={index} dir="auto" className="max-w-60 min-w-32 p-3 align-top wrap-anywhere">
-														{row[index] || "—"}
+												{headers.map((header, index) => (
+													<td key={index} dir="auto" className="p-3 align-top wrap-anywhere sm:max-w-60 sm:min-w-32">
+														<span className="block type-label sm:hidden">{header || t`(no header)`}</span>
+														<span dir="auto">{row[index] || "—"}</span>
 													</td>
 												))}
 											</tr>
@@ -525,6 +535,7 @@ export function ImportApplicationsSheet({ open, onOpenChange }: ImportSheetProps
 							<Trans>Cancel</Trans>
 						</Button>
 						<Button
+							className="sm:min-w-48"
 							loading={importMutation.isPending}
 							id={step === 3 ? `${id}-step-3` : undefined}
 							disabled={importMutation.isPending}

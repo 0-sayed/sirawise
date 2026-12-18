@@ -26,7 +26,10 @@ beforeEach(() => {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 	savePending.mockReset().mockResolvedValue({ id: "fact", revision: 1, draftRevision: 1 });
 });
-function mount(section: "experience" | "education" | "certifications" = "experience", facts: MasterFact[] = []) {
+function mount(
+	section: React.ComponentProps<typeof CareerEntryDialog>["section"] = "experience",
+	facts: MasterFact[] = [],
+) {
 	return render(
 		<I18nProvider i18n={i18n}>
 			<QueryClientProvider client={new QueryClient()}>
@@ -155,4 +158,27 @@ it("clears a discarded date error when cancelling removal", async () => {
 	expect(screen.getByRole("textbox", { name: "Start date" })).toHaveValue("2024");
 	expect(screen.queryByText("Choose a valid date.")).not.toBeInTheDocument();
 	expect(screen.getByRole("button", { name: "Review changes" })).toBeEnabled();
+});
+
+it.each([
+	["education", "Edit education"],
+	["skills", "Edit skill"],
+	["languages", "Edit language"],
+	["certifications", "Edit certificate"],
+] as const)("labels saved %s entries as edits", (section, title) => {
+	const source = { kind: "manual", id: "entry", quote: "Example" } as const;
+	mount(section, [
+		{
+			id: "existing",
+			text: "Example",
+			source,
+			status: "active",
+			confirmation: "confirmed",
+			revision: 1,
+			draftRevision: 0,
+			structured: null,
+			proposedStructured: null,
+		},
+	]);
+	expect(screen.getByRole("heading", { name: title })).toBeVisible();
 });

@@ -1,4 +1,5 @@
 import type { ReviewState } from "./review-draft";
+import type { RefObject } from "react";
 import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
@@ -7,15 +8,17 @@ import { importPersonalValues } from "@reactive-resume/import/personal-values";
 import { masterSectionSchema } from "@reactive-resume/schema/career-master";
 import { formatResumeDates, type ResumeDates } from "@reactive-resume/schema/resume/dates";
 import { Button } from "@reactive-resume/ui/components/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@reactive-resume/ui/components/collapsible";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { NativeSelect } from "@reactive-resume/ui/components/native-select";
+import { SectionCard, SectionCardBody } from "@reactive-resume/ui/components/section-card";
 import {
-	SectionCard,
-	SectionCardBody,
-	SectionCardHeader,
-	SectionCardTitle,
-} from "@reactive-resume/ui/components/section-card";
+	Sheet,
+	SheetContent,
+	SheetDescription,
+	SheetHeader,
+	SheetTitle,
+	SheetTrigger,
+} from "@reactive-resume/ui/components/sheet";
 import { Textarea } from "@reactive-resume/ui/components/textarea";
 import { ReviewLaunch, ReviewNotice, ReviewOperationPanel } from "../editor/proposals/review-operation";
 import { getEntries, resolveSection, describeEntry } from "../editor/write/model";
@@ -38,6 +41,9 @@ import { client, orpc } from "@/libs/orpc/client";
 import { getSectionTitle } from "@/libs/resume/section";
 
 export function ImportAssistance({
+	open,
+	onOpenChange,
+	returnFocus,
 	state,
 	flowId,
 	pages,
@@ -46,6 +52,9 @@ export function ImportAssistance({
 	onChange,
 	onSourcePage,
 }: {
+	open?: boolean;
+	onOpenChange?: (open: boolean) => void;
+	returnFocus?: RefObject<HTMLButtonElement | null>;
 	state: ReviewState;
 	flowId: string;
 	pages: { page: number; text: string }[];
@@ -56,7 +65,6 @@ export function ImportAssistance({
 }) {
 	const { t } = useLingui();
 	const [retryRequest, setRetryRequest] = useState(0);
-	const [open, setOpen] = useState(false);
 	const currentState = useRef(state);
 	useEffect(() => {
 		currentState.current = state;
@@ -86,31 +94,25 @@ export function ImportAssistance({
 	const contactLimit = contacts.length > 100 || contacts.some((value) => value.length > 1000);
 	const id = useId();
 	return (
-		<SectionCard variant="flush" className="text-content-start">
-			<Collapsible open={open} onOpenChange={setOpen}>
-				<SectionCardHeader className="flex-wrap">
+		<Sheet open={open} onOpenChange={onOpenChange}>
+			{open === undefined && (
+				<SheetTrigger render={<Button variant="secondary" />}>
 					<Icon name="sparkle" />
-					<div className="grid min-w-0 flex-1 gap-1">
-						<div className="flex flex-wrap items-center gap-2">
-							<SectionCardTitle>
-								<Trans context="review.import.help.title">Get AI help with text the import was unsure about</Trans>
-							</SectionCardTitle>
-							<FeatureBetaBadge />
-						</div>
-						<p className="type-body text-ink-2">
-							<Trans context="review.import.help.description">
-								Choose a section and highlight the uncertain text before requesting a review.
-							</Trans>
-						</p>
-					</div>
-					<CollapsibleTrigger className="w-full sm:w-auto" render={<Button variant="secondary" />}>
-						{open
-							? t({ context: "review.import.help.collapse", message: "Close text assistance" })
-							: t({ context: "review.import.help.expand", message: "Open text assistance" })}
-						<Icon name="caret-down" className={open ? "rotate-180" : undefined} />
-					</CollapsibleTrigger>
-				</SectionCardHeader>
-				<CollapsibleContent>
+					<Trans context="review.import.help.expand">Open text assistance</Trans>
+				</SheetTrigger>
+			)}
+			<SheetContent side="bottom" presentation="screen" finalFocus={returnFocus}>
+				<SheetHeader>
+					<SheetTitle>
+						<Trans context="review.import.help.title">Get AI help with text the import was unsure about</Trans>
+					</SheetTitle>
+					<SheetDescription>
+						<Trans context="review.import.help.description">
+							Choose a section and highlight the uncertain text before requesting a review.
+						</Trans>
+					</SheetDescription>
+				</SheetHeader>
+				<div className="min-h-0 overflow-y-auto">
 					<SectionCardBody>
 						<p className="type-body">
 							<Trans>
@@ -247,9 +249,9 @@ export function ImportAssistance({
 							</ReviewOperationPanel>
 						)}
 					</SectionCardBody>
-				</CollapsibleContent>
-			</Collapsible>
-		</SectionCard>
+				</div>
+			</SheetContent>
+		</Sheet>
 	);
 }
 export function ExtractionCandidates({
@@ -423,7 +425,7 @@ export function ExtractionCandidates({
 								<div key={candidate.id} className="grid gap-2 rounded-md bg-warn-soft p-3 text-warn-text">
 									<p className="type-metadata">{fieldLabel(candidate.field)}</p>
 									<p className="type-metadata">{variantsCopy("review.import.aiUncertain")}</p>
-									<p dir="auto" className="wrap-anywhere">
+									<p dir="auto" className="text-start wrap-anywhere text-content-start">
 										{candidate.value === null ? (
 											<Trans>Unknown — enter this yourself</Trans>
 										) : typeof candidate.value === "string" ? (

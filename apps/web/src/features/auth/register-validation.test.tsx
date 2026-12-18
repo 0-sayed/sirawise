@@ -55,12 +55,12 @@ function setup(email = "valid@example.com", consent = true) {
 	return view;
 }
 
-it("offers Google before email signup and links to the terms", () => {
+it("offers Google after email signup and links to the terms", () => {
 	state.google = true;
 	const view = setup();
 	const google = screen.getByRole("button", { name: "Continue with Google" });
 	const form = element(view.container, "form");
-	expect(google.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	expect(form.compareDocumentPosition(google) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 	expect(screen.getByRole("link", { name: "Read the terms of use and privacy policy" })).toHaveAttribute(
 		"href",
 		"/privacy-and-terms",
@@ -114,7 +114,7 @@ it.each(["ar-SA", "en-US"])("carries %s from signup into the pending screen and 
 it("blocks an email the server rejects before sending sign-up", async () => {
 	const view = setup("a@a.a");
 	fireEvent.submit(element(view.container, "form"));
-	await screen.findByText("Enter a valid email address, such as name@example.com.");
+	await screen.findByText("Add an @ and the domain, like name@example.com");
 	expect(state.signup).not.toHaveBeenCalled();
 	expect(element(view.container, '[name="email"]')).toHaveAttribute("aria-invalid", "true");
 });
@@ -140,6 +140,6 @@ it("rejects invalid reset email before sending a request", async () => {
 	);
 	fireEvent.change(element(view.container, '[name="email"]'), { target: { value: "a@a.a" } });
 	fireEvent.submit(element(view.container, "form"));
-	await screen.findByText("Enter a valid email address, such as name@example.com.");
+	await screen.findByText("Add an @ and the domain, like name@example.com");
 	expect(state.reset).not.toHaveBeenCalled();
 });

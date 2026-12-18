@@ -1,30 +1,30 @@
 import { Trans } from "@lingui/react/macro";
-import { Alert, AlertDescription, AlertTitle, AlertActions } from "@reactive-resume/ui/components/alert";
+import { Link } from "@tanstack/react-router";
 import { Button } from "@reactive-resume/ui/components/button";
-import { Icon } from "@reactive-resume/ui/components/icon";
+import { PageFailureCard } from "@/components/layout/error-screen";
 
-type LibraryErrorProps = {
+export function LibraryError({
+	retrying,
+	onRetry,
+	trash = false,
+}: {
 	retrying: boolean;
 	onRetry: () => void;
-};
-
-export function LibraryError({ retrying, onRetry }: LibraryErrorProps) {
+	trash?: boolean;
+}) {
 	return (
-		<Alert variant="error">
-			<Icon name="warning-circle" />
-			<AlertTitle>
-				<Trans>Couldn't load documents</Trans>
-			</AlertTitle>
-			<AlertDescription>
-				<p>
-					<Trans>Check your connection and try again.</Trans>
-				</p>
-			</AlertDescription>
-			<AlertActions>
-				<Button variant="secondary" loading={retrying} onClick={onRetry}>
-					{retrying ? <Trans>Retrying…</Trans> : <Trans>Try again</Trans>}
+		<PageFailureCard
+			title={trash ? <Trans>Couldn’t load Trash</Trans> : <Trans>Couldn’t load documents</Trans>}
+			description={<Trans>Please try again.</Trans>}
+		>
+			<Button loading={retrying} onClick={onRetry}>
+				<Trans>Try again</Trans>
+			</Button>
+			{trash && (
+				<Button variant="secondary" nativeButton={false} render={<Link to="/dashboard" />}>
+					<Trans>Back to my documents</Trans>
 				</Button>
-			</AlertActions>
-		</Alert>
+			)}
+		</PageFailureCard>
 	);
 }

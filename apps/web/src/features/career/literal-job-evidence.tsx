@@ -46,7 +46,7 @@ function FoundPhrase({ phrase, resumeId, passages }: PhraseSources & { phrase: P
 				<Icon name="caret-down" aria-hidden />
 			</PopoverTrigger>
 			<PopoverContent align="start" className="text-start">
-				<PopoverTitle dir="auto">{label}</PopoverTitle>
+				<PopoverTitle>{copy("jobs.evidence.showInCv")}</PopoverTitle>
 				{examples.map((span) => {
 					const text = passages.find((passage) => passage.id === span.passageId)?.text;
 					const start = Math.max(0, span.start - 48);

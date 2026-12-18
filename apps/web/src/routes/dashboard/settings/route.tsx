@@ -3,8 +3,8 @@ import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
 import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
-import { buttonVariants } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
+import { EditorSectionTrack } from "@reactive-resume/ui/components/tabs";
 import { PageHeader } from "@/components/layout/page-header";
 
 type Page = {
@@ -42,14 +42,19 @@ function RouteComponent() {
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 	const path = pathname.replace(/\/$/, "");
 	const isRoot = path === "/dashboard/settings";
-	const selected = path === "/dashboard/settings/delete-account" ? "/dashboard/settings/privacy" : path;
+	const deletion = path === "/dashboard/settings/delete-account";
+	const selected = deletion ? "/dashboard/settings/privacy" : path;
 	const current = SETTINGS_PAGES.find((page) => page.to === selected);
 
 	return (
 		<div className="settings-content grid min-w-0 gap-6 max-sm:gap-4">
 			<PageHeader
 				backOnlyOnMobile
-				title={current?.label() ?? t({ message: "Settings", context: "account.navigation.settings" })}
+				title={
+					deletion
+						? t({ message: "Review account deletion", context: "workspace.privacy.f0272a29a5d0" })
+						: (current?.label() ?? t({ message: "Settings", context: "account.navigation.settings" }))
+				}
 				back={
 					!isRoot ? (
 						<BackNavigation render={<Link to="/dashboard/settings" />}>
@@ -60,21 +65,21 @@ function RouteComponent() {
 			/>
 			<nav
 				aria-label={t({ message: "Settings", context: "account.navigation.settings" })}
-				className="min-w-0 border-b border-line [view-transition-name:settings-nav] max-sm:hidden"
+				className="min-w-0 [view-transition-name:settings-nav] max-sm:hidden"
 			>
-				<div className="flex flex-wrap gap-1 pb-2">
+				<EditorSectionTrack inset={false} className="w-fit max-w-full">
 					{SETTINGS_PAGES.map((page) => (
 						<Link
 							key={page.to}
 							to={page.to}
 							aria-current={page.to === selected ? "page" : undefined}
-							className={buttonVariants({ variant: page.to === selected ? "secondary-accent" : "quiet" })}
+							className="inline-flex editor-section-tab items-center gap-2"
 						>
 							<Icon name={page.icon} size={20} />
 							{page.label()}
 						</Link>
 					))}
-				</div>
+				</EditorSectionTrack>
 			</nav>
 
 			<div className="grid min-w-0 gap-8">

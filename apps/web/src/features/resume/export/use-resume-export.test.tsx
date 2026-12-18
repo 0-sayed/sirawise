@@ -6,7 +6,13 @@ import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { sampleResumeData } from "@reactive-resume/schema/resume/sample";
 import { useResumeStore } from "../builder/draft";
 import { useEditorStore } from "../editor/store";
-import { useResumeExport, createExportFile, downloadWordExport, normalizePdfFileNameStem } from "./use-resume-export";
+import {
+	useResumeExport,
+	createExportFile,
+	downloadWordExport,
+	getDefaultFileName,
+	normalizePdfFileNameStem,
+} from "./use-resume-export";
 
 const mocks = vi.hoisted(() => ({
 	render: vi.fn(),
@@ -40,6 +46,16 @@ afterEach(() => {
 	document.documentElement.style.removeProperty("--motion-success-hold");
 });
 const resume = { name: "Synthetic sample", slug: "sample", data: sampleResumeData };
+
+it("names Arabic CV downloads from the saved document locale", () => {
+	const data = structuredClone(defaultResumeData);
+	data.metadata.page.locale = "ar-SA";
+	data.basics.name = "نورة مثال";
+	expect(getDefaultFileName({ name: "Saved draft", slug: "draft", data })).toBe("نورة-مثال-سيرة-ذاتية");
+	data.basics.name = "";
+	expect(getDefaultFileName({ name: "Saved draft", slug: "draft", data })).toBe("Saved-draft");
+	expect(getDefaultFileName({ name: "", slug: "", data })).toBe("سيرة-ذاتية");
+});
 
 function openWordCv() {
 	const owned = {

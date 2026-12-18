@@ -196,13 +196,15 @@ export function CareerEntryDialog({ section, entityId, facts, profileRevision, o
 			<TaskOverlayContent closeLabel={t`Close`}>
 				<TaskOverlayHeader>
 					<TaskOverlayTitle>
-						{copy(
-							section === "experience" && facts.length
-								? "editor.experience.editTitle"
-								: section === "certifications"
-									? "editor.certificates.add"
-									: `editor.${section}.add`,
-						)}
+						{facts.length
+							? {
+									experience: copy("editor.experience.editTitle"),
+									education: t`Edit education`,
+									skills: t`Edit skill`,
+									languages: t`Edit language`,
+									certifications: t`Edit certificate`,
+								}[section]
+							: copy(section === "certifications" ? "editor.certificates.add" : `editor.${section}.add`)}
 					</TaskOverlayTitle>
 					<TaskOverlayDescription>
 						<span className="sm:hidden">{copy("editor.experience.accuracyHint")}</span>

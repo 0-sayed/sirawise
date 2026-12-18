@@ -7,6 +7,7 @@ import { useUiLocale } from "./provider";
 import { QuerySkeleton } from "@/components/query-skeleton";
 
 type LocaleSwitchProps = { compact?: boolean; presentation?: "toggle" | "choices" };
+const arabicName = "العربية";
 
 /** Target language is explicit; switching never changes document content. */
 export function LocaleSwitch({ compact = false, presentation = "toggle" }: LocaleSwitchProps) {
@@ -38,7 +39,7 @@ export function LocaleSwitch({ compact = false, presentation = "toggle" }: Local
 					<Icon name="globe" size={18} className="text-ink-3" />
 					{(
 						[
-							{ value: "ar-SA", name: "العربية", dir: "rtl" },
+							{ value: "ar-SA", name: arabicName, dir: "rtl" },
 							{ value: "en-US", name: "English", dir: "ltr" },
 						] as const
 					).map((language) => (
@@ -50,6 +51,7 @@ export function LocaleSwitch({ compact = false, presentation = "toggle" }: Local
 							lang={language.value}
 							dir={language.dir}
 							variant={language.value === locale ? "secondary" : "quiet"}
+							boundary="subtle"
 							aria-pressed={language.value === locale}
 							disabled={pending}
 							onClick={() => change(language.value)}
@@ -95,10 +97,8 @@ export function LocaleSwitch({ compact = false, presentation = "toggle" }: Local
 				onClick={() => change(arabic ? "en-US" : "ar-SA")}
 			>
 				{!compact && <Icon name="globe" size={18} className="hidden lg:inline-block" />}
-				<span lang="en-US">
-					{arabic
-						? t({ message: "EN", context: "language.switch.english" })
-						: t({ message: "Arabic", context: "language.switch.arabic" })}
+				<span lang={arabic ? "en-US" : "ar-SA"} dir={arabic ? "ltr" : "rtl"}>
+					{arabic ? t({ message: "EN", context: "language.switch.english" }) : arabicName}
 				</span>
 			</Button>
 			{failed && (

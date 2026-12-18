@@ -5,6 +5,7 @@ import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { useMutation } from "@tanstack/react-query";
 import { useId, useState } from "react";
+import { ActionGroup } from "@reactive-resume/ui/components/action-group";
 import { Alert, AlertTitle, AlertDescription } from "@reactive-resume/ui/components/alert";
 import { Button } from "@reactive-resume/ui/components/button";
 import {
@@ -15,18 +16,14 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@reactive-resume/ui/components/dialog";
-import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@reactive-resume/ui/components/dropdown-menu";
 import { FieldError } from "@reactive-resume/ui/components/field-error";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { Input } from "@reactive-resume/ui/components/input";
 import { Label } from "@reactive-resume/ui/components/label";
 import { SectionCard, SectionCardTitle } from "@reactive-resume/ui/components/section-card";
+import { Textarea } from "@reactive-resume/ui/components/textarea";
 import { toast } from "@reactive-resume/ui/components/toast";
+import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
 import { useSubmitValidation } from "@reactive-resume/ui/hooks/use-submit-validation";
 import { downloadWithAnchor } from "@reactive-resume/utils/file";
 import { buildIcs } from "../../ics";
@@ -92,52 +89,39 @@ export function NextStepCard({ application, onScheduleInterview, onReopen }: Nex
 						</ApplicationText>
 					)}
 				</div>
-				{step.kind === "closed" ? (
-					<Button onClick={onReopen}>
-						<Trans>Reopen</Trans>
-					</Button>
-				) : (
-					<>
-						{step.kind === "interview" ? (
-							<Button onClick={() => onScheduleInterview(step.interview)}>
-								<Trans>Interview details</Trans>
-							</Button>
-						) : (
-							<Button onClick={() => setFollowUpOpen(true)}>
-								{step.kind === "follow-up" ? <Trans>Edit follow-up</Trans> : <Trans>Set follow-up</Trans>}
-							</Button>
-						)}
-						{!dated && (
+				<ActionGroup responsive="stack" tone="inherit" className="max-sm:w-full">
+					{step.kind === "closed" ? (
+						<Button onClick={onReopen}>
+							<Trans>Reopen</Trans>
+						</Button>
+					) : (
+						<>
+							{step.kind === "interview" ? (
+								<Button onClick={() => onScheduleInterview(step.interview)}>
+									<Trans>Interview details</Trans>
+								</Button>
+							) : (
+								<Button onClick={() => setFollowUpOpen(true)}>
+									{step.kind === "follow-up" ? <Trans>Edit follow-up</Trans> : <Trans>Set follow-up</Trans>}
+								</Button>
+							)}
 							<Button variant="secondary" onClick={() => onScheduleInterview(null)}>
 								<Trans>Schedule interview</Trans>
 							</Button>
-						)}
-						{dated && (
-							<Button variant="secondary" onClick={addToCalendar}>
-								<Icon name="calendar-dots" />
-								<Trans>Add to calendar</Trans>
-							</Button>
-						)}
-						<DropdownMenu>
-							<DropdownMenuTrigger render={<Button variant="secondary" />}>
-								<Trans>Edit</Trans>
-							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end">
-								{step.kind === "interview" && (
-									<DropdownMenuItem onClick={() => onScheduleInterview(step.interview)}>
-										<Trans>Edit this interview…</Trans>
-									</DropdownMenuItem>
-								)}
-								<DropdownMenuItem onClick={() => onScheduleInterview(null)}>
-									<Trans>Schedule an interview…</Trans>
-								</DropdownMenuItem>
-								<DropdownMenuItem onClick={() => setFollowUpOpen(true)}>
-									{application.followUpAt ? <Trans>Change the follow-up…</Trans> : <Trans>Set a follow-up…</Trans>}
-								</DropdownMenuItem>
-							</DropdownMenuContent>
-						</DropdownMenu>
-					</>
-				)}
+							{dated && (
+								<Button variant="secondary" onClick={addToCalendar}>
+									<Icon name="calendar-dots" />
+									<Trans>Add to calendar</Trans>
+								</Button>
+							)}
+							{step.kind === "interview" && (
+								<Button variant="secondary" onClick={() => setFollowUpOpen(true)}>
+									{application.followUpAt ? <Trans>Edit follow-up</Trans> : <Trans>Set follow-up</Trans>}
+								</Button>
+							)}
+						</>
+					)}
+				</ActionGroup>
 			</div>
 			<FollowUpDialog application={application} open={followUpOpen} onOpenChange={setFollowUpOpen} />
 		</SectionCard>
@@ -148,6 +132,7 @@ type FollowUpDialogProps = { application: Application; open: boolean; onOpenChan
 
 /** The follow-up: a date and a note, or cleared. */
 function FollowUpDialog({ application, open, onOpenChange }: FollowUpDialogProps) {
+	const NoteField = useBreakpoint() === "mobile" ? Textarea : Input;
 	const id = useId();
 	const invalidate = useInvalidateApplications();
 	const [date, setDate] = useState("");
@@ -219,7 +204,7 @@ function FollowUpDialog({ application, open, onOpenChange }: FollowUpDialogProps
 						<Label htmlFor={`${id}-note`}>
 							<Trans>What to do</Trans>
 						</Label>
-						<Input
+						<NoteField
 							id={`${id}-note`}
 							value={note}
 							dir="auto"

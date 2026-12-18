@@ -1,3 +1,4 @@
+import type { PdfFinding } from "@reactive-resume/resume/ats-pdf";
 // @vitest-environment happy-dom
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { expect, it, vi, beforeEach } from "vite-plus/test";
@@ -12,15 +13,24 @@ const mocks = vi.hoisted(() => ({
 	saveStatus: "saved",
 	pdfState: "complete",
 	blockers: true,
+	moreFindings: [] as PdfFinding[],
 	word: vi.fn(),
 	wordAvailable: false,
 	ownerId: "alice",
 	template: "onyx" as "onyx" | "gengar",
+	locale: "en-US",
 }));
 vi.mock("@/features/resume/builder/draft", () => ({
 	useCurrentResume: () => ({
 		id: "resume",
-		data: { ...defaultResumeData, metadata: { ...defaultResumeData.metadata, template: mocks.template } },
+		data: {
+			...defaultResumeData,
+			metadata: {
+				...defaultResumeData.metadata,
+				template: mocks.template,
+				page: { ...defaultResumeData.metadata.page, locale: mocks.locale },
+			},
+		},
 	}),
 	useResumeStore: Object.assign((select: (state: { saveStatus: string }) => unknown) => select(mocks), {
 		getState: () => mocks,
@@ -32,7 +42,11 @@ vi.mock("@tanstack/react-router", async (importOriginal) => ({
 }));
 vi.mock("@/features/resume/editor/check/use-readiness", () => ({
 	useReadiness: () => ({
-		results: { pdf: { state: mocks.pdfState, issues: mocks.blockers ? [{ severity: "blocker" }] : [] } },
+		results: { pdf: { state: mocks.pdfState } },
+		pdfReport: {
+			findings: [...mocks.moreFindings, ...(mocks.blockers ? [{ code: "NO_EMAIL", severity: "blocker" }] : [])],
+			tips: [],
+		},
 	}),
 }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: [] }) }));
@@ -58,8 +72,10 @@ beforeEach(() => {
 	mocks.saveStatus = "saved";
 	mocks.pdfState = "complete";
 	mocks.blockers = true;
+	mocks.moreFindings = [];
 	mocks.wordAvailable = false;
 	mocks.template = "onyx";
+	mocks.locale = "en-US";
 	i18n.load("en", {});
 	i18n.activate("en");
 });
@@ -93,7 +109,8 @@ it("keeps PDF available with findings, reports failure honestly, and retries the
 			<DownloadTab onReview={() => {}} />
 		</I18nProvider>,
 	);
-	expect(screen.getByRole("radio", { name: /Not available yet/ })).toHaveAttribute("aria-disabled", "true");
+	expect(screen.getByRole("button", { name: "Download Word" })).toBeDisabled();
+	expect(screen.getByText("Add an email address")).toBeVisible();
 	fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
 	const failure = await screen.findByText(/file could not be generated/);
 	expect(failure.closest('[role="alert"]')).toHaveTextContent("Download failed.");
@@ -106,48 +123,80 @@ it("keeps PDF available with findings, reports failure honestly, and retries the
 	expect(screen.queryByRole("link", { name: /Discord/ })).toBeNull();
 });
 
-it("downloads Word with one extension and Word-specific success copy", async () => {
-	mocks.wordAvailable = true;
-	let finish!: (result: boolean) => void;
-	mocks.word.mockReturnValue(
-		new Promise<boolean>((resolve) => {
-			finish = resolve;
-		}),
-	);
+it("keeps blockers visible and groups extra findings before download", () => {
+	mocks.moreFindings = [
+		{ code: "NO_EXPERIENCE_SECTION", severity: "warning", category: "sections" },
+		{ code: "NO_EDUCATION_SECTION", severity: "warning", category: "sections" },
+		{ code: "NO_SKILLS_SECTION", severity: "warning", category: "sections" },
+	];
 	render(
 		<I18nProvider i18n={i18n}>
 			<DownloadTab onReview={() => {}} />
 		</I18nProvider>,
 	);
-	expect(screen.getByRole("radio", { name: /^PDF/ })).toBeChecked();
-	fireEvent.click(screen.getByRole("radio", { name: /Word \(DOCX\) file/ }));
-	expect(screen.queryByText("There is an issue that may block reading")).toBeNull();
-	fireEvent.change(screen.getByRole("textbox", { name: "File name" }), { target: { value: "sample.docx.DOCX" } });
-	const button = screen.getByRole("button", { name: "Download Word" });
-	fireEvent.click(button);
-	expect(button.querySelector(".action-result")).toHaveTextContent("Preparing Word file…");
-	expect(button).toBeDisabled();
-	fireEvent.click(button);
-	expect(mocks.word).toHaveBeenCalledTimes(1);
-	finish(true);
-	await screen.findByText(/Your Word file is ready/);
-	expect(mocks.word).toHaveBeenCalledWith(
-		expect.objectContaining({ id: "resume" }),
-		"sample.docx",
-		expect.any(Function),
-	);
+	expect(screen.getByText("Add an email address")).toBeVisible();
+	const other = screen.getByRole("button", { name: "More options" });
+	expect(other).toHaveAttribute("aria-expanded", "false");
+	expect(screen.queryByText("Add a skills heading")).not.toBeInTheDocument();
+	fireEvent.click(other);
+	expect(screen.getByText("Add a skills heading")).toBeVisible();
+	expect(screen.getByRole("button", { name: "Download PDF" })).toBeEnabled();
 });
 
-it("explains why Word is unavailable for unsupported templates", () => {
+it.each(["en-US", "ar-SA"])(
+	"downloads Word in %s with one extension and Word-specific success copy",
+	async (locale) => {
+		mocks.wordAvailable = true;
+		mocks.locale = locale;
+		let finish!: (result: boolean) => void;
+		mocks.word.mockReturnValue(
+			new Promise<boolean>((resolve) => {
+				finish = resolve;
+			}),
+		);
+		render(
+			<I18nProvider i18n={i18n}>
+				<DownloadTab onReview={() => {}} />
+			</I18nProvider>,
+		);
+		expect(screen.getByRole("button", { name: "Download PDF" })).toBeEnabled();
+
+		expect(screen.getByText("ATS found a possible reading blocker.")).toBeVisible();
+		fireEvent.click(screen.getByRole("button", { name: "More options" }));
+		fireEvent.change(screen.getByRole("textbox", { name: "File name" }), { target: { value: "sample.docx.DOCX" } });
+		const button = screen.getByRole("button", { name: "Download Word" });
+		fireEvent.click(button);
+		expect(button.querySelector('[data-slot="action-feedback"]')).toHaveAttribute("data-state", "pending");
+		expect(button).toHaveTextContent("Preparing Word file…");
+		expect(button).toBeDisabled();
+		fireEvent.click(button);
+		expect(mocks.word).toHaveBeenCalledTimes(1);
+		finish(true);
+		await screen.findByText(/Your Word file is ready/);
+		expect(mocks.word).toHaveBeenCalledWith(
+			expect.objectContaining({ id: "resume" }),
+			"sample.docx",
+			expect.any(Function),
+		);
+	},
+);
+
+it.each([
+	["gengar", "en-US"],
+	["onyx", "fr-FR"],
+] as const)("explains why Word is unavailable for %s and %s", (template, locale) => {
 	mocks.wordAvailable = true;
-	mocks.template = "gengar";
+	mocks.template = template;
+	mocks.locale = locale;
 	render(
 		<I18nProvider i18n={i18n}>
 			<DownloadTab onReview={() => {}} />
 		</I18nProvider>,
 	);
-	expect(screen.getByRole("radio", { name: /Word/ })).toHaveAttribute("aria-disabled", "true");
-	expect(screen.getByText(/Word is available for Onyx CVs/)).toBeVisible();
+	expect(screen.getByRole("button", { name: "Download Word" })).toBeDisabled();
+	expect(screen.getByText("Choose a single-column Onyx template and Arabic or English for Word.")).toBeVisible();
+	fireEvent.click(screen.getByRole("button", { name: "More options" }));
+	expect(screen.getByText(/Word requires single-column Onyx/)).toBeVisible();
 });
 
 it("offers retry and a working PDF download after Word generation fails", async () => {
@@ -160,13 +209,13 @@ it("offers retry and a working PDF download after Word generation fails", async 
 			<DownloadTab onReview={() => {}} />
 		</I18nProvider>,
 	);
-	fireEvent.click(screen.getByRole("radio", { name: /Word \(DOCX\) file/ }));
+
 	fireEvent.click(screen.getByRole("button", { name: "Download Word" }));
 	fireEvent.click(await screen.findByRole("button", { name: "Try again" }));
 	await waitFor(() => expect(mocks.word).toHaveBeenCalledTimes(2));
-	fireEvent.click(await screen.findByRole("button", { name: "Download PDF instead" }));
+	fireEvent.click(await screen.findByRole("button", { name: /^Download PDF$/ }));
 	await waitFor(() => expect(mocks.download).toHaveBeenCalledExactlyOnceWith(pdf, "resume.pdf"));
-	expect(screen.getByRole("radio", { name: /^PDF/ })).toBeChecked();
+	expect(screen.getByRole("button", { name: "Download PDF" })).toBeEnabled();
 	expect(mocks.toast).not.toHaveBeenCalled();
 });
 
@@ -177,7 +226,7 @@ it("shows the current PDF blocker advisory and allows downloading", () => {
 			<DownloadTab onReview={review} />
 		</I18nProvider>,
 	);
-	expect(screen.getByText("There is an issue that may block reading")).toBeVisible();
+	expect(screen.getByText("ATS found a possible reading blocker.")).toBeVisible();
 	expect(screen.getByRole("button", { name: "Download PDF" })).toBeEnabled();
 	fireEvent.click(screen.getByRole("button", { name: "Review" }));
 	expect(review).toHaveBeenCalledOnce();
@@ -189,7 +238,7 @@ it.each(["stale", "checking", "failed", "not-checked"])("does not show old block
 			<DownloadTab onReview={() => {}} />
 		</I18nProvider>,
 	);
-	expect(screen.queryByText("There is an issue that may block reading")).not.toBeInTheDocument();
+	expect(screen.queryByText("ATS found a possible reading blocker.")).not.toBeInTheDocument();
 });
 
 it("keeps raw typing until blur and freezes the actual filename for an in-flight download", async () => {
@@ -204,12 +253,17 @@ it("keeps raw typing until blur and freezes the actual filename for an in-flight
 			<DownloadTab onReview={() => {}} />
 		</I18nProvider>,
 	);
+	fireEvent.click(screen.getByRole("button", { name: "More options" }));
 	const input = screen.getByRole("textbox", { name: "File name" });
 	fireEvent.change(input, { target: { value: " سيرة.PDF.pdf " } });
 	expect(input).toHaveValue(" سيرة.PDF.pdf ");
 	fireEvent.blur(input);
 	expect(input).toHaveValue("سيرة");
-	expect(screen.getByText("سيرة.pdf", { selector: "bdi" })).toHaveAttribute("dir", "ltr");
+	const previewStem = screen.getByText("سيرة", { selector: "bdi" });
+	expect(previewStem).toHaveAttribute("dir", "auto");
+	expect(previewStem.parentElement).toHaveAttribute("dir", "ltr");
+	expect(previewStem.parentElement).toHaveTextContent("سيرة.pdf");
+	expect(screen.getByText(".pdf", { selector: "bdi" })).toHaveAttribute("dir", "ltr");
 	fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
 	fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
 	fireEvent.change(input, { target: { value: "Later" } });
@@ -224,6 +278,7 @@ it("retains the filename after failure and offers one primary retry", async () =
 			<DownloadTab onReview={() => {}} />
 		</I18nProvider>,
 	);
+	fireEvent.click(screen.getByRole("button", { name: "More options" }));
 	fireEvent.change(screen.getByRole("textbox"), { target: { value: "سارة CV" } });
 	fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
 	await screen.findByRole("button", { name: "Try again" });
@@ -262,4 +317,22 @@ it("retains generic letter format choices and filename callback behavior", () =>
 	expect(screen.getAllByRole("radio")).toHaveLength(2);
 	fireEvent.change(screen.getByRole("textbox"), { target: { value: "Letter/" } });
 	expect(change).toHaveBeenCalledWith("Letter/");
+});
+
+it.each([
+	["checking", "Checking PDF readability…"],
+	["stale", "ATS check is out of date."],
+	["failed", "ATS check failed."],
+])("puts PDF and %s ATS status ahead of collapsed settings", (state, status) => {
+	mocks.pdfState = state;
+	render(
+		<I18nProvider i18n={i18n}>
+			<DownloadTab onReview={() => {}} />
+		</I18nProvider>,
+	);
+	const download = screen.getByRole("button", { name: "Download PDF" });
+	const more = screen.getByRole("button", { name: "More options" });
+	expect(download.compareDocumentPosition(more) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+	expect(screen.getByText(status)).toBeVisible();
+	expect(screen.queryByRole("textbox", { name: "File name" })).not.toBeInTheDocument();
 });

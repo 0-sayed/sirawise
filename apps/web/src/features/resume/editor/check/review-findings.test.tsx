@@ -40,6 +40,7 @@ const documentState = vi.hoisted(() => ({
 	pdfState: "not-checked",
 	findings: false,
 	missingHeading: false,
+	secondDocumentWarning: false,
 	ignored: [] as string[],
 	locked: false,
 	fixable: false,
@@ -111,8 +112,9 @@ vi.mock("./use-readiness", async () => {
 			pdfReport: documentState.findings
 				? {
 						findings: [
-							{ code: "NO_TEXT_LAYER", severity: "blocker", evidence: { page: 1 } },
+							{ code: "NO_TEXT_LAYER", category: "parseability", severity: "blocker", evidence: { page: 1 } },
 							{ code: "NO_EMAIL", severity: "warning", evidence: { page: 1, snippet: "Contact" } },
+							...(documentState.secondDocumentWarning ? [{ code: "NO_PHONE", severity: "warning" }] : []),
 							...(documentState.missingHeading ? [{ code: "NO_EXPERIENCE_SECTION", severity: "warning" }] : []),
 						],
 						tips: [{ code: "NO_SUMMARY_SECTION", severity: "tip" }],
@@ -129,8 +131,8 @@ vi.mock("./actions", () => ({
 		restoreIgnored: documentState.restoreIgnored,
 		ignorePdf: documentState.ignorePdf,
 		fix: documentState.startFix,
-		showPdfOnPage: (finding: { code: string; evidence?: { page?: number; snippet?: string } }) => {
-			documentState.showPdf(finding);
+		showPdfOnPage: (finding: { code: string; evidence?: { page?: number; snippet?: string } }, view?: string) => {
+			documentState.showPdf(finding, view);
 			useEditorStore
 				.getState()
 				.setCheckIssue(`pdf:${finding.code}:${finding.evidence?.page ?? ""}:${finding.evidence?.snippet ?? ""}`);
@@ -147,6 +149,7 @@ beforeEach(() => {
 	documentState.pdfState = "not-checked";
 	documentState.findings = false;
 	documentState.missingHeading = false;
+	documentState.secondDocumentWarning = false;
 	documentState.ignored = [];
 	documentState.locked = false;
 	documentState.fixable = false;
@@ -213,7 +216,7 @@ it("shows repair actions, guide links, and one selected card", async () => {
 	expect(screen.getAllByRole("button", { name: "Keep as is" })[0]).toBeEnabled();
 });
 
-it("keeps the explanation with the finding and help with its actions in reading order", () => {
+it("keeps the explanation with the finding and puts guide help alongside the heading", () => {
 	documentState.pdfState = "complete";
 	documentState.findings = true;
 	panel();
@@ -223,7 +226,7 @@ it("keeps the explanation with the finding and help with its actions in reading 
 	const summary = card?.querySelector("[data-slot=finding-summary]");
 	const actions = card?.querySelector("[data-finding-actions]");
 	expect(summary?.querySelector("[data-slot=rule-detail]")).toBeTruthy();
-	expect(actions?.querySelector("a")).toHaveAccessibleName("Learn more about this check");
+	expect(summary?.querySelector("a")).toHaveAccessibleName("Learn more about this check");
 	expect(summary?.nextElementSibling).toBe(actions);
 	expect(actions?.querySelector("[data-slot=rule-detail]")).toBeNull();
 });
@@ -253,6 +256,10 @@ it("keeps PDF warnings with saved keys while blockers remain non-dismissible", a
 	documentState.findings = true;
 	panel();
 	expect(screen.getAllByRole("button", { name: "Keep as is" })).toHaveLength(2);
+	const showParsed = screen.getByRole("button", { name: "Show in parsed text" });
+	expect(showParsed).toHaveAttribute("data-variant", "control");
+	await userEvent.click(showParsed);
+	expect(documentState.showPdf).toHaveBeenCalledWith(expect.objectContaining({ code: "NO_TEXT_LAYER" }), "parser");
 	const [keep] = screen.getAllByRole("button", { name: "Keep as is" });
 	if (!keep) throw new Error("Missing Keep as is action");
 	await userEvent.click(keep);
@@ -321,8 +328,8 @@ it("applies an automatic repair only after explicit confirmation and preserves C
 	if (!fix) throw new Error("Expected an automatic repair");
 	expect(fix.closest('[data-slot="accordion-content"]')).toBeNull();
 	const row = fix.closest('[data-slot="action-group"]');
-	expect(row?.querySelector('button[data-variant="primary"]')).toBe(fix);
-	expect(row?.querySelector('a[aria-label="Learn more about this check"]')).not.toBeNull();
+	expect(row?.querySelector('button[data-variant="secondary-accent"][data-size="sm"]')).toBe(fix);
+	expect(fix.closest("[data-finding-card]")?.querySelector('[data-slot="finding-summary"] a')).not.toBeNull();
 	await userEvent.click(fix);
 	expect(screen.getByRole("dialog")).toBeVisible();
 	expect(editWithUndo).not.toHaveBeenCalled();
@@ -407,4 +414,16 @@ it("shows every custom-field change before accepting an email choice", () => {
 	useEditorStore.getState().setCheckFixPreview(prepareFix(identity, data, () => {}, [choice]));
 	panel("writing");
 	expect(screen.getByRole("dialog")).toHaveTextContent("mailto:owner@home.test?subject=Contact");
+});
+
+it("labels consecutive whole-CV warnings once and omits the count explanation without grouped rules", () => {
+	documentState.pdfState = "complete";
+	documentState.findings = true;
+	documentState.missingHeading = true;
+	documentState.secondDocumentWarning = true;
+	useEditorStore.getState().setReviewFilter("ats", "warning");
+	panel();
+	expect(screen.getAllByText("Applies to the whole CV")).toHaveLength(1);
+	expect(screen.getByText("Page 1")).toBeVisible();
+	expect(screen.queryByText("Counts show individual findings, including grouped items.")).not.toBeInTheDocument();
 });

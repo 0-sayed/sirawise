@@ -57,7 +57,7 @@ export function EntrySheet({ resumeId, section, entryId, open, onClose, onGone }
 		<Sheet
 			open={open}
 			onClose={onClose}
-			title={moving ? t`Move to…` : t`Entry options`}
+			title={moving ? t`Move to` : t`Entry options`}
 			detents={moving ? [0.7] : undefined}
 		>
 			{moving ? (
@@ -115,7 +115,7 @@ export function EntrySheet({ resumeId, section, entryId, open, onClose, onGone }
 							router.push(routes.entry(resumeId, section.id, copy.id));
 						}}
 					/>
-					<ListRow title={t`Move to…`} leading="arrow-right" chevron onPress={() => setMoving(true)} />
+					<ListRow title={t`Move to`} leading="arrow-right" chevron onPress={() => setMoving(true)} />
 					<ListRow
 						title={t`Delete`}
 						leading="trash"

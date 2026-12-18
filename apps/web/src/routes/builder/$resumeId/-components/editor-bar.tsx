@@ -1,6 +1,5 @@
 import type { EditorMode } from "@/features/resume/editor/store";
 import { t } from "@lingui/core/macro";
-import { ActionFeedback } from "@reactive-resume/ui/components/action-feedback";
 import { Button } from "@reactive-resume/ui/components/button";
 import { ButtonGroup } from "@reactive-resume/ui/components/button-group";
 import { Icon } from "@reactive-resume/ui/components/icon";
@@ -9,11 +8,9 @@ import { TabsList, TabsTrigger } from "@reactive-resume/ui/components/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@reactive-resume/ui/components/tooltip";
 import { DocumentMenu } from "./document-menu";
 import { LocaleSwitch } from "@/features/locale/switch";
-import { useCurrentResume, useResumeStore } from "@/features/resume/builder/draft";
+import { useResumeStore } from "@/features/resume/builder/draft";
 import { BackLink, DrawerControls } from "@/features/resume/editor/chrome";
 import { useEditorStore } from "@/features/resume/editor/store";
-import { useResumeExport } from "@/features/resume/export/use-resume-export";
-import { StyleLabHeaderSlot } from "@/features/style-lab/header-slot";
 
 type EditorBarProps = {
 	layout: "desktop" | "tablet" | "mobile";
@@ -43,9 +40,8 @@ export function EditorBar({ layout, pinnable }: EditorBarProps) {
 			{layout === "mobile" ? <span /> : <ModeTabs />}
 
 			<div className="flex items-center justify-end gap-1">
-				<StyleLabHeaderSlot />
 				<LocaleSwitch compact={layout !== "desktop"} />
-				{layout === "desktop" && <HistoryButton />}
+				<HistoryButton />
 
 				<DownloadButtons compact={layout === "mobile"} iconOnly={layout === "tablet"} disabled={conflict} />
 			</div>
@@ -59,13 +55,15 @@ function ModeTabs() {
 	const labels: Record<EditorMode, string> = { write: t`Write`, design: t`Design`, check: t`Review` };
 
 	return (
-		<TabsList aria-label={t`Editor mode`} size="toolbar" data-mode-switch="">
+		<TabsList variant="track" aria-label={t`Editor mode`} size="toolbar" data-mode-switch="">
 			{(Object.keys(MODE_ICONS) as EditorMode[]).map((mode) => (
 				<TabsTrigger
 					key={mode}
 					value={mode}
 					onClick={() => {
-						if (mode === "check") useEditorStore.getState().setReviewExpanded(true);
+						const editor = useEditorStore.getState();
+						if (editor.shareTab) editor.setShareTab(null);
+						if (mode === "check") editor.setReviewExpanded(true);
 					}}
 				>
 					<Icon name={MODE_ICONS[mode]} size={18} />
@@ -97,10 +95,8 @@ type ToolbarActionProps = {
 	disabled: boolean;
 };
 
-/** Download PDF is the only filled button; the ▾ segment opens the Download tab with every format. */
+/** PDF and other formats open the pre-download review on every layout. */
 function DownloadButtons({ compact, iconOnly, disabled }: ToolbarActionProps & { iconOnly?: boolean }) {
-	const resume = useCurrentResume();
-	const { onDownloadPDF, isExporting, downloadState } = useResumeExport(resume);
 	const setShareTab = useEditorStore((state) => state.setShareTab);
 
 	if (compact) {
@@ -112,19 +108,12 @@ function DownloadButtons({ compact, iconOnly, disabled }: ToolbarActionProps & {
 							size="icon"
 							variant="ghost"
 							aria-label={t`Download PDF`}
-							aria-busy={isExporting || undefined}
-							disabled={disabled || isExporting}
+							disabled={disabled}
 							onClick={() => setShareTab("download")}
 						/>
 					}
 				>
-					<ActionFeedback
-						state={downloadState}
-						label={t`Download PDF`}
-						pendingLabel={t`Preparing…`}
-						readyLabel={t`PDF ready`}
-						iconOnly
-					/>
+					<Icon name="download-simple" />
 				</TooltipTrigger>
 				<TooltipContent>{t`Download PDF`}</TooltipContent>
 			</Tooltip>
@@ -139,29 +128,23 @@ function DownloadButtons({ compact, iconOnly, disabled }: ToolbarActionProps & {
 					render={
 						<Button
 							variant={iconOnly ? "ghost" : "primary"}
-							aria-busy={isExporting || undefined}
-							disabled={disabled || isExporting}
+							disabled={disabled}
 							size={iconOnly ? "icon" : "default"}
 							aria-label={t`Download PDF`}
 							className="gap-1.5"
-							onClick={() => void onDownloadPDF()}
+							onClick={() => setShareTab("download")}
 						/>
 					}
 				>
-					<ActionFeedback
-						state={downloadState}
-						label={t`Download PDF`}
-						pendingLabel={t`Preparing…`}
-						readyLabel={t`PDF ready`}
-						iconOnly={iconOnly ?? false}
-					/>
+					<Icon name="download-simple" />
+					{!iconOnly && t`Download PDF`}
 				</TooltipTrigger>
 				<TooltipContent>{t`Download PDF`}</TooltipContent>
 			</Tooltip>
 			<IconButton
 				variant={iconOnly ? "ghost" : "primary"}
 				size={iconOnly ? "icon" : "toolbar-icon"}
-				disabled={disabled || isExporting}
+				disabled={disabled}
 				label={t`More download formats`}
 				onClick={() => setShareTab("download")}
 				icon="caret-down"

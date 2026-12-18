@@ -271,7 +271,7 @@ function AddressField({ url, username }: AddressFieldProps) {
 					onClick={() => void navigator.share({ title: resume.name, url }).catch(() => undefined)}
 				>
 					<Icon name="export" size={18} />
-					<Trans>Share via…</Trans>
+					<Trans>Share via</Trans>
 				</Button>
 			)}
 		</div>

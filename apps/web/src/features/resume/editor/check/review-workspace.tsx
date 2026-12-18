@@ -23,16 +23,16 @@ export function ReviewWorkspace({
 	return (
 		<div
 			className={cn(
-				"relative grid min-h-0 min-w-0 editor-standard-layout",
-				phone && "editor-phone-layout overflow-hidden",
+				"relative grid min-h-0 min-w-0",
+				phone ? "editor-phone-layout overflow-hidden" : "editor-standard-layout",
 			)}
 		>
 			<h1 className="sr-only">{expanded ? t`Review your CV` : t`CV editor`}</h1>
 			<div
 				inert={(phone && pageVisible) || (drawer && !drawerOpen)}
 				className={cn(
-					"editor-panel-container min-h-0 min-w-0 overflow-hidden border-e border-line bg-surface",
-					phone && "absolute inset-0 z-10",
+					"editor-panel-container min-h-0 min-w-0 overflow-hidden bg-surface",
+					phone ? "absolute inset-0 z-10" : "border-e border-line",
 					phone && pageVisible && "invisible",
 					drawer && "editor-panel-drawer",
 					drawer && !drawerOpen && "invisible",

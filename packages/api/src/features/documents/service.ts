@@ -1,9 +1,11 @@
 import type { SeedOnlyResumeAdmission } from "../resume/service";
+import { buildDocumentName } from "@reactive-resume/utils/string";
 export type { SeedOnlyResumeAdmission } from "../resume/service";
 import type { DocumentSummary } from "../../dto/documents";
 import type { DbOrTx } from "@reactive-resume/db/client";
 import { ORPCError } from "@orpc/client";
 import { and, count, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { db } from "@reactive-resume/db/client";
 import * as schema from "@reactive-resume/db/schema";
 import {
@@ -29,7 +31,7 @@ const locked = (type: DocumentType) =>
 
 /** "{source} — {company}" for a copy made for a job, "{source} (copy)" without one. */
 function suggestCopyName(sourceName: string, company?: string) {
-	const base = sourceName.split(" — ")[0]?.trim() || sourceName;
+	const base = buildDocumentName(sourceName.split(" — ")[0]?.trim() || sourceName);
 	return (company ? `${base} — ${company}` : `${base} (copy)`).slice(0, 100);
 }
 
@@ -141,6 +143,8 @@ export const documentsService = {
 	purgeExpired,
 
 	list: async (input: { userId: string; trashed: boolean; includeLetters?: boolean }): Promise<DocumentSummary[]> => {
+		const mainResume = alias(schema.resume, "main_resume");
+		const letterSource = alias(schema.resume, "letter_source");
 		const [resumes, letters] = await Promise.all([
 			db
 				.select({
@@ -150,6 +154,11 @@ export const documentsService = {
 					isLocked: schema.resume.isLocked,
 					isPublic: schema.resume.isPublic,
 					slug: schema.resume.slug,
+					variantKind: schema.resume.variantKind,
+					baseResumeName: mainResume.name,
+					baseResumeId: mainResume.id,
+					sourceResumeId: sql<null>`null`,
+					sourceFamilyId: sql<null>`null`,
 					trashedAt: schema.resume.trashedAt,
 					createdAt: schema.resume.createdAt,
 					updatedAt: schema.resume.updatedAt,
@@ -165,6 +174,14 @@ export const documentsService = {
 					schema.application,
 					and(eq(schema.resume.applicationId, schema.application.id), eq(schema.application.userId, input.userId)),
 				)
+				.leftJoin(
+					mainResume,
+					and(
+						eq(schema.resume.baseResumeId, mainResume.id),
+						eq(mainResume.userId, input.userId),
+						eq(mainResume.variantKind, "base"),
+					),
+				)
 				.where(
 					and(
 						eq(schema.resume.userId, input.userId),
@@ -179,6 +196,11 @@ export const documentsService = {
 					isLocked: schema.coverLetter.isLocked,
 					isPublic: sql<boolean>`false`,
 					slug: sql<string | null>`null`,
+					variantKind: sql<null>`null`,
+					baseResumeName: letterSource.name,
+					baseResumeId: sql<null>`null`,
+					sourceResumeId: schema.coverLetter.sourceResumeId,
+					sourceFamilyId: sql<string | null>`coalesce(${letterSource.baseResumeId}, ${letterSource.id})`,
 					trashedAt: schema.coverLetter.trashedAt,
 					createdAt: schema.coverLetter.createdAt,
 					updatedAt: schema.coverLetter.updatedAt,
@@ -194,6 +216,10 @@ export const documentsService = {
 					applicationStatus: schema.application.status,
 				})
 				.from(schema.coverLetter)
+				.leftJoin(
+					letterSource,
+					and(eq(schema.coverLetter.sourceResumeId, letterSource.id), eq(letterSource.userId, input.userId)),
+				)
 				.leftJoin(
 					schema.application,
 					and(
@@ -241,10 +267,17 @@ export const documentsService = {
 				role,
 				applicationStatus,
 				metadata,
+				variantKind,
+				baseResumeName,
+				baseResumeId,
+				sourceResumeId,
+				sourceFamilyId,
 				...row
 			}: (typeof resumes | typeof letters)[number]): DocumentSummary => ({
 				type,
 				...row,
+				...(variantKind && { variantKind, baseResumeId, baseResumeName }),
+				...(sourceResumeId && { sourceResumeId, sourceFamilyId, baseResumeName }),
 				metadata: documentIdentitySchema.safeParse(metadata).success ? documentIdentitySchema.parse(metadata) : null,
 				application:
 					applicationId && applicationStatus

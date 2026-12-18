@@ -10,7 +10,7 @@ const titles = [
 	["/auth/forgot-password", "استعادة كلمة المرور", "Reset password"],
 	["/auth/reset-password", "كلمة مرور جديدة", "New password"],
 	["/auth/verify-email", "تأكيد بريدك الإلكتروني", "Verify your email address"],
-	["/auth/verify-2fa", "المصادقة الثنائية", "Two-Factor Authentication"],
+	["/auth/verify-2fa", "التحقق بخطوتين", "Two-Factor Authentication"],
 	["/auth/verify-2fa-backup", "التحقق باستخدام رمز نسخ احتياطي", "Verify with a Backup Code"],
 	["/auth/error", "لم يكتمل تسجيل الدخول", "Sign-in didn't complete"],
 	["/auth/consent", "قم بتوصيل التطبيق", "Connect an application"],
@@ -34,7 +34,7 @@ const titles = [
 	["/dashboard/career/knowledge/preferences", "التفضيلات", "Preferences"],
 	["/dashboard/career/offers", "العروض", "Offers"],
 	["/templates/$", "القالب", "Template"],
-	["/$username/$slug", "لم تتم مشاركة هذه السيرة الذاتية في الوقت الحالي.", "This resume isn't shared right now."],
+	["/$username/$slug", "لم نجد الصفحة", "Page not found"],
 	["__root__", "لم نتمكن من العثور على تلك الصفحة", "We couldn't find that page"],
 ] as const;
 
@@ -48,6 +48,11 @@ describe.each(["ar-SA", "en-US"] as const)("%s route titles", (locale) => {
 	it("includes the welcome name without changing the saved user content", () => {
 		expect(getRouteTitle("/dashboard/welcome", { name: "سارة العتيبي" })).toBe(
 			`${locale === "ar-SA" ? "مرحبًا سارة العتيبي، لنبدأ بسيرتك" : "Welcome سارة العتيبي, let us start your CV"} — ${locale === "ar-SA" ? "سيراوايز" : "Sirawise"}`,
+		);
+	});
+	it.each(["CV user", "مستخدم السيرة الذاتية", " "])("uses a neutral title for the signup placeholder %j", (name) => {
+		expect(getRouteTitle("/dashboard/welcome", { name })).toBe(
+			`${locale === "ar-SA" ? "مرحبًا، لنبدأ بسيرتك" : "Welcome, let us start your CV"} — ${locale === "ar-SA" ? "سيراوايز" : "Sirawise"}`,
 		);
 	});
 	it("lets public marketing routes retain their curated SEO metadata", () => {

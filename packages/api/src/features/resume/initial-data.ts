@@ -9,6 +9,7 @@ type CreateResumeDataOptions = {
 	withSampleData?: boolean;
 	/** The person the resume is for, printed as its name: the account holder's name, not the document's. */
 	name?: string;
+	headline?: string;
 	locale?: Locale;
 	empty?: boolean;
 };
@@ -20,6 +21,7 @@ export function createResumeData(options: CreateResumeDataOptions): ResumeData {
 
 	const name = options.name?.trim();
 	if (name && !options.empty) data.basics.name = name;
+	if (options.headline !== undefined) data.basics.headline = options.headline;
 	if (options.locale) data.metadata.page.locale = options.locale;
 	const pairing = getDefaultFontPairing(data.metadata.page.locale);
 	data.metadata.typography.body.fontFamily = pairing.body;

@@ -152,7 +152,7 @@ it.each(["en-US", "ar-SA"] as const)(
 		fireEvent.click(screen.getByRole("button"));
 		const alert = await screen.findByRole("alert");
 		expect(alert.querySelector('[data-slot="alert-title"]')).toHaveTextContent(
-			locale === "ar-SA" ? "حدث خطأ ما" : "Something went wrong",
+			locale === "ar-SA" ? "حدث خطأ" : "Something went wrong",
 		);
 		expect(
 			within(alert).getByText(

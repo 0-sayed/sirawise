@@ -1,9 +1,24 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
+import { Trans, useLingui } from "@lingui/react/macro";
 import { createPortal } from "react-dom";
+import { Button } from "@reactive-resume/ui/components/button";
+import { Icon } from "@reactive-resume/ui/components/icon";
+import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { cn } from "@reactive-resume/utils/style";
 
 /** Shared viewport toolbar for selected dashboard records, above the mobile navigation. */
-export function SelectionBar({ count, label, children }: { count: number; label: string; children: ReactNode }) {
+export function SelectionBar({
+	count,
+	label,
+	onClear,
+	children,
+}: {
+	count: number;
+	label: string;
+	onClear: () => void;
+	children: ReactNode;
+}) {
+	const { t } = useLingui();
 	return createPortal(
 		<div
 			role="toolbar"
@@ -15,8 +30,35 @@ export function SelectionBar({ count, label, children }: { count: number; label:
 				count === 0 && "pointer-events-none translate-y-2 opacity-0",
 			)}
 		>
+			<span className="px-2 type-label whitespace-nowrap max-sm:px-0" aria-live="polite">
+				<Trans>{count} selected</Trans>
+			</span>
 			{children}
+			<IconButton icon="x" size="icon-sm" label={t`Clear selection`} className="text-ink-2" onClick={onClear} />
 		</div>,
 		document.body,
+	);
+}
+
+export function SelectionBarAction({
+	icon,
+	tone,
+	className,
+	children,
+	...props
+}: Omit<ComponentProps<typeof Button>, "size" | "variant"> & {
+	icon: ComponentProps<typeof Icon>["name"];
+	tone?: "danger";
+}) {
+	return (
+		<Button
+			{...props}
+			variant="ghost"
+			size="sm"
+			className={cn(tone === "danger" && "text-danger-text hover:bg-danger-soft", className)}
+		>
+			<Icon name={icon} />
+			<span className="max-sm:sr-only">{children}</span>
+		</Button>
 	);
 }

@@ -111,7 +111,7 @@ it.each(["ar-SA", "en-US"] as const)(
 				"href",
 				`/dashboard/review-guide?locale=${locale}&returnTo=%2Fbuilder%2Ftest-resume%3Fmode%3Dcheck#rule-${codes[index]}`,
 			);
-			expect(links[index]?.closest('[data-slot="action-group"]')).not.toBeNull();
+			expect(links[index]?.closest('[data-slot="finding-summary"]')).not.toBeNull();
 			expect(links[index]).toHaveAttribute("aria-label");
 			links[index]?.focus();
 		}

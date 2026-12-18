@@ -17,7 +17,7 @@ afterEach(cleanup);
 
 it.each([
 	["AI_OPERATIONS_LIMIT", "AI use limit reached", "does not reset"],
-	["BASE_CV_LIMIT", "Base CV limit reached", "existing CV"],
+	["BASE_CV_LIMIT", "Main CV limit reached", "existing CV"],
 	["LANGUAGE_COPY_LIMIT", "Language copy limit reached", "existing language copy"],
 	["JOB_COPY_LIMIT", "Job copy limit reached", "existing job copy"],
 	["AI_PLATFORM_BUSY", "AI is busy", "Try again shortly"],
@@ -59,7 +59,13 @@ it("includes spent and reserved counts without inventing a reset", () => {
 	expect(model.description).toContain("4 of 5 AI uses used");
 	expect(model.description).toContain("1 reserved");
 	expect(model.nextStep).not.toMatch(/tomorrow|upgrade|pay/i);
-	expect(getAllowanceModel("BASE_CV_LIMIT", usage).description).toContain("1 of 1 base CVs used");
+	expect(getAllowanceModel("BASE_CV_LIMIT", usage).description).toContain("Your plan includes one main CV.");
+});
+
+it("explains the main CV limit without an over-limit ratio", () => {
+	const model = getAllowanceModel("BASE_CV_LIMIT", undefined, { used: 105, limit: 1, reserved: 0, remaining: 0 });
+	expect(model.description).toBe("Your plan includes one main CV. You already have one.");
+	expect(model.nextStep).toContain("Open your existing CV");
 });
 
 it("uses the server denial snapshot instead of stale usage", () => {
@@ -82,12 +88,12 @@ it.each([
 	[
 		"LANGUAGE_COPY_LIMIT",
 		{ used: 0, reserved: 1, limit: 1, remaining: 0 },
-		"0 of 1 language copies used for this base CV. 1 being created.",
+		"0 of 1 language copies used for this main CV. 1 being created.",
 	],
 	[
 		"JOB_COPY_LIMIT",
 		{ used: 1, reserved: 0, limit: 1, remaining: 0 },
-		"1 of 1 job copies used for this base CV. 0 being created.",
+		"1 of 1 job copies used for this main CV. 0 being created.",
 	],
 	[
 		"AI_CONCURRENCY_LIMIT",
@@ -139,7 +145,7 @@ it("preserves caller recovery controls and description", () => {
 	expect(screen.getByText("Your selections are kept.")).toBeDefined();
 	expect(screen.getByRole("combobox", { name: "Existing CV" })).toBeDefined();
 	expect(screen.getByRole("button", { name: "Open the exact existing CV" })).toBeDefined();
-	expect(screen.getByRole("alert")).toHaveTextContent("Base CV limit reached");
+	expect(screen.getByRole("alert")).toHaveTextContent("Main CV limit reached");
 });
 
 it("only marks known zero remaining as exhausted, preserving unlimited and unloaded states", () => {

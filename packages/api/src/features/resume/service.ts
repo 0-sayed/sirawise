@@ -17,6 +17,7 @@ import { isFeatureAvailable } from "@reactive-resume/schema/personal-tools";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
 import { generateId } from "@reactive-resume/utils/string";
 import { admitResumeCreation, resolveResumeCreation } from "../ai/usage";
+import { completeWelcomeInTransaction } from "../career/workspace";
 import { adoptEmbeddedLetters } from "../cover-letters/embedded";
 import { lockDocumentOwner } from "../documents/ownership";
 import { getStorageService } from "../storage/service";
@@ -95,6 +96,7 @@ export async function createResumeInTransaction(
 	});
 	await adoptEmbeddedLetters(tx, { userId: input.userId, resumeId: id, resumeName: input.name, data });
 	await writeVersion(tx, { resumeId: id, userId: input.userId, data, kind: input.origin ?? "created" });
+	if (creation.variantKind === "base") await completeWelcomeInTransaction(tx, input.userId);
 	return id;
 }
 

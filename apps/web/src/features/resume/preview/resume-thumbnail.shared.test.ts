@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
-import { getResumeThumbnailRenderSize, getResumeThumbnailSize } from "./resume-thumbnail.shared";
+import { getResumeThumbnailRenderSize } from "./resume-thumbnail.shared";
 
 describe("getResumeThumbnailRenderSize", () => {
 	it("bounds extreme zoom and viewport sizes without stretching the page", () => {
-		const target = getResumeThumbnailSize({ width: 5000, height: 7071 }, 8);
+		const target = { width: 40_000, height: 56_568 };
 		const size = getResumeThumbnailRenderSize({ width: 595.28, height: 841.89 }, target);
 		expect(size.width * size.height).toBeLessThanOrEqual(2048 * 3072);
 		expect(Math.max(size.width, size.height)).toBeLessThanOrEqual(3072);

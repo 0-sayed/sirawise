@@ -7,6 +7,7 @@ import { Button } from "@reactive-resume/ui/components/button";
 import { Checkbox } from "@reactive-resume/ui/components/checkbox";
 import { documentCardLayout } from "@reactive-resume/ui/components/document-card-layout";
 import { Icon } from "@reactive-resume/ui/components/icon";
+import { displayDocumentName } from "@reactive-resume/utils/string";
 import { cn } from "@reactive-resume/utils/style";
 import { useDocumentActions } from "./document-actions";
 import { daysLeftInTrash } from "./filter";
@@ -15,6 +16,7 @@ import { daysLeftInTrash } from "./filter";
 export function TrashDocumentRow({ document, selected, onSelectedChange, disabled = false }: DocumentItemProps) {
 	const actions = useDocumentActions();
 	const [pending, setPending] = useState<"restore" | "purge" | null>(null);
+	const title = displayDocumentName(document.name, "library");
 	const days = document.trashedAt ? daysLeftInTrash(document.trashedAt) : 0;
 	const act = async (action: "restore" | "purge") => {
 		if (pending || disabled) return;
@@ -26,14 +28,14 @@ export function TrashDocumentRow({ document, selected, onSelectedChange, disable
 		}
 	};
 	return (
-		<li className={documentCardLayout.trashRow} aria-label={document.name}>
+		<li className={documentCardLayout.trashRow} aria-label={title}>
 			{onSelectedChange && (
 				<div className={documentCardLayout.trashSelection}>
 					<Checkbox
 						checked={selected}
 						disabled={!!pending || disabled}
 						onCheckedChange={onSelectedChange}
-						aria-label={t`Select ${document.name}`}
+						aria-label={t`Select ${title}`}
 					/>
 				</div>
 			)}
@@ -42,10 +44,10 @@ export function TrashDocumentRow({ document, selected, onSelectedChange, disable
 					<Icon name={document.type === "resume" ? "file-text" : "envelope-simple"} className="shrink-0 text-ink-2" />
 					<div className="grid min-w-0 gap-0.5">
 						<span dir="auto" className="truncate type-label">
-							{document.name}
+							{title}
 						</span>
 						<span className="type-metadata text-ink-2">
-							{document.type === "resume" ? <Trans>Resume</Trans> : <Trans>Letter</Trans>}
+							{document.type === "resume" ? <Trans context="document.type">CV</Trans> : <Trans>Letter</Trans>}
 						</span>
 						{document.application && (
 							<span dir="auto" className="truncate type-metadata text-ink-2">
@@ -63,9 +65,10 @@ export function TrashDocumentRow({ document, selected, onSelectedChange, disable
 				</span>
 			</div>
 			<div className={documentCardLayout.trashActions}>
-				<ActionGroup responsive="stack">
+				<ActionGroup tone="inherit">
 					<Button
-						variant="secondary"
+						variant="secondary-accent"
+						size="sm"
 						disabled={!!pending || disabled}
 						loading={pending === "restore"}
 						onClick={() => void act("restore")}
@@ -74,7 +77,8 @@ export function TrashDocumentRow({ document, selected, onSelectedChange, disable
 						<Trans context="trash.actions.restore">Restore</Trans>
 					</Button>
 					<Button
-						variant="danger"
+						variant="danger-soft"
+						size="sm"
 						disabled={!!pending || disabled}
 						loading={pending === "purge"}
 						onClick={() => void act("purge")}

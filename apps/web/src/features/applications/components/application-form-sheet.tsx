@@ -35,6 +35,8 @@ import { FileAttachmentField } from "./file-attachment-field";
 import { ResumeVersionSelect } from "./resume-version-select";
 import { CalendarDateInput } from "@/components/input/calendar-date-input";
 import { Combobox } from "@/components/ui/combobox";
+import { cvPickerLabel } from "@/features/documents/cv-kind";
+import { documentFamilies } from "@/features/documents/filter";
 import { useClosingValue } from "@/hooks/use-closing-value";
 import { isImeComposing } from "@/libs/keyboard";
 import { orpc } from "@/libs/orpc/client";
@@ -234,8 +236,11 @@ export function ApplicationFormSheet({ open, onOpenChange, application: requeste
 		setBaseRevision(application ? new Date(application.updatedAt).toISOString() : null);
 	}
 
-	const { data: resumes } = useQuery(orpc.resume.list.queryOptions());
-	const resumeOptions = (resumes ?? []).map((resume) => ({ value: resume.id, label: resume.name }));
+	const { data: resumes } = useQuery(orpc.documents.list.queryOptions({ input: { trashed: false } }));
+	const cvFamilies = documentFamilies(resumes ?? []);
+	const resumeOptions = (resumes ?? [])
+		.filter((document) => document.type === "resume")
+		.map((resume) => ({ value: resume.id, label: cvPickerLabel(resume, cvFamilies) }));
 
 	const { data: allTags } = useQuery(orpc.applications.tags.queryOptions());
 

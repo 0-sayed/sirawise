@@ -77,15 +77,14 @@ export function getAllowanceModel(
 			};
 		}
 		case "BASE_CV_LIMIT": {
-			const { used, limit } = baseCvs ?? {};
 			return {
 				reason,
 				tone: "warn",
-				title: t({ context: "allowance.base.title", message: "Base CV limit reached" }),
+				title: t({ context: "allowance.base.title", message: "Main CV limit reached" }),
 				description:
-					used !== undefined && limit != null
-						? t({ context: "allowance.base.usage", message: `${used} of ${limit} base CVs used.` })
-						: t({ context: "allowance.base.description", message: "Your base CV allowance is full." }),
+					baseCvs?.limit === 1
+						? t({ context: "allowance.base.single", message: "Your plan includes one main CV. You already have one." })
+						: t({ context: "allowance.base.description", message: "Your main CV allowance is full." }),
 				nextStep: t({
 					context: "allowance.base.next",
 					message: "Open your existing CV to continue. Your selections are kept.",
@@ -107,20 +106,20 @@ export function getAllowanceModel(
 						? language
 							? t({
 									context: "allowance.language.usage",
-									message: `${used} of ${limit} language copies used for this base CV. ${reserved} being created.`,
+									message: `${used} of ${limit} language copies used for this main CV. ${reserved} being created.`,
 								})
 							: t({
 									context: "allowance.job.usage",
-									message: `${used} of ${limit} job copies used for this base CV. ${reserved} being created.`,
+									message: `${used} of ${limit} job copies used for this main CV. ${reserved} being created.`,
 								})
 						: language
 							? t({
 									context: "allowance.language.description",
-									message: "The language copy allowance for this base CV is full.",
+									message: "The language copy allowance for this main CV is full.",
 								})
 							: t({
 									context: "allowance.job.description",
-									message: "The job copy allowance for this base CV is full.",
+									message: "The job copy allowance for this main CV is full.",
 								}),
 				nextStep: language
 					? t({
@@ -248,9 +247,11 @@ export function AllowanceLimitNotice({
 		failure?.reason === resolvedReason ? failure.allowance : undefined,
 		target,
 	);
+	const baseLimit = resolvedReason === "BASE_CV_LIMIT";
+	const helpVariant = baseLimit ? "metadata-link" : "secondary";
 	return (
-		<Alert variant={model.tone} role="alert">
-			<Icon name={model.tone === "warn" ? "warning-circle" : "info"} />
+		<Alert variant={baseLimit ? "default" : model.tone} role="alert">
+			<Icon name={baseLimit ? "file-text" : model.tone === "warn" ? "warning-circle" : "info"} />
 			<AlertTitle>{model.title}</AlertTitle>
 			<AlertDescription>
 				<p>{model.description}</p>
@@ -263,9 +264,9 @@ export function AllowanceLimitNotice({
 				{model.tone === "warn" && (
 					<a
 						data-slot="button"
-						data-variant="secondary"
+						data-variant={helpVariant}
 						href="/help"
-						className={buttonVariants({ variant: "secondary" })}
+						className={buttonVariants({ variant: helpVariant })}
 					>
 						<Trans context="help.page.title">Help and contact</Trans>
 					</a>

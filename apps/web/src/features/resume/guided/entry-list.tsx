@@ -49,7 +49,7 @@ export function GuidedEntries({ type, locked }: { type: Exclude<GuidedEntryType,
 			{!locked && (
 				<Button
 					ref={addButton}
-					variant="control"
+					variant="secondary-accent"
 					className="w-fit"
 					onClick={() => {
 						const entry = createEntry(type);
@@ -134,11 +134,20 @@ export function GuidedEntryList({
 								name={listId}
 								open={entry.id === newEntryId || undefined}
 								actions={
-									!locked && <IconButton icon="trash" label={t`Delete entry`} onClick={() => remove(entry.id)} />
+									!locked && (
+										<IconButton
+											icon="trash"
+											variant="danger-soft"
+											label={t`Delete entry`}
+											onClick={() => remove(entry.id)}
+										/>
+									)
 								}
 							>
-								<DisclosureSummary description={meta && <bdi>{meta}</bdi>}>
-									<bdi className="wrap-anywhere">{title || t`Untitled`}</bdi>
+								<DisclosureSummary description={meta && <bdi dir="auto">{meta}</bdi>}>
+									<bdi dir="auto" className="wrap-anywhere">
+										{title || t`Untitled`}
+									</bdi>
 									{isDraftEntry(type, entry) && (
 										<Badge variant="neutral">
 											<Trans>Draft</Trans>

@@ -20,7 +20,6 @@ export function hasResumePreviewContent(data: ResumeData) {
 // to 24 MiB of RGBA pixels and 3072 px on either side.
 const MAX_THUMBNAIL_PIXELS = 2048 * 3072;
 const MAX_THUMBNAIL_DIMENSION = 3072;
-const THUMBNAIL_SIZE_STEP = 64;
 
 const limitThumbnailSize = ({ width, height }: ResumeThumbnailSize): ResumeThumbnailSize => {
 	const scale = Math.min(
@@ -29,14 +28,6 @@ const limitThumbnailSize = ({ width, height }: ResumeThumbnailSize): ResumeThumb
 		Math.sqrt(MAX_THUMBNAIL_PIXELS / (width * height)),
 	);
 	return { width: Math.floor(width * scale), height: Math.floor(height * scale) };
-};
-
-export const getResumeThumbnailSize = (container: ResumeThumbnailSize, pixelRatio: number): ResumeThumbnailSize => {
-	const ratio = Number.isFinite(pixelRatio) && pixelRatio > 0 ? pixelRatio : 1;
-	return limitThumbnailSize({
-		width: Math.ceil((container.width * ratio) / THUMBNAIL_SIZE_STEP) * THUMBNAIL_SIZE_STEP,
-		height: Math.ceil((container.height * ratio) / THUMBNAIL_SIZE_STEP) * THUMBNAIL_SIZE_STEP,
-	});
 };
 
 export const getResumeThumbnailRenderSize = (pageSize: ResumeThumbnailSize, target: ResumeThumbnailSize) => {

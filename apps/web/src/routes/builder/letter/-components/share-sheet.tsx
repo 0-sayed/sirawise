@@ -27,7 +27,7 @@ import { getOrpcErrorMessage, getReadableErrorMessage } from "@/libs/error-messa
 import { client, orpc } from "@/libs/orpc/client";
 
 /**
- * Share & export for letters: Download and History. Letters have no public link, so Share opens Download.
+ * Export and history for letters: Download and History.
  * 440px from the right; a full-height bottom sheet on phones.
  */
 export function LetterShareSheet() {
@@ -50,9 +50,9 @@ export function LetterShareSheet() {
 				closeLabel={t`Close`}
 				className={cn("gap-0", isPhone && "h-[calc(100svh-1.5rem)]")}
 			>
-				<SheetHeader className="px-5 pt-3.5 pb-2.5">
+				<SheetHeader className="px-6 pt-4 pb-2">
 					<SheetTitle>
-						<Trans>Share & export</Trans>
+						<Trans>Export and history</Trans>
 					</SheetTitle>
 				</SheetHeader>
 
@@ -65,7 +65,7 @@ export function LetterShareSheet() {
 					}}
 					className="min-h-0 flex-1 gap-0"
 				>
-					<TabsList variant="line" aria-label={t`Share sections`} className="w-full justify-start gap-5 px-5">
+					<TabsList variant="track" layout="equal" size="panel" aria-label={t`Share sections`}>
 						<TabsTrigger value="download">
 							<Trans>Download</Trans>
 						</TabsTrigger>
@@ -73,10 +73,10 @@ export function LetterShareSheet() {
 							<Trans>History</Trans>
 						</TabsTrigger>
 					</TabsList>
-					<TabsContent value="download" className="overflow-y-auto p-5">
+					<TabsContent value="download" className="overflow-y-auto p-6">
 						<LetterDownloadTab />
 					</TabsContent>
-					<TabsContent value="history" className="overflow-y-auto p-5">
+					<TabsContent value="history" className="overflow-y-auto p-6">
 						<HistoryTimeline source={history} />
 					</TabsContent>
 				</Tabs>
@@ -148,6 +148,7 @@ function LetterDownloadTab() {
 	return (
 		<div className="grid gap-4">
 			<FormatRadioGroup
+				readableDisabledDescription
 				formats={formats}
 				value={selected.id}
 				onChange={(value) => {

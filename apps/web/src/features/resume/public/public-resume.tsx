@@ -24,7 +24,8 @@ export function PublicResumeRoute() {
 	const { username, slug } = publicResumeRoute.useParams();
 	const { flags } = publicResumeRoute.useRouteContext();
 
-	const { data: resume } = useQuery(orpc.resume.getBySlug.queryOptions({ input: { username, slug } }));
+	const { data: resume, isError } = useQuery(orpc.resume.getBySlug.queryOptions({ input: { username, slug } }));
+	if (isError) return <SharedResumeUnavailable />;
 	return <PublicResumePage resume={resume} username={username} slug={slug} flags={flags} />;
 }
 
@@ -170,8 +171,8 @@ export function PublicResumePage({ resume, username, slug, flags, isRoot = false
 	);
 }
 
-/** Off, unknown or trashed links read the same, with nothing about the owner. */
-export function SharedResumeUnavailable() {
+/** A share that loaded may become unavailable while the reader is on the page. */
+function SharedResumeUnavailable() {
 	return (
 		<main id="main-content" className="grid min-h-svh place-items-center bg-sunken px-6 text-center">
 			<div className="grid max-w-sm gap-2">

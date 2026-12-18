@@ -60,6 +60,9 @@ it("shows an actionable compact empty row with an H2 and no calendar", () => {
 	expect(screen.getByText("Choose your next step")).toBeTruthy();
 	expect(screen.getByText("Choose your next step").parentElement).toHaveClass("basis-full", "sm:basis-0");
 	expect(screen.getByRole("button", { name: "Set follow-up" })).toBeTruthy();
+	expect(screen.getByRole("button", { name: "Set follow-up" }).closest('[data-slot="action-group"]')).toHaveClass(
+		"max-sm:items-stretch",
+	);
 	expect(screen.getByRole("button", { name: "Schedule interview" })).toBeTruthy();
 	expect(screen.queryByRole("button", { name: "Add to calendar" })).toBeNull();
 });
@@ -83,8 +86,7 @@ it("opens the follow-up with its saved date and note, then saves the edited note
 			</QueryClientProvider>
 		</I18nProvider>,
 	);
-	fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-	fireEvent.click(await screen.findByRole("menuitem", { name: "Change the follow-up…" }));
+	fireEvent.click(screen.getByRole("button", { name: "Edit follow-up" }));
 	expect((screen.getByLabelText(/Date/) as HTMLInputElement).value).toBe("10/15/2026");
 	expect((screen.getByLabelText("What to do") as HTMLInputElement).value).toBe("Ask the recruiter");
 	fireEvent.change(screen.getByLabelText("What to do"), { target: { value: "Email the recruiter" } });
@@ -101,8 +103,7 @@ it("opens the follow-up with its saved date and note, then saves the edited note
 		),
 	);
 	await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-	fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-	fireEvent.click(await screen.findByRole("menuitem", { name: "Change the follow-up…" }));
+	fireEvent.click(screen.getByRole("button", { name: "Edit follow-up" }));
 	fireEvent.click(screen.getByRole("button", { name: "Clear" }));
 	await waitFor(() =>
 		expect(update).toHaveBeenCalledWith(

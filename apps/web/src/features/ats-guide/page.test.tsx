@@ -36,7 +36,7 @@ it.each(["en-US", "ar-SA"] as const)("renders catalog-backed segmented tabs and 
 	try {
 		await mount();
 		const list = screen.getByRole("tablist");
-		expect(list).toHaveAttribute("data-variant", "default");
+		expect(list).toHaveAttribute("data-variant", "track");
 		expect(list).toHaveAttribute("data-size", "page");
 		const tabs = within(list).getAllByRole("tab");
 		for (const [index, count] of [77, 22, AI_GUIDE_FEATURES.length].entries()) {
@@ -196,9 +196,10 @@ it("follows changed hashes and browser history and reopens a collapsed current r
 		row.open = false;
 		fireEvent(row, new Event("toggle"));
 	});
-	const summary = row.querySelector("summary");
-	if (!summary) throw new Error("Missing rule summary");
-	fireEvent.click(summary);
+	await waitFor(() => expect(router.state.location.hash).toBe(""));
+	await act(async () => {
+		await router.navigate({ hash: "rule-MISSING_EMAIL", replace: true });
+	});
 	await waitFor(() => expect(row.open).toBe(true));
 	await act(async () => {
 		router.history.back();

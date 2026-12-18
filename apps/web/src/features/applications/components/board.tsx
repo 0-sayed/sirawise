@@ -121,7 +121,20 @@ export function ApplicationBoard({ applications, showClosed, onOpen }: BoardProp
 			onDragEnd={onDragEnd}
 			onDragCancel={() => setActiveId(null)}
 		>
-			<ScrollArea orientation="horizontal" className="application-board">
+			<ScrollArea
+				orientation="horizontal"
+				className="application-board"
+				onFocus={(event) => {
+					const column = event.target.closest<HTMLElement>(".application-column");
+					if (!column || !event.target.matches(":focus-visible")) return;
+
+					const viewport = event.currentTarget.getBoundingClientRect();
+					const bounds = column.getBoundingClientRect();
+					if (bounds.left < viewport.left || bounds.right > viewport.right) {
+						column.scrollIntoView({ block: "nearest", inline: "start", behavior: "instant" });
+					}
+				}}
+			>
 				{stages.map((stage) => (
 					<Column key={stage} stage={stage} applications={byStage.get(stage) ?? []} onOpen={onOpen} />
 				))}
@@ -198,13 +211,13 @@ function Column({ stage, applications, onOpen }: ColumnProps) {
 					style={{ background: getStageColor(stage) }}
 				/>
 				{getStageLabel(stage)}
-				<span className="font-mono text-xs font-normal text-ink-3">{applications.length}</span>
+				<span className="font-mono text-xs font-normal text-ink-2">{applications.length}</span>
 			</h2>
 			<div
 				ref={setNodeRef}
 				data-stage={stage}
 				data-drop-active={dropActive}
-				className="flex min-h-24 flex-1 flex-col gap-2 overflow-y-auto px-2 pb-2"
+				className="flex min-h-24 flex-1 flex-col gap-2 px-2 pb-2 lg:overflow-y-auto"
 			>
 				{shown.map((application) => (
 					<DraggableCard key={application.id} application={application} onOpen={() => onOpen(application)} />

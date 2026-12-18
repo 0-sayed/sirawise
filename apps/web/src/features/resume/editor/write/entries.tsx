@@ -239,54 +239,55 @@ function Roles({ entry, write, page }: FieldSetProps) {
 							<IconButton
 								icon="trash"
 								label={t`Remove role`}
+								variant="danger-soft"
 								size="icon-sm"
 								onClick={() => writeRoles(`remove-${role.id}`, (list) => list.splice(index, 1))}
 							/>
 						</div>
-					</div>
-					<TextField
-						label={<Trans>Position</Trans>}
-						value={role.position}
-						wide
-						onChange={(value) =>
-							writeRoles(`${role.id}:position`, (list) => {
-								const target = list[index];
-								if (target) target.position = value;
-							})
-						}
-					/>
-					<DatesField
-						className="col-span-full"
-						dates={role.dates ?? EMPTY_RESUME_DATES}
-						locale={page.locale}
-						format={page.dateFormat}
-						onChange={(dates) =>
-							writeRoles(`${role.id}:dates`, (list) => {
-								const target = list[index];
-								if (target) target.dates = dates;
-							})
-						}
-					/>
-					<div className="col-span-full grid gap-1.5">
-						<span className="text-[13px] leading-4 font-medium">
-							<Trans>Description</Trans>
-						</span>
-						<RichTextEditor
-							label={t`Description of role ${index + 1}`}
-							value={role.description}
-							onChange={(html) =>
-								writeRoles(`${role.id}:description`, (list) => {
+						<TextField
+							label={<Trans>Position</Trans>}
+							value={role.position}
+							wide
+							onChange={(value) =>
+								writeRoles(`${role.id}:position`, (list) => {
 									const target = list[index];
-									if (target) target.description = html;
+									if (target) target.position = value;
 								})
 							}
 						/>
+						<DatesField
+							className="col-span-full"
+							dates={role.dates ?? EMPTY_RESUME_DATES}
+							locale={page.locale}
+							format={page.dateFormat}
+							onChange={(dates) =>
+								writeRoles(`${role.id}:dates`, (list) => {
+									const target = list[index];
+									if (target) target.dates = dates;
+								})
+							}
+						/>
+						<div className="col-span-full grid gap-1.5">
+							<span className="text-[13px] leading-4 font-medium">
+								<Trans>Description</Trans>
+							</span>
+							<RichTextEditor
+								label={t`Description of role ${index + 1}`}
+								value={role.description}
+								onChange={(html) =>
+									writeRoles(`${role.id}:description`, (list) => {
+										const target = list[index];
+										if (target) target.description = html;
+									})
+								}
+							/>
+						</div>
 					</div>
 				</div>
 			))}
 
 			<Button
-				variant="secondary"
+				variant="secondary-accent"
 				size="sm"
 				className="w-fit"
 				onClick={() =>

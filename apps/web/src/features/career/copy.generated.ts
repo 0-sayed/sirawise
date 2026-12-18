@@ -30,6 +30,7 @@ const messages = {
 	"editor.field.openCV": msg({ message: "Open CV {name}", context: "editor.field.openCV" }),
 	"editor.field.moreDocuments": msg({ message: "+{count} more", context: "editor.field.moreDocuments" }),
 	"auth.welcome.title": msg({ message: "Welcome {name}, let us start your CV", context: "auth.welcome.title" }),
+	"auth.welcome.neutralTitle": msg({ message: "Welcome, let us start your CV", context: "auth.welcome.neutralTitle" }),
 	"auth.welcome.subtitle": msg({
 		message: "3 short steps: gather your experience, review it yourself, then download a clear CV.",
 		context: "auth.welcome.subtitle",

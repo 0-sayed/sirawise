@@ -26,7 +26,7 @@ export const processingCopy = {
 	},
 	"privacy.ai.scope.translation": {
 		"ar-SA":
-			"ترسل هذه المراجعة نص السيرة الأصلية واللغة المستهدفة إلى مزوّد المعالجة لإعداد نسخة بهذه اللغة. الاقتراحات اختيارية. راجع النتائج قبل تطبيقها أو استخدامها.",
+			"ترسل هذه المراجعة نص السيرة المصدر واللغة المستهدفة إلى مزوّد المعالجة لإعداد نسخة بهذه اللغة. الاقتراحات اختيارية. راجع النتائج قبل تطبيقها أو استخدامها.",
 		"en-US":
 			"This review sends the source CV text and the target language to the processing provider to prepare a language copy. Suggestions are optional. Review the results before you apply or use them.",
 	},

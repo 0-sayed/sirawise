@@ -20,10 +20,18 @@ it.each(["chip", "agenda", "detail"] as const)("opens the complete interview fro
 		</I18nProvider>,
 	);
 	const button = screen.getByRole("button", { name: /Example 0/ });
-	expect(button).toHaveAttribute("dir", "auto");
-	expect(button.querySelectorAll('bdi[dir="auto"]')).toHaveLength(2);
+	expect(button).not.toHaveAttribute("dir");
+	expect(button.querySelectorAll('bdi[dir="auto"]')).toHaveLength(presentation === "chip" ? 1 : 2);
+	expect(button).toHaveTextContent(item.application.role);
+	expect(button).toHaveAccessibleName(expect.stringContaining(item.application.company));
+	if (presentation === "chip") expect(button).not.toHaveTextContent(item.application.company);
+	if (presentation === "agenda") {
+		expect(button.querySelector(".calendar-event-identity")?.children).toHaveLength(2);
+		expect(screen.getByText(item.application.role)).toHaveClass("type-body");
+		expect(screen.getByText(item.application.company)).toHaveClass("type-metadata");
+	}
 	expect(button).toHaveAttribute("data-calendar-kind", "technical");
-	expect(button.querySelector('[data-slot="icon"]')).toBeTruthy();
+	expect(Boolean(button.querySelector('[data-slot="icon"]'))).toBe(presentation !== "chip");
 	fireEvent.click(button);
 	expect(onOpen).toHaveBeenCalledTimes(1);
 });
@@ -69,7 +77,7 @@ it.each(["screening", "technical", "behavioral", "onsite", "other"] as const)(
 		);
 		const event = screen.getByRole("button");
 		expect(event).toHaveAttribute("data-calendar-kind", kind);
-		expect(event.querySelectorAll('bdi[dir="auto"]')).toHaveLength(2);
+		expect(event.querySelectorAll('bdi[dir="auto"]')).toHaveLength(1);
 		expect(event).toHaveAccessibleName(new RegExp(kind, "i"));
 	},
 );

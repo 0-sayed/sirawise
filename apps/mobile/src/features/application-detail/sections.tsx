@@ -684,11 +684,11 @@ export function Timeline({ application, onOpenInterview }: SectionProps & Interv
 							leading={<View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot }} />}
 							title={text}
 							subtitle={entry.type === "interview" ? when(entry.at) : utcDay(entry.at)}
-							accessibilityHint={entry.type === "interview" ? t`Edit interview` : t`Edit…`}
+							accessibilityHint={entry.type === "interview" ? t`Edit interview` : t`Edit`}
 							onPress={() => (entry.type === "interview" ? onOpenInterview(entry) : setEditing(entry))}
 							trailing={
 								entry.id === anchorId ? null : (
-									<IconButton icon="trash" size={18} label={t`Delete…`} onPress={() => setDeleting(entry)} />
+									<IconButton icon="trash" size={18} label={t`Delete`} onPress={() => setDeleting(entry)} />
 								)
 							}
 						/>

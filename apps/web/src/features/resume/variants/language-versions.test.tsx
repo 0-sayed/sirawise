@@ -70,6 +70,7 @@ vi.mock("@tanstack/react-query", () => ({
 	},
 }));
 vi.mock("@tanstack/react-router", () => ({
+	linkOptions: (options: unknown) => options,
 	Link: ({ children, ...props }: React.ComponentProps<"a">) => (
 		<a {...props} href="/source">
 			{children}
@@ -148,7 +149,7 @@ it("uses the translation launch as the only primary action and hides raw locale 
 	]);
 	expect(screen.getByRole("button", { name: /^Open$/u })).toHaveAttribute("data-variant", "secondary");
 	expect(screen.queryByText(/en-US|ar-SA/u)).toBeNull();
-	expect(screen.getByText("Arabic · Original")).toBeDefined();
+	expect(screen.getByText("Arabic · Main CV")).toBeDefined();
 });
 
 it("keeps an approved copy openable and offers an update after a source change", () => {

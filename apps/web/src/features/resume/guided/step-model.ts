@@ -1,4 +1,5 @@
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
+import type { UiLocale } from "@reactive-resume/utils/locale";
 import { stripHtml } from "@reactive-resume/utils/string";
 import { validateEmail, validateUrl } from "../editor/write/fields";
 import { isDraftEntry } from "../editor/write/model";
@@ -6,6 +7,14 @@ import { isDraftEntry } from "../editor/write/model";
 export const guidedSteps = ["job-title", "contact", "experience", "education", "skills", "summary", "review"] as const;
 export type GuidedStep = (typeof guidedSteps)[number];
 export const firstGuidedStep = guidedSteps[0];
+
+export function guidedResumeDestination(resumeId: string, locale: UiLocale) {
+	return {
+		to: "/builder/$resumeId/guided/$step",
+		params: { resumeId, step: firstGuidedStep },
+		search: { locale },
+	} as const;
+}
 
 export function parseGuidedStep(value: unknown): GuidedStep | undefined {
 	return guidedSteps.find((step) => step === value);

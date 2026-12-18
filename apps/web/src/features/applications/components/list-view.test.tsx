@@ -138,16 +138,13 @@ it.each(["desktop", "mobile"])("isolates mixed-language application text in the 
 	const location = "Riyadh.";
 	const followUpNote = "Review the interview schedule and preparation questions.";
 	mount(null, [{ ...application, role, company, location, followUpNote, followUpAt: new Date("2027-01-01") }]);
-	for (const value of [role, company, breakpoint === "mobile" ? followUpNote : location]) {
+	for (const value of [role, company, ...(breakpoint === "desktop" ? [location] : [])]) {
 		const text = screen.getByText(value);
 		expect(text).toHaveAttribute("dir", "auto");
-		expect(text.closest(".text-content-start")).not.toBeNull();
+		expect(text.closest(".text-content-start")).toBeNull();
 	}
-	if (breakpoint === "desktop") {
-		const note = screen.getByText(followUpNote);
-		expect(note).toHaveAttribute("dir", "auto");
-		expect(note).toHaveClass("text-content-start", "truncate");
-	}
+	expect(screen.getByText(/Follow up · Jan 1/u)).toBeTruthy();
+	expect(screen.queryByText(followUpNote)).toBeNull();
 });
 
 it("shows the stage for an ungrouped list", () => {
@@ -233,7 +230,9 @@ it("keeps the soonest future step and latest update aligned after collapse", () 
 	const cells = within(row).getAllByRole("cell");
 	expect(cells).toHaveLength(3);
 	expect(cells[0]?.textContent).toContain("Follow up");
-	expect(toggle.getAttribute("title")).toContain("راجع موعد Example");
+	expect(toggle.getAttribute("title")).toContain("Follow up");
+	expect(toggle.getAttribute("title")).not.toContain("راجع موعد Example");
+	expect(screen.queryByText("راجع موعد Example")).toBeNull();
 	expect(cells[0]?.textContent).not.toContain("Later step");
 	expect(cells[0]?.querySelector("[dir=auto]")).toBeTruthy();
 	expect(cells[2]?.textContent).toBeTruthy();
@@ -292,6 +291,11 @@ it("omits the Updated column and its width together in a compact tablet list", (
 		);
 		expect(width).toBe(4);
 	}
+});
+
+it("omits the group toggle when no status group is visible", () => {
+	mount("stage", []);
+	expect(screen.queryByRole("button", { name: /^(Expand|Collapse) all$/ })).not.toBeInTheDocument();
 });
 
 it("collapses every stage, then expands every stage from the toolbar", () => {

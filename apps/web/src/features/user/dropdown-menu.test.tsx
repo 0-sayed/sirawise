@@ -64,6 +64,8 @@ vi.mock("@reactive-resume/ui/components/dropdown-menu", () => {
 
 i18n.loadAndActivate({ locale: "en", messages: {} });
 
+const { StyleLabAccountContext } = await import("@/features/style-lab/header-slot");
+
 const { HeaderAccountMenu, UserDropdownMenu } = await import("./dropdown-menu");
 
 describe("UserDropdownMenu", () => {
@@ -89,6 +91,48 @@ describe("UserDropdownMenu", () => {
 			pending.value = false;
 		}
 	});
+	it("exposes the Style lab action only when the launcher is enabled", () => {
+		const open = vi.fn();
+		const { rerender } = render(
+			<I18nProvider i18n={i18n}>
+				<QueryClientProvider client={new QueryClient()}>
+					<LocaleProvider locale="en-US" session={null}>
+						<HeaderAccountMenu />
+					</LocaleProvider>
+				</QueryClientProvider>
+			</I18nProvider>,
+		);
+		expect(screen.queryByText("Style lab")).not.toBeInTheDocument();
+		rerender(
+			<I18nProvider i18n={i18n}>
+				<QueryClientProvider client={new QueryClient()}>
+					<LocaleProvider locale="en-US" session={null}>
+						<StyleLabAccountContext value={open}>
+							<HeaderAccountMenu />
+						</StyleLabAccountContext>
+					</LocaleProvider>
+				</QueryClientProvider>
+			</I18nProvider>,
+		);
+		fireEvent.click(screen.getByText("Style lab"));
+		expect(open).toHaveBeenCalledOnce();
+	});
+
+	it("keeps the public header account menu unchanged when Style lab is enabled", () => {
+		render(
+			<I18nProvider i18n={i18n}>
+				<QueryClientProvider client={new QueryClient()}>
+					<LocaleProvider locale="en-US" session={null}>
+						<StyleLabAccountContext value={vi.fn()}>
+							<UserDropdownMenu>{() => <button type="button" />}</UserDropdownMenu>
+						</StyleLabAccountContext>
+					</LocaleProvider>
+				</QueryClientProvider>
+			</I18nProvider>,
+		);
+		expect(screen.queryByText("Style lab")).not.toBeInTheDocument();
+	});
+
 	it("clears the previous user's cached queries when signing out", async () => {
 		const queryClient = new QueryClient();
 		queryClient.setQueryData(["resumes"], [{ id: "resume-1" }]);

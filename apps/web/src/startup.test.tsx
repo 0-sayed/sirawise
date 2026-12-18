@@ -18,7 +18,8 @@ it("replaces a failed session boot with an error and retries initialization", as
 	await act(async () => {
 		await startApplication(document.getElementById("app") as HTMLElement);
 	});
-	expect(screen.getByRole("alert")).toHaveClass("bg-danger-soft");
+	expect(screen.getByRole("alert")).toHaveAttribute("data-slot", "section-card");
+	expect(screen.getByRole("heading", { level: 1 })).toBeVisible();
 	expect(screen.queryByText("Workspace ready")).toBeNull();
 	await act(async () => {
 		fireEvent.click(screen.getByRole("button", { name: "Try again" }));

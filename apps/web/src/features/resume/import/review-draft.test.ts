@@ -1,7 +1,14 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
-import { createReviewState, readReviewDraft, removeReviewDraft, saveReviewDraft } from "./review-draft";
+import {
+	createReviewState,
+	listReviewDrafts,
+	readReviewDraft,
+	removeReviewDraft,
+	saveReviewDraft,
+	updateReviewDraft,
+} from "./review-draft";
 
 const identity = { ownerId: "review-owner", flowId: "550e8400-e29b-41d4-a716-446655440000" };
 type FakeRequest = { result?: unknown; onsuccess?: () => void; onupgradeneeded?: () => void };
@@ -14,7 +21,18 @@ const database = {
 		const store = {
 			openCursor: () => {
 				const request: FakeRequest = {};
-				queueMicrotask(() => request.onsuccess?.());
+				const entries = rows.entries();
+				const next = () => {
+					const row = entries.next();
+					request.result = row.done
+						? null
+						: { key: row.value[0], value: row.value[1], continue: next, delete: () => rows.delete(row.value[0]) };
+					queueMicrotask(() => {
+						request.onsuccess?.();
+						if (row.done) queueMicrotask(() => tx.oncomplete?.());
+					});
+				};
+				next();
 				return request;
 			},
 			put: (value: unknown, key: string) => {
@@ -44,7 +62,7 @@ afterEach(async () => {
 	vi.unstubAllGlobals();
 });
 
-it.each(["pdf", "docx"])("saves and restores %s issue targets and confirmed resolutions", async (kind) => {
+function stubDatabase() {
 	vi.stubGlobal("indexedDB", {
 		open: () => {
 			const request: FakeRequest = {};
@@ -56,6 +74,10 @@ it.each(["pdf", "docx"])("saves and restores %s issue targets and confirmed reso
 			return request;
 		},
 	});
+}
+
+it.each(["pdf", "docx"])("saves and restores %s issue targets and confirmed resolutions", async (kind) => {
+	stubDatabase();
 	const issue = {
 		field: "location" as const,
 		source: "Cairo",
@@ -100,4 +122,37 @@ it.each(["pdf", "docx"])("saves and restores %s issue targets and confirmed reso
 	expect(await readReviewDraft({ ...identity, flowId: legacyFlowId })).toMatchObject({
 		issues: [{ field: "position", source: "Engineer" }],
 	});
+});
+
+it("lists only the current owner's unexpired checkpoints in newest-first order", async () => {
+	stubDatabase();
+	const now = Date.now();
+	const draft = {
+		version: 1 as const,
+		...identity,
+		expiresAt: now + 60_000,
+		file: new File(["pdf"], "example.pdf"),
+		initial: defaultResumeData,
+		pages: [],
+		issues: [],
+		partial: false,
+		state: createReviewState(defaultResumeData, identity.flowId),
+	};
+	const newer = { ...draft, flowId: crypto.randomUUID(), expiresAt: now + 90_000 };
+	const expired = { ...draft, flowId: crypto.randomUUID(), expiresAt: now - 1 };
+	await saveReviewDraft(draft);
+	await saveReviewDraft(newer);
+	await saveReviewDraft({ ...draft, ownerId: "other-owner" });
+	rows.set(JSON.stringify([expired.ownerId, expired.flowId]), expired);
+
+	expect(await listReviewDrafts(identity.ownerId)).toEqual([
+		{ flowId: newer.flowId, fileName: "example.pdf", expiresAt: newer.expiresAt },
+		{ flowId: draft.flowId, fileName: "example.pdf", expiresAt: draft.expiresAt },
+	]);
+	expect(await listReviewDrafts("missing-owner")).toEqual([]);
+	expect(await readReviewDraft(expired)).toBeNull();
+
+	await removeReviewDraft(identity);
+	await expect(updateReviewDraft(draft)).rejects.toThrow();
+	expect(await readReviewDraft(identity)).toBeNull();
 });

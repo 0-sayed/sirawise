@@ -44,6 +44,17 @@ async function next() {
 	await act(async () => fireEvent.click(screen.getByRole("button", { name: "Next" })));
 }
 
+it("keeps the same scroll workspace when changing CSV steps", async () => {
+	renderSheet();
+	const workspace = document.querySelector('[data-slot="csv-step-workspace"]');
+	expect(workspace).toBeInTheDocument();
+	await paste("Company,Role,Stage\nExample,Engineer,applied");
+	await next();
+	expect(workspace).toContainElement(screen.getByLabelText("Column Company goes to"));
+	await next();
+	expect(workspace).toContainElement(screen.getByRole("table", { name: "Application preview" }));
+});
+
 it("starts with a keyboard-operable file choice, then maps and reviews before writing", async () => {
 	renderSheet();
 	expect(screen.getByRole("button", { name: "Drop a CSV file here or choose a file" })).toBeTruthy();

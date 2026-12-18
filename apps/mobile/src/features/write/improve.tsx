@@ -159,7 +159,7 @@ export function ImprovePanel({ line, where, context, onClose, onReplace }: Impro
 							onPress={() => run(option.action)}
 						/>
 					))}
-					<ListRow title={t`Ask for something else…`} leading="chat-text" onPress={() => setAsking(true)} />
+					<ListRow title={t`Ask for something else`} leading="chat-text" onPress={() => setAsking(true)} />
 					<ListRow title={t`Cancel`} leading="x" onPress={onClose} />
 				</View>
 			)}

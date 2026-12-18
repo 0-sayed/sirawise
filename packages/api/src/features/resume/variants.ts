@@ -24,6 +24,7 @@ import {
 	writeTranslationTarget,
 } from "@reactive-resume/resume/translation";
 import { createVariantInputSchema } from "@reactive-resume/schema/resume/variants";
+import { buildDocumentName } from "@reactive-resume/utils/string";
 import { resumeContactValues } from "../ai/payload";
 import { prepareTranslationFacts } from "../ai/translation-invariants";
 import { hasUnresolvedTranslationPlaceholder, resolveTranslationText } from "../ai/translation-placeholders";
@@ -94,7 +95,7 @@ export function createVariant(
 		if (input.variantKind === "job") await readJobRevision(tx, ownerId, input.jobId, input.jobRevision);
 		const id = await createResumeInTransaction(tx, {
 			userId: ownerId,
-			name: source.name,
+			name: buildDocumentName(source.name),
 			tags: source.tags,
 			data: resolveReviewedData ? await resolveReviewedData(tx) : structuredClone(source.data),
 			locale: source.data.metadata.page.locale as "en-US" | "ar-SA",

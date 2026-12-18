@@ -20,8 +20,8 @@ import { Spinner } from "@reactive-resume/ui/components/spinner";
 import { SuccessTick } from "@reactive-resume/ui/components/success-tick";
 import { TabsList, TabsTrigger } from "@reactive-resume/ui/components/tabs";
 import { toast } from "@reactive-resume/ui/components/toast";
-import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
 import { downloadWithAnchor } from "@reactive-resume/utils/file";
+import { buildDocumentName } from "@reactive-resume/utils/string";
 import { cn } from "@reactive-resume/utils/style";
 import { AssistantButton } from "@/features/assistant/assistant-button";
 import { createLetterFile, letterFileName } from "@/features/letters/export";
@@ -29,7 +29,6 @@ import { useLetterEditorStore } from "@/features/letters/store";
 import { LocaleSwitch } from "@/features/locale/switch";
 import { BackLink, DocumentMenuTrigger, DrawerControls } from "@/features/resume/editor/chrome";
 import { useEditorStore } from "@/features/resume/editor/store";
-import { StyleLabHeaderSlot } from "@/features/style-lab/header-slot";
 import { usePrompt } from "@/hooks/use-confirm";
 import { getOrpcErrorMessage, getReadableErrorMessage } from "@/libs/error-message";
 import { ENTER_CLASS } from "@/libs/motion";
@@ -42,13 +41,11 @@ type LetterBarProps = {
 };
 
 /**
- * The 56px bar: back, the letter's name and save state · Write/Design · History, Share and Download PDF. The mode
+ * The 56px bar: back, the letter's name and save state · Write/Design · History and Download PDF. The mode
  * switch stays centered at desktop widths.
  */
 export function LetterBar({ layout, pinnable }: LetterBarProps) {
 	const setShareTab = useEditorStore((state) => state.setShareTab);
-	// Below 1280 the bar is too narrow for Share's label next to everything else.
-	const wide = useBreakpoint() === "wide";
 
 	return (
 		<header
@@ -66,7 +63,7 @@ export function LetterBar({ layout, pinnable }: LetterBarProps) {
 			{layout === "mobile" ? (
 				<span />
 			) : (
-				<TabsList aria-label={t`Editor mode`} data-mode-switch="">
+				<TabsList variant="track" aria-label={t`Editor mode`} data-mode-switch="">
 					<TabsTrigger value="write">
 						<Icon name="pencil-simple" size={18} />
 						<Trans>Write</Trans>
@@ -79,7 +76,6 @@ export function LetterBar({ layout, pinnable }: LetterBarProps) {
 			)}
 
 			<div className="flex items-center justify-end gap-1">
-				<StyleLabHeaderSlot />
 				<LocaleSwitch compact={layout !== "desktop"} />
 				{layout === "desktop" && (
 					<IconButton
@@ -93,14 +89,6 @@ export function LetterBar({ layout, pinnable }: LetterBarProps) {
 				<span className={layout === "desktop" ? "me-1.5" : undefined}>
 					<AssistantButton />
 				</span>
-				{layout === "desktop" && wide ? (
-					<Button variant="secondary" className="gap-1.5" onClick={() => setShareTab("download")}>
-						<Icon name="export" />
-						<Trans>Share</Trans>
-					</Button>
-				) : (
-					<IconButton icon="export" label={t`Share`} onClick={() => setShareTab("download")} />
-				)}
 				<DownloadButtons compact={layout === "mobile"} iconOnly={layout === "tablet"} />
 			</div>
 		</header>
@@ -216,7 +204,8 @@ function LetterMenu() {
 		try {
 			if (!(await useLetterEditorStore.getState().flush()))
 				throw new Error(t`Couldn't save your changes. Try again before continuing.`);
-			const copy = await client.coverLetters.duplicate({ id, name: t`${name} (copy)`.slice(0, 100) });
+			const duplicateName = (name: string) => t`${name} (copy)`.slice(0, 100);
+			const copy = await client.coverLetters.duplicate({ id, name: duplicateName(buildDocumentName(name)) });
 			void queryClient.invalidateQueries({ queryKey: orpc.documents.key() });
 			toast.add({ description: t`Duplicated` });
 			void navigate({ to: "/builder/letter/$coverLetterId", params: { coverLetterId: copy.id } });
@@ -266,7 +255,7 @@ function LetterMenu() {
 				<DropdownMenuContent align="start" className="w-60">
 					<DropdownMenuItem disabled={isLocked} onClick={() => void rename()}>
 						<Icon name="pencil-simple" />
-						<Trans>Rename…</Trans>
+						<Trans context="editor.actions.rename">Rename</Trans>
 					</DropdownMenuItem>
 					<DropdownMenuItem onClick={() => void duplicate()}>
 						<Icon name="copy" />

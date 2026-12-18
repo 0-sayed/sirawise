@@ -7,7 +7,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { isResumeDocxEligible } from "@reactive-resume/resume/export-sections";
 import { ActionFeedback, type ActionFeedbackState } from "@reactive-resume/ui/components/action-feedback";
 import { Alert, AlertDescription, AlertTitle } from "@reactive-resume/ui/components/alert";
 import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
@@ -18,12 +17,14 @@ import { SectionCard, SectionCardTitle } from "@reactive-resume/ui/components/se
 import { useCurrentResume, useResumeStore } from "../builder/draft";
 import { getCachedCheck } from "../editor/check/check-cache";
 import { FindingHelp } from "../editor/check/finding-help";
-import { pdfFieldTarget, pdfFindingKey } from "../editor/check/pdf-findings";
-import { PdfStateNotice } from "../editor/check/review-findings";
+import { pdfFieldTarget, pdfFindingKey, visiblePdfFindings } from "../editor/check/pdf-findings";
+import { PdfReadinessStatus } from "../editor/check/pdf-readiness-status";
 import { useReadiness } from "../editor/check/use-readiness";
 import { ReviewTemplateChoices } from "../editor/design/template-group";
 import { type EditorIdentity, sameEditorIdentity, useEditorStore } from "../editor/store";
 import { downloadResumeFile, getDefaultFileName, normalizeExportFileNameStem } from "../export/use-resume-export";
+import { getWordAvailability, wordRequirements } from "../export/word-availability";
+import { CvWorkflowActions } from "../variants/workflow-navigation";
 import { GuidedShell } from "./guided-shell";
 import { GuidedPreviewPane } from "./preview-pane";
 import { guidedProgress, guidedSteps } from "./step-model";
@@ -67,7 +68,7 @@ function FindingLink({
 			<Link
 				to="/builder/$resumeId/guided/$step"
 				params={{ resumeId, step }}
-				search={true}
+				search={(search: BuilderSearch) => ({ ...search, guidedStep: "review" })}
 				className="text-accent-text underline"
 			>
 				{children}
@@ -146,7 +147,7 @@ function CompletionChecklist({ complete }: CompletionProps) {
 						<Link
 							to="/builder/$resumeId/guided/$step"
 							params={{ resumeId, step }}
-							search={true}
+							search={(search: BuilderSearch) => ({ ...search, guidedStep: "review" })}
 							aria-label={t`Edit ${labels[step]}`}
 							className={buttonVariants({ variant: "quiet", size: "compact" })}
 						>
@@ -159,15 +160,22 @@ function CompletionChecklist({ complete }: CompletionProps) {
 	);
 }
 
-function GuidedFindings({ data }: { data: ResumeData }) {
+function GuidedFindings({
+	data,
+	beforeOptions,
+	more,
+}: {
+	data: ResumeData;
+	beforeOptions: ReactNode;
+	more: ReactNode;
+}) {
+	const options = useRef<HTMLDetailsElement>(null);
 	const { resumeId } = builder.useParams();
 	const { i18n } = useLingui();
 	const { results, pdfReport, requestRetry } = useReadiness();
 	const { pdf } = results;
 	const current = pdf.state === "complete" || pdf.state === "partial";
-	const visible = current && pdfReport ? [...pdfReport.findings, ...pdfReport.tips] : [];
-	const ignored = data.metadata.check?.ignored ?? [];
-	const pdfFindings = visible.filter((finding) => !ignored.includes(pdfFindingKey(finding)));
+	const pdfFindings = current ? visiblePdfFindings(pdfReport, data) : [];
 	const blockers = pdfFindings.filter((finding) => finding.severity === "blocker");
 	const suggestions = pdfFindings.filter((finding) => finding.severity !== "blocker");
 	const { issues } = getCachedCheck(data, i18n.locale);
@@ -181,15 +189,26 @@ function GuidedFindings({ data }: { data: ResumeData }) {
 			<h2 id="guided-readiness" className="type-section">
 				<Trans>PDF readability</Trans>
 			</h2>
-			<PdfStateNotice
-				state={pdf.state}
-				onRetry={requestRetry}
-				onStart={() => {
-					document.getElementById("guided-completion")?.scrollIntoView({ block: "nearest" });
-					document.querySelector<HTMLAnchorElement>('[aria-labelledby="guided-completion"] a')?.focus();
-				}}
-			/>
-			{blockers.length > 0 ? (
+			<PdfReadinessStatus state={pdf.state} hasFindings={pdfFindings.length > 0} hasBlockers={blockers.length > 0} />
+			{(pdf.state === "not-checked" || pdf.state === "skipped") && (
+				<Button
+					variant="secondary"
+					onClick={() => {
+						if (options.current) options.current.open = true;
+						requestAnimationFrame(() =>
+							document.querySelector<HTMLAnchorElement>('[aria-labelledby="guided-completion"] a')?.focus(),
+						);
+					}}
+				>
+					<Trans>Add information</Trans>
+				</Button>
+			)}
+			{(pdf.state === "failed" || pdf.state === "stale" || pdf.state === "partial") && (
+				<Button variant="secondary" onClick={requestRetry}>
+					<Trans>Check the PDF again</Trans>
+				</Button>
+			)}
+			{blockers.length > 0 && (
 				<Alert variant="warn">
 					<Icon name="warning-circle" />
 					<AlertTitle>
@@ -217,20 +236,14 @@ function GuidedFindings({ data }: { data: ResumeData }) {
 						</ul>
 					</AlertDescription>
 				</Alert>
-			) : (
-				pdf.state === "complete" && (
-					<p role="status" className="flex items-center gap-2 type-body text-accent-text">
-						<Icon name="check-circle" />
-						<Trans>No blockers</Trans>
-					</p>
-				)
 			)}
-			{suggestions.length + issues.length > 0 && (
-				<Disclosure>
-					<DisclosureSummary>
-						<Trans>Other findings</Trans>
-					</DisclosureSummary>
-					<DisclosureContent>
+			{beforeOptions}
+			<Disclosure ref={options}>
+				<DisclosureSummary>
+					<Trans context="export.options.more">More options</Trans>
+				</DisclosureSummary>
+				<DisclosureContent className="grid gap-3">
+					{suggestions.length + issues.length > 0 && (
 						<ul className="grid gap-2">
 							{suggestions.map((finding) => {
 								const target = pdfFieldTarget(finding.code);
@@ -255,21 +268,22 @@ function GuidedFindings({ data }: { data: ResumeData }) {
 								</li>
 							))}
 						</ul>
-					</DisclosureContent>
-				</Disclosure>
-			)}
-			<Link
-				to="/builder/$resumeId"
-				params={{ resumeId }}
-				search={(search: BuilderSearch) => ({ ...search, mode: "check", guidedStep: "review" })}
-				onClick={() => {
-					useEditorStore.getState().setReviewExpanded(true);
-					useEditorStore.getState().setMobileView("check");
-				}}
-				className={buttonVariants({ variant: "secondary", className: "w-fit" })}
-			>
-				<Trans>Open review workspace</Trans>
-			</Link>
+					)}
+					<Link
+						to="/builder/$resumeId"
+						params={{ resumeId }}
+						search={(search: BuilderSearch) => ({ ...search, mode: "check", guidedStep: "review" })}
+						onClick={() => {
+							useEditorStore.getState().setReviewExpanded(true);
+							useEditorStore.getState().setMobileView("check");
+						}}
+						className={buttonVariants({ variant: "secondary", className: "w-fit" })}
+					>
+						<Trans>Open review workspace</Trans>
+					</Link>
+					{more}
+				</DisclosureContent>
+			</Disclosure>
 		</section>
 	);
 }
@@ -283,14 +297,15 @@ export function GuidedReviewDownload() {
 	const recovery = useResumeStore((state) => Boolean(state.recoveryDraft));
 	const blocked = saveStatus === "conflict" || recovery;
 	const flags = useQuery(orpc.flags.get.queryOptions());
+	const word = getWordAvailability(resume.data, flags.data?.resumeDocxAvailable === true && !flags.isError);
 	const wordReason = flags.isPending
 		? t`Checking Word availability…`
-		: flags.isError || flags.data?.resumeDocxAvailable !== true
-			? t`Word export is not available.`
-			: !isResumeDocxEligible(resume.data)
+		: word === "gated"
+			? t`Word export is not offered yet.`
+			: word === "ineligible"
 				? t({
-						context: "export.format.docx.ineligible",
-						message: "Word is available for Onyx CVs in Arabic or English.",
+						context: "export.word.shortRequirements",
+						message: "Choose a single-column Onyx template and Arabic or English for Word.",
 					})
 				: saveStatus === "saving"
 					? t`Saving the CV for Word export…`
@@ -327,43 +342,55 @@ export function GuidedReviewDownload() {
 	const pending = feedback?.state === "pending";
 	const pdfLabel = t`Download PDF free`;
 	const wordLabel = t({ context: "export.word.download", message: "Download Word" });
-	const actions = (
-		<div className="grid min-w-0 justify-items-end gap-2">
+	const downloadFeedback = (
+		<>
 			{feedback?.state === "failed" && (
 				<p role="alert" className="type-metadata text-danger">
 					{feedback.error} {feedback.format === "docx" && <Trans>Try again or download PDF instead.</Trans>}
 				</p>
 			)}
-			<div className="flex min-w-0 flex-wrap justify-end gap-2">
-				<Button
-					variant="secondary"
-					aria-label={wordLabel}
-					aria-describedby={wordReason ? "guided-word-reason" : undefined}
-					aria-busy={pending && feedback.format === "docx"}
-					disabled={blocked || !revision || Boolean(wordReason) || pending}
-					onClick={() => void download("docx")}
-				>
-					<ActionFeedback
-						state={feedback?.format === "docx" ? feedback.state : "idle"}
-						label={t`Word`}
-						pendingLabel={t({ context: "export.word.preparing", message: "Preparing Word file…" })}
-						readyLabel={t({ context: "export.word.ready", message: "Word file ready" })}
-					/>
-				</Button>
-				<Button
-					aria-label={pdfLabel}
-					aria-busy={pending && feedback.format === "pdf"}
-					disabled={blocked || !revision || pending}
-					onClick={() => void download("pdf")}
-				>
-					<ActionFeedback
-						state={feedback?.format === "pdf" ? feedback.state : "idle"}
-						label={pdfLabel}
-						pendingLabel={t`Preparing PDF…`}
-						readyLabel={t`PDF ready`}
-					/>
-				</Button>
-			</div>
+			{feedback?.state === "ready" && (
+				<Link to="/dashboard" className={buttonVariants({ variant: "secondary" })}>
+					<Trans context="editor.navigation.documentsTitle">My documents</Trans>
+				</Link>
+			)}
+		</>
+	);
+	const actions = (
+		<div className="flex shrink-0 items-center justify-end gap-2">
+			<Button
+				variant="secondary"
+				aria-label={wordLabel}
+				aria-describedby={wordReason ? "guided-word-reason" : undefined}
+				aria-busy={pending && feedback.format === "docx"}
+				disabled={blocked || !revision || Boolean(wordReason) || pending}
+				onClick={() => void download("docx")}
+			>
+				<ActionFeedback
+					state={feedback?.format === "docx" ? feedback.state : "idle"}
+					label={t`Word`}
+					pendingLabel={t({ context: "export.word.preparing", message: "Preparing Word file…" })}
+					readyLabel={t({ context: "export.word.ready", message: "Word file ready" })}
+				/>
+			</Button>
+			<Button
+				aria-label={pdfLabel}
+				aria-busy={pending && feedback.format === "pdf"}
+				disabled={blocked || !revision || pending}
+				onClick={() => void download("pdf")}
+			>
+				<ActionFeedback
+					state={feedback?.format === "pdf" ? feedback.state : "idle"}
+					label={
+						<>
+							<span className="sm:hidden">PDF</span>
+							<span className="max-sm:hidden">{pdfLabel}</span>
+						</>
+					}
+					pendingLabel={t`Preparing PDF…`}
+					readyLabel={t`PDF ready`}
+				/>
+			</Button>
 		</div>
 	);
 
@@ -374,18 +401,33 @@ export function GuidedReviewDownload() {
 				summary: <CompletionSummary complete={complete} />,
 				content: (
 					<>
-						<ReviewTemplateChoices disabled={locked || pending} />
-						<StartPlanUsage authenticated showLimit />
-						{wordReason && (
-							<p id="guided-word-reason" className="type-metadata text-ink-2">
-								{wordReason} {flags.isPending ? null : <Trans>You can download PDF.</Trans>}
-							</p>
-						)}
-						<CompletionChecklist complete={complete} />
-						<GuidedFindings data={resume.data} />
+						<GuidedFindings
+							data={resume.data}
+							beforeOptions={
+								<>
+									<StartPlanUsage authenticated summaryOnly />
+									{downloadFeedback}
+									{wordReason && (
+										<p id="guided-word-reason" className="type-metadata text-ink-2">
+											{wordReason}
+										</p>
+									)}
+								</>
+							}
+							more={
+								<>
+									<CompletionChecklist complete={complete} />
+									<ReviewTemplateChoices disabled={locked || pending} />
+									<StartPlanUsage authenticated showLimit />
+									<p className="type-metadata text-ink-2">{wordRequirements()}</p>
+									<CvWorkflowActions resumeId={resume.id} origin="guided" />
+								</>
+							}
+						/>
 					</>
 				),
 				preview: <GuidedPreviewPane revision={revision ?? undefined} />,
+				revision: revision ?? undefined,
 				actions,
 			}}
 		/>

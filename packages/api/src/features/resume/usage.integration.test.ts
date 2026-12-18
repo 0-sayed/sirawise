@@ -65,7 +65,7 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("Start CV admission
 		).rows;
 		expect(promoted).toHaveLength(2);
 		expect(promoted.every((row) => row.variant_kind === "base" && row.base_resume_id === null)).toBe(true);
-		expect((await owned(() => usageService.getStartUsage("alice"))).baseCvs.used).toBe(2);
+		expect((await owned(() => usageService.getStartUsage("alice"))).baseCvs).toEqual({ used: 1, limit: 1 });
 		await expect(
 			owned(() => resumeService.create({ userId: "alice", name: "Still blocked", tags: [], locale: "en-US" })),
 		).rejects.toMatchObject({ data: { reason: "BASE_CV_LIMIT" } });

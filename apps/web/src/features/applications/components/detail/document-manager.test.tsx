@@ -13,7 +13,7 @@ vi.mock("@/libs/orpc/client", () => ({
 				queryOptions: () => ({
 					queryKey: ["docs"],
 					queryFn: async () => [
-						{ id: "r", type: "resume", name: "My CV" },
+						{ id: "r", type: "resume", name: "My CV", variantKind: "base" },
 						{ id: "l", type: "letter", name: "My letter" },
 					],
 				}),

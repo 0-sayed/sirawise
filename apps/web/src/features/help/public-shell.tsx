@@ -110,22 +110,31 @@ export function PublicShell({
 						</span>
 					</Link>
 					{navigation && <div className="hidden lg:flex">{navigation}</div>}
-					<div className={cn("ms-auto", !landing && "shrink-0", compactActions && "hidden lg:block")}>
-						<LocaleSwitch />
+					<div
+						className={cn("ms-auto flex items-center gap-2", landing ? "max-lg:gap-1" : "max-sm:gap-0.5 narrow:gap-0")}
+					>
+						<div className={compactActions ? "hidden lg:block" : "shrink-0"}>
+							<LocaleSwitch />
+						</div>
+						{compactActions && (
+							<div className="lg:hidden">
+								<LocaleSwitch compact />
+							</div>
+						)}
+						<StyleLabHeaderSlot withTheme={!landing} />
+						{headerActions && (
+							<HeaderActions
+								className={cn(
+									"flex items-center gap-2",
+									!landing && "max-sm:gap-1 narrow:gap-0",
+									compactActions && "hidden lg:flex",
+								)}
+							>
+								{headerActions}
+							</HeaderActions>
+						)}
+						{compactActions && <div className="flex items-center gap-1 lg:hidden">{compactActions}</div>}
 					</div>
-					<StyleLabHeaderSlot withTheme={!landing} />
-					{headerActions && (
-						<HeaderActions
-							className={cn(
-								"flex items-center gap-2",
-								!landing && "max-sm:gap-1 narrow:gap-0",
-								compactActions && "hidden lg:flex",
-							)}
-						>
-							{headerActions}
-						</HeaderActions>
-					)}
-					{compactActions && <div className="ms-auto flex items-center gap-1 lg:hidden">{compactActions}</div>}
 				</div>
 			</header>
 			<main

@@ -59,3 +59,18 @@ it("prioritizes an ongoing interview and suppresses dated steps when closed", ()
 		kind: "closed",
 	});
 });
+
+it("keeps today's date-only follow-up out of the overdue state", () => {
+	const now = new Date(2026, 11, 17, 15);
+	const followUpAt = new Date(2026, 11, 17, 0);
+	expect(getNextStep(application({ followUpAt }), now)).toMatchObject({ kind: "follow-up", overdue: false });
+	expect(getNextStep(application({ followUpAt: new Date(2026, 11, 16, 23) }), now)).toMatchObject({
+		kind: "follow-up",
+		overdue: true,
+	});
+});
+
+it("shows the waiting state when a follow-up note has no date", () => {
+	const item = application({ followUpAt: null, followUpNote: "Private note without a date" });
+	expect(getNextStep(item, NOW)).toMatchObject({ kind: "waiting" });
+});

@@ -2,22 +2,19 @@ import type { EditorMode } from "@/features/resume/editor/store";
 import { t } from "@lingui/core/macro";
 import { useHotkey } from "@tanstack/react-hotkeys";
 import { toast } from "@reactive-resume/ui/components/toast";
-import { isEditableElementFocused, useCurrentResume, useResumeStore } from "@/features/resume/builder/draft";
+import { isEditableElementFocused, useResumeStore } from "@/features/resume/builder/draft";
 import { useEditorStore } from "@/features/resume/editor/store";
-import { useResumeExport } from "@/features/resume/export/use-resume-export";
 import { switchModeInstantly } from "@/libs/motion";
 
 /**
  * The editor's keyboard map: 1/2/3 switch modes outside fields, ⌘Z and ⇧⌘Z undo and redo outside fields
- * (fields keep their own undo), ⌘P downloads the PDF, ⌘⇧S opens Share, ⌘⇧E opens Download, ⌘J toggles
+ * (fields keep their own undo), ⌘P, ⌘⇧S and ⌘⇧E open Export, ⌘J toggles
  * the assistant, and Esc clears the page selection. Download and Share need a connection, so their keys do
  * nothing offline.
  */
 export function useEditorHotkeys(setMode: (mode: EditorMode) => void) {
 	const undo = useResumeStore((state) => state.undo);
 	const redo = useResumeStore((state) => state.redo);
-	const resume = useCurrentResume();
-	const { onDownloadPDF } = useResumeExport(resume);
 	const canExport = () => useResumeStore.getState().saveStatus !== "conflict";
 
 	useHotkey("1", () => switchModeInstantly(() => setMode("write")));
@@ -35,7 +32,7 @@ export function useEditorHotkeys(setMode: (mode: EditorMode) => void) {
 	});
 
 	useHotkey("Mod+P", () => {
-		if (canExport()) void onDownloadPDF();
+		if (canExport()) useEditorStore.getState().setShareTab("download");
 	});
 	useHotkey(
 		"Mod+Shift+S",

@@ -1547,8 +1547,8 @@ msgid "Ask first"
 msgstr "اسأل أولًا"
 
 #: src/features/write/improve.tsx
-msgid "Ask for something else…"
-msgstr "اطلب شيئاً آخر…"
+msgid "Ask for something else"
+msgstr "اطلب شيئاً آخر"
 
 #: src/features/search/search-screen.tsx
 msgid "Ask the assistant “{question}”"
@@ -1925,8 +1925,8 @@ msgid "Change it in Design."
 msgstr "تغييره في التصميم."
 
 #: src/features/search/search-screen.tsx
-msgid "Change language to…"
-msgstr "غيّر اللغة إلى…"
+msgid "Change language to"
+msgstr "غيّر اللغة إلى"
 
 #: src/features/settings/profile.tsx
 msgid "Change photo"
@@ -1946,8 +1946,8 @@ msgid "Change the resume's design"
 msgstr "تغيير تصميم السيرة الذاتية"
 
 #: src/features/search/search-screen.tsx
-msgid "Change theme to…"
-msgstr "غيّر المظهر إلى…"
+msgid "Change theme to"
+msgstr "غيّر المظهر إلى"
 
 #: src/features/career/preferences.tsx
 msgid "Change timezone"
@@ -2198,6 +2198,8 @@ msgstr "امسح التحية أو عبارة الختام لحذفها. يؤد�
 msgid "Clears its entries; the section stays. You can undo."
 msgstr "يمسح الإدخالات لكنه يحتفظ بالقسم. يمكنك التراجع عن هذا."
 
+#: src/features/applications-board/board-screen.tsx
+#: src/features/applications/list-screen.tsx
 #: src/features/career/facts.tsx
 #: src/features/check/page.tsx
 #: src/features/documents/document-sheets.tsx
@@ -2207,13 +2209,10 @@ msgstr "يمسح الإدخالات لكنه يحتفظ بالقسم. يمكنك
 msgid "Close"
 msgstr "إغلاق"
 
+#: src/features/application-detail/detail-screen.tsx
 #: src/features/application-detail/sheets.tsx
 msgid "Close application"
 msgstr "إغلاق طلب الوظيفة"
-
-#: src/features/application-detail/detail-screen.tsx
-msgid "Close application…"
-msgstr "إغلاق طلب التوظيف..."
 
 #: src/features/applications/list-screen.tsx
 msgid "Close applications"
@@ -2234,11 +2233,6 @@ msgstr "أغلق المساعد"
 #: src/features/application-detail/sheets.tsx
 msgid "Close this application"
 msgstr "أغلق طلب الوظيفة هذا"
-
-#: src/features/applications-board/board-screen.tsx
-#: src/features/applications/list-screen.tsx
-msgid "Close…"
-msgstr "يغلق…"
 
 #: src/features/application-detail/detail-screen.tsx
 #: src/features/applications/next-step.ts
@@ -2370,8 +2364,8 @@ msgid "Connect an AI provider to use the assistant. Saving and preparing jobs do
 msgstr "قم بتوصيل موفر AI لاستخدام المساعد. حفظ وإعداد الوظائف لا يحتاج إلى واحد."
 
 #: src/features/assistant/provider.tsx
-msgid "Connect another…"
-msgstr "ربط آخر…"
+msgid "Connect another"
+msgstr "ربط آخر"
 
 #: app/(tabs)/settings/ai.tsx
 msgid "Connect the tools you use for writing, job search and working with your resumes."
@@ -2485,8 +2479,8 @@ msgid "Copy created"
 msgstr "تم إنشاء النسخة"
 
 #: src/features/documents/document-sheets.tsx
-msgid "Copy for a job…"
-msgstr "نسخ لوظيفة..."
+msgid "Copy for a job"
+msgstr "نسخ لوظيفة"
 
 #: src/features/workspace/tabs/messages.tsx
 msgid "Copy reply"
@@ -3151,6 +3145,7 @@ msgstr "الافتراضي"
 msgid "Degree"
 msgstr "الدرجة"
 
+#: src/features/application-detail/sections.tsx
 #: src/features/ai/provider-editor.tsx
 #: src/features/application-detail/detail-screen.tsx
 #: src/features/applications/list-screen.tsx
@@ -3182,13 +3177,10 @@ msgstr "حذف الحساب"
 msgid "Delete Account"
 msgstr "حذف الحساب"
 
+#: src/features/application-detail/sheets.tsx
 #: src/features/application-detail/sections.tsx
 msgid "Delete entry"
 msgstr "حذف الإدخال"
-
-#: src/features/application-detail/sheets.tsx
-msgid "Delete entry…"
-msgstr "حذف الإدخال…"
 
 #: src/features/documents/library.tsx
 msgid "Delete forever"
@@ -3197,10 +3189,6 @@ msgstr "احذف نهائيًا"
 #: src/features/documents/library.tsx
 msgid "Delete forever?"
 msgstr "هل تريد الحذف نهائيًا؟"
-
-#: src/features/documents/library.tsx
-msgid "Delete forever…"
-msgstr "الحذف نهائيًا…"
 
 #: src/features/application-detail/interview-sheet.tsx
 msgid "Delete interview"
@@ -3257,12 +3245,6 @@ msgstr "هل تريد حذف هذا الموفر؟"
 #: src/features/history/history.tsx
 msgid "Delete this version?"
 msgstr "هل تريد حذف هذا الإصدار؟"
-
-#: src/features/application-detail/detail-screen.tsx
-#: src/features/application-detail/sections.tsx
-#: src/features/applications/list-screen.tsx
-msgid "Delete…"
-msgstr "يمسح…"
 
 #: src/features/search/search-screen.tsx
 msgid "Deleted"
@@ -3651,10 +3633,6 @@ msgstr "تحرير البريد الإلكتروني"
 #: src/features/check/issues.ts
 msgid "Edit the link"
 msgstr "تحرير الرابط"
-
-#: src/features/application-detail/sections.tsx
-msgid "Edit…"
-msgstr "يحرر…"
 
 #: src/features/history/history.tsx
 #: src/features/letters/share.tsx
@@ -4178,8 +4156,8 @@ msgid "Give every role and qualification a date range."
 msgstr "أعطِ كل دور ومؤهل نطاقًا زمنيًا."
 
 #: src/features/search/search-screen.tsx
-msgid "Go to…"
-msgstr "انتقل إلى…"
+msgid "Go to"
+msgstr "انتقل إلى"
 
 #: src/features/write/fields.ts
 msgid "Grade"
@@ -4426,6 +4404,7 @@ msgstr "أستطيع رؤية هذه السيرة الذاتية. تعود ال�
 msgid "I withdrew"
 msgstr "لقد انسحبت"
 
+#: src/features/write/section-sheet.tsx
 #: src/features/design/advanced.tsx
 #: src/features/write/basics-screen.tsx
 #: src/features/write/entry-fields.tsx
@@ -4437,10 +4416,6 @@ msgstr "الأيقونة"
 #: src/features/write/entry-fields.tsx
 msgid "Icon colour"
 msgstr "لون الأيقونة"
-
-#: src/features/write/section-sheet.tsx
-msgid "Icon…"
-msgstr "رمز…"
 
 #: src/features/design/style-groups.tsx
 msgid "Icons in contact line"
@@ -5069,10 +5044,6 @@ msgstr "تم نسخ الرابط"
 msgid "Link to application"
 msgstr "رابط لطلب الوظيفة"
 
-#: src/features/documents/document-sheets.tsx
-msgid "Link to application…"
-msgstr "رابط التقديم على الوظيفة..."
-
 #: src/features/check/issues.ts
 msgid "Link updated"
 msgstr "تم تحديث الرابط"
@@ -5528,8 +5499,8 @@ msgid "Mostly readable"
 msgstr "قابلة للقراءة في الغالب"
 
 #: src/features/write/section-sheet.tsx
-msgid "Move {title} to…"
-msgstr "انقل {title} إلى…"
+msgid "Move {title}"
+msgstr "انقل {title}"
 
 #: src/features/ats-checker/messages.ts
 msgid "Move all content inside the page boundaries and re-export."
@@ -5573,6 +5544,10 @@ msgstr "انقل القسم إلى عمود أو صفحة أخرى"
 msgid "Move selected applications"
 msgstr "نقل الطلبات المحددة"
 
+#: src/features/applications-board/board-screen.tsx
+#: src/features/applications/list-screen.tsx
+#: src/features/write/entry-sheet.tsx
+#: src/features/write/section-sheet.tsx
 #: src/features/design/layout-screen.tsx
 msgid "Move to"
 msgstr "نقل إلى"
@@ -5590,13 +5565,6 @@ msgstr "نقل إلى مرحلة"
 #: src/features/documents/library.tsx
 msgid "Move to Trash"
 msgstr "نقل إلى سلة المهملات"
-
-#: src/features/applications-board/board-screen.tsx
-#: src/features/applications/list-screen.tsx
-#: src/features/write/entry-sheet.tsx
-#: src/features/write/section-sheet.tsx
-msgid "Move to…"
-msgstr "الانتقال إلى…"
 
 #: src/features/write/outline.tsx
 #: src/features/write/section-sheet.tsx
@@ -7403,6 +7371,9 @@ msgstr "هل تريد إزالة هذا الملف؟"
 msgid "Remove this photo?"
 msgstr "هل تريد إزالة هذه الصورة؟"
 
+#: src/features/history/history.tsx
+#: src/features/letters/share.tsx
+#: src/features/write/section-sheet.tsx
 #: src/features/document-menu/index.tsx
 #: src/features/documents/document-sheets.tsx
 msgid "Rename"
@@ -7417,13 +7388,6 @@ msgstr "إعادة تسمية {0}"
 #: src/features/letters/share.tsx
 msgid "Rename version"
 msgstr "إعادة تسمية الإصدار"
-
-#: src/features/document-menu/index.tsx
-#: src/features/history/history.tsx
-#: src/features/letters/share.tsx
-#: src/features/write/section-sheet.tsx
-msgid "Rename…"
-msgstr "إعادة تسمية…"
 
 #: src/features/letters/page.tsx
 #: src/preview/page.tsx
@@ -8053,8 +8017,8 @@ msgid "Search failed"
 msgstr "فشل البحث"
 
 #: src/features/search/search-screen.tsx
-msgid "Search for…"
-msgstr "ابحث عن…"
+msgid "Search for"
+msgstr "ابحث عن"
 
 #: src/features/ai/web-access.tsx
 msgid "Search from Applications and the assistant, and read pages the built-in reader can't. One service covers both."
@@ -8073,8 +8037,8 @@ msgid "Search languages"
 msgstr "لغات البحث"
 
 #: src/shell/app-tabs.tsx
-msgid "Search or run…"
-msgstr "بحث أو تشغيل..."
+msgid "Search or run"
+msgstr "بحث أو تشغيل"
 
 #: src/features/assistant/coach-screen.tsx
 msgid "Search terms go to your web search service."
@@ -8329,8 +8293,8 @@ msgid "Share sections"
 msgstr "مشاركة الأقسام"
 
 #: src/features/share/link.tsx
-msgid "Share via…"
-msgstr "شارك عبر…"
+msgid "Share via"
+msgstr "شارك عبر"
 
 #: src/features/public/public-resume.tsx
 msgid "Shared resumes stay hidden until your device settings allow them."
@@ -9023,10 +8987,6 @@ msgstr "الوسوم"
 #: src/features/ats-checker/messages.ts
 msgid "Tags give software an explicit reading order. Enable them when exporting, if your tool offers it."
 msgstr "تمنح الوسوم (Tags) البرامج ترتيب قراءة صريحًا. فعّلها عند التصدير إن كانت أداتك تتيح ذلك."
-
-#: src/features/documents/document-sheets.tsx
-msgid "Tags…"
-msgstr "العلامات…"
 
 #: src/features/assistant/assistant-screen.tsx
 msgid "Tailor to the {company} posting"

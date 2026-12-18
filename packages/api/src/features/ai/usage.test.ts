@@ -1,11 +1,12 @@
 import type { OwnerTransaction } from "@reactive-resume/db/owner-scope";
 import { afterEach, expect, it, vi } from "vite-plus/test";
+import * as ownerScope from "@reactive-resume/db/owner-scope";
 import { aiUsageLedger } from "@reactive-resume/db/schema";
 import { env } from "@reactive-resume/env/server";
 import { startUsageViewSchema } from "@reactive-resume/schema/ai-usage";
 import { withAiRuntime } from "./route-policy";
 import { syntheticRuntime } from "./testing/runtime";
-import { admitResumeCreation, releaseOperation, reserveOperation, settleOperation } from "./usage";
+import { admitResumeCreation, releaseOperation, reserveOperation, settleOperation, usageService } from "./usage";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -30,7 +31,7 @@ it.each([0, 1, 2])("keeps the normal one-base-CV admission limit with %i existin
 		});
 });
 
-function allowanceTransaction(email: string, emailVerified: boolean, used = 8) {
+function allowanceTransaction(email: string, emailVerified: boolean, used = 8, baseCount = 8) {
 	const entries: { kind: string; userId?: string; operationId?: string }[] = Array.from(
 		{ length: used },
 		(_, index) => [
@@ -47,7 +48,7 @@ function allowanceTransaction(email: string, emailVerified: boolean, used = 8) {
 						: "kind" in fields
 							? entries
 							: "used" in fields
-								? [{ used: 8 }]
+								? [{ used: baseCount }]
 								: "email" in fields
 									? [{ email, emailVerified, role: "admin" }]
 									: [{ dataDeletionRequestedAt: null }];
@@ -64,6 +65,17 @@ function allowanceTransaction(email: string, emailVerified: boolean, used = 8) {
 	} as unknown as OwnerTransaction;
 	return { tx, entries };
 }
+
+it.each([
+	["ordinary@example.test", 0, { used: 0, limit: 1 }],
+	["ordinary@example.test", 105, { used: 1, limit: 1 }],
+	["admin@example.test", 105, { used: 105, limit: null }],
+] as const)("reports occupied slots for %s with %i saved bases", async (email, count, baseCvs) => {
+	vi.spyOn(env, "ADMIN_EMAILS", "get").mockReturnValue(["admin@example.test"]);
+	const { tx } = allowanceTransaction(email, true, 5, count);
+	vi.spyOn(ownerScope, "withOwnerDatabase").mockImplementation((_owner, work) => Promise.resolve(work(tx)));
+	await expect(usageService.getStartUsage("owner")).resolves.toMatchObject({ baseCvs });
+});
 
 it("debits start-charged work once and retains the charge after cancellation or failure", async () => {
 	const { tx, entries } = allowanceTransaction("ordinary@example.test", true, 4);

@@ -36,3 +36,10 @@ it.each([false, true])(
 		}
 	},
 );
+
+it("keeps the guided job title in the first saved revision", () => {
+	const options = { locale: "ar-SA", empty: true, headline: "مهندس برمجيات" } as const;
+	const data = createResumeData(options);
+	expect(data.basics.headline).toBe(options.headline);
+	expect(data.basics.name).toBe("");
+});

@@ -30,12 +30,13 @@ export function DataTableSortHeader({ direction, onSort, children, ...props }: D
 /** Data collections share typography, row rhythm, selection and direction. */
 type DataTableProps = ComponentProps<"table"> & {
 	columns?: readonly { key: string; className?: string }[];
+	surface?: "grouped";
 };
 
-export function DataTable({ className, columns, children, ...props }: DataTableProps) {
+export function DataTable({ className, columns, children, surface, ...props }: DataTableProps) {
 	const direction = useDirection();
 	const layoutKey = columns ? `${direction}:${columns.map(({ key }) => key).join(",")}` : undefined;
-	return (
+	const table = (
 		<table
 			key={layoutKey}
 			dir={direction}
@@ -57,6 +58,13 @@ export function DataTable({ className, columns, children, ...props }: DataTableP
 			)}
 			{children}
 		</table>
+	);
+	return surface === "grouped" ? (
+		<div data-slot="data-table-surface" className="min-w-0 rounded-lg border border-line bg-surface">
+			{table}
+		</div>
+	) : (
+		table
 	);
 }
 

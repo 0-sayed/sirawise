@@ -18,7 +18,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/libs/orpc/client", () => ({
 	orpc: {
-		resume: { list: { queryOptions: () => ({ queryKey: ["resume", "list"], queryFn: async () => [] }) } },
+		documents: { list: { queryOptions: () => ({ queryKey: ["documents", "list"], queryFn: async () => [] }) } },
 		applications: {
 			list: { queryKey: () => ["applications", "list"] },
 			tags: {

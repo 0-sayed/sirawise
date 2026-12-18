@@ -30,5 +30,10 @@ it("shows Google but omits sign-in-only passkeys from account creation", () => {
 	);
 	expect(screen.getByRole("button", { name: "Continue with Google" })).toBeVisible();
 	expect(screen.queryByRole("button", { name: "Passkey" })).toBeNull();
-	expect(screen.getByText("or sign up with email")).toBeVisible();
+	const divider = screen.getByText("or continue with");
+	expect(divider).toBeVisible();
+	expect(
+		divider.compareDocumentPosition(screen.getByRole("button", { name: "Continue with Google" })) &
+			Node.DOCUMENT_POSITION_FOLLOWING,
+	).toBeTruthy();
 });

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
@@ -194,7 +194,7 @@ it.each(["en-US", "ar-SA"] as const)("names unsupported translation sections and
 	await clickStart(locale === "ar-SA" ? "بدء المراجعة" : "Start review");
 	await screen.findByText(
 		locale === "ar-SA"
-			? "لا يمكن ترجمة هذه الأقسام بعد: محتوى قديم, Legacy content. أخفِ هذه الأقسام من السيرة الأصلية والنسخة اللغوية، أو انقل نصها إلى قسم مدعوم في كلتيهما، ثم أعد المحاولة. مسودتك محفوظة."
+			? "لا يمكن ترجمة هذه الأقسام بعد: محتوى قديم, Legacy content. أخفِ هذه الأقسام من السيرة المصدر والنسخة اللغوية، أو انقل نصها إلى قسم مدعوم في كلتيهما، ثم أعد المحاولة. مسودتك محفوظة."
 			: "Translation does not support these sections yet: محتوى قديم, Legacy content. Hide them in the source CV and language copy. Alternatively, move their text into supported sections in both CVs. Then try again. Your draft is kept.",
 	);
 	expect(onStarted).not.toHaveBeenCalled();
@@ -557,17 +557,18 @@ it.each([null, 2, 49])("shows the real allowance for remaining %s", async (remai
 			</QueryClientProvider>
 		</I18nProvider>,
 	);
-	fireEvent.click(await screen.findByRole("button", { name: "Launch" }));
-	await screen.findByRole("dialog");
+	const label = remaining === null ? "Unlimited AI operations" : `Remaining assistant operations: ${remaining}`;
+	expect(await screen.findByText(label)).toBeVisible();
+	fireEvent.click(screen.getByRole("button", { name: "Launch" }));
+	const dialog = await screen.findByRole("dialog");
 	expect(screen.queryByText(/5 free operations/)).toBeNull();
-	if (remaining !== null) expect(screen.getByText(`Remaining assistant operations: ${remaining}`)).toBeTruthy();
-	else expect(screen.queryByText(/Remaining assistant operations:/)).toBeNull();
+	expect(within(dialog).getByText(label)).toBeVisible();
 	cache.clear();
 });
 
 it.each([
 	["AI_NOT_ENABLED", "AI is not available in this environment.", false],
-	["BASE_CV_LIMIT", "Base CV limit reached", false],
+	["BASE_CV_LIMIT", "Main CV limit reached", false],
 	["LANGUAGE_COPY_LIMIT", "Language copy limit reached", false],
 	["JOB_COPY_LIMIT", "Job copy limit reached", false],
 	["AI_PROVIDER_CHANGED", "AI settings changed", false],

@@ -87,17 +87,18 @@ export const resolveLocale = (locale: string): Locale => {
 	return isLocale(locale) ? locale : defaultLocale;
 };
 
-// Formatter instances are cached by locale, independently of interface switches.
+// Formatter instances are cached by locale and display style.
 const relativeTimeFormatters = new Map<string, Intl.RelativeTimeFormat>();
 
-function getRelativeTimeFormatter(locale: string) {
-	let formatter = relativeTimeFormatters.get(locale);
+function getRelativeTimeFormatter(locale: string, style: "long" | "short") {
+	const key = `${locale}:${style}`;
+	let formatter = relativeTimeFormatters.get(key);
 	if (!formatter) {
 		formatter = new Intl.RelativeTimeFormat(new Intl.Locale(locale, { numberingSystem: "latn" }), {
-			style: "long",
+			style,
 			numeric: "auto",
 		});
-		relativeTimeFormatters.set(locale, formatter);
+		relativeTimeFormatters.set(key, formatter);
 	}
 	return formatter;
 }
@@ -115,8 +116,13 @@ export function formatRelativeTime(value: Date | string, locale: string) {
 }
 
 /** Preserve Arabic number/unit inflections and Latin digits while allowing normal text wrapping. */
-export function formatRelativeTimeUnit(value: number, unit: Intl.RelativeTimeFormatUnit, locale: string) {
-	return getRelativeTimeFormatter(locale).format(value, unit);
+export function formatRelativeTimeUnit(
+	value: number,
+	unit: Intl.RelativeTimeFormatUnit,
+	locale: string,
+	style: "long" | "short" = "long",
+) {
+	return getRelativeTimeFormatter(locale, style).format(value, unit);
 }
 
 export const getLocale = (saved?: unknown) =>

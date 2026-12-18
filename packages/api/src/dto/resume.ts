@@ -95,6 +95,7 @@ export const resumeDto = {
 				.optional()
 				.describe("The slug of the resume. Generated from the name, and made unique, when omitted."),
 			withSampleData: z.boolean().default(false),
+			headline: z.string().optional().describe("The job title entered when starting a guided resume."),
 			locale: localeSchema.optional().describe("Document language, independent of interface language."),
 			empty: z.boolean().optional().describe("Start without prefilled account content."),
 		}),

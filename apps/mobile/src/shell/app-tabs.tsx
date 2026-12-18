@@ -402,12 +402,12 @@ export function AppSidebar(props: BottomTabBarProps) {
 			</Text>
 			{compact ? (
 				<View style={{ alignItems: "center" }}>
-					<IconButton icon="magnifying-glass" label={t`Search or run…`} onPress={() => router.push(routes.search())} />
+					<IconButton icon="magnifying-glass" label={t`Search or run`} onPress={() => router.push(routes.search())} />
 				</View>
 			) : (
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel={t`Search or run…`}
+					accessibilityLabel={t`Search or run`}
 					onPress={() => router.push(routes.search())}
 					style={{
 						flexDirection: "row",
@@ -422,7 +422,7 @@ export function AppSidebar(props: BottomTabBarProps) {
 				>
 					<Icon name="magnifying-glass" size={size.icon.meta} color={colors.ink3} />
 					<Text variant="callout" color="ink3" numberOfLines={1} style={{ flex: 1 }}>
-						{t`Search or run…`}
+						{t`Search or run`}
 					</Text>
 					<Text variant="caption" color="ink3">
 						⌘K

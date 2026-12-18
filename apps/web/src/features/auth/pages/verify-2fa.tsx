@@ -6,10 +6,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import z from "zod";
-import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
-import { Button } from "@reactive-resume/ui/components/button";
+import { ActionGroup } from "@reactive-resume/ui/components/action-group";
+import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
 import { Checkbox } from "@reactive-resume/ui/components/checkbox";
-import { DialogFooter } from "@reactive-resume/ui/components/dialog";
 import { FormControl, FormItem, FormLabel, FormMessage } from "@reactive-resume/ui/components/form";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { Input } from "@reactive-resume/ui/components/input";
@@ -96,18 +95,17 @@ function TwoFactorVerificationPage({ backupCode = false }: TwoFactorVerification
 	return (
 		<>
 			<AuthErrorSummary message={errorMessage} />
-			<div className="grid gap-2 text-center">
-				<AuthHeading>
-					{backupCode ? <Trans>Verify with a Backup Code</Trans> : <Trans>Two-Factor Authentication</Trans>}
-				</AuthHeading>
-				<div className="type-body text-ink-2">
-					{backupCode ? (
-						<Trans>Enter one of your saved backup codes to access your account</Trans>
+			<AuthHeading
+				description={
+					backupCode ? (
+						<Trans>Enter one of your saved backup codes.</Trans>
 					) : (
 						<Trans>Enter the verification code from your authenticator app</Trans>
-					)}
-				</div>
-			</div>
+					)
+				}
+			>
+				{backupCode ? <Trans>Backup code</Trans> : <Trans>Two-Factor Authentication</Trans>}
+			</AuthHeading>
 
 			<form
 				className="grid gap-4"
@@ -168,20 +166,8 @@ function TwoFactorVerificationPage({ backupCode = false }: TwoFactorVerification
 					)}
 				</form.Field>
 
-				<DialogFooter>
-					<BackNavigation
-						render={
-							<Link to={backupCode ? "/auth/verify-2fa" : "/auth/login"} search={{ callbackURL, reauthenticate }} />
-						}
-					>
-						{backupCode ? (
-							<Trans comment="Secondary navigation button on backup-code verification screen">Go Back</Trans>
-						) : (
-							<Trans comment="Secondary navigation button on 2FA verification screen">Back to sign in</Trans>
-						)}
-					</BackNavigation>
-
-					<Button type="submit" disabled={isSubmitting}>
+				<ActionGroup responsive="fit" tone="inherit">
+					<Button type="submit" size="lg" disabled={isSubmitting}>
 						<Icon name="check" />
 						{backupCode ? (
 							<Trans comment="Primary action button to submit backup code">Verify</Trans>
@@ -189,7 +175,19 @@ function TwoFactorVerificationPage({ backupCode = false }: TwoFactorVerification
 							<Trans comment="Primary action button to submit 2FA code">Verify</Trans>
 						)}
 					</Button>
-				</DialogFooter>
+
+					<Link
+						to={backupCode ? "/auth/verify-2fa" : "/auth/login"}
+						search={{ callbackURL, reauthenticate }}
+						className={buttonVariants({ variant: "secondary", size: "lg" })}
+					>
+						{backupCode ? (
+							<Trans comment="Secondary navigation button on backup-code verification screen">Go Back</Trans>
+						) : (
+							<Trans comment="Secondary navigation button on 2FA verification screen">Back to sign in</Trans>
+						)}
+					</Link>
+				</ActionGroup>
 			</form>
 
 			{!backupCode && (

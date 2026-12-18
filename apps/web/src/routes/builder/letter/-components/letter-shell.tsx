@@ -146,9 +146,13 @@ const panelLabel = (mode: LetterMode) => (mode === "design" ? t`Design` : t`Lett
 function ModePanel({ mode }: { mode: LetterMode }) {
 	return (
 		<EditorPanel className="h-full">
-			<EditorPanelBody padding="none" tabIndex={0} role="region" aria-label={panelLabel(mode)}>
-				{mode === "design" ? <LetterDesignPanel /> : <LetterWritePanel />}
-			</EditorPanelBody>
+			{mode === "design" ? (
+				<LetterDesignPanel />
+			) : (
+				<EditorPanelBody padding="none" tabIndex={0} role="region" aria-label={panelLabel(mode)}>
+					<LetterWritePanel />
+				</EditorPanelBody>
+			)}
 		</EditorPanel>
 	);
 }
@@ -216,7 +220,7 @@ function MobileBody({ mode, onModeChange }: MobileBodyProps) {
 
 			<nav
 				aria-label={t`Editor views`}
-				className="flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]"
+				className="flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] mobile-nav-outline"
 			>
 				{MOBILE_TABS.map(({ view: tab, icon }) => {
 					const active = tab === view;

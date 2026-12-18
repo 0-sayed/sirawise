@@ -96,3 +96,10 @@ it("keeps the Arabic order and allows navigation over a locked CV", async () => 
 	expect(mocks.reveal).toHaveBeenCalledWith({ kind: "section", sectionId: "skills" }, { focus: true });
 	expect(mocks.add).not.toHaveBeenCalled();
 });
+
+it("uses the shared section treatment and keeps the empty action outside navigation", async () => {
+	const steps = renderSteps();
+	expect(screen.getByRole("navigation")).toHaveAttribute("data-variant", "editor-section");
+	await userEvent.click(steps.getByRole("button", { name: "Skills" }));
+	expect(screen.getByRole("button", { name: "Add skills" }).closest("nav")).toBeNull();
+});

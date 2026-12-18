@@ -76,7 +76,7 @@ export function ModelSheet({ open, onClose, providers, currentId, onChoose }: Mo
 				/>
 			))}
 			<ListRow
-				title={t`Connect another…`}
+				title={t`Connect another`}
 				leading="plus-circle"
 				chevron
 				onPress={() => {

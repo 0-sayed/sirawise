@@ -39,17 +39,12 @@ export function CareerProfileDetails({ master }: { master: CareerMaster }) {
 				<h2 id="career-heading-contact" className="scroll-mt-(--career-index-offset) type-section">
 					<Trans>Contact details</Trans>
 				</h2>
-				<Button
-					variant="secondary"
-					disabled={save.isPending}
-					onClick={() => {
-						if (editing) setEditing(false);
-						else beginEdit();
-					}}
-				>
-					<Icon name="pencil" />
-					<Trans>Edit</Trans>
-				</Button>
+				{!editing && (
+					<Button variant="ghost" onClick={beginEdit}>
+						<Icon name="pencil" />
+						<Trans>Edit</Trans>
+					</Button>
+				)}
 			</SectionCardHeader>
 			{editing ? (
 				<form

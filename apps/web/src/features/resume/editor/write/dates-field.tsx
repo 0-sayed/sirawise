@@ -33,29 +33,34 @@ export function DatesField({ dates, single = false, locale, format, onChange, cl
 	const setInvalidFor = (part: "start" | "end") => (value: boolean) =>
 		setInvalid((state) => (state[part] === value ? state : { ...state, [part]: value }));
 
+	const startLabel = single ? t`Date` : t`Start date`;
+	const endLabel = t`End date`;
+
 	return (
-		<fieldset className={cn("grid min-w-0 gap-1.5", className)} aria-describedby={`${id}-note`}>
-			<legend className="mb-1.5 text-[13px] leading-4 font-medium text-ink">
-				{single ? <Trans>Date</Trans> : <Trans>Dates</Trans>}
-			</legend>
-
-			<div className="flex items-center gap-2">
-				<MonthYearInput
-					label={single ? t`Date` : t`Start`}
-					value={dates.start}
-					locale={locale}
-					format={format}
-					onCommit={(start) => onChange({ ...current, start })}
-					onInvalid={setInvalidFor("start")}
-				/>
-
+		<fieldset className={cn("grid min-w-0 gap-2", className)} aria-describedby={`${id}-note`}>
+			<div className={cn("grid min-w-0 gap-2", !single && "sm:grid-cols-2")}>
+				<div className="grid min-w-0 gap-1">
+					<label className="type-label" htmlFor={`${id}-start`}>
+						{startLabel}
+					</label>
+					<MonthYearInput
+						id={`${id}-start`}
+						label={startLabel}
+						value={dates.start}
+						locale={locale}
+						format={format}
+						onCommit={(start) => onChange({ ...current, start })}
+						onInvalid={setInvalidFor("start")}
+					/>
+				</div>
 				{!single && (
-					<>
-						<span aria-hidden="true" className="text-ink-3">
-							–
-						</span>
+					<div className="grid min-w-0 gap-1">
+						<label className="type-label" htmlFor={`${id}-end`}>
+							{endLabel}
+						</label>
 						<MonthYearInput
-							label={t`End`}
+							id={`${id}-end`}
+							label={endLabel}
 							value={dates.end}
 							locale={locale}
 							format={format}
@@ -64,7 +69,7 @@ export function DatesField({ dates, single = false, locale, format, onChange, cl
 							onCommit={(end) => onChange({ ...current, end })}
 							onInvalid={setInvalidFor("end")}
 						/>
-					</>
+					</div>
 				)}
 			</div>
 

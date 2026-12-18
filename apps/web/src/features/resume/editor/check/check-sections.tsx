@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
-import { Children } from "react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@reactive-resume/ui/components/accordion";
 import { ActionGroup } from "@reactive-resume/ui/components/action-group";
 import { Badge } from "@reactive-resume/ui/components/badge";
@@ -51,7 +50,6 @@ export function FindingCard({
 	guideCode,
 }: FindingCardProps) {
 	const tone = severityTone[severity];
-	const actions = Children.toArray(children);
 	const { i18n } = useLingui();
 	const locale = resolveUiLocale({ requested: i18n.locale });
 	const content = (
@@ -76,6 +74,24 @@ export function FindingCard({
 							title
 						)}
 					</h3>
+					{guideCode && (
+						<IconButton
+							icon="question"
+							variant="ghost"
+							nativeButton={false}
+							role="link"
+							size="icon-sm"
+							label={i18n._(guideCopy.learn)}
+							className="shrink-0"
+							render={
+								<Link
+									to={ATS_GUIDE_ROUTE}
+									hash={guideRuleId(guideCode)}
+									search={{ locale, returnTo: `${window.location.pathname}${window.location.search}` }}
+								/>
+							}
+						/>
+					)}
 				</div>
 
 				{location && (
@@ -95,28 +111,8 @@ export function FindingCard({
 					</blockquote>
 				)}
 			</div>
-			<ActionGroup density="compact" data-finding-actions>
-				{actions.slice(0, -1)}
-				<span className="inline-flex items-center gap-1">
-					{actions.at(-1)}
-					{guideCode && (
-						<IconButton
-							icon="question"
-							variant="ghost"
-							nativeButton={false}
-							role="link"
-							size="icon-sm"
-							label={i18n._(guideCopy.learn)}
-							render={
-								<Link
-									to={ATS_GUIDE_ROUTE}
-									hash={guideRuleId(guideCode)}
-									search={{ locale, returnTo: `${window.location.pathname}${window.location.search}` }}
-								/>
-							}
-						/>
-					)}
-				</span>
+			<ActionGroup tone="controls" density="compact" data-finding-actions>
+				{children}
 			</ActionGroup>
 		</>
 	);

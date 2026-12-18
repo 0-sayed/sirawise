@@ -3,7 +3,7 @@ import type { useApplicationNotes } from "../application-notes";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { useMutation } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Alert, AlertTitle, AlertDescription, AlertActions } from "@reactive-resume/ui/components/alert";
 import { Button } from "@reactive-resume/ui/components/button";
 import { FieldError } from "@reactive-resume/ui/components/field-error";
@@ -17,9 +17,11 @@ type NoteComposerProps = {
 	legacy: ReturnType<typeof useApplicationNotes>;
 	mode: "new" | "legacy";
 	onModeChange: (mode: "new" | "legacy") => void;
+	open?: boolean;
+	onClose?: () => void;
 };
 
-export function NoteComposer({ application, legacy, mode, onModeChange }: NoteComposerProps) {
+export function NoteComposer({ application, legacy, mode, onModeChange, open = true, onClose }: NoteComposerProps) {
 	const id = useId();
 	const [note, setNote] = useState("");
 	const [invalid, setInvalid] = useState(false);
@@ -34,9 +36,15 @@ export function NoteComposer({ application, legacy, mode, onModeChange }: NoteCo
 		onSuccess: () => invalidate(application.id),
 	});
 	const isLegacy = mode === "legacy";
+	const field = useRef<HTMLTextAreaElement>(null);
+	const shouldFocus = Boolean(onClose);
+	useEffect(() => {
+		if (open && shouldFocus) field.current?.focus();
+	}, [isLegacy, open, shouldFocus]);
 	return (
 		<form
-			className="grid gap-3"
+			hidden={!open}
+			className="grid gap-3 [&[hidden]]:hidden"
 			noValidate
 			onSubmit={(event) => {
 				event.preventDefault();
@@ -62,9 +70,10 @@ export function NoteComposer({ application, legacy, mode, onModeChange }: NoteCo
 			}}
 		>
 			<label htmlFor={id} className="type-label">
-				{isLegacy ? <Trans>Application note</Trans> : <Trans>Add a note</Trans>}
+				{isLegacy ? <Trans>Application note</Trans> : <Trans context="applications.note.field">Note</Trans>}
 			</label>
 			<Textarea
+				ref={field}
 				id={id}
 				dir="auto"
 				rows={3}
@@ -87,6 +96,11 @@ export function NoteComposer({ application, legacy, mode, onModeChange }: NoteCo
 				>
 					{isLegacy ? <Trans>Save application note</Trans> : <Trans>Add note</Trans>}
 				</Button>
+				{onClose && (
+					<Button type="button" variant="secondary" onClick={onClose}>
+						<Trans>Cancel</Trans>
+					</Button>
+				)}
 				{isLegacy && (
 					<Button type="button" variant="secondary" onClick={() => onModeChange("new")}>
 						<Trans>New note</Trans>

@@ -1,9 +1,8 @@
 import type { SaveJobTargetInput } from "@reactive-resume/schema/job-evidence";
 import { Trans } from "@lingui/react/macro";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useId, useState } from "react";
-import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
 import { Button } from "@reactive-resume/ui/components/button";
 import {
 	Dialog,
@@ -20,10 +19,18 @@ import { NativeSelect } from "@reactive-resume/ui/components/native-select";
 import { SectionCard } from "@reactive-resume/ui/components/section-card";
 import { Textarea } from "@reactive-resume/ui/components/textarea";
 import { JobEvidencePage } from "./job-evidence-page";
+import { PageFailureCard } from "@/components/layout/error-screen";
 import { PageHeader } from "@/components/layout/page-header";
 import { QuerySkeleton } from "@/components/query-skeleton";
+import { cvPickerLabel } from "@/features/documents/cv-kind";
+import { documentFamilies } from "@/features/documents/filter";
 import { ReviewNotice } from "@/features/resume/editor/proposals/review-operation";
 import { useVariantsCopy } from "@/features/resume/variants/copy.generated";
+import {
+	CvWorkflowBack,
+	cvWorkflowReturn,
+	type CvWorkflowOrigin,
+} from "@/features/resume/variants/workflow-navigation";
 import { client, orpc } from "@/libs/orpc/client";
 
 export function JobTargetForm({
@@ -57,7 +64,6 @@ export function JobTargetForm({
 				</DialogHeader>
 			) : (
 				<>
-					<h2 className="type-section">{copy("jobs.tailoring.formTitle")}</h2>
 					<p className="type-body text-ink-2">{copy("jobs.tailoring.formHint")}</p>
 				</>
 			)}
@@ -108,9 +114,11 @@ export function JobTargetForm({
 						onChange={(event) => setText(event.target.value)}
 					/>
 				</div>
-				<p className="type-body">
-					{copy("jobs.baseCv.label")}: <bdi dir="auto">{sourceName}</bdi>
-				</p>
+				{modal && (
+					<p className="type-body">
+						{copy("jobs.baseCv.label")}: <bdi dir="auto">{sourceName}</bdi>
+					</p>
+				)}
 				<p className="type-body text-ink-2">{copy("jobs.tailoring.askAboutGaps")}</p>
 				{error && (
 					<ReviewNotice>
@@ -130,11 +138,16 @@ export function JobTargetForm({
 	);
 	return modal ? content : <SectionCard variant="spacious">{content}</SectionCard>;
 }
-export function JobTargetPage({ resumeId }: { resumeId: string }) {
+export function JobTargetPage({ resumeId, origin }: { resumeId: string; origin?: CvWorkflowOrigin }) {
 	const copy = useVariantsCopy();
 	const navigate = useNavigate();
 	const cv = useQuery(orpc.resume.getById.queryOptions({ input: { id: resumeId } }));
-	const documents = useQuery(orpc.resume.list.queryOptions({ input: {} }));
+	const documents = useQuery({
+		...orpc.documents.list.queryOptions({ input: { trashed: false } }),
+		enabled: !origin,
+	});
+	const cvFamilies = documentFamilies(documents.data ?? []);
+	const resumes = documents.data?.filter((item) => item.type === "resume");
 	const evidence = useQuery(orpc.career.jobTargets.evidence.queryOptions({ input: { resumeId } }));
 	const [editing, setEditing] = useState(false);
 	const save = useMutation({
@@ -157,7 +170,7 @@ export function JobTargetPage({ resumeId }: { resumeId: string }) {
 		if (save.isPending) return;
 		save.reset();
 		if (evidence.data?.selection) setEditing(false);
-		else void navigate({ to: "/dashboard" });
+		else void navigate(cvWorkflowReturn(resumeId, origin));
 	};
 	const form = cv.data && (
 		<JobTargetForm
@@ -176,45 +189,67 @@ export function JobTargetPage({ resumeId }: { resumeId: string }) {
 			<PageHeader
 				title={copy("jobs.tailoring.title.compact")}
 				description={copy("jobs.context.subtitle")}
-				back={
-					<BackNavigation render={<Link to="/dashboard" />}>
-						<Trans>Back to documents</Trans>
-					</BackNavigation>
-				}
+				back={!cv.error && !evidence.error ? <CvWorkflowBack resumeId={resumeId} origin={origin} /> : undefined}
 			/>
 			{cv.isPending || evidence.isPending ? (
 				<QuerySkeleton shape="rows" />
 			) : cv.error || evidence.error ? (
-				<ReviewNotice
-					retry={() => {
-						void cv.refetch();
-						void evidence.refetch();
-					}}
+				<PageFailureCard
+					title={<Trans>Couldn’t load job matching</Trans>}
+					description={<Trans>Please try again.</Trans>}
 				>
-					<Trans>Could not load this CV and job. Retry.</Trans>
-				</ReviewNotice>
+					<Button
+						loading={cv.isFetching || evidence.isFetching}
+						onClick={() => {
+							if (cv.error) void cv.refetch();
+							if (evidence.error) void evidence.refetch();
+						}}
+					>
+						<Trans>Try again</Trans>
+					</Button>
+					<CvWorkflowBack resumeId={resumeId} origin={origin} />
+				</PageFailureCard>
 			) : cv.data ? (
 				<>
 					<Dialog open={editing} onOpenChange={(open) => (open ? setEditing(true) : cancel())}>
 						<SectionCard variant="compact" className="gap-4 sm:grid-cols-2">
 							<div className="grid min-w-0 content-start gap-2">
-								<Label htmlFor="job-source">{copy("jobs.baseCv.label")}</Label>
-								<NativeSelect
-									id="job-source"
-									className="truncate"
-									directionText={cv.data.name}
-									title={cv.data.name}
-									value={resumeId}
-									onChange={(event) =>
-										void navigate({ to: "/dashboard/resumes/$resumeId/job", params: { resumeId: event.target.value } })
-									}
-								>
-									{(documents.data ?? [cv.data]).map((document) => (
-										<option key={document.id} value={document.id} dir="auto">
-											{document.name}
-										</option>
-									))}
-								</NativeSelect>
+								{origin ? (
+									<>
+										<p className="type-label text-ink-2">{copy("jobs.baseCv.label")}</p>
+										<p dir="auto" className="type-body wrap-anywhere">
+											{cv.data.name}
+										</p>
+									</>
+								) : (
+									<>
+										<Label htmlFor="job-source">{copy("jobs.baseCv.label")}</Label>
+										<NativeSelect
+											id="job-source"
+											className="truncate"
+											directionText={cv.data.name}
+											title={cv.data.name}
+											value={resumeId}
+											onChange={(event) =>
+												void navigate({
+													to: "/dashboard/resumes/$resumeId/job",
+													params: { resumeId: event.target.value },
+												})
+											}
+										>
+											{!resumes?.some((document) => document.id === resumeId) && (
+												<option value={resumeId} dir="auto">
+													{cv.data.name}
+												</option>
+											)}
+											{resumes?.map((document) => (
+												<option key={document.id} value={document.id} dir="auto">
+													{cvPickerLabel(document, cvFamilies)}
+												</option>
+											))}
+										</NativeSelect>
+									</>
+								)}
 							</div>
 							{evidence.data?.job && (
 								<div className="grid min-w-0 content-start gap-2">

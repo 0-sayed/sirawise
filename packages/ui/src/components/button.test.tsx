@@ -11,8 +11,20 @@ describe("Button", () => {
 
 	it("keeps secondary actions neutral", () => {
 		expect(buttonVariants({ variant: "secondary" }).split(" ")).toEqual(
+			expect.arrayContaining(["border-line-2", "bg-surface", "text-ink"]),
+		);
+	});
+
+	it("keeps the neutral presentation available with a subtle boundary", () => {
+		expect(buttonVariants({ variant: "secondary", boundary: "subtle" }).split(" ")).toEqual(
 			expect.arrayContaining(["border-line", "bg-surface", "text-ink"]),
 		);
+	});
+
+	it("keeps the soft danger background before confirmation", () => {
+		const classes = buttonVariants({ variant: "danger-soft" }).split(" ");
+		expect(classes).toEqual(expect.arrayContaining(["bg-danger-soft", "text-danger-text"]));
+		expect(classes).not.toContain("bg-danger");
 	});
 
 	it("uses the subtle border and selection tint for an emphasized secondary action", () => {

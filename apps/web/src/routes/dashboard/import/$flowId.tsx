@@ -13,7 +13,7 @@ import { ImportReview } from "@/features/resume/import/review";
 import {
 	readReviewDraft,
 	removeReviewDraft,
-	saveReviewDraft,
+	updateReviewDraft,
 	type ReviewDraft,
 	type ReviewState,
 } from "@/features/resume/import/review-draft";
@@ -22,6 +22,8 @@ import { formatPageTitle } from "@/libs/route-titles";
 
 export const Route = createFileRoute("/dashboard/import/$flowId")({
 	loader: ({ params, context }) => readReviewDraft({ ownerId: context.session.user.id, flowId: params.flowId }),
+	gcTime: 0,
+	preload: false,
 	component: ReviewPage,
 	head: () => ({
 		meta: [{ title: formatPageTitle(t({ context: "review.import.title", message: "Review imported information" })) }],
@@ -39,6 +41,8 @@ function ReviewPage() {
 	);
 }
 
+type CloseReview = { kind: "leave" | "discard" } | { kind: "saved"; resumeId: string };
+
 function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
 	const { i18n } = useLingui();
 	const uiLocale = i18n.locale === "ar-SA" ? "ar-SA" : "en-US";
@@ -49,9 +53,9 @@ function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
 	const current = useRef(draft);
 	const closed = useRef(false);
 	const mounted = useRef(true);
-	const completedResume = useRef<string | undefined>(undefined);
 	const linked = useRef(false);
-	const [error, setError] = useState(false);
+	const [failedClose, setFailedClose] = useState<CloseReview | null>(null);
+	const [closing, setClosing] = useState(false);
 	const [celebrateCreated] = useState(() => prepareFirstCvCelebration(queryClient));
 	useEffect(() => {
 		mounted.current = true;
@@ -63,23 +67,30 @@ function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
 		if (!current.current || closed.current) return Promise.reject(new Error("Import review closed"));
 		const next = { ...current.current, state };
 		current.current = next;
-		const pending = queue.current.catch(() => {}).then(() => saveReviewDraft(next));
+		const pending = queue.current.catch(() => {}).then(() => updateReviewDraft(next));
 		queue.current = pending;
 		return pending;
 	}, []);
-	const leave = async (resumeId?: string) => {
-		completedResume.current ??= resumeId;
-		const destination = completedResume.current;
+	const close = async (action: CloseReview) => {
+		if (closed.current) return;
 		closed.current = true;
+		setClosing(true);
+		setFailedClose(null);
 		try {
-			await queue.current.catch(() => {});
+			await queue.current.catch(async () => {
+				if (action.kind === "leave" && current.current) {
+					queue.current = updateReviewDraft(current.current);
+					await queue.current;
+				}
+			});
+			const destination = action.kind === "saved" ? action.resumeId : undefined;
 			const applicationId = current.current?.applicationId;
 			if (destination && applicationId && !linked.current) {
 				await client.documents.linkApplication({ type: "resume", id: destination, applicationId });
 				linked.current = true;
 				void queryClient.invalidateQueries({ queryKey: orpc.applications.key() });
 			}
-			await removeReviewDraft({ ownerId: session.user.id, flowId });
+			if (action.kind !== "leave") await removeReviewDraft({ ownerId: session.user.id, flowId });
 			if (!mounted.current) return;
 			if (destination) {
 				void queryClient.invalidateQueries({ queryKey: orpc.documents.key() });
@@ -93,12 +104,15 @@ function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
 			} else void navigate({ to: "/dashboard", replace: true });
 		} catch {
 			closed.current = false;
-			if (mounted.current) setError(true);
+			if (mounted.current) {
+				setClosing(false);
+				setFailedClose(action);
+			}
 		}
 	};
 	return (
 		<>
-			{error && (
+			{failedClose && (
 				<Alert variant="error">
 					<Icon name="warning-circle" />
 					<AlertTitle>
@@ -108,7 +122,7 @@ function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
 						<Trans>Could not close this review. Try again.</Trans>
 					</AlertDescription>
 					<AlertActions>
-						<Button variant="secondary" onClick={() => void leave()}>
+						<Button variant="secondary" onClick={() => void close(failedClose)}>
 							<Trans>Retry</Trans>
 						</Button>
 					</AlertActions>
@@ -135,10 +149,12 @@ function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
 							search: { mode: "write", locale: uiLocale },
 						});
 					}}
-					onBack={() => void leave()}
+					closing={closing || failedClose?.kind === "saved"}
+					onBack={() => void close({ kind: "leave" })}
+					onDiscard={() => void close({ kind: "discard" })}
 					onSaved={(id) => {
 						celebrateCreated();
-						void leave(id);
+						void close({ kind: "saved", resumeId: id });
 					}}
 				/>
 			) : (
@@ -151,19 +167,7 @@ function ReviewSession({ draft }: { draft: ReviewDraft | null }) {
 						<Trans>This import review has expired or is unavailable on this device. Choose your file again.</Trans>
 					</AlertDescription>
 					<AlertActions>
-						<BackNavigation
-							render={
-								<Link
-									to="/dashboard"
-									replace
-									onClick={(event) => {
-										if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-										event.preventDefault();
-										void leave();
-									}}
-								/>
-							}
-						>
+						<BackNavigation render={<Link to="/dashboard" replace search={{ locale: uiLocale }} />}>
 							<Trans>Back to documents</Trans>
 						</BackNavigation>
 						<Link

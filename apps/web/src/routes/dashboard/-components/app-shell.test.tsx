@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
 	breakpoint: "desktop",
 	collapsed: false,
 	path: "/dashboard",
+	view: undefined as string | undefined,
 	renderedPath: null as string | null,
 	trash: 0,
 	count: 1,
@@ -71,7 +72,10 @@ vi.mock("@tanstack/react-router", () => ({
 		};
 	},
 	useRouterState: ({ select }: { select: (value: unknown) => unknown }) =>
-		select({ location: { pathname: state.path }, matches: [{ pathname: state.renderedPath ?? state.path }] }),
+		select({
+			location: { pathname: state.path },
+			matches: [{ pathname: state.renderedPath ?? state.path, search: { view: state.view } }],
+		}),
 	useRouter: () => ({ invalidate: vi.fn() }),
 }));
 vi.mock("@reactive-resume/ui/hooks/use-breakpoint", () => ({ useBreakpoint: () => state.breakpoint }));
@@ -112,6 +116,7 @@ afterEach(() => {
 	state.collapsed = false;
 	state.breakpoint = "desktop";
 	state.path = "/dashboard";
+	state.view = undefined;
 	state.renderedPath = null;
 	state.trash = 0;
 	state.count = 1;
@@ -348,3 +353,24 @@ it.each(["/dashboard", "/dashboard/applications", "/dashboard/career/information
 		expect(screen.getByRole("complementary")).toHaveAttribute("data-slot", "app-sidebar");
 	},
 );
+
+it.each([
+	["/dashboard", undefined, "reading"],
+	["/dashboard/trash", undefined, "reading"],
+	["/dashboard/settings/preferences", undefined, "reading"],
+	["/dashboard/applications", "list", "reading"],
+	["/dashboard/applications", "insights", "reading"],
+	["/dashboard/applications", "board", "workspace"],
+	["/dashboard/applications", "calendar", "reading"],
+	["/dashboard/applications/example", undefined, "reading"],
+	["/dashboard/career/today", undefined, "reading"],
+	["/dashboard/career/knowledge/facts", undefined, "reading"],
+	["/dashboard/career/offers", undefined, "reading"],
+	["/dashboard/career/information", undefined, "reading"],
+	["/dashboard/career/coach/example", undefined, "workspace"],
+])("uses the shared scroll mode for %s (%s)", (path, view, mode) => {
+	state.path = path;
+	state.view = view;
+	show();
+	expect(screen.getByRole("main")).toHaveAttribute("data-scroll-mode", mode);
+});

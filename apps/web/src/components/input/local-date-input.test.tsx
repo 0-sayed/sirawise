@@ -4,6 +4,18 @@ import { afterEach, expect, it, vi } from "vite-plus/test";
 import { useState } from "react";
 import { LocalDateInput } from "./local-date-input";
 afterEach(cleanup);
+it.each([
+	["ar-SA", "DD/MM/YYYY"],
+	["en-US", "MM/DD/YYYY"],
+])("keeps the empty %s field empty with a format hint", (locale, placeholder) => {
+	render(
+		<LocalDateInput aria-label="Date" calendarLabel="Choose a date" locale={locale} value="" onValueChange={vi.fn()} />,
+	);
+	const field = screen.getByRole("textbox", { name: "Date" });
+	expect(field).toHaveValue("");
+	expect(field).toHaveAttribute("dir", "ltr");
+	expect(field).toHaveAttribute("placeholder", placeholder);
+});
 it("accepts an ISO date typed into the localized date field", () => {
 	const changed = vi.fn();
 	render(

@@ -21,6 +21,7 @@ import { Label } from "@reactive-resume/ui/components/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@reactive-resume/ui/components/tabs";
 import { Textarea } from "@reactive-resume/ui/components/textarea";
 import { toast } from "@reactive-resume/ui/components/toast";
+import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
 import { useSubmitValidation } from "@reactive-resume/ui/hooks/use-submit-validation";
 import { cn } from "@reactive-resume/utils/style";
 import { isHttpLink as isLink } from "../links";
@@ -28,6 +29,8 @@ import { useInvalidateApplications } from "../use-application-actions";
 import { CalendarDateInput } from "@/components/input/calendar-date-input";
 import { Combobox } from "@/components/ui/combobox";
 import { useDialogStore } from "@/dialogs/store";
+import { cvPickerLabel } from "@/features/documents/cv-kind";
+import { documentFamilies } from "@/features/documents/filter";
 import { getOrpcErrorMessage } from "@/libs/error-message";
 import { client, orpc } from "@/libs/orpc/client";
 
@@ -70,11 +73,13 @@ type AddApplicationFormProps = { onClose: () => void; onAdded: (id: string) => v
 
 function AddApplicationForm({ onClose, onAdded }: AddApplicationFormProps) {
 	const id = useId();
+	const phone = useBreakpoint() === "mobile";
 	const { data: webAccess } = useQuery({
 		...orpc.webAccess.status.queryOptions(),
 		enabled: isFeatureAvailable("jobSearch"),
 	});
 	const { data: documents } = useQuery(orpc.documents.list.queryOptions({ input: { trashed: false } }));
+	const cvFamilies = documentFamilies(documents ?? []);
 	const [query, setQuery] = useState("");
 	const search = useMutation(orpc.applications.ai.searchPostings.mutationOptions());
 	const [input, setInput] = useState("");
@@ -214,7 +219,7 @@ function AddApplicationForm({ onClose, onAdded }: AddApplicationFormProps) {
 
 			<div
 				data-slot="job-dialog-body"
-				className="grid min-h-0 min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain"
+				className="grid min-h-0 min-w-0 gap-4 overflow-x-hidden overflow-y-auto overscroll-contain max-sm:[scrollbar-gutter:stable] max-sm:px-2"
 			>
 				{isFeatureAvailable("jobSearch") && webAccess?.search && (
 					<section className="grid gap-2" aria-labelledby={`${id}-search-label`}>
@@ -248,19 +253,19 @@ function AddApplicationForm({ onClose, onAdded }: AddApplicationFormProps) {
 							</Button>
 						</div>
 						{search.isPending && (
-							<p className="text-xs text-ink-3" role="status">
+							<p className="type-body text-ink-2" role="status">
 								<Trans>Searching job postings…</Trans>
 							</p>
 						)}
 						{search.error && (
-							<p className="text-xs text-danger-text" role="alert">
+							<p className="type-body text-danger-text" role="alert">
 								{getOrpcErrorMessage(search.error, {
 									fallback: t`Job search failed. Try again or paste a posting link.`,
 								})}
 							</p>
 						)}
 						{search.data?.length === 0 && (
-							<p className="text-xs text-ink-3" role="status">
+							<p className="type-body text-ink-2" role="status">
 								<Trans>No postings found. Try different keywords.</Trans>
 							</p>
 						)}
@@ -315,7 +320,7 @@ function AddApplicationForm({ onClose, onAdded }: AddApplicationFormProps) {
 						resetRead();
 					}}
 				>
-					<TabsList aria-label={t`Job source`}>
+					<TabsList variant="track" aria-label={t`Job source`}>
 						<TabsTrigger value="link">
 							<Trans>Link</Trans>
 						</TabsTrigger>
@@ -323,64 +328,70 @@ function AddApplicationForm({ onClose, onAdded }: AddApplicationFormProps) {
 							<Trans>Paste text</Trans>
 						</TabsTrigger>
 					</TabsList>
-					<TabsContent value="link" className="min-w-0">
-						<div className="grid min-w-0 gap-2">
-							<Label htmlFor={`${id}-posting`}>
-								<Trans>Job link</Trans>
-							</Label>
-							<div className="flex min-w-0 flex-col gap-2 sm:flex-row">
-								<Input
-									id={`${id}-posting`}
-									type="url"
-									dir="ltr"
-									placeholder="https://..."
-									value={input}
-									maxLength={2000}
+					<div className="min-w-0 max-sm:grid max-sm:[&>[data-slot=tabs-content]]:col-start-1 max-sm:[&>[data-slot=tabs-content]]:row-start-1 max-sm:[&>[hidden]]:invisible max-sm:[&>[hidden]]:block">
+						<TabsContent value="link" keepMounted={phone} className="min-w-0">
+							<div className="grid min-w-0 gap-2">
+								<Label htmlFor={`${id}-posting`}>
+									<Trans>Job link</Trans>
+								</Label>
+								<div className="flex min-w-0 flex-col gap-2 sm:flex-row">
+									<Input
+										id={`${id}-posting`}
+										type="url"
+										dir="ltr"
+										placeholder="https://..."
+										value={input}
+										maxLength={2000}
+										onChange={(event) => {
+											setInput(event.target.value);
+											setDescription(null);
+											resetRead();
+										}}
+										autoFocus
+									/>
+									{isFeatureAvailable("jobSearch") && (
+										<Button
+											type="button"
+											variant="secondary"
+											disabled={!readable || read.isPending}
+											loading={read.isPending}
+											onClick={readPosting}
+										>
+											{read.isPending ? <Trans>Reading…</Trans> : <Trans>Read job</Trans>}
+										</Button>
+									)}
+								</div>
+							</div>
+						</TabsContent>
+						<TabsContent value="paste" keepMounted={phone} className="min-w-0">
+							<div className="grid min-w-0 gap-2">
+								<Label htmlFor={`${id}-recovery`}>
+									<Trans>Job description</Trans>
+								</Label>
+								<Textarea
+									ref={pasteRef}
+									id={`${id}-recovery`}
+									rows={phone ? 3 : 8}
+									dir="auto"
+									className="field-sizing-fixed"
+									value={pastedText}
 									onChange={(event) => {
-										setInput(event.target.value);
+										setPastedText(event.target.value);
 										setDescription(null);
 										resetRead();
 									}}
-									autoFocus
 								/>
-								{isFeatureAvailable("jobSearch") && (
-									<Button
-										type="button"
-										variant="secondary"
-										disabled={!readable || read.isPending}
-										loading={read.isPending}
-										onClick={readPosting}
-									>
-										{read.isPending ? <Trans>Reading…</Trans> : <Trans>Read job</Trans>}
-									</Button>
+								<p className="type-label text-ink-2">
+									<Trans>We save the pasted posting for Check, the assistant and your cover letter.</Trans>
+								</p>
+								{sourceLink && (
+									<p className="type-caption text-ink-3">
+										<Trans>The original link stays with this job.</Trans>
+									</p>
 								)}
 							</div>
-						</div>
-					</TabsContent>
-					<TabsContent value="paste" className="min-w-0">
-						<div className="grid min-w-0 gap-2">
-							<Label htmlFor={`${id}-recovery`}>
-								<Trans>Job description</Trans>
-							</Label>
-							<Textarea
-								ref={pasteRef}
-								id={`${id}-recovery`}
-								rows={8}
-								className="field-sizing-fixed"
-								value={pastedText}
-								onChange={(event) => {
-									setPastedText(event.target.value);
-									setDescription(null);
-									resetRead();
-								}}
-							/>
-							{sourceLink && (
-								<p className="type-caption text-ink-3">
-									<Trans>The original link stays with this job.</Trans>
-								</p>
-							)}
-						</div>
-					</TabsContent>
+						</TabsContent>
+					</div>
 				</Tabs>
 				<div className="grid min-w-0 gap-2">
 					{(clipped || parsed?.postingSource.completeness === "incomplete") && (
@@ -391,12 +402,12 @@ function AddApplicationForm({ onClose, onAdded }: AddApplicationFormProps) {
 						</p>
 					)}
 					{parsed?.enrichmentWarning && (
-						<p className="text-xs text-warn-text" role="status">
+						<p className="type-body text-warn-text" role="status">
 							<Trans>AI couldn't fill the details. The posting is retained; complete the fields manually.</Trans>
 						</p>
 					)}
 					{parsed?.postingSource.fallbackReason && (
-						<p className="text-xs text-warn-text" role="status">
+						<p className="type-body text-warn-text" role="status">
 							<Trans>Enhanced reading was unavailable. The built-in reader retrieved this posting.</Trans>
 						</p>
 					)}
@@ -428,7 +439,9 @@ function AddApplicationForm({ onClose, onAdded }: AddApplicationFormProps) {
 						</section>
 					)}
 
-					{!read.error && <ReadStatus text={text} link={link} pending={read.isPending} error={null} parsed={parsed} />}
+					{!read.error && (!pasteOpen || text) && (
+						<ReadStatus text={text} link={link} pending={read.isPending} error={null} parsed={parsed} />
+					)}
 				</div>
 
 				<div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
@@ -523,7 +536,11 @@ function AddApplicationForm({ onClose, onAdded }: AddApplicationFormProps) {
 				)}
 				<div className="grid gap-1.5">
 					<Label htmlFor={`${id}-resume`}>
-						{stage === "saved" ? <Trans>Resume (optional)</Trans> : <Trans>Resume submitted (optional)</Trans>}
+						{stage === "saved" ? (
+							<Trans>Resume (optional)</Trans>
+						) : (
+							<Trans context="applications.submission.resume">Resume submitted (optional)</Trans>
+						)}
 					</Label>
 					<Combobox
 						id={`${id}-resume`}
@@ -534,14 +551,14 @@ function AddApplicationForm({ onClose, onAdded }: AddApplicationFormProps) {
 							{ value: "", label: t`None` },
 							...(documents
 								?.filter((document) => document.type === "resume")
-								.map((document) => ({ value: document.id, label: document.name })) ?? []),
+								.map((document) => ({ value: document.id, label: cvPickerLabel(document, cvFamilies) })) ?? []),
 						]}
 					/>
 				</div>
 				{stage !== "saved" && (
 					<div className="grid gap-1.5">
 						<Label htmlFor={`${id}-letter`}>
-							<Trans>Cover letter submitted (optional)</Trans>
+							<Trans context="applications.submission.letter">Cover letter submitted (optional)</Trans>
 						</Label>
 						<Combobox
 							id={`${id}-letter`}

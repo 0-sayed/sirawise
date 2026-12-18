@@ -39,9 +39,18 @@ function show(value = application, locale = "ar-SA", messages = {}) {
 		</I18nProvider>,
 	);
 }
+it("shows the full source as a single-line editable value", () => {
+	const source = "Company website · careers page";
+	show({ ...application, source });
+	const value = screen.getByText(source);
+	expect(value).toHaveAttribute("dir", "auto");
+	expect(value).toHaveAttribute("title", source);
+	expect(value).toHaveClass("truncate");
+});
+
 it("isolates the original lower-to-upper SAR range in Arabic", () => {
 	show();
-	expect(screen.getByText("27000–33000").closest("[dir]")?.getAttribute("dir")).toBe("ltr");
+	expect(screen.getByText("27,000–33,000").closest("[dir]")?.getAttribute("dir")).toBe("ltr");
 	expect(screen.getByRole("img").getAttribute("aria-label")).toBeTruthy();
 	expect(screen.getByText("Monthly").textContent).toBe("Monthly");
 	for (const text of ["مصدر Source", "عربي English", "اسم Name"])
@@ -51,13 +60,17 @@ it("isolates the original lower-to-upper SAR range in Arabic", () => {
 it("presents typed properties in aligned rows with visible edit controls", () => {
 	const { container } = show();
 	expect(container.querySelectorAll('[data-slot="property-row"]')).toHaveLength(6);
+	expect(container.querySelector('[data-slot="property-list"]')).toHaveAttribute("data-layout", "centered");
+	expect(container.querySelectorAll('[data-slot="property-row"][data-layout="compact"]')).toHaveLength(0);
+	const stackedRows = [...container.querySelectorAll('[data-slot="property-row"][data-layout="stacked"]')];
+	expect(stackedRows.map((row) => row.querySelector("dt")?.textContent)).toEqual(["Salary", "Contact", "Tags"]);
 	const stage = screen.getByText("Applied", { selector: '[data-slot="badge"]' });
 	expect(stage.style.getPropertyValue("--stage-color")).toBe(getStageColor("applied"));
-	expect(screen.getByText("مصدر Source").closest('[data-slot="badge"]')).toBeTruthy();
-	expect(
-		screen.getByText("اسم Name").closest("button")?.querySelector('[data-slot="avatar-fallback"]')?.textContent,
-	).toBe("ا N");
-	expect(screen.getByRole("button", { name: "Edit tags" })).toHaveAttribute("data-variant", "secondary");
+	expect(screen.getByText("مصدر Source").closest('[data-slot="badge"]')).toBeNull();
+	expect(screen.getByText("اسم Name")).toHaveAttribute("dir", "auto");
+	expect(screen.getByText("اسم Name").closest("button")).toBeNull();
+	expect(screen.getByRole("button", { name: "Contacts" })).toHaveAttribute("data-size", "icon-compact");
+	expect(screen.getByRole("button", { name: "Edit tags" })).toHaveAttribute("data-variant", "quiet");
 });
 it("retains an edited salary after failure and sends its revision", async () => {
 	update.mockRejectedValueOnce(new Error("Conflict"));
@@ -112,11 +125,11 @@ it.each([
 ])("localizes the %s salary period %s without changing its range", (locale, period, label) => {
 	const messages = locale === "ar-SA" ? arabicMessages : englishMessages;
 	show({ ...application, salary: `22000–28000 SAR / ${period}` }, locale, messages);
-	const range = screen.getByText("22000–28000");
+	const range = screen.getByText("22,000–28,000");
 	expect(range.tagName).toBe("BDI");
 	expect(range.getAttribute("dir")).toBe("ltr");
 	const row = range.parentElement?.parentElement;
-	expect(row?.textContent).toContain(`22000–28000${label}`);
+	expect(row?.textContent).toContain(`22,000–28,000${label}`);
 	expect(screen.getByText(label)).toBeTruthy();
 	expect(update).not.toHaveBeenCalled();
 });

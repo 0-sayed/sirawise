@@ -27,7 +27,7 @@ export function NavigationCommandGroup() {
 
 	return (
 		<>
-			<BaseCommandGroup heading={<Trans>Go to…</Trans>}>
+			<BaseCommandGroup heading={<Trans>Go to</Trans>}>
 				<CommandItem keywords={[t`Home`]} value="navigation.home" onSelect={() => onNavigate("/")}>
 					<Icon name="house" size={16} />
 					<Trans>Home</Trans>

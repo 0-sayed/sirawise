@@ -1,6 +1,6 @@
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
-import { Alert, AlertDescription } from "@reactive-resume/ui/components/alert";
+import { Alert, AlertDescription, AlertTitle } from "@reactive-resume/ui/components/alert";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { Spinner } from "@reactive-resume/ui/components/spinner";
@@ -68,10 +68,13 @@ export function OfflineBanner({ className }: { className?: string }) {
 	if (!offline) return null;
 
 	return (
-		<Alert variant="warn" role="status" className={cn(ENTER_CLASS, className)}>
+		<Alert variant="warn" density="compact" role="status" className={cn(ENTER_CLASS, className)}>
 			<Icon name="wifi-slash" size={20} />
+			<AlertTitle>
+				<Trans>You’re offline</Trans>
+			</AlertTitle>
 			<AlertDescription>
-				<Trans>You can keep editing. Reconnect to save your changes to your account.</Trans>
+				<Trans>Reconnect to continue syncing.</Trans>
 			</AlertDescription>
 		</Alert>
 	);

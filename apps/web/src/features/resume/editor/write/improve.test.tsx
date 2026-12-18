@@ -11,7 +11,11 @@ vi.mock("@/features/resume/builder/draft", () => ({
 }));
 // Isolate transport; keeping this mounted represents the durable review/Undo UI.
 vi.mock("../proposals/review-panel", () => ({
-	ResumeReviewWorkspace: () => <button type="button">Undo accepted wording</button>,
+	ResumeReviewWorkspace: ({ request }: { request?: string }) => (
+		<button type="button" data-request={request}>
+			Undo accepted wording
+		</button>
+	),
 }));
 import { ImprovePanel } from "./improve";
 it("keeps the opened target and review controls mounted after acceptance changes the saved passage", () => {
@@ -37,4 +41,30 @@ it("keeps the opened target and review controls mounted after acceptance changes
 	mounted.rerender(view());
 	expect(screen.getByRole("button", { name: "Undo accepted wording" })).toBeInTheDocument();
 	expect(screen.queryByText(/could not be identified uniquely/)).toBeNull();
+});
+
+it("updates the custom request without remounting the review workspace", () => {
+	i18n.loadAndActivate({ locale: "en-US", messages: {} });
+	const data = structuredClone(defaultResumeData);
+	data.summary.content = "<p>Built services.</p>";
+	state.data = data;
+	render(
+		<I18nProvider i18n={i18n}>
+			<ImprovePanel
+				editor={{ commands: { focus: vi.fn() } } as unknown as Editor}
+				line={{ from: 1, to: 16, text: "Built services." }}
+				where="Summary"
+				onClose={vi.fn()}
+			/>
+		</I18nProvider>,
+	);
+	fireEvent.click(screen.getByRole("button", { name: "Ask for something else" }));
+	const input = screen.getByRole("textbox", { name: "What should change?" });
+	fireEvent.change(input, { target: { value: "Add" } });
+	const workspace = screen.getByRole("button", { name: "Undo accepted wording" });
+	fireEvent.change(input, { target: { value: "Add context" } });
+	expect(screen.getByRole("button", { name: "Undo accepted wording" })).toBe(workspace);
+	expect(workspace).toHaveAttribute("data-request", "Add context");
+	fireEvent.change(input, { target: { value: "" } });
+	expect(workspace).toBeInTheDocument();
 });

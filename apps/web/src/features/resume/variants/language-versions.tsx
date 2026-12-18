@@ -21,12 +21,13 @@ import {
 } from "../editor/proposals/review-operation";
 import { useVariantsCopy } from "./copy.generated";
 import { TranslationReview } from "./translation-review";
+import { CvWorkflowBack, type CvWorkflowOrigin } from "./workflow-navigation";
 import { PageHeader } from "@/components/layout/page-header";
 import { QuerySkeleton } from "@/components/query-skeleton";
 import { getAllowanceReason } from "@/features/usage/allowance-limit";
 import { client, orpc } from "@/libs/orpc/client";
 
-export function LanguageVersions({ resumeId }: { resumeId: string }) {
+export function LanguageVersions({ resumeId, origin }: { resumeId: string; origin?: CvWorkflowOrigin }) {
 	const copy = useVariantsCopy();
 	const family = useQuery(orpc.resume.variants.list.queryOptions({ input: { resumeId } }));
 	const base = family.data?.find((cv) => cv.variantKind === "base");
@@ -127,9 +128,10 @@ export function LanguageVersions({ resumeId }: { resumeId: string }) {
 	if (operationId && mode !== "overview" && !family.error) {
 		return (
 			<>
-				<div>
+				<ActionGroup>
 					<BackNavigation onClick={backToOverview}>{title}</BackNavigation>
-				</div>
+					{origin && <CvWorkflowBack resumeId={resumeId} origin={origin} />}
+				</ActionGroup>
 				<div className={running || !status.data ? "mx-auto w-full max-w-(--dashboard-form-width)" : "min-w-0"}>
 					<ReviewOperationPanel
 						operationId={operationId}
@@ -170,11 +172,7 @@ export function LanguageVersions({ resumeId }: { resumeId: string }) {
 			<PageHeader
 				title={title}
 				description={copy("language.interface.independenceHint")}
-				back={
-					<BackNavigation render={<Link to="/dashboard" />}>
-						<Trans>Back to documents</Trans>
-					</BackNavigation>
-				}
+				back={<CvWorkflowBack resumeId={resumeId} origin={origin} />}
 			/>
 			{family.error ? (
 				<ReviewNotice retry={() => void family.refetch()}>

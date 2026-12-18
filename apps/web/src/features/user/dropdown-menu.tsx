@@ -2,6 +2,7 @@ import type { AuthSession } from "@reactive-resume/auth/types";
 import { t } from "@lingui/core/macro";
 import { Trans } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
+import { use, useRef } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@reactive-resume/ui/components/avatar";
 import { Button } from "@reactive-resume/ui/components/button";
 import {
@@ -24,17 +25,19 @@ import { toast } from "@reactive-resume/ui/components/toast";
 import { getInitials } from "@reactive-resume/utils/string";
 import { useSignOut } from "@/features/auth/use-sign-out";
 import { useUiLocale } from "@/features/locale/provider";
+import { StyleLabAccountContext } from "@/features/style-lab/header-slot";
 import { ThemeChoices } from "@/features/theme/choices";
 import { useCurrentSession } from "@/hooks/use-current-session";
 import { getReadableErrorMessage } from "@/libs/error-message";
 
 type Props = {
 	children: ({ session }: { session: AuthSession }) => React.ComponentProps<typeof DropdownMenuTrigger>["render"];
+	showStyleLab?: boolean;
 };
 
 export function HeaderAccountMenu({ current = false }: { current?: boolean }) {
 	return (
-		<UserDropdownMenu>
+		<UserDropdownMenu showStyleLab>
 			{({ session }) => (
 				<Button
 					data-slot="header-account"
@@ -54,7 +57,9 @@ export function HeaderAccountMenu({ current = false }: { current?: boolean }) {
 	);
 }
 
-export function UserDropdownMenu({ children }: Props) {
+export function UserDropdownMenu({ children, showStyleLab = false }: Props) {
+	const openStyleLab = use(StyleLabAccountContext);
+	const triggerRef = useRef<HTMLButtonElement>(null);
 	const signOut = useSignOut();
 	const session = useCurrentSession();
 	const { locale, pending, changeLocale } = useUiLocale();
@@ -90,7 +95,7 @@ export function UserDropdownMenu({ children }: Props) {
 
 	return (
 		<DropdownMenu>
-			<DropdownMenuTrigger render={children({ session: session as AuthSession })} />
+			<DropdownMenuTrigger ref={triggerRef} render={children({ session: session as AuthSession })} />
 
 			<DropdownMenuContent align="end" side="bottom" className="w-86 max-w-(--available-width)">
 				<DropdownMenuGroup>
@@ -108,6 +113,12 @@ export function UserDropdownMenu({ children }: Props) {
 						<Trans context="account.navigation.settings">Settings</Trans>
 					</DropdownMenuItem>
 				</DropdownMenuGroup>
+				{showStyleLab && openStyleLab && (
+					<DropdownMenuItem onClick={() => openStyleLab(triggerRef.current)}>
+						<Icon name="sliders-horizontal" />
+						<Trans context="styleLab">Style lab</Trans>
+					</DropdownMenuItem>
+				)}
 				<DropdownMenuItem render={<Link to="/help" />}>
 					<Icon name="question" />
 					<Trans context="account.menu.help">Help</Trans>

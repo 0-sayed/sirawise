@@ -48,6 +48,7 @@ export function ApplicationGroupToggle({
 	state: ApplicationGroupCollapseState;
 	statuses: ApplicationStatus[];
 }) {
+	if (statuses.length === 0) return null;
 	const expanded = statuses.some((status) => !state.collapsed.has(status));
 	return (
 		<Button
@@ -55,7 +56,6 @@ export function ApplicationGroupToggle({
 			variant="utility"
 			aria-expanded={expanded}
 			aria-pressed={!expanded}
-			disabled={statuses.length === 0}
 			onClick={() => state.setAllExpanded(!expanded)}
 		>
 			<Icon name="caret-down" className={expanded ? "rotate-180" : undefined} />

@@ -28,7 +28,9 @@ export function InsightBar({
 			<div data-slot="insight-bar-label" className="flex items-start justify-between gap-3 type-body">
 				<TooltipProvider>
 					<Tooltip>
-						<TooltipTrigger className={cn("min-w-0 text-start type-body", highlight && "text-accent-text")}>
+						<TooltipTrigger
+							className={cn("min-w-0 text-start type-body pointer-coarse:min-h-11", highlight && "text-accent-text")}
+						>
 							<span dir="auto" className="[unicode-bidi:isolate]">
 								{label}
 							</span>

@@ -14,6 +14,7 @@ import { keepPdfFinding, pdfFindingKey } from "./pdf-findings";
 import { reviewEvidenceLocation, reviewPdfIsCurrent } from "./review-location";
 import { useReadiness } from "./use-readiness";
 import { useResumeStore } from "@/features/resume/builder/draft";
+import { REVIEW_HIGHLIGHT_MS } from "@/libs/motion";
 
 /** The author's Check choices on a draft, created on first use. */
 function checkStateOf(draft: ResumeData) {
@@ -31,12 +32,27 @@ export function editWithUndo(edit: (draft: ResumeData) => void, message: string)
 	});
 }
 
+const positionHighlights = new WeakMap<Element, Animation>();
+
 /** Scrolls the page to an issue's pin, or the panel to its card. */
 export function scrollToIssue(key: string, where: "page" | "panel") {
 	requestAnimationFrame(() => {
 		const selector =
 			where === "page" ? `[data-issue-pin="${CSS.escape(key)}"]` : `[data-issue-card="${CSS.escape(key)}"]`;
-		document.querySelector(selector)?.scrollIntoView({ block: "center", behavior: getScrollBehavior() });
+		const target = document.querySelector(selector);
+		const behavior = getScrollBehavior();
+		target?.scrollIntoView({ block: "center", behavior });
+		if (target && where === "page" && typeof target.animate === "function") {
+			positionHighlights.get(target)?.cancel();
+			const animation = target.animate(
+				[{ opacity: 1 }, { opacity: 1, offset: behavior === "smooth" ? 0.85 : 1 }, { opacity: 0 }],
+				{
+					duration: REVIEW_HIGHLIGHT_MS,
+					fill: "forwards",
+				},
+			);
+			positionHighlights.set(target, animation);
+		}
 	});
 }
 
@@ -45,11 +61,11 @@ export function useCheckActions() {
 	const [, setMode] = useEditorMode();
 	const breakpoint = useBreakpoint();
 	const { results, pdfReport } = useReadiness();
-	const goToField = (target: PageMapTarget, key?: string) => {
+	const goToField = (target: PageMapTarget, key?: string, field?: "description") => {
 		if (key) useEditorStore.getState().setCheckReturnIssue(key, "field");
 		setMode("write");
 		if (breakpoint === "mobile") useEditorStore.getState().setMobileView("write");
-		revealSelectionInPanel(target);
+		revealSelectionInPanel(target, field ? { field } : undefined);
 	};
 
 	const showOnPage = (issue: CheckIssue) => {
@@ -77,7 +93,7 @@ export function useCheckActions() {
 			return;
 		}
 
-		goToField(issue.fix.target, issue.key);
+		goToField(issue.fix.target, issue.key, issue.fix.field);
 	};
 
 	const ignore = (issue: CheckIssue) => {
@@ -104,21 +120,21 @@ export function useCheckActions() {
 		if (useResumeStore.getState().resume?.isLocked) return;
 		editWithUndo((draft) => keepPdfFinding(draft, key), t`Kept as it is`);
 	};
-	const showPdfOnPage = (finding: PdfFinding) => {
+	const showPdfOnPage = (finding: PdfFinding, view: "page" | "parser" = "page") => {
 		const editor = useEditorStore.getState();
-		if (
-			!reviewPdfIsCurrent(editor.identity, editor.rendered, results.pdf) ||
-			!pdfReport ||
-			![...pdfReport.findings, ...pdfReport.tips].some((current) => pdfFindingKey(current) === pdfFindingKey(finding))
-		)
-			return;
-		const location = reviewEvidenceLocation(finding.evidence, editor.rendered.pageCount);
 		const key = pdfFindingKey(finding);
-		editor.setCheckIssue(key);
+		const current =
+			reviewPdfIsCurrent(editor.identity, editor.rendered, results.pdf) &&
+			pdfReport &&
+			[...pdfReport.findings, ...pdfReport.tips].some((item) => pdfFindingKey(item) === key);
+		if (view === "page" && !current) return;
+		editor.setCheckIssue(current ? key : null);
 		editor.setCheckReturnIssue(key, "show");
-		editor.setPageView("page");
+		editor.setPageView(view);
 		if (breakpoint === "mobile") editor.setMobileView("page");
 		if (breakpoint === "tablet") editor.setDrawerOpen(false);
+		if (view === "parser") return;
+		const location = reviewEvidenceLocation(finding.evidence, editor.rendered.pageCount);
 		if (location.kind === "box" || location.kind === "document") scrollToIssue(key, "page");
 		else if (location.kind === "page")
 			requestAnimationFrame(() =>

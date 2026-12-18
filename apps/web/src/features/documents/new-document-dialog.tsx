@@ -1,6 +1,7 @@
 import type { CvIntent } from "./cv-intent";
+import type { DocumentSummary } from "./filter";
 import type { ImportKind } from "@/features/resume/import/read-file";
-import type { CSSProperties, Dispatch, SetStateAction } from "react";
+import type { CSSProperties, Dispatch, ReactNode, SetStateAction } from "react";
 import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
@@ -10,7 +11,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useId, useRef, useState } from "react";
 import { DocxImportError } from "@reactive-resume/import/docx-zip";
 import { ActionChoice } from "@reactive-resume/ui/components/action-choice";
-import { Alert, AlertDescription } from "@reactive-resume/ui/components/alert";
+import { Alert, AlertActions, AlertDescription, AlertTitle } from "@reactive-resume/ui/components/alert";
 import { BackNavigation } from "@reactive-resume/ui/components/back-navigation";
 import { Button } from "@reactive-resume/ui/components/button";
 import { DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@reactive-resume/ui/components/dialog";
@@ -20,18 +21,20 @@ import { Input } from "@reactive-resume/ui/components/input";
 import { Spinner } from "@reactive-resume/ui/components/spinner";
 import { toast } from "@reactive-resume/ui/components/toast";
 import { useSubmitValidation } from "@reactive-resume/ui/hooks/use-submit-validation";
-import { generateRandomName } from "@reactive-resume/utils/string";
+import { buildDocumentName, generateRandomName } from "@reactive-resume/utils/string";
 import { cn } from "@reactive-resume/utils/style";
 import { StartCvDialog } from "../resume/import/start";
 import { BaseCvLimitNotice, baseCvLimitMessage } from "./base-cv-limit";
 import { isBaseCvLimit } from "./creation-error";
+import { CvKind } from "./cv-kind";
+import { documentFamilies } from "./filter";
 import { prepareFirstCvCelebration } from "./first-cv-celebration";
 import { useNewDocumentsStore } from "./new-documents";
 import { useDialogStore } from "@/dialogs/store";
 import { ApplicationPicker, applicationCompany } from "@/features/applications/components/application-picker";
 import { applicationsListQueryOptions } from "@/features/applications/queries";
 import { usePersonalToolAvailable } from "@/features/personal-tools/availability";
-import { firstGuidedStep } from "@/features/resume/guided/step-model";
+import { guidedResumeDestination } from "@/features/resume/guided/step-model";
 import { ImportFileRow } from "@/features/resume/import/file-row";
 import {
 	detectImportKind,
@@ -222,12 +225,21 @@ function LegacyNewDocumentDialog({
 		void importFile(file);
 	});
 
-	const { startBlank, trySample, newLetter, creating, baseCvLimit } = useStartDocument(data?.applicationId);
+	const { startBlank, trySample, newLetter, creating, createUncertain, baseCvLimit } = useStartDocument(
+		data?.applicationId,
+	);
 
 	const chooseFile = () => inputRef.current?.click();
 
 	return (
 		<DialogContent size="wide">
+			{createUncertain && (
+				<CreationUncertainNotice>
+					<Button variant="secondary" onClick={closeDialog}>
+						<Trans>Close</Trans>
+					</Button>
+				</CreationUncertainNotice>
+			)}
 			{(!!baseCvLimit || (step.name === "failed" && isBaseCvLimit(step.error))) && (
 				<BaseCvLimitNotice
 					error={baseCvLimit || (step.name === "failed" ? step.error : undefined)}
@@ -279,7 +291,7 @@ function LegacyNewDocumentDialog({
 					step={step}
 					creating={creating}
 					onCancel={cancel}
-					onStartBlank={() => void startBlank()}
+					onStartBlank={createUncertain ? undefined : () => void startBlank()}
 					onChooseFile={chooseFile}
 					onClose={closeDialog}
 					onOpen={(resumeId, importedFrom) => openResume(resumeId, { importedFrom })}
@@ -296,6 +308,7 @@ function LegacyNewDocumentDialog({
 					</DialogHeader>
 
 					<ActionChoice
+						appearance="card"
 						dropzone
 						icon={<Icon name="file-arrow-up" size={24} />}
 						title={t`Import a resume`}
@@ -311,12 +324,14 @@ function LegacyNewDocumentDialog({
 
 					<div className="grid gap-3 sm:grid-cols-2">
 						<ActionChoice
+							appearance="card"
 							icon={<Icon name="copy" size={22} />}
 							title={t`Copy for a job`}
 							description={t`Copy a saved CV.`}
 							onClick={() => setStep({ name: "copy" })}
 						/>
 						<ActionChoice
+							appearance="card"
 							icon={<Icon name="file-plus" size={22} />}
 							title={t`Start blank`}
 							description={t`Add details in the editor.`}
@@ -355,7 +370,7 @@ type ImportStepProps = {
 	step: Extract<Step, { name: "importing" | "imported" | "failed" }>;
 	creating: boolean;
 	onCancel: () => void;
-	onStartBlank: () => void;
+	onStartBlank: (() => void) | undefined;
 	onChooseFile: () => void;
 	onClose: () => void;
 	onOpen: (resumeId: string, importedFrom: string) => void;
@@ -409,7 +424,7 @@ function ImportStep({ step, creating, onCancel, onStartBlank, onChooseFile, onCl
 						<span>{step.notice.message}</span>
 					</div>
 					<div className={cn(ENTER_CLASS, "flex flex-wrap justify-end gap-2")}>
-						<Button variant="secondary" onClick={onStartBlank} disabled={creating}>
+						<Button variant="secondary" onClick={onStartBlank} disabled={creating || !onStartBlank}>
 							<Trans>Start blank</Trans>
 						</Button>
 						<Button onClick={onChooseFile}>
@@ -445,6 +460,21 @@ function ImportStep({ step, creating, onCancel, onStartBlank, onChooseFile, onCl
 				</>
 			)}
 		</div>
+	);
+}
+
+export function CreationUncertainNotice({ children }: { children: ReactNode }) {
+	return (
+		<Alert variant="warn">
+			<Icon name="warning-circle" />
+			<AlertTitle>
+				<Trans>Could not confirm that your CV was created</Trans>
+			</AlertTitle>
+			<AlertDescription>
+				<Trans>Look for the CV in your workspace before you try again.</Trans>
+			</AlertDescription>
+			<AlertActions>{children}</AlertActions>
+		</Alert>
 	);
 }
 
@@ -492,40 +522,58 @@ export function useStartDocument(applicationId?: string) {
 		baseCvLimit,
 		createUncertain,
 		creating: creating || creatingLetter || blankPending,
-		startBlank: async (destination: "editor" | "guided" = "editor") => {
+		startBlank: async ({
+			replace = false,
+			jobTitle,
+			documentLocale,
+			checkpoint,
+		}: {
+			replace?: boolean;
+			jobTitle?: string;
+			documentLocale?: typeof locale;
+			checkpoint?: (attempt: { resumeId: string } | "pending" | undefined) => boolean;
+		} = {}) => {
 			if (blankAttempt.current) return;
+			if (checkpoint && !checkpoint("pending")) return;
 			blankAttempt.current = true;
 			setBlankPending(true);
-			const guided = destination === "guided";
 			const celebrateCreated = prepareFirstCvCelebration(queryClient);
+			let savedId: string | undefined;
 			try {
 				const resumeId = await createResume({
 					name: t`Untitled resume`,
 					tags: [],
 					autoName: true,
 					withSampleData: false,
-					...(guided ? { locale, empty: true } : {}),
+					locale: documentLocale ?? locale,
+					...(jobTitle === undefined ? {} : { headline: jobTitle }),
+					empty: true,
 				});
+				savedId = resumeId;
+				checkpoint?.({ resumeId });
 				celebrateCreated();
 				await created(resumeId, "resume");
-				if (guided)
+				if (!checkpoint || checkpoint({ resumeId })) {
+					const destination = guidedResumeDestination(resumeId, locale);
 					await navigate({
-						to: "/builder/$resumeId/guided/$step",
-						params: { resumeId, step: firstGuidedStep },
-						search: { locale },
+						...destination,
+						params: { ...destination.params, step: jobTitle === undefined ? destination.params.step : "contact" },
+						replace,
 					});
-				else await navigate({ to: "/builder/$resumeId", params: { resumeId } });
+				}
 			} catch (error) {
+				if (savedId) {
+					failed(error);
+					return;
+				}
 				// A dropped response can hide a successful create. Refresh the library before the user decides to retry.
-				if (
-					guided &&
-					!(error instanceof ORPCError && error.status >= 400 && error.status < 500 && error.status !== 408)
-				) {
+				if (!(error instanceof ORPCError && error.status >= 400 && error.status < 500 && error.status !== 408)) {
 					await queryClient.invalidateQueries({ queryKey: orpc.documents.key(), refetchType: "all" });
 					await queryClient.fetchQuery(orpc.documents.list.queryOptions({ input: { trashed: false } })).catch(() => {});
 					setCreateUncertain(true);
 				} else {
 					blankAttempt.current = false;
+					checkpoint?.(undefined);
 					failed(error);
 				}
 			} finally {
@@ -617,19 +665,22 @@ function ImportProgress({ stage, notes }: { stage: number; notes: string[] }) {
 function CopySourcePicker({
 	loaded,
 	resumes,
+	documents,
 	sourceId,
 	onSelect,
 	fieldId,
 	error,
 }: {
 	loaded: boolean;
-	resumes: Array<{ id: string; name: string; updatedAt: Date }>;
+	resumes: DocumentSummary[];
+	documents: DocumentSummary[];
 	sourceId: string | undefined;
 	onSelect: (id: string) => void;
 	fieldId?: string | undefined;
 	error?: string | undefined;
 }) {
 	const { i18n } = useLingui();
+	const families = documentFamilies(documents);
 	return (
 		<fieldset
 			id={fieldId}
@@ -668,8 +719,13 @@ function CopySourcePicker({
 						/>
 						<Icon name="file-text" className="text-ink-2" />
 						<span className="grid min-w-0 flex-1">
-							<span className="truncate type-body font-medium">{resume.name}</span>
-							<span className="type-metadata text-ink-3">{formatRelativeTime(resume.updatedAt, i18n.locale)}</span>
+							<span dir="auto" className="truncate type-body font-medium">
+								{resume.name}
+							</span>
+							<span className="flex flex-wrap items-center gap-2">
+								<CvKind document={resume} compact families={families} />
+								<span className="type-metadata text-ink-3">{formatRelativeTime(resume.updatedAt, i18n.locale)}</span>
+							</span>
 						</span>
 					</label>
 				))}
@@ -695,7 +751,7 @@ function CopyForJob({ initialSourceId, onBack, onContinue }: CopyForJobProps) {
 		<>
 			<DialogHeader>
 				<DialogTitle className="type-title-s">
-					<Trans>Copy a resume for a job</Trans>
+					<Trans>Copy a CV for a job</Trans>
 				</DialogTitle>
 			</DialogHeader>
 
@@ -704,6 +760,7 @@ function CopyForJob({ initialSourceId, onBack, onContinue }: CopyForJobProps) {
 				error={validation.errors[sourceFieldId]}
 				loaded={Boolean(documents)}
 				resumes={resumes}
+				documents={documents ?? []}
 				sourceId={source?.id}
 				onSelect={setSourceId}
 			/>
@@ -748,7 +805,7 @@ function CopyForApplication({ initialSourceId, initialJobId, onBack, onCreated }
 
 	const source = resumes.find((resume) => resume.id === sourceId) ?? resumes[0];
 	const job = jobs.find((application) => application.id === jobId);
-	const base = (source?.name ?? "").split(" — ")[0] ?? "";
+	const base = buildDocumentName((source?.name ?? "").split(" — ")[0]?.trim() ?? "");
 	const suggested = job ? `${base} — ${applicationCompany(job.company) || job.role}` : t`${base} (copy)`;
 	const finalName = (name ?? suggested).trim();
 	const validation = useSubmitValidation({
@@ -778,7 +835,7 @@ function CopyForApplication({ initialSourceId, initialJobId, onBack, onCreated }
 		<>
 			<DialogHeader>
 				<DialogTitle className="type-title-s">
-					<Trans>Copy a resume for a job</Trans>
+					<Trans>Copy a CV for a job</Trans>
 				</DialogTitle>
 			</DialogHeader>
 
@@ -787,6 +844,7 @@ function CopyForApplication({ initialSourceId, initialJobId, onBack, onCreated }
 				error={validation.errors[sourceFieldId]}
 				loaded={Boolean(documents)}
 				resumes={resumes}
+				documents={documents ?? []}
 				sourceId={source?.id}
 				onSelect={(id) => {
 					setSourceId(id);
@@ -856,9 +914,26 @@ function CopyForApplication({ initialSourceId, initialJobId, onBack, onCreated }
 	);
 }
 
+function NewCoverLetterAction() {
+	const { newLetter, creating } = useStartDocument();
+	return (
+		<Button
+			variant="metadata-link"
+			size="row"
+			className="justify-self-start"
+			loading={creating}
+			onClick={() => void newLetter()}
+		>
+			<Icon name="plus" />
+			<Trans context="editor.documents.letters.new">New cover letter</Trans>
+		</Button>
+	);
+}
+
 export function NewDocumentDialog({ data }: { data?: NewDocumentDialogData | undefined }) {
 	const [start, setStart] = useState(false);
 	const [documentFile, setDocumentFile] = useState<File>();
+	const lettersEnabled = usePersonalToolAvailable("coverLetters");
 	return data?.step === "copy" && !start ? (
 		<LegacyNewDocumentDialog
 			onStart={() => setStart(true)}
@@ -874,6 +949,9 @@ export function NewDocumentDialog({ data }: { data?: NewDocumentDialogData | und
 			}}
 		/>
 	) : (
-		<StartCvDialog data={documentFile ? { ...data, file: documentFile } : data} />
+		<StartCvDialog
+			data={documentFile ? { ...data, file: documentFile } : data}
+			secondaryAction={lettersEnabled ? <NewCoverLetterAction /> : undefined}
+		/>
 	);
 }

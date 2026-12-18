@@ -57,6 +57,7 @@ it.each(["desktop", "mobile"])("opens every exact CV target with its full name o
 	state.breakpoint = breakpoint;
 	mount();
 	const trigger = screen.getByRole("button", { name: "In 5 CVs" });
+	expect(trigger.getAttribute("data-size")).toBe("chip");
 	trigger.focus();
 	fireEvent.click(trigger);
 	await screen.findByRole("dialog", { name: "Linked CVs" });

@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Button, buttonVariants } from "@reactive-resume/ui/components/button";
 import { Checkbox } from "@reactive-resume/ui/components/checkbox";
+import { FieldError } from "@reactive-resume/ui/components/field-error";
 import { Input } from "@reactive-resume/ui/components/input";
 import { AuthErrorSummary } from "../components/auth-error-summary";
 import { AuthHeading } from "../components/auth-heading";
@@ -41,7 +42,9 @@ export function RegisterPage({ disableEmailAuth }: { disableEmailAuth: boolean }
 					: null;
 		if (code) {
 			setError(authErrorMessage(code));
-			setErrorField(authErrorField(code));
+			const field = authErrorField(code);
+			setErrorField(field);
+			document.getElementById(`register-${field}`)?.focus();
 			return;
 		}
 		if (!consent || !event.currentTarget.checkValidity()) return;
@@ -75,17 +78,16 @@ export function RegisterPage({ disableEmailAuth }: { disableEmailAuth: boolean }
 	return (
 		<>
 			<AuthHeading description={copy("auth.signUp.subtitle")}>{copy("auth.signUp.title")}</AuthHeading>
-			<AuthErrorSummary message={error} field={errorField ? `register-${errorField}` : undefined} />
-			<SocialAuth intent="sign-up" showEmailDivider={!disableEmailAuth} />
+			<AuthErrorSummary message={errorField ? null : error} />
 			{!disableEmailAuth && (
-				<form className="grid gap-3" onSubmit={submit}>
+				<form noValidate className="grid gap-3" onSubmit={submit}>
 					<label className="grid gap-1.5 type-label">
 						{copy("auth.email.label")}
 						<Input
 							className="font-normal"
 							id="register-email"
 							aria-invalid={errorField === "email" || undefined}
-							aria-errormessage={errorField === "email" ? "register-email-error" : undefined}
+							aria-describedby={errorField === "email" ? "register-email-error" : undefined}
 							name="email"
 							dir="ltr"
 							type="email"
@@ -94,15 +96,17 @@ export function RegisterPage({ disableEmailAuth }: { disableEmailAuth: boolean }
 							value={value.email}
 							onChange={(e) => setValue({ ...value, email: e.target.value })}
 						/>
+						<FieldError id="register-email-error">{errorField === "email" ? error : null}</FieldError>
 					</label>
 					<label className="grid gap-1.5 type-label">
 						<span id="register-password-label">{copy("common.fields.password")}</span>
 						<PasswordInput
 							id="register-password"
 							aria-invalid={errorField === "password" || undefined}
-							aria-errormessage={errorField === "password" ? "register-password-error" : undefined}
 							aria-labelledby="register-password-label"
-							aria-describedby="register-password-hint"
+							aria-describedby={
+								errorField === "password" ? "register-password-hint register-password-error" : "register-password-hint"
+							}
 							name="password"
 							autoComplete="new-password"
 							required
@@ -114,6 +118,7 @@ export function RegisterPage({ disableEmailAuth }: { disableEmailAuth: boolean }
 						<span id="register-password-hint" className="type-metadata font-normal text-ink-3">
 							{copy("auth.signUp.passwordHint")}
 						</span>
+						<FieldError id="register-password-error">{errorField === "password" ? error : null}</FieldError>
 					</label>
 					<div>
 						<label className="flex min-h-11 items-center gap-2 type-body text-ink-2">
@@ -123,14 +128,17 @@ export function RegisterPage({ disableEmailAuth }: { disableEmailAuth: boolean }
 						<Link
 							to="/privacy-and-terms"
 							search={{ locale, tab: "terms" }}
+							target="_blank"
+							rel="noopener"
 							className={buttonVariants({ variant: "link", size: "link-touch" })}
 						>
 							{copy("auth.signUp.legalLink")}
 						</Link>
 					</div>
-					<Button type="submit" loading={pending} size="lg" className="sm:justify-self-start">{t`Sign up`}</Button>
+					<Button type="submit" loading={pending} size="lg">{t`Sign up`}</Button>
 				</form>
 			)}
+			<SocialAuth intent="sign-up" showEmailDivider={!disableEmailAuth} />
 			<p className="flex flex-wrap items-center gap-x-2 border-t border-line type-body text-ink-2">
 				<span>
 					<Trans>Already have an account?</Trans>

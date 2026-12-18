@@ -324,7 +324,7 @@ export function EnableTwoFactorDialog(_: DialogProps<"auth.two-factor.enable">) 
 										<Icon name="arrow-down" />
 										<Trans comment="Action button to download two-factor backup codes as a text file">Download</Trans>
 									</Button>
-									<Button type="button" variant="ghost" onClick={handleCopyBackupCodes}>
+									<Button type="button" variant="secondary" onClick={handleCopyBackupCodes}>
 										<Icon name="copy" />
 										<Trans comment="Action button to copy two-factor backup codes to clipboard">Copy</Trans>
 									</Button>
@@ -333,11 +333,8 @@ export function EnableTwoFactorDialog(_: DialogProps<"auth.two-factor.enable">) 
 						)}
 
 						<DialogFooter>
-							<Button type="button" variant="secondary" onClick={requestClose}>
-								<Trans context="workspace.privacy.19766ed6ccb2">Cancel</Trans>
-							</Button>
 							<Button type="button" onClick={onConfirmBackup}>
-								<Trans comment="Final action button after saving backup codes">Continue</Trans>
+								<Trans context="account.security.backup.done">Done</Trans>
 							</Button>
 						</DialogFooter>
 					</div>
@@ -360,7 +357,7 @@ function TwoFactorDialogTitle({ step }: TwoFactorStepProps) {
 	return match(step)
 		.with("enable", () => <Trans>Enable Two-Factor Authentication</Trans>)
 		.with("verify", () => <Trans>Setup Authenticator App</Trans>)
-		.with("backup", () => <Trans>Copy Backup Codes</Trans>)
+		.with("backup", () => <Trans>Save your backup codes</Trans>)
 		.exhaustive();
 }
 
@@ -373,7 +370,9 @@ function TwoFactorDialogDescription({ step }: TwoFactorStepProps) {
 			</Trans>
 		))
 		.with("verify", () => <Trans>Add Sirawise to your authenticator app, then verify the code.</Trans>)
-		.with("backup", () => <Trans>Copy and store these backup codes in case you lose your device.</Trans>)
+		.with("backup", () => (
+			<Trans>Two-factor authentication is now enabled. Store these backup codes in case you lose your device.</Trans>
+		))
 		.exhaustive();
 }
 

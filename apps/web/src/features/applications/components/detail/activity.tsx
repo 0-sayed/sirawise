@@ -4,7 +4,7 @@ import { t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react";
 import { Trans } from "@lingui/react/macro";
 import { useMutation } from "@tanstack/react-query";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@reactive-resume/ui/components/button";
 import {
 	Dialog,
@@ -21,6 +21,7 @@ import {
 	DropdownMenuTrigger,
 } from "@reactive-resume/ui/components/dropdown-menu";
 import { FieldError } from "@reactive-resume/ui/components/field-error";
+import { Icon } from "@reactive-resume/ui/components/icon";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { NativeSelect } from "@reactive-resume/ui/components/native-select";
 import { SectionCard, SectionCardTitle } from "@reactive-resume/ui/components/section-card";
@@ -53,6 +54,39 @@ type ActivityProps = {
 	onOpenInterview: (interview: InterviewTimelineEntry) => void;
 };
 
+function TimelineNote({ text }: { text: string }) {
+	const id = useId();
+	const [expanded, setExpanded] = useState(false);
+	const canExpand = text.length > 240 || text.split("\n").length > 4;
+
+	return (
+		<div className="grid justify-items-start gap-1">
+			<ApplicationText
+				as="p"
+				id={id}
+				className={
+					canExpand && !expanded
+						? "line-clamp-4 w-full wrap-anywhere whitespace-pre-wrap"
+						: "w-full wrap-anywhere whitespace-pre-wrap"
+				}
+			>
+				{text}
+			</ApplicationText>
+			{canExpand && (
+				<Button
+					variant="link"
+					size="link-touch"
+					aria-controls={id}
+					aria-expanded={expanded}
+					onClick={() => setExpanded(!expanded)}
+				>
+					{expanded ? <Trans>Show less</Trans> : <Trans>Show more</Trans>}
+				</Button>
+			)}
+		</div>
+	);
+}
+
 /**
  * The timeline: stage changes, notes and interviews, newest first, with a note field on top. Each row's ⋯ edits its
  * date (and a note's text) or deletes it; the entry that anchors the current stage can't be deleted.
@@ -64,6 +98,19 @@ export function Activity({ application, onOpenInterview }: ActivityProps) {
 	const id = useId();
 	const legacy = useApplicationNotes(application);
 	const [filter, setFilter] = useState<"all" | "note" | "interview" | "stage">("all");
+	const [composerOpen, setComposerOpen] = useState(legacy.status !== "acknowledged" && Boolean(legacy.value));
+	const noteTrigger = useRef<HTMLButtonElement>(null);
+	const restoreNoteFocus = useRef(false);
+	useEffect(() => {
+		if (!composerOpen && restoreNoteFocus.current) {
+			restoreNoteFocus.current = false;
+			noteTrigger.current?.focus();
+		}
+	}, [composerOpen]);
+	const closeComposer = () => {
+		restoreNoteFocus.current = true;
+		setComposerOpen(false);
+	};
 	const [mode, setMode] = useState<"new" | "legacy">(() => (legacy.status === "acknowledged" ? "new" : "legacy"));
 	const [editing, setEditing] = useState<{ entry: ApplicationTimelineEntry; date: string; text: string } | null>(null);
 	const editValidation = useSubmitValidation({
@@ -116,30 +163,61 @@ export function Activity({ application, onOpenInterview }: ActivityProps) {
 
 	return (
 		<SectionCard aria-labelledby="application-activity">
-			<SectionCardTitle as="h2" id="application-activity" tabIndex={-1} className="scroll-mt-(--app-toolbar-height)">
-				<Trans>Activity</Trans>
-			</SectionCardTitle>
-			<NativeSelect
-				fit="content"
-				aria-label={t`Activity type`}
-				value={filter}
-				onChange={(event) => setFilter(event.target.value as typeof filter)}
-			>
-				<option value="all">{t`All activity`}</option>
-				<option value="note">{t`Notes`}</option>
-				<option value="interview">{t`Interviews`}</option>
-				<option value="stage">{t`Stages`}</option>
-			</NativeSelect>
-
-			<NoteComposer application={application} legacy={legacy} mode={mode} onModeChange={setMode} />
-			{(filter === "all" || filter === "note") && (application.notes || legacy.value) && (
-				<article className="grid gap-2 border-b border-line-1 py-3">
+			<div className="flex items-center justify-between gap-3">
+				<SectionCardTitle as="h2" id="application-activity" tabIndex={-1} className="scroll-mt-(--app-toolbar-height)">
+					<Trans>Activity</Trans>
+				</SectionCardTitle>
+				<NativeSelect
+					fit="content"
+					aria-label={t`Activity type`}
+					value={filter}
+					onChange={(event) => setFilter(event.target.value as typeof filter)}
+				>
+					<option value="all">{t`All activity`}</option>
+					<option value="note">{t`Notes`}</option>
+					<option value="interview">{t`Interviews`}</option>
+					<option value="stage">{t`Stages`}</option>
+				</NativeSelect>
+			</div>
+			{!(composerOpen && mode === "new") && (
+				<Button
+					ref={noteTrigger}
+					variant="secondary"
+					size="sm"
+					className="w-fit justify-start"
+					onClick={() => {
+						setMode("new");
+						setComposerOpen(true);
+					}}
+				>
+					<Icon name="plus" />
+					<Trans>Add a note</Trans>
+				</Button>
+			)}
+			<NoteComposer
+				application={application}
+				legacy={legacy}
+				mode={mode}
+				onModeChange={setMode}
+				open={composerOpen}
+				onClose={closeComposer}
+			/>
+			{(application.notes || legacy.value) && (
+				<article className="grid gap-2 border-t border-line-1 pt-3">
 					<div className="flex items-center justify-between gap-2">
 						<h3 className="type-label">
 							<Trans>Application note</Trans>
 						</h3>
-						<Button variant="secondary" size="sm" onClick={() => setMode("legacy")}>
-							<Trans>Edit application note</Trans>
+						<Button
+							variant="quiet"
+							size="icon-compact"
+							aria-label={t`Edit application note`}
+							onClick={() => {
+								setMode("legacy");
+								setComposerOpen(true);
+							}}
+						>
+							<Icon name="pencil-simple" />
 						</Button>
 					</div>
 					<ApplicationText as="p" className="type-body wrap-anywhere whitespace-pre-wrap">
@@ -164,53 +242,62 @@ export function Activity({ application, onOpenInterview }: ActivityProps) {
 				{presentation.map(({ entry, upcoming, fromStage }) => {
 					const { dot, text } = describe(entry);
 					return (
-						<li key={entry.id} data-entry-id={entry.id} className="flex items-start gap-3 py-4 type-body">
-							<span aria-hidden="true" className="mt-2 size-2 shrink-0 rounded-full" style={{ background: dot }} />
+						<li key={entry.id} data-entry-id={entry.id} className="group/entry flex items-start gap-3 py-4 type-body">
+							<span className="flex shrink-0 flex-col items-center gap-2 self-stretch after:w-px after:flex-1 after:bg-line-1 group-last/entry:after:hidden">
+								<Icon
+									name={
+										entry.type === "interview"
+											? "calendar-dots"
+											: entry.type === "note"
+												? "note-pencil"
+												: "chart-line-up"
+									}
+									className="shrink-0"
+									style={{ color: dot }}
+								/>
+							</span>
 							<div className="grid min-w-0 flex-1 gap-1">
-								{entry.type === "note" ? (
-									<>
-										<h3 className="type-label">
+								<div className="flex flex-col items-start justify-between gap-x-3 gap-y-1 sm:flex-row sm:flex-wrap sm:items-baseline">
+									<h3 className="min-w-0 type-label">
+										{entry.type === "note" ? (
 											<Trans>Note</Trans>
-										</h3>
-										<ApplicationText as="p" className="wrap-anywhere whitespace-pre-wrap">
-											{entry.text}
-										</ApplicationText>
-									</>
-								) : entry.type === "stage" ? (
-									<h3 className="type-label">
-										{fromStage ? (
-											<>
-												{getStageLabel(fromStage)} <span aria-hidden="true">→</span> {getStageLabel(entry.stage)}
-											</>
+										) : entry.type === "interview" ? (
+											<Button
+												variant="link"
+												className="justify-start text-start underline underline-offset-4"
+												onClick={() => onOpenInterview(entry)}
+											>
+												{text}
+											</Button>
+										) : fromStage ? (
+											<span className="inline-flex flex-wrap items-center gap-1">
+												<span>{getStageLabel(fromStage)}</span>
+												<Icon name="arrow-right" />
+												<span>{getStageLabel(entry.stage)}</span>
+											</span>
 										) : (
 											text
 										)}
 									</h3>
-								) : (
-									<>
-										<Button variant="secondary" className="justify-start" onClick={() => onOpenInterview(entry)}>
-											{text}
-										</Button>
-										{upcoming && (
-											<span className="type-metadata text-accent-text">
-												<Trans>Upcoming interview</Trans>
-											</span>
+									<time dateTime={new Date(entry.at).toISOString()} className="type-metadata text-ink-3">
+										{formatDate(
+											entry.at,
+											entry.type === "interview",
+											entry.type === "interview" ? entry.timezone : undefined,
 										)}
-									</>
+									</time>
+								</div>
+								{entry.type === "note" && <TimelineNote text={entry.text} />}
+								{entry.type === "interview" && (
+									<p className="type-metadata text-ink-3">
+										<bdi dir="ltr">{entry.timezone}</bdi> · {entry.durationMinutes} <Trans>minutes</Trans>
+									</p>
 								)}
-								<time dateTime={new Date(entry.at).toISOString()} className="type-metadata text-ink-3">
-									{formatDate(
-										entry.at,
-										entry.type === "interview",
-										entry.type === "interview" ? entry.timezone : undefined,
-									)}
-									{entry.type === "interview" && (
-										<>
-											{" "}
-											· {entry.timezone} · {entry.durationMinutes} <Trans>minutes</Trans>
-										</>
-									)}
-								</time>
+								{entry.type === "interview" && upcoming && (
+									<p className="type-metadata text-ink-2">
+										<Trans>Upcoming interview</Trans>
+									</p>
+								)}
 								{entry.type === "interview" && (
 									<>
 										<ApplicationText as="p" className="type-metadata text-ink-2">
@@ -223,11 +310,7 @@ export function Activity({ application, onOpenInterview }: ActivityProps) {
 													.join(" / ")}
 											</p>
 										)}
-										{entry.notes && (
-											<ApplicationText as="p" className="type-body wrap-anywhere whitespace-pre-wrap">
-												{entry.notes}
-											</ApplicationText>
-										)}
+										{entry.notes && <TimelineNote text={entry.notes} />}
 									</>
 								)}
 							</div>
@@ -238,7 +321,7 @@ export function Activity({ application, onOpenInterview }: ActivityProps) {
 								<DropdownMenuContent align="end">
 									{entry.type === "interview" ? (
 										<DropdownMenuItem onClick={() => onOpenInterview(entry)}>
-											<Trans>Edit interview…</Trans>
+											<Trans>Edit interview</Trans>
 										</DropdownMenuItem>
 									) : (
 										<DropdownMenuItem
@@ -250,7 +333,7 @@ export function Activity({ application, onOpenInterview }: ActivityProps) {
 												})
 											}
 										>
-											<Trans>Edit…</Trans>
+											<Trans context="applications.activity.edit">Edit</Trans>
 										</DropdownMenuItem>
 									)}
 									<DropdownMenuItem
@@ -258,13 +341,14 @@ export function Activity({ application, onOpenInterview }: ActivityProps) {
 										disabled={entry.id === anchorId || deleteEntry.isPending}
 										onClick={async () => {
 											const confirmed = await confirm(t`Delete this entry?`, {
-												description: t`It's removed from the timeline for good.`,
+												description: t`This entry will be permanently removed from your activity.`,
 												confirmText: t`Delete`,
+												variant: "danger",
 											});
 											if (confirmed) deleteEntry.mutate({ id: application.id, entryId: entry.id });
 										}}
 									>
-										<Trans>Delete…</Trans>
+										<Trans context="applications.actions.delete">Delete</Trans>
 									</DropdownMenuItem>
 								</DropdownMenuContent>
 							</DropdownMenu>

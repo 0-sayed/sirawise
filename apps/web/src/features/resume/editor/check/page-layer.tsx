@@ -70,7 +70,8 @@ export function CheckPageLayer({ pageIndex, pageMap }: { pageIndex: number; page
 							area && (!item.page || area.page === item.page - 1) ? area : undefined,
 							item.page,
 						);
-					if (location.kind !== "box" && area) location = { kind: "box", page: area.page + 1, box: area };
+					if (location.kind !== "box" && area && (!item?.page || item.page === area.page + 1))
+						location = { kind: "box", page: area.page + 1, box: area };
 					return location.kind === "box" &&
 						location.page === pageIndex + 1 &&
 						(filter === "all" || filter === finding.severity)
@@ -92,7 +93,7 @@ export function CheckPageLayer({ pageIndex, pageMap }: { pageIndex: number; page
 			const node = issue.target
 				? pageMap.nodes.find((node) => isSameSelection(node as PageMapTarget, issue.target))
 				: undefined;
-			const value = String(issue.finding.params?.title ?? issue.finding.params?.value ?? "");
+			const value = String(issue.finding.params?.value ?? issue.finding.params?.title ?? "");
 			const location = doc && value ? reviewTextLocation(doc, value, node) : undefined;
 			const box = location?.kind === "box" ? location.box : node;
 			const severity = issue.finding.severity === "info" ? "tip" : "warning";

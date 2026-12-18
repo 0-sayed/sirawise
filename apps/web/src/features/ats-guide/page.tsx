@@ -61,7 +61,7 @@ export function AtsGuidePage({ entries, returnTo }: { entries: readonly GuideEnt
 					});
 				}}
 			>
-				<TabsList size="page" aria-label={i18n._(copy.title)}>
+				<TabsList variant="track" size="page" aria-label={i18n._(copy.title)}>
 					{reviewTabs.map((item) => (
 						<TabsTrigger
 							key={item.id}
@@ -182,7 +182,10 @@ function GuideRulesPage({ entries, rule }: { entries: readonly GuideEntry[]; rul
 			else next.delete(code);
 			return next;
 		});
-		if (open && router.state.location.hash === guideRuleId(code)) setFocusCode({ code });
+		if (!open && findGuideEntry(entries, rule)?.code === code) {
+			setFocusCode(null);
+			clearHash();
+		} else if (open && router.state.location.hash === guideRuleId(code)) setFocusCode({ code });
 	}
 	return (
 		<>

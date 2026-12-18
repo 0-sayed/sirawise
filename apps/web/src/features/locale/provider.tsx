@@ -3,6 +3,7 @@ import type { UiLocale } from "@reactive-resume/utils/locale";
 import type { PropsWithChildren } from "react";
 import { DirectionProvider } from "@base-ui/react/direction-provider";
 import { i18n } from "@lingui/core";
+import { t } from "@lingui/core/macro";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import Cookies from "js-cookie";
@@ -123,9 +124,7 @@ export function LocaleProvider({ children, locale: initialLocale, session }: Loc
 			value={{ locale, pending: requests.count > 0, changeLocale, previewLocale: (value) => changeLocale(value, true) }}
 		>
 			<DirectionProvider direction={locale === "ar-SA" ? "rtl" : "ltr"}>
-				<UiLabelsProvider value={{ close: i18n._("Close"), moreActions: i18n._("More actions") }}>
-					{children}
-				</UiLabelsProvider>
+				<UiLabelsProvider value={{ close: t`Close`, moreActions: t`More actions` }}>{children}</UiLabelsProvider>
 			</DirectionProvider>
 		</LocaleContext>
 	);

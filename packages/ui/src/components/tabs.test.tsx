@@ -1,7 +1,45 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, it } from "vite-plus/test";
-import { Tabs, TabsList, TabsTrigger, TabsContent, TabsCount } from "./tabs";
+import { EditorSectionTrack, Tabs, TabsList, TabsTrigger, TabsContent, TabsCount } from "./tabs";
+
+it("uses the editor track for dashboard tabs with counts and retains tab semantics", () => {
+	render(
+		<Tabs defaultValue="documents">
+			<TabsList variant="track" layout="fit" aria-label="Documents">
+				<TabsTrigger value="documents">
+					CVs <TabsCount>12</TabsCount>
+				</TabsTrigger>
+				<TabsTrigger value="letters">Letters</TabsTrigger>
+			</TabsList>
+		</Tabs>,
+	);
+	const list = screen.getByRole("tablist", { name: "Documents" });
+	expect(list).toHaveClass("[scrollbar-width:none]");
+	expect(list).toHaveAttribute("data-variant", "track");
+	expect(list).toHaveAttribute("data-layout", "fit");
+	expect(list.querySelector('[data-slot="tabs-indicator"]')).toBeNull();
+	expect(screen.getByRole("tab", { selected: true, name: /CVs.*12/ })).toBeVisible();
+});
+
+it("uses the same divided bar around editor links and tabs", () => {
+	const { container } = render(
+		<>
+			<EditorSectionTrack>
+				<button>Write section</button>
+			</EditorSectionTrack>
+			<Tabs defaultValue="color">
+				<TabsList variant="editor-section">
+					<TabsTrigger value="color">Color</TabsTrigger>
+				</TabsList>
+			</Tabs>
+		</>,
+	);
+	const bars = container.querySelectorAll('[data-slot="editor-section-bar"]');
+	expect(bars).toHaveLength(2);
+	expect(bars[0]).toContainElement(screen.getByRole("button", { name: "Write section" }));
+	expect(bars[1]).toContainElement(screen.getByRole("tab", { name: "Color" }));
+});
 it("offers raised page segments with count descriptions and keyboard panel selection", async () => {
 	render(
 		<Tabs defaultValue="ats">

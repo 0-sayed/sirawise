@@ -56,7 +56,7 @@ it("updates shared menu names with the interface language", async () => {
 	await waitFor(() => expect(screen.getByTestId("shared-menu-label")).toHaveTextContent("More actions"));
 	await waitFor(() => expect(screen.getByRole("button", { name: "Switch" })).toBeEnabled());
 	await userEvent.click(screen.getByRole("button", { name: "Switch" }));
-	await waitFor(() => expect(screen.getByTestId("shared-menu-label")).toHaveTextContent("المزيد من الإجراءات"));
+	await waitFor(() => expect(screen.getByTestId("shared-menu-label")).toHaveTextContent("إجراءات إضافية"));
 });
 
 async function setup(session: { user: { id: string } } | null = null, path = "/?locale=ar-SA&tab=design#preview") {

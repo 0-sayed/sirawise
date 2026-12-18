@@ -384,10 +384,15 @@ describe("builder resume autosave", () => {
 		});
 		const blocker = useBlockerMock.mock.lastCall?.[0];
 		let settled = false;
-		const result = blocker.shouldBlockFn({ next: { params: {} } }).then((blocked: boolean) => {
-			settled = true;
-			return blocked;
-		});
+		const result = blocker
+			.shouldBlockFn({
+				current: { routeId: "/builder/$resumeId/" },
+				next: { routeId: "/dashboard/resumes/$resumeId/job", params: { resumeId: initial.id } },
+			})
+			.then((blocked: boolean) => {
+				settled = true;
+				return blocked;
+			});
 		assert.exists(completions[0]);
 		completions[0](withBasicsName(initial, "First"));
 		await flushMicrotasks();

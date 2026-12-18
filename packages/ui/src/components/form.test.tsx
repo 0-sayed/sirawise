@@ -1,10 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vite-plus/test";
-import { FormControl, FormItem, FormLabel, FormMessage } from "./form";
+import { FormControl, FormDescription, FormItem, FormLabel, FormMessage } from "./form";
 import { InputGroup, InputGroupInput } from "./input-group";
 import { Slider } from "./slider";
 
 describe("FormControl", () => {
+	it("uses the readable body role for help that describes the field", () => {
+		render(
+			<FormItem>
+				<FormLabel>Profile</FormLabel>
+				<FormControl render={<input />} />
+				<FormDescription>Displayed on your CV</FormDescription>
+			</FormItem>,
+		);
+		expect(screen.getByText("Displayed on your CV")).toHaveClass("type-body", "text-ink-2");
+	});
+
 	it("forwards the generated id to the real control inside an InputGroup wrapper", () => {
 		render(
 			<FormItem>

@@ -177,10 +177,10 @@ function EditorBody({
 						) : (
 							<>
 								<div hidden={exportOpen && layout === "desktop"} className="h-full">
-									<TabsContent value="write" keepMounted className="h-full overflow-y-auto overscroll-contain">
+									<TabsContent value="write" keepMounted className="h-full min-h-0">
 										<ModePanel mode="write" onFinish={finish} />
 									</TabsContent>
-									<TabsContent value="design" keepMounted className="h-full overflow-y-auto overscroll-contain">
+									<TabsContent value="design" keepMounted className="h-full min-h-0">
 										<TemplateThumbnailVisibility
 											value={
 												mode === "design" && !phone && !exportOpen && (layout === "desktop" || pinned || drawerOpen)
@@ -190,7 +190,11 @@ function EditorBody({
 										</TemplateThumbnailVisibility>
 									</TabsContent>
 									<TabsContent value="check" keepMounted className="h-full">
-										<CheckPanel phone={phone} active={expanded && (!phone || !pageVisible)} />
+										<CheckPanel
+											sharedRetry={layout === "desktop" && expanded}
+											phone={phone}
+											active={expanded && (!phone || !pageVisible)}
+										/>
 									</TabsContent>
 								</div>
 								{exportOpen && layout === "desktop" && <SharePanel />}
@@ -199,18 +203,22 @@ function EditorBody({
 					}
 					preview={
 						<>
-							<PageCanvas />
-							{exportPreview && (
-								<div className="absolute inset-x-3 top-3 z-20">
-									<Button
-										id="export-back-to-panel"
-										variant="secondary"
-										onClick={() => useEditorStore.getState().setExportHistoryPreview(false)}
-									>
-										<Trans>Back to panel</Trans>
-									</Button>
+							<div className={exportPreview ? "flex h-full min-h-0 flex-col" : "contents"}>
+								{exportPreview && (
+									<div className="shrink-0 border-b border-line bg-surface p-3">
+										<Button
+											id="export-back-to-panel"
+											variant="secondary"
+											onClick={() => useEditorStore.getState().setExportHistoryPreview(false)}
+										>
+											<Trans>Back to panel</Trans>
+										</Button>
+									</div>
+								)}
+								<div className={exportPreview ? "min-h-0 flex-1 overflow-auto" : "contents"}>
+									<PageCanvas sharedRetry={layout === "desktop" && expanded} />
 								</div>
-							)}
+							</div>
 							{phone && view === "design" && (
 								<TemplateThumbnailVisibility value={!exportOpen}>
 									<DesignSheet />
@@ -257,7 +265,10 @@ function MobileViews({
 }) {
 	const labels = { write: t`Write`, page: t`Page`, design: t`Design`, check: t`Review` };
 	return (
-		<nav aria-label={t`Editor views`} className="flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)]">
+		<nav
+			aria-label={t`Editor views`}
+			className="flex border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] mobile-nav-outline"
+		>
 			{MOBILE_TABS.map(({ view: tab, icon }) => (
 				<Button
 					variant="ghost"

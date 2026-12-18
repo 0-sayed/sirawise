@@ -17,7 +17,6 @@ import { QuerySkeleton } from "@/components/query-skeleton";
 import { extractPdf } from "@/features/ats-checker/extract-client";
 import { getPdfFindingMessage } from "@/features/ats-checker/messages";
 import { blobToPdfFile } from "@/features/ats-checker/run-ats-check";
-import { useCurrentBuilderResumeSelector } from "@/features/resume/builder/draft";
 
 type Parsed = { doc: ExtractedDocument; semantics: ResumeSemantics };
 
@@ -66,12 +65,28 @@ function IssueChip({ issue }: { issue: CheckIssue }) {
  * "What a parser reads": the text extracted from the PDF on the page, in reading order, with the fields a parser
  * recognises and the lines behind open issues highlighted.
  */
-export function ParserView() {
-	const resumeId = useCurrentBuilderResumeSelector((resume) => resume.id);
+export function useParserQuery(enabled: boolean) {
 	const rendered = useEditorStore((state) => state.rendered);
 	const { file, version } = rendered;
 	const identity = useEditorStore((state) => state.identity);
 	const current = Boolean(identity && file && sameEditorIdentity(identity, rendered.identity));
+	const query = useQuery({
+		queryKey: ["check-parser-view", identity?.ownerId, identity?.resumeId, version],
+		queryFn: () => {
+			if (!file) throw new Error("The page hasn't rendered yet.");
+			return parseRenderedPdf(file);
+		},
+		enabled: current && enabled,
+		staleTime: Number.POSITIVE_INFINITY,
+		gcTime: 60_000,
+		retry: false,
+	});
+	return { ...query, current };
+}
+
+export function ParserView({ sharedRetry = false }: { sharedRetry?: boolean }) {
+	const { data, isError, refetch, current } = useParserQuery(true);
+	const tab = useEditorStore((state) => state.reviewTab);
 	const selected = useEditorStore((state) => state.checkIssue);
 	const issues = (useCheck()?.issues ?? []).filter((issue) => current && issue.key === selected);
 	const { results, pdfReport } = useReadiness();
@@ -81,22 +96,15 @@ export function ParserView() {
 				(finding) => pdfFindingKey(finding) === selected,
 			)
 		: undefined;
-	const { data, isError, refetch } = useQuery({
-		queryKey: ["check-parser-view", identity?.ownerId, resumeId, version],
-		queryFn: () => {
-			if (!file) throw new Error("The page hasn't rendered yet.");
-			return parseRenderedPdf(file);
-		},
-		enabled: current,
-		staleTime: Number.POSITIVE_INFINITY,
-		gcTime: 60_000,
-		retry: false,
-	});
 
 	const skeletonWait1 = useSkeletonLoading(!data);
 	return (
 		<div className="mx-auto grid min-h-[792px] w-[612px] max-w-full content-start gap-[18px] rounded-lg border border-line bg-surface px-8 py-7 font-mono text-[12px] leading-[19px] text-ink max-sm:px-4">
-			{isError ? (
+			{isError && sharedRetry && tab === "ats" && results.pdf.state === "failed" ? (
+				<p role="status" className="type-body text-ink-2">
+					<Trans>Parsed text is unavailable.</Trans>
+				</p>
+			) : isError ? (
 				<Alert variant="error">
 					<Icon name="warning-circle" />
 					<AlertTitle>{t`The PDF could not be read`}</AlertTitle>
