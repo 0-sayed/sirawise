@@ -1,6 +1,6 @@
 {
 	"sourceRuns": ["47665536041", "47659764392", "47655158018", "46724928077"],
-	"measurement": "Median passing list-reporter duration per test, aggregated by current spec. Runtime entries use full suite wall time from PR run 47659764392.",
+	"measurement": "Median passing list-reporter duration per test, aggregated by current spec. First usable PDF uses a conservative estimate from the local synthetic journey. Runtime entries use full suite wall time from PR run 47659764392.",
 	"defaultTestSeconds": 5,
 	"specs": {
 		"account-consistency.spec.ts": {
@@ -275,6 +275,10 @@
 			"seconds": 72.0,
 			"tests": 12
 		},
+		"first-usable-pdf.spec.ts": {
+			"seconds": 80,
+			"tests": 8
+		},
 		"form-consistency.spec.ts": {
 			"seconds": 24.1,
 			"tests": 8
@@ -519,7 +523,15 @@
 			"shard": 6,
 			"config": "tests/e2e/reviewable-ai-runtime.config.ts",
 			"output": "review-browser",
-			"seconds": 1302
+			"playwrightShard": "1/2",
+			"seconds": 651
+		},
+		{
+			"shard": 7,
+			"config": "tests/e2e/reviewable-ai-runtime.config.ts",
+			"output": "review-browser",
+			"playwrightShard": "2/2",
+			"seconds": 651
 		},
 		{
 			"shard": 6,

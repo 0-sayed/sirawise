@@ -42,17 +42,22 @@ test("both desktop entry points preserve the panel slot and export the visible P
 	await expect(page.getByRole("dialog", { name: "Export and history" })).toHaveCount(0);
 	await panel.getByRole("button", { name: "Close", exact: true }).click();
 	await openDownloadDialog(page);
+	await expect(panel.getByRole("button", { name: "Download PDF", exact: true })).toBeVisible();
+	await panel.getByRole("button", { name: "More options", exact: true }).click();
 	const filename = panel.getByRole("textbox", { name: "File name", exact: true });
+	await expect(
+		panel.locator('[data-slot="collapsible-content"]').filter({
+			has: page.getByRole("textbox", { name: "File name", exact: true }),
+		}),
+	).toHaveCSS("overflow", "visible");
+	await filename.focus();
+	await expect(filename).toBeFocused();
 	await filename.fill("سيرة-Synthetic.PDF.pdf");
 	await filename.press("Tab");
 	await expect(filename).toHaveValue("سيرة-Synthetic");
-	await expect(panel.getByText("سيرة-Synthetic.pdf", { exact: true })).toBeVisible();
-	await expect(panel.getByRole("radio", { name: /^PDF/ })).toHaveAttribute("aria-checked", "true");
+	await expect(panel.getByText("File preview", { exact: false })).toContainText("سيرة-Synthetic.pdf");
 	if (process.env.FLAG_ENABLE_DOCX_EXPORT !== "true")
-		await expect(panel.getByRole("radio", { name: /Word.*Not available yet/ })).toHaveAttribute(
-			"aria-disabled",
-			"true",
-		);
+		await expect(panel.getByRole("button", { name: "Download Word", exact: true })).toBeDisabled();
 	const event = page.waitForEvent("download");
 	await panel.getByRole("button", { name: "Download PDF", exact: true }).click();
 	const download = await event;
@@ -135,6 +140,7 @@ test("named history survives reload and uses confirmation, exact undo, and immut
 	await selectVersion(panel, "Original sent CV");
 	await panel.getByRole("button", { name: "Restore this version", exact: true }).click();
 	let confirmation = page.getByRole("alertdialog");
+	await expect(confirmation.getByRole("heading")).toHaveText("Restore this version?");
 	await expect(confirmation).toContainText("Before restore");
 	await confirmation.getByRole("button", { name: "Cancel", exact: true }).click();
 	expect((await api.resume.getById({ id: resumeId })).data).toEqual(data);
@@ -182,14 +188,39 @@ test("failed snapshots retain selection and offer retry and the current CV", asy
 	await seedVersions(page);
 	await page.route("**/api/rpc/resume/getVersion*", (route) => route.abort());
 	const panel = await openDownloadDialog(page);
-	await selectVersion(panel, "Original sent CV");
+	await panel.getByRole("tab", { name: "History", exact: true }).click();
+	await panel.getByRole("button", { name: /^Original sent CV/ }).click();
 	await expect(page.getByText("Could not load this saved version", { exact: true })).toBeVisible();
+	await expect(panel.getByRole("button", { name: "Restore this version" })).toHaveCount(0);
 	await expect(panel.getByRole("button", { name: /^Original sent CV/ })).toHaveAttribute("aria-pressed", "true");
 	await page.unroute("**/api/rpc/resume/getVersion*");
 	await page.getByRole("button", { name: "Try again", exact: true }).click();
 	await expect(page.getByText("Could not load this saved version", { exact: true })).toHaveCount(0);
 	await panel.getByRole("button", { name: "Back to current", exact: true }).click();
 	await expect(panel.getByText(/read-only/)).toHaveCount(0);
+});
+
+test("the mobile return control leaves a failed snapshot notice unobstructed", async ({ authPage: page }, info) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await createSampleResumeFromDashboard(page, info);
+	await seedVersions(page);
+	await page.route("**/api/rpc/resume/getVersion*", (route) => route.abort());
+	const panel = await openDownloadDialog(page);
+	await panel.getByRole("tab", { name: "History", exact: true }).click();
+	await panel.getByRole("button", { name: /^Original sent CV/ }).click();
+	await panel.getByRole("button", { name: "Preview version", exact: true }).click();
+	const alert = page.getByRole("alert").filter({ hasText: "Could not load this saved version" });
+	const back = page.getByRole("button", { name: "Back to panel", exact: true });
+	await expect(alert).toBeVisible();
+	await expect
+		.poll(async () => {
+			const [notice, button] = await Promise.all([alert.boundingBox(), back.boundingBox()]);
+			return !!notice && !!button && button.y + button.height <= notice.y;
+		})
+		.toBe(true);
+	await back.click();
+	await expect(panel.getByRole("button", { name: "Preview version", exact: true })).toBeFocused();
+	await expect(panel.getByRole("button", { name: "Restore this version" })).toHaveCount(0);
 });
 
 test("history and restore failures retain current work and expose retry", async ({ authPage: page }, info) => {
@@ -219,12 +250,15 @@ test("mobile preview and real Review preserve the filename, snapshot, and focus"
 	await createSampleResumeFromDashboard(page, info);
 	await seedVersions(page);
 	const panel = await openDownloadDialog(page);
+	await panel.getByRole("button", { name: "More options", exact: true }).click();
 	await panel.getByRole("textbox", { name: "File name", exact: true }).fill("My Arabic-English CV");
 	await panel.getByRole("button", { name: "Preview PDF", exact: true }).click();
 	await expect(page.getByRole("dialog", { name: "Export and history" })).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Back to panel", exact: true })).toBeFocused();
 	await page.keyboard.press("Escape");
 	await expect(panel.getByRole("button", { name: "Preview PDF", exact: true })).toBeFocused();
+	if (!(await panel.getByRole("textbox", { name: "File name", exact: true }).isVisible()))
+		await panel.getByRole("button", { name: "More options", exact: true }).click();
 	await expect(panel.getByRole("textbox", { name: "File name", exact: true })).toHaveValue("My Arabic-English CV");
 	await panel.getByRole("button", { name: "Review", exact: true }).click();
 	await expect(panel).toHaveCount(0);
@@ -236,7 +270,7 @@ test("mobile preview and real Review preserve the filename, snapshot, and focus"
 		.filter({ has: page.getByRole("button", { name: /^Original sent CV/u }) })
 		.getByRole("button", { name: "More actions", exact: true })
 		.click();
-	await expect(page.getByRole("menuitem", { name: "Rename…", exact: true })).toBeVisible();
+	await expect(page.getByRole("menuitem", { name: "Rename", exact: true })).toBeVisible();
 	await page.keyboard.press("Escape");
 	await expect(panel).toBeVisible();
 	await panel.getByRole("button", { name: "Preview version", exact: true }).click();
@@ -252,6 +286,65 @@ test("mobile preview and real Review preserve the filename, snapshot, and focus"
 	await page.keyboard.press("Escape");
 	await expect(panel).toHaveCount(0);
 	await expect(page.getByRole("button", { name: "Download PDF", exact: true })).toBeFocused();
+});
+
+for (const width of [390, 820]) {
+	test(`History opens directly at ${width}px`, async ({ authPage: page }, info) => {
+		await page.setViewportSize({ width, height: 900 });
+		await createSampleResumeFromDashboard(page, info);
+		const history = page.getByRole("button", { name: "History", exact: true });
+		await history.click();
+		const panel = exportPanel(page);
+		await expect(panel.getByRole("tab", { name: "History", exact: true })).toHaveAttribute("aria-selected", "true");
+		await page.keyboard.press("Escape");
+		await expect(panel).toHaveCount(0);
+		await expect(history).toBeFocused();
+	});
+}
+
+test("desktop editor tabs and shortcuts dismiss export", async ({ authPage: page }, info) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await createSampleResumeFromDashboard(page, info);
+	const write = page.getByRole("tab", { name: "Write", exact: true });
+	const design = page.getByRole("tab", { name: "Design", exact: true });
+	await openDownloadDialog(page);
+	await design.click();
+	await expect(exportPanel(page)).toHaveCount(0);
+	await expect(design).toHaveAttribute("aria-selected", "true");
+	await openDownloadDialog(page);
+	await page.keyboard.press("1");
+	await expect(exportPanel(page)).toHaveCount(0);
+	await expect(write).toHaveAttribute("aria-selected", "true");
+});
+
+test("Translate and Tailor return to the same CV and originating view", async ({ authPage: page }, info) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	const name = await createSampleResumeFromDashboard(page, info);
+	const editorPath = new URL(page.url()).pathname;
+	const id = editorPath.split("/").at(-1);
+	const guidedPath = `${editorPath}/guided/review`;
+	await page.getByRole("tab", { name: "Design", exact: true }).click();
+	for (const [action, route] of [
+		["Translate CV", "languages"],
+		["Tailor to a job", "job"],
+	]) {
+		await page.getByRole("button", { name: `Document menu: ${name}`, exact: true }).click();
+		await page.getByRole("menuitem", { name: action, exact: true }).click();
+		await expect(page).toHaveURL(new RegExp(`/dashboard/resumes/${id}/${route}\\?origin=design$`));
+		await page.getByRole("link", { name: "Back to your CV", exact: true }).click();
+		await expect(page).toHaveURL(new RegExp(`${editorPath}\\?mode=design$`));
+	}
+	await page.goto(guidedPath);
+	for (const [action, route] of [
+		["Translate CV", "languages"],
+		["Tailor to a job", "job"],
+	]) {
+		await page.getByText("More options", { exact: true }).click();
+		await page.getByRole("link", { name: action, exact: true }).click();
+		await expect(page).toHaveURL(new RegExp(`/dashboard/resumes/${id}/${route}\\?origin=guided$`));
+		await page.getByRole("link", { name: "Back to your CV", exact: true }).click();
+		await expect(page).toHaveURL(new RegExp(`${guidedPath}$`));
+	}
 });
 
 for (const locale of ["en-US", "ar-SA"] as const) {
@@ -301,7 +394,7 @@ test("the letter sheet retains generic formats and named history", async ({ auth
 		content: "<p>Synthetic cover letter.</p>",
 	});
 	await page.goto(`/builder/letter/${letter.id}`);
-	await page.getByRole("button", { name: "Share", exact: true }).click();
+	await page.getByRole("button", { name: "More download formats", exact: true }).click();
 	const sheet = page.getByRole("dialog");
 	await expect(sheet.getByRole("radio", { name: /PDF/ })).toBeVisible();
 	await expect(sheet.getByRole("radio", { name: /Word/ })).toHaveAttribute("aria-disabled", "true");

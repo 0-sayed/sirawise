@@ -87,7 +87,10 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await expect(links.nth(0)).toBeInViewport();
 			await expect(links.nth(1)).toBeInViewport();
 			await links.nth(1).click();
-			await expect(page).toHaveURL(/cv\/start.*cvIntent=improve/);
+			await expect(page).toHaveURL((url) => url.pathname === "/auth/register");
+			const registration = new URL(page.url());
+			expect(registration.searchParams.get("locale")).toBe(locale);
+			expect(registration.searchParams.get("callbackURL")).toBe(`/cv/start?cvIntent=improve&locale=${locale}`);
 		});
 	}
 }
@@ -164,13 +167,6 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			.locator("main")
 			.getByRole("link", { name: locale === "ar-SA" ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV", exact: true })
 			.first()
-			.click();
-		await expect(page).toHaveURL(/cv\/start/);
-		await page
-			.getByRole("button", {
-				name: locale === "ar-SA" ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV",
-				exact: true,
-			})
 			.click();
 		await expect(page).toHaveURL(/auth\/register/);
 		expect(new URL(page.url()).searchParams.get("callbackURL")).toBe(`/cv/start?cvIntent=create&locale=${locale}`);

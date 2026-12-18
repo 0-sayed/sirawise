@@ -13,6 +13,14 @@ for (const width of [1280, 1440]) {
 				data: { uiLocale: "ar-SA" },
 			}),
 		).toBeOK();
+		await page.goto("/dashboard?locale=ar-SA");
+		await page.getByRole("link", { name: "سيرة ذاتية جديدة", exact: true }).click();
+		await expect(page).toHaveURL(/\/cv\/start\?.*cvIntent=create/u);
+		await settleScreen(page);
+		const start = page.getByRole("main");
+		await expect(start.getByRole("heading", { name: "المسمى الوظيفي", exact: true })).toBeVisible();
+		await expect(page.getByRole("navigation", { name: "خطوات بناء السيرة" })).toBeVisible();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 		await expect(
 			await page.request.post("/api/openapi/resumes", {
 				data: { name: "Arabic wording fit", tags: [], withSampleData: false },
@@ -48,13 +56,5 @@ for (const width of [1280, 1440]) {
 				);
 			expect(clipped).toEqual([]);
 		}
-		await page.goto("/dashboard?locale=ar-SA");
-		await page.getByRole("link", { name: "سيرة ذاتية جديدة", exact: true }).click();
-		await expect(page).toHaveURL(/\/cv\/start/u);
-		await settleScreen(page);
-		const start = page.getByRole("main");
-		await expect(start.getByRole("heading", { name: "ابدأ من الصفر", exact: true })).toBeVisible();
-		await expect(start.getByRole("button", { name: "أنشئ سيرة ذاتية جديدة", exact: true })).toBeVisible();
-		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	});
 }

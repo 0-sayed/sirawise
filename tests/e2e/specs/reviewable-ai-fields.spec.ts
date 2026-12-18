@@ -1,4 +1,9 @@
-import { confirmPdfSections, openPdfReview } from "../fixtures/import-review";
+import {
+	chooseImportReviewAction,
+	closeImportAssistance,
+	confirmPdfSections,
+	openPdfReview,
+} from "../fixtures/import-review";
 import { openWriting, seedReview, seedReviewBudget, startReview } from "../fixtures/reviewable-ai";
 import { expect, test } from "../fixtures/test";
 
@@ -10,7 +15,7 @@ test("extraction withholds the invented field and saves the supported field afte
 	await openPdfReview(page, "en-US");
 	const list = async () => (await page.request.get("/api/openapi/resumes")).json();
 	const initial = await list();
-	await page.getByRole("button", { name: "Open text assistance", exact: true }).click();
+	await chooseImportReviewAction(page, "Open text assistance");
 	await page.getByRole("combobox", { name: "Section to review", exact: true }).selectOption("experience");
 	const field = page.getByRole("textbox", { name: /Native extracted text/ });
 	await field.evaluate((element: HTMLTextAreaElement) => {
@@ -30,9 +35,12 @@ test("extraction withholds the invented field and saves the supported field afte
 	await page.getByRole("combobox", { name: "Add to which entry?", exact: true }).selectOption("new");
 	await approve.click();
 	expect(await list()).toEqual(initial);
+	await closeImportAssistance(page);
 	const create = page.getByRole("button", { name: "Create CV only", exact: true });
 	await expect(create).toBeDisabled();
 	await confirmPdfSections(page);
+	await expect(create).toBeEnabled();
+	expect(await list()).toEqual(initial);
 	await create.click();
 	await expect(page).toHaveURL(/\/builder\//u);
 	const id = new URL(page.url()).pathname.split("/").at(-1);

@@ -32,8 +32,10 @@ test("segmented choices retain 44px hit areas on touch screens", async ({ authPa
 	await page.goto("/dashboard");
 	expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
 	await expect(page.locator('main [data-slot="skeleton"]')).toHaveCount(0);
-	await expect(page.locator('[data-slot="segmented-control-item"]')).toHaveCount(2);
-	const targets = await page.locator('[data-slot="segmented-control-item"]').evaluateAll((items) =>
+	await page.getByRole("button", { name: /^Filters/ }).click();
+	const displayModes = page.locator('[data-slot="segmented-control-item"]:visible');
+	await expect(displayModes).toHaveCount(3);
+	const targets = await displayModes.evaluateAll((items) =>
 		items.map((item) => {
 			const box = item.getBoundingClientRect();
 			const hit = getComputedStyle(item, "::after");
@@ -44,7 +46,7 @@ test("segmented choices retain 44px hit areas on touch screens", async ({ authPa
 			};
 		}),
 	);
-	expect(targets).toHaveLength(2);
+	expect(targets).toHaveLength(3);
 	for (const target of targets) {
 		expect(target.height).toBeGreaterThanOrEqual(44);
 		expect(target.width).toBeGreaterThanOrEqual(44);

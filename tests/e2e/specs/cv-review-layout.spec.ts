@@ -12,7 +12,15 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			const guided = new URL(fullEditor);
 			guided.pathname += "/guided/review";
 			await page.goto(guided.toString());
-			await expect(page.locator('[data-slot="guided-preview-pages"]')).toBeVisible();
+			if (width === 390) {
+				const preview = page.getByRole("button", { name: locale === "ar-SA" ? "المعاينة" : "Preview", exact: true });
+				await preview.click();
+				await expect(page.getByRole("dialog").locator('[data-slot="guided-preview-pages"]')).toBeVisible();
+				await page.keyboard.press("Escape");
+				await expect(preview).toBeFocused();
+			} else {
+				await expect(page.locator('[data-slot="guided-preview-pages"]')).toBeVisible();
+			}
 			await expect(page.locator("footer")).toBeInViewport({ ratio: 1 });
 			await page.goto(fullEditor);
 			for (const tab of ["ats", "writing", "ai"] as const) {
@@ -22,24 +30,31 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				await expect(panel).toBeVisible();
 				expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 				const tabs = panel.getByRole("tablist").first();
-				await expect(tabs.getByRole("tab").nth(0)).toContainText(
-					locale === "ar-SA" ? "قابلية القراءة الآلية (ATS)" : "Machine readability (ATS)",
+				await expect(tabs.getByRole("tab").nth(0)).toHaveAccessibleName(
+					locale === "ar-SA" ? /^قابلية القراءة الآلية \(ATS\)/u : /^Machine readability \(ATS\)/u,
 				);
-				await expect(tabs.getByRole("tab").nth(1)).toContainText(
-					locale === "ar-SA" ? "اكتمال المعلومات" : "Information completeness",
+				await expect(tabs.getByRole("tab").nth(1)).toHaveAccessibleName(
+					locale === "ar-SA" ? /^اكتمال المعلومات/u : /^Information completeness/u,
 				);
 				const bounds = await tabs.boundingBox();
 				if (!bounds) throw new Error("Review tabs have no bounds");
-				const widths: number[] = [];
+				const rows = new Set<number>();
+				const heights = new Set<number>();
+				let occupiedWidth = 0;
 				for (const trigger of await tabs.getByRole("tab").all()) {
 					const box = await trigger.boundingBox();
 					if (!box) throw new Error("Review tab has no bounds");
-					widths.push(box.width);
-					expect(box.y).toBeCloseTo(bounds.y, 0);
+					rows.add(box.y);
+					heights.add(box.height);
+					occupiedWidth += box.width;
+					expect(box.y).toBeGreaterThanOrEqual(bounds.y);
+					expect(box.y + box.height).toBeLessThanOrEqual(bounds.y + bounds.height);
 					expect(box.x).toBeGreaterThanOrEqual(bounds.x - 1);
 					expect(box.x + box.width).toBeLessThanOrEqual(bounds.x + bounds.width + 1);
 				}
-				expect(Math.max(...widths) - Math.min(...widths)).toBeLessThan(1);
+				expect(rows.size).toBe(1);
+				expect(heights.size).toBe(1);
+				expect(occupiedWidth).toBeLessThanOrEqual(bounds.width + 1);
 				expect(await tabs.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
 				for (const trigger of await tabs.getByRole("tab").all()) {
 					expect(await trigger.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);

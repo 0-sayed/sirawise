@@ -1,6 +1,11 @@
 import type { ImportReviewIssue } from "@reactive-resume/import/plain-text";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
-import { openPdfReview } from "./fixtures/import-review";
+import {
+	chooseImportReviewAction,
+	closeImportAssistance,
+	expectNextImportConfirmation,
+	openPdfReview,
+} from "./fixtures/import-review";
 import { scenarios, work, wrappedWork } from "./fixtures/pdf-import-roundtrip";
 import { renderPdf } from "./fixtures/render-import-pdf";
 import { seedReviewBudget } from "./fixtures/reviewable-ai";
@@ -112,10 +117,9 @@ for (const scenario of scenarios)
 				const reviewedArabic = scenario.name === "Arabic";
 				const reviewedLong = scenario.name === "Arabic Long";
 				if (reviewedArabic || reviewedLong) {
+					await expectNextImportConfirmation(page, ar);
 					await seedReviewBudget();
-					await page
-						.getByRole("button", { name: ar ? "فتح المساعدة في النص" : "Open text assistance", exact: true })
-						.click();
+					await chooseImportReviewAction(page, ar ? "فتح المساعدة في النص" : "Open text assistance", ar);
 					await page
 						.getByRole("combobox", { name: ar ? "القسم المطلوب مراجعته" : "Section to review", exact: true })
 						.selectOption("experience");
@@ -161,7 +165,7 @@ for (const scenario of scenarios)
 						if (!ar)
 							await expect(page.getByText("1 item was withheld because it could not be verified.")).toBeVisible();
 					}
-					await expect(page.getByText(ar ? "تجريبي" : "Beta", { exact: true })).toHaveCount(2);
+					await expect(page.getByRole("dialog").getByText(ar ? "تجريبي" : "Beta", { exact: true })).toBeVisible();
 					const useAll = page.getByRole("button", {
 						name: ar ? "استخدام الكل في المسودة" : "Use all in draft",
 						exact: true,
@@ -173,6 +177,7 @@ for (const scenario of scenarios)
 							page.getByText("تم الإبقاء على الحقل الأصلي. راجع الاقتراح قبل التأكيد.", { exact: true }),
 						).toHaveCount(2);
 					}
+					await closeImportAssistance(page, ar);
 					await expect(
 						page.getByRole("button", { name: ar ? "إنشاء السيرة فقط" : "Create CV only", exact: true }),
 					).toBeDisabled();
@@ -184,20 +189,20 @@ for (const scenario of scenarios)
 				await confirmRemaining.click();
 				if (reviewedArabic || reviewedLong) {
 					await page
-						.getByRole("navigation", { name: ar ? "أقسام المراجعة" : "Review sections", exact: true })
-						.getByRole("button", { name: ar ? "الخبرة" : "Experience", exact: true })
+						.getByRole("tablist", { name: ar ? "أقسام المراجعة" : "Review sections", exact: true })
+						.getByRole("tab", { name: ar ? "الخبرة" : "Experience", exact: true })
 						.click();
 					await expect(page.locator('[data-uncertain="true"]').first()).toBeVisible();
 					expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 					await page.getByRole("button", { name: ar ? "تأكيد القسم" : "Confirm section", exact: true }).click();
 				}
 				await expect(confirmRemaining).toBeDisabled();
-				await page
-					.getByRole("button", {
-						name: ar ? "إنشاء السيرة وحفظ المعلومات المهنية" : "Create CV and save career information",
-						exact: true,
-					})
-					.click();
+				const create = page.getByRole("button", {
+					name: ar ? "إنشاء السيرة وحفظ المعلومات المهنية" : "Create CV and save career information",
+					exact: true,
+				});
+				await expect(create).toHaveAttribute("data-variant", "primary");
+				await create.click();
 				await expect(page).toHaveURL(/\/builder\/[\w-]+/u);
 				const id = new URL(page.url()).pathname.split("/").at(-1);
 				await page.reload();

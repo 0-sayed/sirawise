@@ -222,7 +222,7 @@ jobs:
           TEST_INFERENCE_ISOLATION: "true"
         run: pnpm build
 
-      # Balance the complete suite across ten runners, including shard 6 synthetic runtime suites.
+      # Balance the complete suite across ten runners, including synthetic runtime suites on shards 6 and 7.
       - name: Run E2E Tests
         if: matrix.part == 'browser'
         env:

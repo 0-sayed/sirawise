@@ -12,13 +12,13 @@ export async function expectSettingsColumn(page: Page) {
 		return {
 			width: column.width,
 			expected: Math.min(720, canvas.width),
-			center: column.left + column.width / 2 - canvas.left - canvas.width / 2,
+			start: document.dir === "rtl" ? canvas.right - column.right : column.left - canvas.left,
 			title: document.dir === "rtl" ? column.right - title.right : title.left - column.left,
 			nav: nav.width ? { left: nav.left - column.left, width: nav.width - column.width } : null,
 		};
 	});
 	expect(geometry.width).toBe(geometry.expected);
-	expect(Math.abs(geometry.center)).toBeLessThanOrEqual(1);
+	expect(Math.abs(geometry.start)).toBeLessThanOrEqual(1);
 	expect(Math.abs(geometry.title)).toBeLessThanOrEqual(1);
 	if (geometry.nav) expect(geometry.nav).toEqual({ left: 0, width: 0 });
 }

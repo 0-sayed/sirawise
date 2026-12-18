@@ -183,7 +183,7 @@ test("Arabic login actions use the indexed S14 copy", async ({ page, baseURL }) 
 	await page.context().addCookies([{ name: "locale", value: "ar-SA", url: baseURL ?? "http://localhost:3000" }]);
 	await page.goto("/auth/login");
 	await expect.soft(page.locator('button[type="submit"]')).toHaveText("تسجيل الدخول");
-	await expect(page.locator('a[href="/auth/forgot-password"]')).toHaveText("نسيت كلمة المرور؟");
+	await expect(page.locator('a[href^="/auth/forgot-password"]')).toHaveText("نسيت كلمة المرور؟");
 });
 
 test("Arabic desktop career heading and document tab use their indexed copy", async ({ authPage: page, baseURL }) => {

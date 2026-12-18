@@ -110,6 +110,7 @@ export function runtimeCommands(selected, args, timing = weights) {
 			"test",
 			"--config",
 			suite.config,
+			...(suite.playwrightShard ? [`--shard=${suite.playwrightShard}`] : []),
 			...forwarded,
 			"--output",
 			join(output, suite.output),

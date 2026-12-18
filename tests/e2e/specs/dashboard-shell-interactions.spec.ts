@@ -102,45 +102,43 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				const search = await header.locator('[data-slot="shell-search"]').boundingBox();
 				expect(search?.width).toBe(640);
 				const controls = header.locator('[data-slot="dashboard-header-controls"] button');
-				await expect(controls).toHaveCount(4);
-				await expect(
-					header
-						.locator('[data-slot="dashboard-header-controls"]')
-						.getByRole("button", { name: locale === "ar-SA" ? "مختبر المظهر" : "Style lab", exact: true }),
-				).toBeVisible();
-				const treatments = await controls.evaluateAll((buttons) =>
-					buttons.map((button) => {
-						const s = getComputedStyle(button);
-						const bounds = button.getBoundingClientRect();
-						return {
-							height: bounds.height,
-							y: bounds.y,
-							background: s.backgroundColor,
-							border: s.borderColor,
-							radius: s.borderRadius,
-						};
-					}),
-				);
+				await expect(controls).toHaveCount(3);
+				const readTreatments = () =>
+					controls.evaluateAll((buttons) =>
+						buttons.map((button) => {
+							const s = getComputedStyle(button);
+							const bounds = button.getBoundingClientRect();
+							return {
+								height: bounds.height,
+								y: bounds.y,
+								background: s.backgroundColor,
+								border: s.borderColor,
+								radius: s.borderRadius,
+							};
+						}),
+					);
+				const treatments = await readTreatments();
 				expect(treatments[0]).toEqual(treatments[1]);
-				expect(treatments[0]).toEqual(treatments[2]);
-				expect(treatments[3]).toMatchObject({
+				expect(treatments[2]).toMatchObject({
 					height: treatments[0].height,
 					y: treatments[0].y,
 					radius: treatments[0].radius,
 				});
+				await header.locator('[data-slot="header-account"]').click();
+				await expect(page.getByRole("menuitem", { name: /Style lab|مختبر/u })).toBeVisible();
+				await page.keyboard.press("Escape");
 				if (state === 0) {
 					const theme = header.locator('[data-slot="theme-toggle"]');
 					await theme.click();
 					await page.mouse.move(0, 0);
 					await settleScreen(page);
-					const alternate = await controls.evaluateAll((buttons) =>
-						buttons.map((button) => {
-							const s = getComputedStyle(button);
-							return [button.getBoundingClientRect().height, s.backgroundColor, s.borderColor, s.borderRadius];
-						}),
-					);
+					const alternate = await readTreatments();
 					expect(alternate[0]).toEqual(alternate[1]);
-					expect(alternate[0]).toEqual(alternate[2]);
+					expect(alternate[2]).toMatchObject({
+						height: alternate[0].height,
+						y: alternate[0].y,
+						radius: alternate[0].radius,
+					});
 					await theme.click();
 					await page.mouse.move(0, 0);
 					await settleScreen(page);
@@ -183,7 +181,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await page.locator('header [data-slot="header-account"]').click();
 			await expect(page.getByRole("menu")).toContainText("سارة العتيبي");
 			await expect(page.getByRole("menu")).toContainText(/@/);
-			await expect(page.getByRole("menuitem")).toHaveCount(5);
+			await expect(page.getByRole("menuitem")).toHaveCount(6);
 			await expect(
 				page.getByRole("menuitem", { name: locale === "ar-SA" ? "الإعدادات" : "Settings", exact: true }),
 			).toHaveAttribute("href", "/dashboard/settings");
@@ -229,7 +227,60 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		}
 		await expect(dialog.getByRole("radio")).toHaveCount(2);
 		await expect(
-			dialog.getByRole("button", { name: locale === "ar-SA" ? "إلغاء" : "Cancel", exact: true }),
+			dialog.getByRole("button", { name: locale === "ar-SA" ? "إغلاق" : "Close", exact: true }),
 		).toBeVisible();
 	});
 }
+
+for (const width of [1440, 900, 390]) {
+	test(`only the active dashboard destination is current at ${width}`, async ({ authPage: page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		for (const [path, destination] of [
+			["/dashboard?type=resume", "/dashboard"],
+			["/dashboard/applications", "/dashboard/applications"],
+			["/dashboard/career/information", "/dashboard/career/information"],
+			["/dashboard/trash", "/dashboard/trash"],
+			["/dashboard/settings/preferences", null],
+		] as const) {
+			await page.goto(path);
+			const current = page
+				.locator(
+					'aside nav a[aria-current="page"], [data-slot="app-bottom-nav"] a[aria-current="page"], [data-slot="header-account"][aria-current="page"]',
+				)
+				.filter({ visible: true });
+			await expect(current).toHaveCount(1);
+			if (destination) await expect(current).toHaveAttribute("href", new RegExp(`^${destination}(?:[/?#]|$)`));
+			else await expect(current).toHaveAttribute("data-slot", "header-account");
+		}
+	});
+}
+
+for (const path of [
+	"/dashboard/this-page-does-not-exist",
+	"/a/b/c",
+	"/synthetic-missing-user/missing-cv",
+	"/templates/not-a-real-template.pdf",
+]) {
+	test(`signed-in missing page recovery at ${path}`, async ({ authPage: page }) => {
+		const response = await page.goto(path);
+		if (path === "/a/b/c") {
+			expect(response?.status()).toBe(404);
+			expect(response?.headers()["x-robots-tag"]).toBe("noindex, nofollow");
+			await page.goto("/dashboard");
+			await page.evaluate((to) => {
+				window.history.pushState(null, "", to);
+				window.dispatchEvent(new PopStateEvent("popstate", { state: window.history.state }));
+			}, path);
+			await expect(page).toHaveURL(/\/a\/b\/c$/u);
+		}
+		await expect(page.getByRole("heading", { name: /Page not found|لم نجد الصفحة/ })).toBeVisible();
+		await expect(page.locator('[data-slot="header-account"]')).toBeVisible();
+		await expect(page.getByRole("link", { name: /Back to my documents|العودة إلى مستنداتي/ })).toBeVisible();
+	});
+}
+
+test("shows unavailable career tools inside the workspace", async ({ authPage: page }) => {
+	await page.goto("/dashboard/career");
+	await expect(page.getByRole("heading", { name: /Not available|غير متاح/ })).toBeVisible();
+	await expect(page.locator('[data-slot="header-account"]')).toBeVisible();
+});

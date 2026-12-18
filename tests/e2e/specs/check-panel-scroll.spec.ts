@@ -23,6 +23,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			for (const item of current.data.sections.experience.items) {
 				item.period = "";
 				item.dates = { start: null, end: null, present: false };
+				item.description = "";
 			}
 			await expect(
 				await page.request.put(`/api/openapi/resumes/${id}`, {
@@ -32,7 +33,16 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await page.reload();
 			await openReview(page, width, "writing");
 			for (const summary of await page.locator("[data-finding-group] summary").all()) await summary.click();
-			const go = page.getByRole("button", { name: ar ? "الانتقال إلى الحقل" : "Go to field", exact: true }).last();
+			const descriptionCard = page
+				.locator("[data-issue-card]")
+				.filter({
+					has: page.getByRole("heading", {
+						name: ar ? "صف ما أنجزته في هذه الوظيفة" : "Describe what you did in this role",
+						exact: true,
+					}),
+				})
+				.last();
+			const go = descriptionCard.getByRole("button", { name: ar ? "الانتقال إلى الحقل" : "Go to field", exact: true });
 			await go.scrollIntoViewIfNeeded();
 			const card = go.locator("xpath=ancestor::*[@data-issue-card]");
 			const key = await card.getAttribute("data-issue-card");
@@ -41,6 +51,12 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			expect(top).toBeGreaterThan(300);
 			await go.click();
 			await expect(go).toHaveCount(0);
+			const entryId = key?.match(/\/items\/#([^/]+)\/description$/u)?.[1];
+			expect(entryId).toBeTruthy();
+			const entry = page.locator(`[id="resume-item-${entryId}${width < 640 ? "-screen" : ""}"]`);
+			const description = entry.locator('[data-entry-field="description"] [contenteditable="true"]');
+			await expect(description).toBeFocused();
+			await expect(description).toBeInViewport({ ratio: 1 });
 			if (width < 640) await page.getByRole("dialog").getByRole("button").first().click();
 			await openReview(page, width, "writing");
 			const restored = page.locator(`[data-issue-card=${JSON.stringify(key)}]`);
@@ -53,6 +69,9 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await expect(restored).not.toHaveAttribute("data-check-return", "true");
 			// Same recovery from the page view, including the phone's unmounted Check panel.
 			await restored.getByRole("button", { name: ar ? "عرض الموضع" : "Show location", exact: true }).click();
+			const pin = page.locator(`[data-issue-pin=${JSON.stringify(key)}]`);
+			await expect(pin).toBeInViewport();
+			await expect.poll(() => pin.evaluate((marker) => marker.getAnimations().length)).toBeGreaterThan(0);
 			if (width >= 768) {
 				await page.getByRole("tab", { name: /^(Write|كتابة)/u }).click();
 			}

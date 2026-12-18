@@ -85,7 +85,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await settleScreen(page);
 		const main = page.getByRole("main");
 		await expect(page.locator("#legal-data")).toBeFocused();
-		await main.locator('a[href="#legal-retention"]').click();
+		await main.locator('a[href$="#legal-retention"]').click();
 		await expect(page).toHaveURL(/#legal-retention$/);
 		await expect(page.locator("#legal-retention")).toBeFocused();
 		await expect(page.locator("#legal-retention")).toBeInViewport();

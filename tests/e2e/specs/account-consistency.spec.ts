@@ -301,7 +301,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 				await dialog.locator('button[type="submit"]').click();
 				await expect(dialog.getByRole("button", { name: /^(Download|تنزيل)$/u })).toBeVisible();
 				await shot("mfa-backup-codes");
-				await dialog.getByRole("button", { name: /^(Continue|استمر)$/u }).click();
+				await dialog.getByRole("button", { name: en ? "Done" : "تم", exact: true }).click();
 				await page.request.post("/api/auth/sign-out", { headers: { origin: baseURL }, data: {} });
 				await page.goto("/auth/login");
 				await page.locator('input[name="identifier"]').fill(account.email);
@@ -480,6 +480,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 					.getByRole("alertdialog")
 					.getByRole("button", { name: en ? "Keep in Trash" : "احتفظ بها في سلة المهملات", exact: true })
 					.click();
+				await row.getByRole("checkbox").uncheck();
 				await page.getByRole("button", { name: en ? "Empty trash" : "إفراغ سلة المهملات", exact: true }).click();
 				await shot("trash-empty-confirm");
 				await page

@@ -10,24 +10,24 @@ const copy = {
 	"en-US": {
 		entry: "More download formats",
 		mobileEntry: "Download PDF",
-		unavailable: "Word file (DOCX) · Not available yet",
-		word: "Word (DOCX) file",
+		unavailable: "Word export is not available.",
+		more: "More options",
 		download: "Download Word",
 		preparing: "Preparing Word file…",
 		failed: "The Word file could not be generated. Try again or download PDF instead.",
 		retry: "Try again",
-		fallback: "Download PDF instead",
+		fallback: "Download PDF",
 	},
 	"ar-SA": {
 		entry: "المزيد من صيغ التحميل",
 		mobileEntry: "تنزيل PDF",
-		unavailable: "ملف Word (DOCX) · غير متاح بعد",
-		word: "ملف Word (DOCX)",
+		unavailable: "تصدير Word غير متاح.",
+		more: "المزيد من الخيارات",
 		download: "تنزيل ملف Word",
 		preparing: "جارٍ تجهيز ملف Word…",
 		failed: "تعذّر إنشاء ملف Word. حاول مرة أخرى أو نزّل ملف PDF بدلًا منه.",
 		retry: "حاول مرة أخرى",
-		fallback: "قم بتنزيل PDF بدلاً من ذلك",
+		fallback: "تحميل PDF",
 	},
 } as const;
 
@@ -71,11 +71,13 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			expect(await flags.json()).toMatchObject({ resumeDocxAvailable: enabled });
 			const panel = await openDownload();
 			await expect(page.locator("html")).toHaveAttribute("dir", arabic ? "rtl" : "ltr");
-			await expect(panel.getByRole("radio").first()).toHaveAttribute("aria-checked", "true");
+			await expect(panel.getByRole("button", { name: labels.fallback, exact: true })).toBeVisible();
 			if (!enabled) {
 				expect((await page.request.get(`/api/openapi/resumes/${resumeId}/exports/docx`)).status()).toBe(403);
 				await expect(panel.getByText(labels.unavailable, { exact: true })).toBeVisible();
-				await expect(panel.getByRole("radio", { name: /Word/ })).toHaveAttribute("aria-disabled", "true");
+				const word = panel.getByRole("button", { name: labels.download, exact: true });
+				await expect(word).toBeDisabled();
+				await expect(word).toHaveAccessibleDescription(labels.unavailable);
 				await capture(page, id + "-unavailable");
 				return;
 			}
@@ -93,10 +95,7 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 				},
 				{ times: 1 },
 			);
-			await panel.getByText(labels.word, { exact: true }).click();
-			const radio = panel.getByRole("radio", { name: /Word/ });
-			await expect(radio).toHaveAttribute("aria-checked", "true");
-			await expect(radio.getByText(".docx", { exact: true })).toBeVisible();
+			await panel.getByRole("button", { name: labels.more, exact: true }).click();
 			const filename = panel.getByRole("textbox", { name: arabic ? "اسم الملف" : "File name", exact: true });
 			await filename.fill(name + ".DOCX.docx");
 			await filename.press("Tab");
@@ -109,7 +108,7 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 				await button.click();
 				await expect(button).toHaveAttribute("aria-busy", "true");
 				await expect(button).toBeDisabled();
-				await expect(button.locator('[data-slot="action-feedback"]')).toContainText(labels.preparing);
+				await expect(button).toContainText(labels.preparing);
 				await capture(page, id + "-preparing");
 			} finally {
 				capability.resolve();

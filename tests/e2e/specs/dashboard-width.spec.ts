@@ -105,8 +105,10 @@ for (const locale of ["ar-SA", "en-US"]) {
 					expect(geometry.sidebarWidth, route).toBe(collapsed ? 64 : 236);
 					for (const form of geometry.forms) expect(form, route).toBeLessThanOrEqual(640);
 					if (route === "/dashboard") {
-						expect(geometry.cards).toEqual([canvasWidth]);
-						await expect(page.locator('[data-slot="document-card"][data-layout="featured"]')).toHaveCount(1);
+						expect(geometry.cards).toHaveLength(1);
+						expect(geometry.cards[0]).toBeGreaterThan(0);
+						expect(geometry.cards[0]).toBeLessThan(canvasWidth);
+						await expect(page.locator('[data-slot="document-card"][data-layout="compact"]')).toHaveCount(1);
 					}
 					if (route.endsWith("applications") || route.endsWith("trash")) {
 						await expect(page.locator('[data-slot="empty-state"]')).toHaveCSS("border-style", "dashed");

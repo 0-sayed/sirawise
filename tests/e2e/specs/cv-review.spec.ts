@@ -27,16 +27,24 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await openReview(page, width, "ats");
 			await expect(page.getByRole("tablist", { name: ar ? "أقسام المراجعة" : "Review sections" })).toBeVisible();
 			await expect(page.locator("main")).toHaveCount(1);
-			await expect(page.locator(".editor-standard-layout > h1")).toHaveCount(1);
-			await expect(page.locator(".editor-standard-layout > h1")).toHaveText(
-				ar ? "راجع سيرتك الذاتية" : "Review your CV",
-			);
+			const pageHeading = page.getByRole("heading", {
+				level: 1,
+				name: ar ? "راجع سيرتك الذاتية" : "Review your CV",
+				exact: true,
+			});
+			await expect(pageHeading).toHaveCount(1);
 			await openReview(page, width, "writing");
 			const help = page.getByRole("button", { name: ar ? "لماذا يهم" : "Why it matters", exact: true }).first();
 			await help.focus();
 			await page.keyboard.press("Enter");
 			await expect(help).toHaveAttribute("aria-expanded", "true");
-			const guide = page.getByRole("link", { name: ar ? "تعرّف على هذا الفحص" : "Learn more about this check" }).first();
+			const guide = page
+				.locator('[data-slot="finding-summary"]')
+				.getByRole("link", { name: ar ? "تعرّف على هذا الفحص" : "Learn more about this check" })
+				.first();
+			await expect(guide).toBeVisible();
+			await expect(guide.locator("..").getByRole("heading", { level: 3 })).toBeVisible();
+			await expect(page.locator('[data-finding-actions] [data-variant="link"]')).toHaveCount(0);
 			await expect(guide).toHaveAttribute("href", /\/dashboard\/review-guide.*#rule-/u);
 			const guideUrl = await guide.getAttribute("href");
 			expect(guideUrl).toBeTruthy();

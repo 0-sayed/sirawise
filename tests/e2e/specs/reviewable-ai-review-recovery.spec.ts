@@ -176,7 +176,7 @@ test("copy allowance denial keeps the CV, family and operation balance unchanged
 	const before = await api.ai.usage.get();
 	const family = await api.resume.variants.list({ resumeId: sourceId });
 	await page.getByRole("button", { name: "Save tailored copy", exact: true }).click();
-	const notice = await noticeFor(page, "1 of 1 job copies used for this base CV. 0 being created.");
+	const notice = await noticeFor(page, "1 of 1 job copies used for this main CV. 0 being created.");
 	await expect(notice.locator('[data-slot="alert-title"]')).toHaveText("Job copy limit reached");
 	await expect(notice.getByRole("button", { name: "Open saved CV", exact: true })).toBeVisible();
 	await notice.getByRole("button", { name: "Retry", exact: true }).click();

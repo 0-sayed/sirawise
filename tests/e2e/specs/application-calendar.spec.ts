@@ -22,6 +22,7 @@ test("previous and next month chevrons mirror with the interface direction", asy
 		await page.goto(`${destination}&locale=${locale}`);
 		await expect(page.locator("html")).toHaveAttribute("dir", rtl ? "rtl" : "ltr");
 		const toolbar = page.locator(".calendar-month-panel");
+		await expect(page.locator('[data-slot="dashboard-scroll-panel"]')).toHaveAttribute("data-scroll-mode", "reading");
 		const buttons = toolbar.getByRole("button");
 		const previous = buttons.filter({ has: page.locator('[data-icon="caret-left"]') });
 		const next = buttons.filter({ has: page.locator('[data-icon="caret-right"]') });
@@ -115,7 +116,25 @@ test("calendar scopes, five-row expansion and account-zone boundary retain saved
 	await agenda(page).getByRole("button", { name: "Show next 5" }).click();
 	await expect(rows(page)).toHaveCount(5);
 	const boundary = page.locator('[role="gridcell"][data-day="2026-12-01"]');
-	await expect(boundary.locator('[data-calendar-event="chip"]')).toHaveCount(3);
+	const chips = boundary.locator('[data-calendar-event="chip"]');
+	await expect(chips).toHaveCount(3);
+	for (const chip of await chips.all()) {
+		await expect(chip.locator("bdi")).toHaveCount(1);
+		const role = await chip.locator("bdi").textContent();
+		expect(role).toBeTruthy();
+		expect(await chip.getAttribute("aria-label")).toContain(role);
+	}
+	expect(
+		await boundary.evaluate((cell) => {
+			const { left, right, bottom } = cell.getBoundingClientRect();
+			const date = cell.querySelector(".calendar-date");
+			if (!date || date.scrollWidth > date.clientWidth) return false;
+			return [...cell.querySelectorAll('[data-calendar-event="chip"]')].every((item) => {
+				const bounds = item.getBoundingClientRect();
+				return bounds.left >= left && bounds.right <= right && bounds.bottom <= bottom;
+			});
+		}),
+	).toBe(true);
 	await expect(boundary).toHaveAttribute("data-outside", "true");
 	await boundary.getByRole("button", { name: "+1 more", exact: true }).click();
 	await expect(page.getByRole("dialog").locator('[data-calendar-event="detail"]')).toHaveCount(4);
@@ -131,8 +150,10 @@ test("calendar scopes, five-row expansion and account-zone boundary retain saved
 		await expect(page.locator("html")).toHaveAttribute("dir", locale === "ar-SA" ? "rtl" : "ltr");
 		expect(await api.applications.list({})).toEqual(records);
 		const fields = rows(page).first().locator('bdi[dir="auto"]');
-		expect(await fields.nth(0).evaluate((element) => getComputedStyle(element).direction)).toBe("ltr");
-		expect(await fields.nth(1).evaluate((element) => getComputedStyle(element).direction)).toBe("rtl");
+		const company = fields.filter({ hasText: "International Desert Observatory Research and Engineering Company" });
+		const role = fields.filter({ hasText: "مهندس منصات وبرمجيات" });
+		await expect(company).toHaveCSS("direction", "ltr");
+		await expect(role).toHaveCSS("direction", "rtl");
 	}
 });
 
@@ -170,6 +191,7 @@ test("keyboard dates, full event identity and safe interview access", async ({ a
 	await expect(tooltip).toContainText("https://example.test/meeting");
 	await expect(tooltip).toContainText("Asia/Riyadh");
 	await expect(event.locator('bdi[dir="auto"]')).toHaveCount(2);
+	await expect(event).not.toHaveAttribute("dir", "ltr");
 	await expect(event.locator('[data-slot="icon"]')).toBeVisible();
 	await event.click();
 	const dialog = page.getByRole("dialog", { name: "Edit interview" });
@@ -241,6 +263,11 @@ test("search, closed filter and failed refresh preserve recoverable state", asyn
 	await page.getByRole("button", { name: "Clear search", exact: true }).click();
 	await expect(rows(page)).toHaveCount(5);
 	await page.getByRole("switch", { name: "Show closed" }).check();
+	const position = await search.boundingBox();
+	expect(position).not.toBeNull();
+	await page.getByRole("tab", { name: "List", exact: true }).click();
+	await expect.poll(() => search.boundingBox()).toEqual(position);
+	await page.getByRole("tab", { name: "Calendar", exact: true }).click();
 	await page.clock.resume();
 	await expect
 		.poll(() =>
@@ -298,10 +325,11 @@ test("search, closed filter and failed refresh preserve recoverable state", asyn
 	// A new document proves initial failure without retaining the cached list.
 
 	await page.reload();
-	await expect(page.getByRole("alert")).toContainText("Couldn't load applications");
+	const failure = page.getByRole("alert");
+	await expect(failure.getByRole("heading", { name: "Couldn’t load applications", exact: true })).toBeVisible();
 	await expect(page.getByText("Nothing scheduled yet", { exact: true })).toHaveCount(0);
 	await restoreRead();
-	await page.getByRole("button", { name: "Retry", exact: true }).click();
+	await failure.getByRole("button", { name: "Try again", exact: true }).click();
 	await expect(rows(page)).toHaveCount(5);
 	await expect(page.getByRole("switch", { name: "Show closed" })).toBeChecked();
 });
@@ -388,26 +416,32 @@ test("type treatments retain contrast and desktop panels retain equal heights", 
 	await scheduleFixture(page);
 	for (const dark of [false, true]) {
 		await page.evaluate((value) => document.documentElement.classList.toggle("dark", value), dark);
-		const contrasts = await page.locator('[data-calendar-event="chip"]').evaluateAll((elements) =>
-			elements.map((element) => {
-				const style = getComputedStyle(element);
-				const linear = (value: number) => {
-					const channel = value / 255;
-					return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-				};
-				const luminance = (color: string) => {
-					const values = color
-						.match(/[\d.]+/g)
-						?.slice(0, 3)
-						.map(Number);
-					if (!values || values.length !== 3) throw new Error("Expected an RGB calendar color");
-					return linear(values[0] ?? 0) * 0.2126 + linear(values[1] ?? 0) * 0.7152 + linear(values[2] ?? 0) * 0.0722;
-				};
-				const ink = luminance(style.color);
-				const surface = luminance(style.backgroundColor);
-				return (Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05);
-			}),
-		);
+		const contrasts = await page
+			.locator('[data-calendar-event="chip"], [data-outside="true"] .calendar-date')
+			.evaluateAll((elements) =>
+				elements.map((element) => {
+					const style = getComputedStyle(element);
+					const linear = (value: number) => {
+						const channel = value / 255;
+						return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+					};
+					const luminance = (color: string) => {
+						const values = color
+							.match(/[\d.]+/g)
+							?.slice(0, 3)
+							.map(Number);
+						if (!values || values.length !== 3) throw new Error("Expected an RGB calendar color");
+						return linear(values[0] ?? 0) * 0.2126 + linear(values[1] ?? 0) * 0.7152 + linear(values[2] ?? 0) * 0.0722;
+					};
+					const ink = luminance(style.color);
+					let background = element;
+					while (background.parentElement && getComputedStyle(background).backgroundColor === "rgba(0, 0, 0, 0)") {
+						background = background.parentElement;
+					}
+					const surface = luminance(getComputedStyle(background).backgroundColor);
+					return (Math.max(ink, surface) + 0.05) / (Math.min(ink, surface) + 0.05);
+				}),
+			);
 		for (const contrast of contrasts) expect(contrast).toBeGreaterThanOrEqual(4.5);
 	}
 	const month = await page.locator(".calendar-month-panel").boundingBox();

@@ -31,7 +31,13 @@ test("password-protects a public resume and unlocks it as a visitor", async ({ b
 		).toBe(401);
 		expect((await anonymous.request.post(`${sharedEndpoint}/statistics/download`, { data: {} })).status()).toBe(401);
 
-		await anonymous.getByLabel("Password", { exact: true }).fill(password);
+		const input = anonymous.getByLabel("Password", { exact: true });
+		await input.fill("tiny");
+		await anonymous.getByRole("button", { name: "Unlock" }).click();
+		await expect(input).toBeFocused();
+		await expect(input).toHaveValue("tiny");
+		await expect(input).toHaveAccessibleDescription(/6.*characters/u);
+		await input.fill(password);
 		await anonymous.getByRole("button", { name: "Unlock" }).click();
 
 		// The correct password reveals the actual resume

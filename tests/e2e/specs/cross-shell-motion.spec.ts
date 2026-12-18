@@ -80,7 +80,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		const paths = [
 			"/",
 			"/auth/login?reauthenticate=true",
-			"/dashboard/welcome",
+			"/cv/start?cvIntent=create",
 			"/dashboard",
 			resume,
 			letter,

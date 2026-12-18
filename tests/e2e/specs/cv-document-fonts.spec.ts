@@ -29,7 +29,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 					(width < 640 ? "page" : "true")
 				)
 					await design.click();
-				if (width < 1024) await page.getByRole("tab", { name: ar ? "النوع" : "Type", exact: true }).click();
+				if (width < 1024) await page.getByRole("tab", { name: ar ? "الخط" : "Type", exact: true }).click();
 			};
 			await openType();
 			await expect(

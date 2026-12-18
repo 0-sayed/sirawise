@@ -49,8 +49,6 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 				expect(ar ? a.x > b.x : a.x < b.x).toBe(true);
 			}
 			await improveLink.click();
-			await expect(page).toHaveURL(/cv\/start/);
-			await page.getByRole("button", { name: upload, exact: true }).click();
 			await expect(page).toHaveURL(/\/auth\/register/);
 			await expect(page.locator("form input[name=email]")).toBeVisible();
 			await expect(page.getByRole("button", { name: google })).toHaveCount(0);
@@ -63,7 +61,7 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			expect(
 				await googleButton.evaluate((button) => {
 					const form = document.querySelector("form");
-					return !!form && Boolean(button.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING);
+					return !!form && Boolean(form.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING);
 				}),
 			).toBe(true);
 			await capture(page, "signup-google", locale, width);
@@ -100,14 +98,13 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			await expect(welcome.getByRole("link", { name: improve })).toBeVisible();
 			await capture(authPage, "welcome", locale, width);
 			await welcome.getByRole("link", { name: improve }).click();
-			await authPage.getByRole("button", { name: upload, exact: true }).click();
 			await expect(authPage.getByRole("dialog", { name: improve })).toBeVisible();
 			await expect(authPage.locator("html")).toHaveAttribute("dir", direction);
 			await capture(authPage, "improve-dialog", locale, width);
 			await authPage.keyboard.press("Escape");
 			await authPage.goto(`/dashboard?locale=${locale}`);
 
-			const createDocument = authPage.locator("header").getByRole("link", { name: create });
+			const createDocument = authPage.getByRole("main").getByRole("button", { name: ar ? "جديد" : "New", exact: true });
 			await expect(createDocument).toBeVisible();
 			const accountMenu = authPage.locator('header [data-slot="header-account"]');
 			await expect(accountMenu).toHaveCount(1);
@@ -126,9 +123,10 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			await expect(accountMenu).toBeFocused();
 
 			await createDocument.click();
-			await expect(authPage).toHaveURL(/cv\/start/);
-			await capture(authPage, "start", locale, width);
-			await authPage.getByRole("button", { name: create, exact: true }).click();
+			await authPage
+				.getByRole("dialog")
+				.getByRole("button", { name: ar ? /^الكتابة من الصفر/u : /^Write from scratch/u })
+				.click();
 			await expect(authPage).toHaveURL(/\/guided\/job-title/);
 			await authPage.getByRole("link", { name: ar ? "المحرر الكامل" : "Full editor", exact: true }).click();
 			const steps = authPage.locator('[data-slot="write-stepper"]');
@@ -141,11 +139,10 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 					labelsFit: buttons.every((button) => button.scrollWidth <= button.clientWidth),
 				};
 			});
-			// D36 (P7): The Write controls use one row with a horizontal scroll pane on phones.
-			expect(layout.rows).toBe(1);
+			if (width === 1440) expect(layout.rows).toBe(1);
+			else expect(layout.rows).toBeGreaterThan(1);
 			expect(layout.labelsFit).toBe(true);
-			if (width === 1440) expect(layout.overflow).toBe(0);
-			else expect(layout.overflow).toBeGreaterThan(0);
+			expect(layout.overflow).toBe(0);
 			await capture(authPage, "write", locale, width);
 			await steps.getByRole("button", { name: ar ? "الإنهاء" : "Finish", exact: true }).click();
 			await expect(authPage).toHaveURL(/mode=check/);
@@ -171,8 +168,9 @@ test("resends verification with the CV choice and opens it on sign-in", async ({
 	await page.getByRole("button", { name: "Resend link", exact: true }).click();
 	await page.goto(await capturedAuthLink(account.email, "verification", requestedAt));
 	await expect(page).toHaveURL(/\/auth\/login/);
+	await expect(page.getByRole("heading", { name: "Email address verified" })).toBeVisible();
 	await expect(page.getByRole("dialog")).toHaveCount(0);
-	await page.getByLabel(/^Email address$/i).fill(account.email);
+	await expect(page.getByLabel(/^Email address$/i)).toHaveValue(account.email);
 	await page.getByLabel("Password", { exact: true }).fill(account.password);
 	await page.getByRole("button", { name: "Sign in", exact: true }).click();
 	await expect(page.getByRole("dialog", { name: "Improve my existing CV" })).toBeVisible();
@@ -199,6 +197,7 @@ test("restores the choice after a simulated Google return with a verified sessio
 	});
 	await page.goto(`/auth/register?${new URLSearchParams({ callbackURL })}`);
 	await page.getByRole("button", { name: "Continue with Google", exact: true }).click();
-	await expect(page.getByRole("dialog", { name: "Create a new CV" })).toBeVisible();
-	await expect(page).toHaveURL(/\/dashboard\?locale=en-US$/);
+	await expect(page).toHaveURL(/\/cv\/start\?(?=.*cvIntent=create)(?=.*locale=en-US)/);
+	await expect(page.getByRole("main").getByRole("heading", { name: "Job title", exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Upload CV", exact: true })).toHaveCount(0);
 });

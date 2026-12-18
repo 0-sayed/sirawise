@@ -56,14 +56,17 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				}
 			});
 
-			test("certifications empty state includes its explanation", async ({ authPage: page }) => {
+			test("the career page explains empty sections and offers a certificate action", async ({ authPage: page }) => {
+				const hint = page.getByText(
+					ar ? "أضف أول سجل ليصبح متاحًا عند إعداد سيرك." : "Add your first entry to use it when you build a CV.",
+					{ exact: true },
+				);
+				await expect(hint).toHaveCount(1);
+				await expect(hint).toBeVisible();
 				await expect(
 					page
 						.locator("#career-section-certifications")
-						.getByText(
-							ar ? "أضف أول سجل ليصبح متاحًا عند إعداد سيرك." : "Add your first entry to use it when you build a CV.",
-							{ exact: true },
-						),
+						.getByRole("button", { name: ar ? "إضافة شهادة" : "Add certificate", exact: true }),
 				).toBeVisible();
 			});
 

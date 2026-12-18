@@ -126,15 +126,15 @@ for (const locale of ["ar-SA", "en-US"]) {
 }
 
 test("Arabic form helper and validation messages use the shared readable metadata role", async ({ page }) => {
-	await page.goto("/auth/login?locale=ar-SA");
-	const helper = page.locator('[data-slot="form-description"]').first();
+	await page.goto("/auth/register?locale=ar-SA");
+	const helper = page.locator("#register-password-hint");
 	await expect(helper).toBeVisible();
 	await expect(helper).toHaveCSS("font-size", "13px");
 	await expect(helper).toHaveCSS("line-height", "20px");
 	await expect(helper).toHaveCSS("font-weight", "400");
-	await page.locator('input[name="identifier"]').fill("synthetic-validation-only");
+	await page.locator("#register-email").fill("synthetic@");
 	await page.locator('form button[type="submit"]').click();
-	const message = page.locator('[data-slot="form-message"]').first();
+	const message = page.locator("#register-email-error");
 	await expect(message).toBeVisible();
 	await expect(message).toHaveCSS("font-size", "13px");
 	await expect(message).toHaveCSS("line-height", "20px");
@@ -143,10 +143,9 @@ test("Arabic form helper and validation messages use the shared readable metadat
 test("document cards follow the page heading without skipping a level", async ({ authPage: page }, testInfo) => {
 	const name = await createSampleResumeFromDashboard(page, testInfo);
 	await page.goto("/dashboard?locale=ar-SA");
-	// D36 (P3): A section heading groups the cards on the workspace view.
-	const section = page.getByRole("region", { name: "سيرك الذاتية", exact: true });
-	await expect(section.getByRole("heading", { level: 2 })).toHaveCount(1);
-	await expect(section.getByRole("heading", { level: 3, name, exact: true })).toBeVisible();
+	const section = page.locator('[data-slot="standalone-documents"]');
+	await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toHaveCount(1);
+	await expect(section.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
 	await page.goto("/dashboard?type=resume&locale=ar-SA");
 	await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
 });
@@ -164,11 +163,12 @@ test("document metadata gives full Arabic relative time its own wrapping line", 
 		const meta = card.locator('[data-slot="document-meta"]');
 		await expect(meta).toContainText("3");
 		await settleScreen(page);
-		await expect(meta).toHaveCSS("white-space", "normal");
 		const fullText = await meta.textContent();
 		expect(fullText).toMatch(/3 ساعات/);
 		expect(fullText).not.toMatch(/سيرة ذاتية/);
-		await expect(meta).not.toHaveCSS("text-overflow", "ellipsis");
+		expect(await meta.evaluate((time) => time.scrollWidth)).toBeLessThanOrEqual(
+			await meta.evaluate((time) => time.clientWidth),
+		);
 		const heading = card.getByRole("heading", { level: 2, name, exact: true });
 		const [titleBox, timeBox] = await Promise.all([heading.boundingBox(), meta.boundingBox()]);
 		expect(timeBox?.y).toBeGreaterThanOrEqual((titleBox?.y ?? 0) + (titleBox?.height ?? 0));

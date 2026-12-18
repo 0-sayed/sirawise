@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { join } from "node:path";
+import { copyMessage } from "../fixtures/copy";
 import { capturedAuthLink } from "../fixtures/mail";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
@@ -57,7 +58,7 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			await expect(session).toBeOK();
 			expect((await session.json()).user.uiLocale).toBe(locale);
 			await page.getByRole("button", { name: ar ? "التصفّح أولًا" : "Explore first", exact: true }).click();
-			await expect(page.getByRole("heading", { name: ar ? "مساحة عملك" : "Your workspace", level: 1 })).toBeVisible();
+			await expect(page.getByRole("heading", { name: ar ? "مستنداتي" : "My documents", level: 1 })).toBeVisible();
 			await page.reload();
 			await expect(page.locator("html")).toHaveAttribute("lang", locale);
 			await capture(page, `${locale}-${width}-${entry}-dashboard`);
@@ -65,15 +66,18 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 	}
 	for (const [intent, width] of [
 		["create", 1440],
+		["create", 390],
+		["improve", 1440],
 		["improve", 390],
 	] as const) {
-		test(`preserves ${locale} from ${intent} sign-up through the email link and sign-in`, async ({
+		test(`preserves ${locale} at ${width}px from ${intent} sign-up through the email link and sign-in`, async ({
 			page,
 			browser,
 			account,
 			baseURL,
 		}) => {
-			const shot = `${locale}-${width}`;
+			test.setTimeout(60_000);
+			const shot = `${locale}-${width}-${intent}`;
 			const choice =
 				intent === "create" ? (ar ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV") : ar ? "ارفع السيرة" : "Upload CV";
 			await page.setViewportSize({ width, height: 900 });
@@ -85,16 +89,17 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 				.click();
 			await expect(page.locator("html")).toHaveAttribute("lang", locale);
 			await page.locator("[data-landing-hero]").getByRole("link", { name: choice, exact: true }).click();
-			await expect(page).toHaveURL(
-				(url) => url.pathname === "/cv/start" && url.searchParams.get("cvIntent") === intent,
-			);
-			const startAction = intent === "create" ? choice : ar ? "ارفع السيرة" : "Upload CV";
-			await page.getByRole("button", { name: startAction, exact: true }).click();
 			await expect(page).toHaveURL(/\/auth\/register/);
 			await expect(page.locator("html")).toHaveAttribute("lang", locale);
 			await page.locator('input[name="email"]').fill(account.email);
 			await page.locator('input[name="password"]').fill(account.password);
 			await page.getByRole("checkbox").check();
+			const legalPage = page.context().waitForEvent("page");
+			await page.locator('a[href^="/privacy-and-terms"]').click();
+			await (await legalPage).close();
+			await expect(page.locator('input[name="email"]')).toHaveValue(account.email);
+			await expect(page.locator('input[name="password"]')).toHaveValue(account.password);
+			await expect(page.getByRole("checkbox")).toBeChecked();
 			// The auth URLs must preserve the selection even when the browser no longer has its locale cookie.
 			await page.context().clearCookies({ name: "locale" });
 			await page.getByRole("button", { name: ar ? "إنشاء حساب" : "Sign up", exact: true }).click();
@@ -126,18 +131,118 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 				await expect(signIn.locator("html")).toHaveAttribute("dir", direction);
 				const submit = signIn.getByRole("button", { name: ar ? "تسجيل الدخول" : "Sign in", exact: true });
 				await expect(submit).toBeVisible();
+				await expect(
+					signIn.getByRole("heading", { name: ar ? "تم تأكيد بريدك الإلكتروني" : "Email address verified" }),
+				).toBeVisible();
 				await capture(signIn, `${shot}-sign-in`);
-				await signIn.locator('input[name="identifier"]').fill(account.email);
+				await expect(signIn.locator('input[name="identifier"]')).toHaveValue(account.email);
 				await signIn.locator('input[name="password"]').fill(account.password);
 				await submit.click();
-				await expect(signIn).toHaveURL(
-					(url) => url.pathname === "/cv/start" && url.searchParams.get("cvIntent") === intent,
-				);
-				await expect(signIn.getByRole("button", { name: startAction, exact: true })).toBeVisible();
+				if (intent === "create") {
+					await expect(signIn).toHaveURL(
+						(url) => url.pathname === "/cv/start" && url.searchParams.get("cvIntent") === intent,
+					);
+					const title = signIn.locator("#first-cv-title");
+					const next = signIn.locator('footer button[form="guided-cv-form"]');
+					const methods = signIn.getByRole("heading", {
+						name: ar ? "كيف تحب أن تبدأ؟" : "How would you like to start?",
+					});
+					await expect(title).toBeVisible();
+					await expect(
+						signIn.getByRole("navigation", { name: ar ? "خطوات بناء السيرة" : "CV builder steps" }),
+					).toBeVisible();
+					await expect(
+						signIn.getByText(copyMessage("landing.pricing.free.pdf", locale), { exact: false }),
+					).toBeVisible();
+					await expect(methods).toHaveCount(0);
+					await expect(signIn.getByRole("button", { name: choice, exact: true })).toHaveCount(0);
+					const callback = signIn.url();
+					await capture(signIn, `${shot}-start`);
+					await signIn.reload();
+					const firstList = await signIn.request.get("/api/openapi/resumes");
+					await expect(firstList).toBeOK();
+					expect(await firstList.json()).toEqual([]);
+					await title.fill("Synthetic operations analyst");
+					await next.click();
+					await expect(signIn).toHaveURL(/\/guided\/contact/);
+					const createdUrl = signIn.url();
+					const resumeId = new URL(createdUrl).pathname.split("/")[2];
+					await signIn.reload();
+					await expect(signIn).toHaveURL(createdUrl);
+					await signIn.goBack();
+					await expect(signIn).not.toHaveURL(callback);
+					const verificationCallback = new URL(resendLink).searchParams.get("callbackURL");
+					expect(verificationCallback).toBeTruthy();
+					await signIn.goto(new URL(verificationCallback ?? "", callback).href);
+					await expect(title).toHaveCount(0);
+					const openExisting = signIn.getByRole("alert").getByRole("button", {
+						name: ar ? "فتح السيرة الحالية" : "Open existing CV",
+						exact: true,
+					});
+					await expect(openExisting).toBeEnabled();
+					await expect(
+						signIn.getByText(ar ? "تم تأكيد بريدك الإلكتروني" : "Email address verified", { exact: true }),
+					).toBeVisible();
+					await openExisting.click();
+					await expect(signIn).toHaveURL(new RegExp(`/builder/${resumeId}(?:[/?#]|$)`, "u"));
+					const state = await signIn.request.get("/api/openapi/career/personal-workspace");
+					await expect(state).toBeOK();
+					expect(await state.json()).toMatchObject({ welcomeCompletedAt: expect.any(String), hasResume: true });
+					const resumes = await signIn.request.get("/api/openapi/resumes");
+					await expect(resumes).toBeOK();
+					expect(await resumes.json()).toEqual([expect.objectContaining({ id: resumeId })]);
+					await signIn.goto(`/dashboard/welcome?locale=${locale}`);
+					await expect(signIn).toHaveURL((url) => url.pathname === "/dashboard");
+					await expect(signIn.getByRole("heading", { level: 1, name: ar ? "مستنداتي" : "My documents" })).toBeVisible();
+					await expect(signIn.locator("main")).not.toContainText(ar ? "مرحبًا مستخدم" : "Hello CV");
+					await capture(signIn, `${shot}-returning-documents`);
+				} else {
+					await expect(
+						signIn.getByRole("dialog", { name: ar ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV" }),
+					).toBeVisible();
+				}
 				await expect(signIn.locator("html")).toHaveAttribute("lang", locale);
 			} finally {
 				await otherBrowser.close();
 			}
 		});
 	}
+}
+
+for (const locale of ["ar-SA", "en-US"] as const) {
+	test(`invalid verification resend email stays linked to its field in ${locale}`, async ({ page }) => {
+		await page.goto(`/auth/verify-email?locale=${locale}`);
+		for (const width of [1440, 390]) {
+			await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+			const actions = page.locator('[data-slot="action-group"]').filter({ has: page.locator("button[type=submit]") });
+			await expect(actions.getByRole("link")).toHaveClass(/\bbg-surface\b/u);
+			const geometry = await actions.evaluate((group) =>
+				[...group.querySelectorAll("button, a")].map((action) => {
+					const text = document.createTreeWalker(action, NodeFilter.SHOW_TEXT);
+					const linePositions: number[] = [];
+					for (let node = text.nextNode(); node; node = text.nextNode()) {
+						if (!node.textContent?.trim()) continue;
+						const range = document.createRange();
+						range.selectNodeContents(node);
+						linePositions.push(...[...range.getClientRects()].map((rect) => rect.bottom));
+					}
+					const bounds = action.getBoundingClientRect();
+					return { width: bounds.width, height: bounds.height, lines: new Set(linePositions).size };
+				}),
+			);
+			expect(geometry).toHaveLength(2);
+			expect(geometry[0].width).toBeCloseTo(geometry[1].width, 0);
+			expect(geometry[0].height).toBeCloseTo(geometry[1].height, 0);
+			for (const action of geometry) expect(action.lines).toBe(1);
+		}
+		const input = page.locator("#verify-email-address");
+		await input.fill("broken@");
+		await page.locator("form button[type=submit]").click();
+		await expect(input).toBeFocused();
+		await expect(input).toHaveValue("broken@");
+		await expect(input).toHaveAttribute("aria-invalid", "true");
+		await expect(input).toHaveAccessibleDescription(
+			locale === "ar-SA" ? "أضف @ والمجال، مثل name@example.com" : "Add an @ and the domain, like name@example.com",
+		);
+	});
 }

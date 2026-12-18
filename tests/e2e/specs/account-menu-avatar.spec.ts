@@ -56,7 +56,7 @@ test("resolved identity keeps the header account painted while live session refr
 
 for (const locale of ["ar-SA", "en-US"] as const) {
 	for (const theme of ["light", "dark"] as const) {
-		test(`${locale} ${theme} account menu has identity and five account actions; preferences stay reachable in every layout`, async ({
+		test(`${locale} ${theme} account menu has identity and six account actions; preferences stay reachable in every layout`, async ({
 			authPage: page,
 			baseURL,
 		}) => {
@@ -89,16 +89,16 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 					const controls = page.locator('[data-slot="dashboard-header-controls"]');
 					await expect(
 						controls.getByRole("button", { name: locale === "ar-SA" ? "مختبر المظهر" : "Style lab", exact: true }),
-					).toBeVisible();
+					).toHaveCount(0);
 					const hasTheme = width !== 390 || (path !== "/dashboard" && path !== "/dashboard/career/information");
-					await expect(controls.getByRole("button")).toHaveCount(hasTheme ? 4 : 3);
+					await expect(controls.getByRole("button")).toHaveCount(hasTheme ? 3 : 2);
 					{
 						await account.click();
-						await expect(page.getByRole("menuitem")).toHaveCount(5);
+						await expect(page.getByRole("menuitem")).toHaveCount(6);
 						await expect(page.getByRole("menuitem")).toHaveText(
 							locale === "ar-SA"
-								? ["الإعدادات", "المساعدة", "دليل المراجعة", "اللغة", "تسجيل الخروج"]
-								: ["Settings", "Help", "Review guide", "Language", "Sign out"],
+								? ["الإعدادات", "مختبر المظهر", "المساعدة", "دليل المراجعة", "اللغة", "تسجيل الخروج"]
+								: ["Settings", "Style lab", "Help", "Review guide", "Language", "Sign out"],
 						);
 						if (path === "/dashboard") {
 							const menu = page.getByRole("menu");
@@ -152,9 +152,9 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 									email: 0,
 									appearanceLabel: 0,
 									appearanceControl: 0,
-									itemIconStarts: [0, 0, 0, 0, 0],
-									itemIconWidths: [0, 0, 0, 0, 0],
-									itemLabelStarts: [0, 0, 0, 0, 0],
+									itemIconStarts: [0, 0, 0, 0, 0, 0],
+									itemIconWidths: [0, 0, 0, 0, 0, 0],
+									itemLabelStarts: [0, 0, 0, 0, 0, 0],
 								});
 							await expect(identity.nth(0)).toHaveAttribute("dir", "auto");
 							await expect(identity.nth(1)).toHaveAttribute("dir", "auto");
@@ -168,13 +168,13 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				const palette = page.getByRole("dialog");
 				await expect(
 					palette.getByRole("option", {
-						name: locale === "ar-SA" ? "غيّر المظهر إلى…" : "Change theme to…",
+						name: locale === "ar-SA" ? "غيّر المظهر إلى" : "Change theme to",
 						exact: true,
 					}),
 				).toBeVisible();
 				await expect(
 					palette.getByRole("option", {
-						name: locale === "ar-SA" ? "غيّر اللغة إلى…" : "Change language to…",
+						name: locale === "ar-SA" ? "غيّر اللغة إلى" : "Change language to",
 						exact: true,
 					}),
 				).toBeVisible();

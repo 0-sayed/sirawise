@@ -45,11 +45,11 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				const name = page.getByRole("textbox", { name: locale === "ar-SA" ? "الاسم الكامل" : "Full name", exact: true });
 				await expect(name).toBeVisible();
 				await expect(page.locator('[data-slot="page-overlay"]').first()).toBeVisible({ timeout: 40_000 });
-				const download = page
+				const exportTrigger = page
 					.getByRole("button", { name: locale === "ar-SA" ? "تنزيل PDF" : "Download PDF", exact: true })
 					.filter({ visible: true })
 					.first();
-				const toolbar = download.locator("xpath=ancestor::header[1]");
+				const toolbar = exportTrigger.locator("xpath=ancestor::header[1]");
 				const toolbarBox = await toolbar.boundingBox();
 				await name.fill("Motion sample — سارة");
 				await name.blur();
@@ -68,6 +68,14 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				}
 				expect(await toolbar.boundingBox()).toEqual(toolbarBox);
 
+				await exportTrigger.click();
+				const exportPanel = page.getByRole("complementary", {
+					name: locale === "ar-SA" ? "التصدير والسجل" : "Export and history",
+				});
+				const download = exportPanel.getByRole("button", {
+					name: locale === "ar-SA" ? "تحميل PDF" : "Download PDF",
+					exact: true,
+				});
 				const feedback = download.locator('[data-slot="action-feedback"]');
 				const widths = await download.evaluate((button) => {
 					const values: number[] = [];

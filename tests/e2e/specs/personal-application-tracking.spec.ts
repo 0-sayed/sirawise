@@ -1,6 +1,26 @@
 import { expect, test } from "../fixtures/test";
 import { variantClient } from "../fixtures/variants";
 
+test("the phone board keeps the whole Close menu above navigation", async ({ authPage: page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/dashboard/applications");
+	await variantClient(page).applications.create({ role: "Engineer", company: "Synthetic Company" });
+	await page.goto("/dashboard/applications?view=board");
+	const card = page.locator('[data-slot="application-card"]').filter({ hasText: "Synthetic Company" });
+	await card.getByRole("button", { name: "More actions", exact: true }).click();
+	await page.getByRole("menuitem", { name: "Close", exact: true }).click();
+	const outcome = page.getByRole("menu").last().getByRole("menuitem").last();
+	await expect(outcome).toBeVisible();
+	await expect
+		.poll(() =>
+			outcome.evaluate((element) => {
+				const nav = document.querySelector('[data-slot="app-bottom-nav"]');
+				return !!nav && element.getBoundingClientRect().bottom <= nav.getBoundingClientRect().top;
+			}),
+		)
+		.toBe(true);
+});
+
 test("personal applications retain manual notes and owner-maintained stages after reopening", async ({
 	authPage: page,
 }) => {

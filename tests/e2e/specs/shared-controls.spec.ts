@@ -25,9 +25,9 @@ test("form controls keep long labels visible at 320px and use mobile-sized targe
 test("a portalled document sheet traps focus, closes on Escape and restores its trigger", async ({
 	authPage: page,
 }) => {
-	// D36 (P4): Upload on Start opens the same shared document overlay.
-	await page.goto("/cv/start?locale=en-US");
-	const trigger = page.getByRole("button", { name: "Upload CV", exact: true });
+	// A7: New opens the shared document overlay from Documents.
+	await page.goto("/dashboard?locale=en-US");
+	const trigger = page.getByRole("main").getByRole("button", { name: "New", exact: true });
 	await trigger.click();
 	const dialog = page.getByRole("dialog");
 	await expect(dialog).toBeVisible();

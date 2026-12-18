@@ -1,14 +1,13 @@
 import type { Page, TestInfo } from "@playwright/test";
 import { writeFile } from "node:fs/promises";
+import { copyMessage } from "../fixtures/copy";
 import { expectDeferredRoute } from "../fixtures/deferred";
 import { capturedAuthLink } from "../fixtures/mail";
 import { privacyPost, privacyDatabase } from "../fixtures/privacy";
 import { expect, test } from "../fixtures/test";
 
 async function capture(page: Page, info: TestInfo, name: string) {
-	await expect(
-		page.locator('main h1, [data-slot="alert"][data-variant="info"] [data-slot="alert-title"]').first(),
-	).toBeAttached();
+	await expect(page.locator('main h1, [role="alert"] h2').first()).toBeAttached();
 	await page.evaluate(async () => {
 		await Promise.all([
 			document.fonts.load('400 16px "IBM Plex Sans"', "Master CV"),
@@ -72,29 +71,22 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await page.goto("/dashboard");
 			const empty = page.locator('[data-slot="empty-state"]');
 			await expect(empty).toBeVisible();
-			const improve = empty.getByRole("button", {
-				name: locale === "ar-SA" ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV",
-				exact: true,
-			});
-			await expect(improve).toBeVisible();
-			const createLabel = locale === "ar-SA" ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV";
-			const create = page.locator("main").getByRole("link", { name: createLabel, exact: true });
-			await expect(create).toHaveAttribute("href", /\/cv\/start\?.*cvIntent=create/u);
+			const create = page
+				.locator("main")
+				.getByRole("button", { name: locale === "ar-SA" ? "جديد" : "New", exact: true });
+			await expect(create).toHaveCount(1);
 			await expect(empty.locator('[data-slot="icon"]').first()).toHaveAttribute("aria-hidden", "true");
 			await expect(page.locator("html")).toHaveAttribute("dir", locale === "en-US" ? "ltr" : "rtl");
 			await shot("documents-first-use");
 			await create.click();
-			await expect(page).toHaveURL(/\/cv\/start(?:\?|$)/u);
-			await expect(page.getByRole("button", { name: createLabel, exact: true })).toBeVisible();
-			await page
-				.getByRole("link", { name: locale === "ar-SA" ? "افتح مساحة عملي" : "Open my workspace", exact: true })
-				.click();
-			await expect(page).toHaveURL(/\/dashboard(?:\?|$)/u);
-			await improve.click();
-			await expect(page.getByRole("dialog")).toBeVisible();
+			const newDocument = page.getByRole("dialog");
+			await expect(newDocument.getByRole("button", { name: /Write from scratch|الكتابة من الصفر/u })).toBeVisible();
+			await expect(
+				newDocument.getByRole("button", { name: /Upload an existing CV|رفع سيرة ذاتية موجودة/u }),
+			).toBeVisible();
 			await page
 				.getByRole("dialog")
-				.getByRole("button", { name: /^(Cancel|إلغاء)$/u })
+				.getByRole("button", { name: /^(Close|إغلاق)$/u })
 				.click();
 			for (const [path, name] of [
 				["/dashboard/trash", "trash-empty"],
@@ -110,7 +102,12 @@ for (const locale of ["en-US", "ar-SA"] as const)
 					await shot(name);
 					continue;
 				}
-				if (name === "export-empty") {
+				if (name === "career-empty") {
+					await expect(
+						page.getByText(copyMessage("editor.career.sectionEmptyHint", locale), { exact: true }),
+					).toBeVisible();
+					await expect(page.locator('[id^="career-entry-"]')).toHaveCount(0);
+				} else if (name === "export-empty") {
 					await expect(
 						page
 							.locator("#data-export")
@@ -128,6 +125,9 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await expect(application).toBeOK();
 			await page.goto("/dashboard/applications?q=synthetic-no-match");
 			await expect(empty).toBeVisible();
+			await expect(page.getByRole("button", { name: /^(Expand all|Collapse all|توسيع الكل|طي الكل)$/u })).toHaveCount(
+				0,
+			);
 			await shot("applications-no-results");
 			if (width === 1440) {
 				await page.goto("/dashboard/applications?view=calendar");

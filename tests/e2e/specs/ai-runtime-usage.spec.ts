@@ -1,6 +1,7 @@
 import { Pool } from "pg";
 import { copyMessage } from "../fixtures/copy";
-import { createSampleResumeFromDashboard } from "../fixtures/resume";
+import { createSampleResumeFromDashboard, openDownloadDialog } from "../fixtures/resume";
+import { mockRpcReads } from "../fixtures/rpc-failure";
 import { expect, test } from "../fixtures/test";
 
 test("Start blocks another base while exhausted accounts retain editing and PDF access", async ({
@@ -53,18 +54,28 @@ test("Start blocks another base while exhausted accounts retain editing and PDF 
 		.toBe("Still editable after exhaustion");
 	await expect(page.getByRole("button", { name: "Download PDF", exact: true })).toBeEnabled();
 	const download = page.waitForEvent("download");
-	await page.getByRole("button", { name: "Download PDF", exact: true }).click();
+	const panel = await openDownloadDialog(page);
+	await panel.getByRole("button", { name: "Download PDF", exact: true }).click();
 	expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
+	const restore = await mockRpcReads(page, { "ai/availability": { state: "ready", reason: null } });
+	await page.goto(`/builder/${id}/guided/summary`);
+	await expect(page.getByRole("alert").filter({ hasText: copyMessage("allowance.ai.title") })).toBeVisible();
+	await expect(page.getByRole("button", { name: copyMessage("review.summary.launch"), exact: true })).toBeDisabled();
+	await restore();
 	await page.goto(`/builder/${id}/guided/review`);
+	await page.getByText("More options", { exact: true }).click();
 	const usagePanel = page.getByRole("region", { name: "Start plan" });
 	await expect(usagePanel.getByRole("alert")).toContainText(copyMessage("allowance.ai.title"));
 	await expect(usagePanel.getByRole("status")).toContainText("0 AI operations left");
 	await expect(page.getByRole("button", { name: "Download PDF free" })).toBeEnabled();
 	await page.goto("/dashboard");
-	await page.getByRole("link", { name: "Create a new CV", exact: true }).click();
-	await page.getByRole("button", { name: "Create a new CV", exact: true }).click();
+	await page.getByRole("link", { name: "New CV", exact: true }).click();
+	await expect(page).toHaveURL(/\/cv\/start\?.*\bcvIntent=create\b/);
 	await expect(page.getByRole("alert")).toContainText(copyMessage("allowance.base.title"));
-	await expect(page.getByRole("alert")).toContainText("1 of 1 base CVs used.");
+	await expect(page.getByRole("alert")).toContainText(copyMessage("allowance.base.single"));
+	await expect(page.locator('button[form="guided-cv-form"]')).toHaveCount(0);
+	await expect(page.getByRole("button", { name: "Open existing CV", exact: true })).toBeEnabled();
+	await expect(await (await page.request.get("/api/openapi/resumes")).json()).toHaveLength(1);
 	await page.getByRole("button", { name: "Open existing CV", exact: true }).click();
 	await expect(page).toHaveURL(new RegExp(`/builder/${id}`));
 	await expect(page.getByLabel("Full name", { exact: true })).toHaveValue("Still editable after exhaustion");

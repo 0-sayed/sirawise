@@ -50,14 +50,14 @@ test("letter cards preserve content languages, sent snapshots and keyboard actio
 					const cards = page.locator('main [data-slot="document-card"]');
 					const sentCard = cards.filter({ has: page.getByRole("heading", { name: arabic.name, exact: true }) });
 					const draftCard = cards.filter({ has: page.getByRole("heading", { name: english.name, exact: true }) });
-					await expect(sentCard.locator('[data-slot="document-badges"]')).toContainText("العربية");
+					await expect(sentCard.getByText("العربية", { exact: true })).toBeVisible();
 					await expect(sentCard.locator('[data-slot="document-badges"]')).toContainText(
 						locale === "ar-SA" ? "مُرسَل" : "Sent",
 					);
 					await expect(sentCard.locator('[data-slot="document-application"]')).toContainText(
 						"Engineer · Synthetic Company",
 					);
-					await expect(sentCard.locator('[data-slot="stage-dot"]')).toBeVisible();
+					await expect(sentCard.locator('[data-slot="document-application"] bdi')).toHaveAttribute("dir", "auto");
 					await expect(sentCard.locator("img, canvas")).toHaveCount(0);
 					await expect(sentCard.locator('[data-slot="document-template"]')).toHaveCount(0);
 					await expect(sentCard.locator('time[data-slot="document-meta"]')).toHaveAttribute(
@@ -65,17 +65,18 @@ test("letter cards preserve content languages, sent snapshots and keyboard actio
 						/^\d{4}-\d{2}-\d{2}T/u,
 					);
 					expect(frozen.data.style.metadata.template).toBe("onyx");
-					await expect(draftCard.locator('[data-slot="document-badges"]')).toContainText("English");
-					await expect(draftCard.locator('[data-slot="document-application"]')).toContainText(
-						locale === "ar-SA" ? "غير مرتبط بوظيفة" : "Not linked",
-					);
+					await expect(draftCard.getByText("English", { exact: true })).toBeVisible();
+					await expect(draftCard.locator('[data-slot="document-application"]')).toHaveCount(0);
 					const blank = cards.filter({ has: page.getByRole("heading", { name: `${prefix} blank`, exact: true }) });
 					await blank.scrollIntoViewIfNeeded();
 					await expect(blank.locator("img, canvas")).toHaveCount(0);
 					await expect(blank.locator('[data-slot="document-badges"]')).toContainText(
 						locale === "ar-SA" ? "مسودة" : "Draft",
 					);
-					const menu = draftCard.getByRole("button", { name: /^(More actions|المزيد من الإجراءات)$/u });
+					const menu = draftCard.getByRole("button", {
+						name: locale === "ar-SA" ? "إجراءات إضافية" : "More actions",
+						exact: true,
+					});
 					await menu.focus();
 					await page.keyboard.press("Enter");
 					await expect(page.getByRole("menu")).toBeVisible();
@@ -94,4 +95,27 @@ test("letter cards preserve content languages, sent snapshots and keyboard actio
 			await api.documents.purge({ type: "letter", id: letter.id });
 		}
 	}
+});
+
+test("opening Recipient keeps Sender and the letter body in place", async ({ authPage: page }) => {
+	await page.setViewportSize({ width: 1366, height: 768 });
+	await page.goto("/dashboard");
+	const letter = await variantClient(page).coverLetters.create({
+		name: "Letter disclosure layout",
+		documentLocale: "en-US",
+		content: "<p>Dear hiring team, I built TypeScript services.</p>",
+	});
+	await page.goto(`/builder/letter/${letter.id}`);
+	const recipient = page.locator("#letter-to");
+	const disclosure = recipient.locator("..");
+	const sender = page.getByText("Sender", { exact: true });
+	const body = page.locator("#letter-body");
+	await recipient.scrollIntoViewIfNeeded();
+	if ((await disclosure.getAttribute("open")) !== null) await recipient.click();
+	await expect(disclosure).not.toHaveAttribute("open");
+	const before = [await sender.boundingBox(), await body.boundingBox()];
+	expect(before.every(Boolean)).toBe(true);
+	await recipient.click();
+	await expect(disclosure).toHaveAttribute("open");
+	await expect.poll(async () => [await sender.boundingBox(), await body.boundingBox()]).toEqual(before);
 });

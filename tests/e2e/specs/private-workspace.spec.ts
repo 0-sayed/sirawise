@@ -94,9 +94,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await expect(page).not.toHaveURL(/welcome/);
 			await expect(page.locator("h1")).toBeAttached();
 			await expect(
-				page
-					.locator("#main-content")
-					.getByRole("link", { name: locale === "en-US" ? "Create a new CV" : "أنشئ سيرة ذاتية جديدة", exact: true }),
+				page.locator("#main-content").getByRole("button", { name: locale === "en-US" ? "New" : "جديد", exact: true }),
 			).toBeVisible();
 			await settleScreen(page);
 			await page.screenshot({ path: testInfo.outputPath("documents-empty.png"), fullPage: true });
@@ -262,18 +260,20 @@ for (const locale of ["en-US", "ar-SA"] as const)
 	for (const width of [1440, 390])
 		test(`base CV quota recovery preserves library ${locale} at ${width}`, async ({ authPage: page }, testInfo) => {
 			await page.setViewportSize({ width, height: 950 });
+			await page.goto(`/dashboard?locale=${locale}`);
+			const name = locale === "en-US" ? "New" : "جديد";
+			await page.getByRole("main").getByRole("button", { name, exact: true }).click();
+			const create = page.getByRole("dialog").getByRole("button", {
+				name: locale === "en-US" ? /^Write from scratch/u : /^الكتابة من الصفر/u,
+			});
+			await expect(create).toBeVisible();
+			// Fill the allowance after opening the chooser to exercise the server-side quota race.
 			const response = await page.request.post("/api/openapi/resumes", {
 				data: { name: "Synthetic quota recovery", tags: [], withSampleData: false },
 			});
 			await expect(response).toBeOK();
 			const id = await response.json();
 			const before = await (await page.request.get("/api/openapi/resumes")).json();
-			await page.goto(`/dashboard?locale=${locale}`);
-			const name = locale === "en-US" ? "Create a new CV" : "أنشئ سيرة ذاتية جديدة";
-			// D36 (P4): The creation attempt and its quota notice now live on the Start page.
-			await page.getByRole("main").getByRole("link", { name, exact: true }).click();
-			await expect(page).toHaveURL(/\/cv\/start/);
-			const create = page.getByRole("button", { name, exact: true });
 			const release = Promise.withResolvers<void>();
 			let attempts = 0;
 			await page.route("**/api/rpc/resume/create", async (route) => {
@@ -283,12 +283,12 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			});
 			try {
 				await create.click();
-				await expect(create).toHaveAttribute("aria-busy", "true");
-				await create.click();
+				await expect(create).toBeDisabled();
+				await create.evaluate((button: HTMLButtonElement) => button.click());
 			} finally {
 				release.resolve();
 			}
-			const notice = page.getByRole("main").getByRole("alert");
+			const notice = page.getByRole("dialog").getByRole("alert");
 			await expect(notice).toBeVisible();
 			expect(attempts).toBe(1);
 			await settleScreen(page);
@@ -298,7 +298,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				.click();
 			await expect(page).toHaveURL(new RegExp(`/builder/${id}`));
 			await page.goto(`/dashboard?locale=${locale}`);
-			await expect(page.getByRole("main").getByRole("link", { name, exact: true })).toBeVisible();
+			await expect(page.getByRole("main").getByRole("button", { name, exact: true })).toBeVisible();
 			expect(await (await page.request.get("/api/openapi/resumes")).json()).toEqual(before);
 			await expect(page).toHaveURL(/dashboard/);
 		});

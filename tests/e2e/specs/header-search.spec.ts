@@ -35,7 +35,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				if (width === 1280) expect(box.width).toBeGreaterThanOrEqual(600);
 				measurements.push({ width, collapsed, search: box, header: band });
 				await expect(search).toHaveCSS("cursor", "pointer");
-				await expect(search).toHaveAccessibleName(locale === "ar-SA" ? "ابحث أو انتقل إلى…" : "Search or jump to…");
+				await expect(search).toHaveAccessibleName(locale === "ar-SA" ? "ابحث أو انتقل إلى" : "Search or jump to");
 				for (const control of await header.locator("button").filter({ visible: true }).all()) {
 					if ((await control.getAttribute("data-slot")) === "shell-search") continue;
 					const other = await control.boundingBox();

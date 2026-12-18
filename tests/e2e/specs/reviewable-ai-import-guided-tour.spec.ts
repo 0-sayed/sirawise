@@ -1,4 +1,9 @@
-import { confirmPdfSections, openPdfReview } from "../fixtures/import-review";
+import {
+	chooseImportReviewAction,
+	confirmPdfSections,
+	expectNextImportConfirmation,
+	openPdfReview,
+} from "../fixtures/import-review";
 import { syntheticNativePdfLocales } from "../fixtures/owner-import-pdf";
 import { openWriting, seedReviewBudget, startReview } from "../fixtures/reviewable-ai";
 import { expect, test } from "../fixtures/test";
@@ -52,10 +57,12 @@ for (const locale of syntheticNativePdfLocales)
 			await openPdfReview(page, locale, locale);
 			const main = page.getByRole("main");
 			const actions = main.locator('[data-slot="sticky-actions"]');
+			const content = main.locator('[data-slot="sticky-actions-content"]');
 			await expect(actions).toBeInViewport({ ratio: 1 });
 			await expect(actions.getByRole("button").first()).toBeDisabled();
-			await expect(actions.getByRole("button").first()).toHaveAttribute("data-variant", "primary");
-			await main.evaluate((element) => {
+			await expect(actions.getByRole("button").first()).toHaveAttribute("data-variant", "secondary");
+			await expectNextImportConfirmation(page, ar);
+			await content.evaluate((element) => {
 				element.scrollTop = element.scrollHeight / 2;
 			});
 			await expect(actions).toBeInViewport({ ratio: 1 });
@@ -70,12 +77,10 @@ for (const locale of syntheticNativePdfLocales)
 			const actionsBounds = await actions.boundingBox();
 			if (!fieldBounds || !actionsBounds) throw new Error("Missing review bounds");
 			expect(fieldBounds.y + fieldBounds.height).toBeLessThanOrEqual(actionsBounds.y);
-			await main.evaluate((element) => {
+			await content.evaluate((element) => {
 				element.scrollTop = 0;
 			});
-			await page
-				.getByRole("button", { name: ar ? "فتح المساعدة في النص" : "Open text assistance", exact: true })
-				.click();
+			await chooseImportReviewAction(page, ar ? "فتح المساعدة في النص" : "Open text assistance", ar);
 			const start = page.getByRole("button", { name: ar ? "أرني الطريقة" : "Show me how", exact: true });
 			await expect(start).toBeVisible();
 			if (width === 390) {
@@ -133,9 +138,7 @@ for (const locale of syntheticNativePdfLocales)
 			await expect(popup).toHaveCount(0);
 			await expect(start).toBeFocused();
 			await page.reload();
-			await page
-				.getByRole("button", { name: ar ? "فتح المساعدة في النص" : "Open text assistance", exact: true })
-				.click();
+			await chooseImportReviewAction(page, ar ? "فتح المساعدة في النص" : "Open text assistance", ar);
 			await expect(start).toHaveAttribute("data-seen", "true");
 			await expect(popup).toHaveCount(0);
 		});

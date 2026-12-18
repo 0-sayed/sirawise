@@ -2,7 +2,12 @@ import type { Locator, Page } from "@playwright/test";
 import type { ResumeData } from "@reactive-resume/schema/resume/data";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { confirmPdfSections, openPdfReview } from "../fixtures/import-review";
+import {
+	chooseImportReviewAction,
+	confirmPdfSections,
+	openNewDocument,
+	openPdfReview,
+} from "../fixtures/import-review";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
 import { variantClient } from "../fixtures/variants";
@@ -14,13 +19,7 @@ const isolateLtr = (text: string) => `\u2066${text}\u2069`;
 
 async function openUpload(page: Page, locale: "ar-SA" | "en-US") {
 	await page.goto(`/dashboard?locale=${locale}`);
-	await page
-		.locator("main")
-		.getByRole("button", {
-			name: locale === "ar-SA" ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV",
-			exact: true,
-		})
-		.click();
+	await openNewDocument(page, locale === "ar-SA");
 	return page.locator('[data-slot="dialog-content"], [data-slot="sheet-content"]');
 }
 
@@ -92,20 +91,22 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await flagContactFields(page);
 			await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
 			const note = ar ? "يرجى تأكيد هذه المعلومة" : "Please confirm this information";
-			for (const [first, second] of [
-				["name", "headline"],
-				["email", "phone"],
-			] as const) {
-				await expect(field(second).getByText(note)).toBeVisible();
-				const plain = await fieldBounds(field(first));
-				const flagged = await fieldBounds(field(second));
+			const [headline, phone, name, email] = await Promise.all(
+				["headline", "phone", "name", "email"].map((key) => fieldBounds(field(key))),
+			);
+			for (const key of ["headline", "phone"]) await expect(field(key).getByText(note)).toBeVisible();
+			for (const flagged of [headline, phone]) {
 				expect(flagged.noteTop).toBeGreaterThanOrEqual(flagged.inputBottom);
-				if (width === 1440) {
-					expect(plain.labelTop).toBeCloseTo(flagged.labelTop);
-					expect(plain.inputTop).toBeCloseTo(flagged.inputTop);
-				} else {
-					expect(flagged.labelTop).toBeGreaterThan(plain.inputBottom);
-				}
+				expect(flagged.inputBottom).toBeLessThan(name.labelTop);
+			}
+			if (width === 1440) {
+				expect(headline.labelTop).toBeCloseTo(phone.labelTop);
+				expect(headline.inputTop).toBeCloseTo(phone.inputTop);
+				expect(name.labelTop).toBeCloseTo(email.labelTop);
+				expect(name.inputTop).toBeCloseTo(email.inputTop);
+			} else {
+				expect(headline.inputBottom).toBeLessThan(phone.labelTop);
+				expect(name.inputBottom).toBeLessThan(email.labelTop);
 			}
 			await expect(field("headline").getByRole("textbox")).toHaveValue(
 				ar ? "مديرة برامج رقمية — PMP®" : "Senior Research Scientist & Data Engineering Lead",
@@ -190,7 +191,7 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			const picker = dialog.locator('input[type="file"]');
 			await expect(picker).toHaveAttribute("accept", /(?:^|,)\.docx(?:,|$)/u);
 			await expect(dialog.getByRole("listitem").first()).toHaveText(
-				ar ? `${isolateLtr("PDF")} أو ${isolateLtr("Word (.docx)")}` : "PDF or Word (.docx)",
+				ar ? `${isolateLtr("PDF")} أو ${isolateLtr("Word")}` : "PDF or Word",
 			);
 			await shot(page, `${locale}-${width}-dropzone`);
 			const next = dialog.getByRole("button", { name: ar ? "متابعة إلى المراجعة" : "Continue to review", exact: true });
@@ -345,8 +346,11 @@ test("keeps partial Word text reviewable and does not load an external relations
 	await openPdfReview(page, "en-US", undefined, docx("text-with-image"));
 	await expect(page.getByText(/Only part of this file could be read/u)).toBeVisible();
 	await expect(page.getByRole("button", { name: "Confirm all remaining" })).toBeDisabled();
-	await page.getByRole("button", { name: "Cancel", exact: true }).click();
+	await chooseImportReviewAction(page, "Leave and resume later");
 	await expect(page).toHaveURL(/\/dashboard(?:[/?]|$)/u);
+	await expect(page.getByRole("link", { name: "Resume import", exact: true })).toHaveAccessibleDescription(
+		"text-with-image.docx",
+	);
 	expect(outside).toEqual([]);
 });
 
@@ -403,8 +407,8 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			data: { uiLocale: locale },
 		});
 		const assertJobs = async () => {
-			const nav = page.getByRole("navigation", { name: ar ? "أقسام المراجعة" : "Review sections" });
-			await nav.getByRole("button", { name: ar ? /^الخبرة/ : /^Experience/u }).click();
+			const nav = page.getByRole("tablist", { name: ar ? "أقسام المراجعة" : "Review sections" });
+			await nav.getByRole("tab", { name: ar ? /^الخبرة/ : /^Experience/u }).click();
 			const entries = page.locator("[data-import-entry]");
 			await expect(entries).toHaveCount(jobs.length);
 			for (const [index, fields] of jobs.entries()) {
@@ -416,8 +420,8 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 			}
 		};
 		const save = async () => {
-			const nav = page.getByRole("navigation", { name: ar ? "أقسام المراجعة" : "Review sections" });
-			for (const section of await nav.getByRole("button").all()) {
+			const nav = page.getByRole("tablist", { name: ar ? "أقسام المراجعة" : "Review sections" });
+			for (const section of await nav.getByRole("tab").all()) {
 				await section.click();
 				await page.getByRole("button", { name: ar ? "تأكيد القسم" : "Confirm section", exact: true }).click();
 			}
@@ -460,7 +464,6 @@ for (const locale of ["en-US", "ar-SA"] as const) {
 		await page
 			.getByRole("button", { name: ar ? "المزيد من صيغ التحميل" : "More download formats", exact: true })
 			.click();
-		await page.getByRole("radio", { name: /Word/u }).click();
 		const download = page.waitForEvent("download");
 		await page.getByRole("button", { name: ar ? "تنزيل ملف Word" : "Download Word", exact: true }).click();
 		const exported = info.outputPath(`${language}-structured-export.docx`);

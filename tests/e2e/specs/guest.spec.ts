@@ -15,7 +15,7 @@ test("keeps a guest's resume after creating an account", async ({ page, account 
 	await page.goto("/dashboard");
 	await page.getByRole("link", { name: "New CV", exact: true }).first().click();
 	await expect(page).toHaveURL(/\/auth\/register\?/u);
-	expect(new URL(page.url()).searchParams.get("callbackURL")).toBe("/cv/start");
+	expect(new URL(page.url()).searchParams.get("callbackURL")).toBe("/cv/start?cvIntent=create&locale=en-US");
 
 	await registerViaUi(page, account);
 	await expect(page.getByText(resumeName)).toBeVisible();

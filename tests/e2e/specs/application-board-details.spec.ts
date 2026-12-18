@@ -19,7 +19,10 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			const id = await api.applications.create({
 				company: "Synthetic Company",
 				role: "Engineer",
+				source: "Company website · careers page",
 				notes: "ملاحظة يدوية / Manual note",
+				followUpAt: new Date("2030-12-17T12:00:00Z"),
+				followUpNote: "Synthetic follow-up note / متابعة خاصة",
 			});
 			await api.applications.addNote({ id, text: "Manual activity" });
 			await page.request.post("/api/auth/update-user", {
@@ -32,8 +35,22 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			await page.goto("/dashboard/applications?view=board");
 			await settleScreen(page);
 			await expect(page.getByText("Synthetic Company", { exact: true })).toBeVisible();
+			const card = page.locator('[data-slot="application-card"]').filter({ hasText: "Synthetic Company" });
+			await expect(card).toContainText(locale === "ar-SA" ? /متابعة · 17 ديسمبر/u : /Follow up · Dec 17/u);
+			await expect(card).not.toContainText("Synthetic follow-up note");
 			const panel = page.locator('[data-slot="dashboard-body-panel"]');
 			await expect(panel.getByText("Synthetic Company", { exact: true })).toBeVisible();
+			if (width === 390) {
+				await expect(panel.locator('[data-stage="saved"]')).toHaveCSS("overflow-y", "visible");
+				const action = panel.locator('.application-board button[aria-haspopup="menu"]').first();
+				await action.focus();
+				await expect(action).toBeFocused();
+				await page.keyboard.press("Enter");
+				const menu = page.getByRole("menu");
+				await expect(menu).toBeInViewport({ ratio: 1 });
+				await page.keyboard.press("Escape");
+				await expect(action).toBeFocused();
+			}
 			expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(
 				await page.evaluate(() => innerHeight),
 			);
@@ -43,11 +60,21 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			await page.reload();
 			await settleScreen(page);
 			await expect(page.getByRole("heading", { name: "Engineer", exact: true })).toBeVisible();
+			const source = page.getByText("Company website · careers page", { exact: true });
+			await expect(source).toHaveCSS("white-space", "nowrap");
+			await expect(source).toHaveAttribute("title", "Company website · careers page");
 			await expect(page.getByRole("dialog")).toHaveCount(0);
 			await expect(page.locator("#application-activity")).toBeVisible();
-			await expect(page.locator("#application-activity").locator("..")).not.toContainText(/[٠-٩۰-۹]/u);
+			await expect(page.getByRole("region", { name: locale === "ar-SA" ? "نشاط" : "Activity" })).not.toContainText(
+				/[٠-٩۰-۹]/u,
+			);
 			const columns = page.locator('[data-slot="application-detail-columns"]');
 			await expect(columns.locator(":scope > div")).toContainText("Manual activity");
+			const detailNote = page
+				.getByRole("region", { name: locale === "ar-SA" ? "الخطوة التالية" : "Next step", exact: true })
+				.getByText("Synthetic follow-up note / متابعة خاصة", { exact: true });
+			await expect(detailNote).toBeVisible();
+			await expect(detailNote).toHaveAttribute("dir", "auto");
 			await expect(columns.locator(":scope > aside")).toContainText(
 				locale === "ar-SA" ? "إدارة المستندات" : "Manage documents",
 			);
@@ -59,7 +86,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 			await page.screenshot({ path: join(folder, `details-${locale}-${width}.png`), fullPage: true });
 			await page
 				.locator(".record-header")
-				.getByRole("button", { name: locale === "ar-SA" ? "المزيد من الإجراءات" : "More actions", exact: true })
+				.getByRole("button", { name: locale === "ar-SA" ? "إجراءات إضافية" : "More actions", exact: true })
 				.click();
 			await page.getByRole("menuitem").first().click();
 			await expect(page.getByRole("dialog")).toBeVisible();
@@ -91,7 +118,48 @@ for (const locale of ["ar-SA", "en-US"] as const)
 		});
 	}
 
-test("long board and list scroll below the same application controls", async ({ authPage: page }) => {
+for (const locale of ["ar-SA", "en-US"]) {
+	test(`${locale} phone board reveals the focused menu and list filters stay reachable`, async ({ authPage: page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		const api = variantClient(page);
+		await api.applications.create({ company: "First employer", role: "Engineer", status: "saved" });
+		for (let index = 1; index <= 12; index++) {
+			await api.applications.create({
+				company: `Synthetic employer ${index}`,
+				role: `Senior product operations engineer ${index}`,
+				status: "applied",
+			});
+		}
+		await page.goto(`/dashboard/applications?view=board&locale=${locale}`);
+		const board = page.locator(".application-board");
+		const card = board.locator('[data-stage="applied"] [data-slot="application-card"]').first();
+		const title = card.getByText(/^Senior product operations engineer/);
+		expect((await title.boundingBox())?.width).toBeGreaterThan(100);
+		const menu = card.locator('button[aria-haspopup="menu"]');
+		await page.keyboard.press("Tab");
+		await menu.focus();
+		await expect(menu).toBeFocused();
+		await expect
+			.poll(() =>
+				menu.evaluate((element) => {
+					const card = element.closest('[data-slot="application-card"]')?.getBoundingClientRect();
+					const board = element.closest(".application-board")?.getBoundingClientRect();
+					return !!card && !!board && card.left > board.left && card.right < board.right;
+				}),
+			)
+			.toBe(true);
+		await page.goto(`/dashboard/applications?view=list&locale=${locale}`);
+		const main = page.locator("#main-content");
+		await main.focus();
+		await page.keyboard.press("End");
+		const filters = page.getByRole("button", { name: locale === "ar-SA" ? "تصفية" : "Filters", exact: true });
+		await expect(filters).toBeInViewport({ ratio: 1 });
+		await filters.click();
+		await expect(page.getByRole("switch").first()).toBeVisible();
+	});
+}
+
+test("the board keeps its controls fixed and the list scrolls with the reading page", async ({ authPage: page }) => {
 	await page.setViewportSize({ width: 1366, height: 768 });
 	const api = variantClient(page);
 	for (let index = 1; index <= 14; index++) {
@@ -112,17 +180,57 @@ test("long board and list scroll below the same application controls", async ({ 
 		const firstApplication = panel.getByText("Synthetic employer 1", { exact: true });
 		await expect(firstApplication).toBeVisible();
 		const before = await toolbar.boundingBox();
+		const main = page.locator("#main-content");
 		if (view === "board") {
 			const column = panel.locator('[data-stage="saved"]');
 			await column.getByRole("button", { name: /^Engineer 1\b.*Synthetic employer 1$/u }).focus();
 			await expect.poll(() => column.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+			expect(await toolbar.boundingBox()).toEqual(before);
+			expect(await main.evaluate((element) => element.scrollTop)).toBe(0);
 		} else {
-			await panel.focus();
+			await expect(toolbar).toHaveCSS("position", "sticky");
+			await main.focus();
 			await page.keyboard.press("End");
-			await expect.poll(() => panel.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+			await expect
+				.poll(() =>
+					main.evaluate((element) => Math.abs(element.scrollHeight - element.clientHeight - element.scrollTop)),
+				)
+				.toBeLessThan(2);
+			expect(await main.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+			expect(await panel.evaluate((element) => element.scrollTop)).toBe(0);
+			await expect
+				.poll(async () => {
+					const [toolbarBounds, mainBounds] = await Promise.all([toolbar.boundingBox(), main.boundingBox()]);
+					return toolbarBounds && mainBounds ? Math.abs(toolbarBounds.y - mainBounds.y) : Number.POSITIVE_INFINITY;
+				})
+				.toBeLessThan(2);
+			const openApplication = panel.getByRole("button", { name: /^Engineer \d+\b.*Synthetic employer \d+$/u }).last();
+			await expect(openApplication).toBeInViewport();
+			const listScroll = await main.evaluate((element) => element.scrollTop);
+			await openApplication.press("Enter");
+			await expect(page.getByRole("heading", { name: /^Engineer \d+$/u })).toBeVisible();
+			await page.goBack();
+			await expect(page.getByRole("tab", { name: "List" })).toHaveAttribute("aria-selected", "true");
+			await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBe(listScroll);
+			const earlierApplication = panel
+				.getByRole("button", { name: /^Engineer \d+\b.*Synthetic employer \d+$/u })
+				.nth(4);
+			await earlierApplication.evaluate((element) => {
+				const scrollPanel = element.closest("#main-content");
+				const stickyToolbar = scrollPanel?.querySelector('[data-slot="page-toolbar"]');
+				if (!scrollPanel || !stickyToolbar) throw new Error("Missing applications reading layout");
+				const toolbarHeight = stickyToolbar.getBoundingClientRect().height;
+				const row = element.getBoundingClientRect();
+				scrollPanel.scrollTop += row.top + row.height / 2 - scrollPanel.getBoundingClientRect().top - toolbarHeight;
+			});
+			await earlierApplication.focus();
+			await expect
+				.poll(async () => {
+					const [row, filters] = await Promise.all([earlierApplication.boundingBox(), toolbar.boundingBox()]);
+					return row && filters ? row.y - filters.y - filters.height : Number.NEGATIVE_INFINITY;
+				})
+				.toBeGreaterThanOrEqual(0);
 		}
-		expect(await toolbar.boundingBox()).toEqual(before);
-		expect(await page.locator("#main-content").evaluate((element) => element.scrollTop)).toBe(0);
 	}
 });
 

@@ -1,6 +1,7 @@
 import { seedPrivacyAccount, privacyDatabase } from "../fixtures/privacy";
 import { expect, test } from "../fixtures/test";
 import { captureUiEvidence } from "../fixtures/ui-evidence";
+import { variantClient } from "../fixtures/variants";
 test("restoring a formerly shared language copy keeps sharing off and history", async ({ authPage: page, account }) => {
 	const fixture = await seedPrivacyAccount(
 		{ locale: "en-US", state: "active", includeQueuedWork: false },
@@ -67,9 +68,23 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			const en = locale === "en-US";
 			const row = page.getByRole("listitem", { name: "Synthetic lifecycle CV", exact: true });
 			await expect(row.getByRole("button", { name: en ? "Restore" : "استعادة", exact: true })).toBeVisible();
+			await expect(row.getByRole("button", { name: en ? "Restore" : "استعادة", exact: true })).toHaveAttribute(
+				"data-variant",
+				"secondary-accent",
+			);
 			await expect(row.getByText(en ? "Deletes in 2 days" : "يومان حتى الحذف", { exact: true })).toBeVisible();
 			await expect(page.getByRole("table")).toHaveCount(0);
 			await captureUiEvidence(page, info, `trash-${locale}-${width}`, locale);
+			await expect(
+				page.getByRole("button", { name: en ? "Restore selected" : "استعادة المحدد", exact: true }),
+			).toHaveCount(0);
+			await expect(
+				page.getByRole("button", { name: en ? "Empty trash" : "إفراغ سلة المهملات", exact: true }),
+			).toBeVisible();
+			await expect(row.getByRole("button", { name: en ? "Delete forever" : "حذف نهائي", exact: true })).toHaveAttribute(
+				"data-variant",
+				"danger-soft",
+			);
 			await row.getByRole("button", { name: en ? "Delete forever" : "حذف نهائي", exact: true }).click();
 			const dialog = page.getByRole("alertdialog");
 			await expect(dialog).toContainText("Synthetic lifecycle CV");
@@ -78,7 +93,21 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				.getByRole("button", { name: en ? "Keep in Trash" : "احتفظ بها في سلة المهملات", exact: true })
 				.click();
 			await expect(row).toBeVisible();
+			const originalTop = await row.evaluate((element) => element.getBoundingClientRect().top);
 			await row.getByRole("checkbox").check();
+			const selectionBar = page.getByRole("toolbar").filter({
+				has: page.getByRole("button", { name: en ? "Restore selected" : "استعادة المحدد", exact: true }),
+			});
+			await expect(selectionBar).toBeVisible();
+			await expect(selectionBar).toContainText(en ? "1 selected" : "تم تحديد 1");
+			expect(await row.evaluate((element) => element.getBoundingClientRect().top)).toBe(originalTop);
+			await row.getByRole("checkbox").uncheck();
+			await expect(selectionBar).toHaveCount(0);
+			expect(await row.evaluate((element) => element.getBoundingClientRect().top)).toBe(originalTop);
+			await row.getByRole("checkbox").check();
+			await expect(
+				page.getByRole("button", { name: en ? "Empty trash" : "إفراغ سلة المهملات", exact: true }),
+			).toHaveCount(0);
 			await page
 				.getByRole("button", { name: en ? "Delete selected forever" : "حذف المحدد نهائيًا", exact: true })
 				.click();
@@ -139,3 +168,47 @@ for (const width of [1440, 800]) {
 		await expect(link.locator('[data-slot="count-badge"]')).toHaveCount(0);
 	});
 }
+
+test("Trash selection count and painted ticks agree on the first frame", async ({ authPage: page }) => {
+	const api = variantClient(page);
+	const baseId = await api.resume.create({ name: "Synthetic main CV", tags: [], withSampleData: false });
+	const base = await api.resume.getById({ id: baseId });
+	const copy = await api.resume.variants.create({
+		sourceResumeId: baseId,
+		expectedUpdatedAt: base.updatedAt.toISOString(),
+		variantKind: "language",
+		targetLocale: "ar-SA",
+		requestKey: crypto.randomUUID(),
+	});
+	for (const id of [copy.resumeId, baseId]) {
+		await api.documents.trash({ id, type: "resume" });
+	}
+	await page.goto("/dashboard/trash?locale=en-US");
+	const rows = page.getByRole("list", { name: "Trash", exact: true }).getByRole("checkbox");
+	await expect(rows).toHaveCount(2);
+	const selectAll = page.getByRole("checkbox", { name: "Select all trash" });
+	for (const [control, count] of [
+		[rows.first(), 1],
+		[rows.last(), 2],
+		[selectAll, 0],
+		[selectAll, 2],
+	] as const) {
+		const selected = await control.evaluate((element) => {
+			(element as HTMLElement).click();
+			return new Promise<{ count: number; painted: number; label: string }>((resolve) =>
+				requestAnimationFrame(() => {
+					const boxes = [...document.querySelectorAll('li [role="checkbox"][aria-checked="true"]')];
+					const painted = boxes.filter((box) => {
+						const tick = box.querySelector('[data-slot="checkbox-indicator"]');
+						return tick && getComputedStyle(tick).opacity === "1";
+					}).length;
+					const bar = document.querySelector('[aria-label="Selected documents"]:not([aria-hidden="true"])');
+					resolve({ count: boxes.length, painted, label: bar?.textContent ?? "" });
+				}),
+			);
+		});
+		expect(selected.count).toBe(count);
+		expect(selected.painted).toBe(count);
+		if (count > 0) expect(selected.label).toContain(`${count} selected`);
+	}
+});

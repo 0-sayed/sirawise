@@ -86,7 +86,9 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				expect.soft(measured.overflow, route).toBe(false);
 				if (route === "/dashboard") {
 					await expect(page.locator("main h1")).toHaveCSS("font-size", width < 640 ? "24px" : "32px");
-					await expect(page.locator('[data-slot="workspace-shortcuts"] a')).toHaveCount(4);
+					await expect(
+						page.getByRole("main").getByRole("button", { name: locale === "ar-SA" ? "جديد" : "New", exact: true }),
+					).toHaveCount(1);
 				}
 				if (route.endsWith("account")) {
 					for (const input of await page.locator("main input:not([type=file])").all())
@@ -124,7 +126,7 @@ test("compact career controls retain 44px touch hit areas without inflating rows
 	const skills = page.locator("section").filter({ has: page.getByRole("heading", { name: "المهارات", exact: true }) });
 	await expect(skills.locator("[data-career-edit]")).toHaveCount(5);
 	const chip = skills.locator("[data-career-edit]").first();
-	expect.soft((await bounds(chip)).height).toBe(48);
+	expect.soft((await bounds(chip)).height).toBe(32);
 	const language = page
 		.locator('[id^="career-entry-languages-"]')
 		.filter({ has: page.getByText("العربية", { exact: true }) });

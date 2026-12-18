@@ -16,16 +16,17 @@ export function rpcRequestPaths(request: Request): string[] {
 }
 
 /** Fail one logical read while the other reads in its real oRPC batch still reach the server. */
-export function failRpcRead(page: Page, path: string) {
-	return interceptRpcReads(page, { [path]: () => ({ status: 503, body: {} }) });
+export function failRpcRead(page: Page, path: string, companionReads: Record<string, unknown> = {}) {
+	return interceptRpcReads(page, { ...mockResponses(companionReads), [path]: () => ({ status: 503, body: {} }) });
 }
 
 export function mockRpcReads(page: Page, values: Record<string, unknown>) {
-	return interceptRpcReads(
-		page,
-		Object.fromEntries(
-			Object.entries(values).map(([path, value]) => [path, () => ({ status: 200, body: { json: value } })]),
-		),
+	return interceptRpcReads(page, mockResponses(values));
+}
+
+function mockResponses(values: Record<string, unknown>) {
+	return Object.fromEntries(
+		Object.entries(values).map(([path, value]) => [path, () => ({ status: 200, body: { json: value } })]),
 	);
 }
 

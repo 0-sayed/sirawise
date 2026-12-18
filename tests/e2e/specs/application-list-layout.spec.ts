@@ -31,6 +31,46 @@ test("dense grouped applications keep columns stable in Arabic and English on de
 			await settleScreen(page);
 			await page.evaluate(() => document.fonts.ready);
 			const table = page.getByRole("table");
+			if (width === 1440) {
+				const rows = table.locator("tbody tr[aria-selected]");
+				const first = rows.first();
+				const second = rows.nth(1);
+				const before = await first.boundingBox();
+				await first.getByRole("checkbox").check();
+				await second.getByRole("checkbox").check();
+				const toolbar = page.getByRole("toolbar", {
+					name: locale === "ar-SA" ? "الطلبات المحددة" : "Selected applications",
+				});
+				await expect(toolbar).toBeVisible();
+				await expect(toolbar.getByRole("button")).toHaveCount(5);
+				await expect(toolbar.getByRole("button").filter({ has: page.locator("svg") })).toHaveCount(5);
+				await expect
+					.poll(() =>
+						rows.evaluateAll((elements) => {
+							const selected = elements.filter((row) => row.getAttribute("aria-selected") === "true");
+							return new Set(selected.map((row) => getComputedStyle(row).backgroundColor)).size;
+						}),
+					)
+					.toBe(1);
+				expect(await first.boundingBox()).toEqual(before);
+				await toolbar.getByRole("button").last().click();
+				await expect(toolbar).toBeHidden();
+				expect(await first.boundingBox()).toEqual(before);
+			}
+			const firstGroup = table.locator("tbody[data-table-grouped]").first();
+			const alignment = locale === "ar-SA" ? "right" : "left";
+			const applicationTitles = table.locator('tbody tr[aria-selected] span[dir="auto"][title]');
+			await expect(applicationTitles.first()).toHaveCSS("text-align", alignment);
+			expect(
+				await firstGroup
+					.locator("tr")
+					.first()
+					.locator("th, td")
+					.first()
+					.evaluate((cell) => Number.parseFloat(getComputedStyle(cell).borderStartStartRadius)),
+			).toBeGreaterThan(0);
+			await expect(firstGroup.getByRole("button", { expanded: true })).toBeVisible();
+			await expect(firstGroup.locator("tr")).not.toHaveCount(1);
 			await expect(table.locator("tbody tr[aria-selected]")).toHaveCount(20);
 			const applicationCount = await table.locator("tbody tr[aria-selected]").count();
 			await expect(page.getByRole("columnheader", { name: /^(Stage|المرحلة)$/ })).toHaveCount(0);

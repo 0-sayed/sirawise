@@ -64,6 +64,8 @@ test("persisted applications drive one historical funnel and full-population sea
 test("empty, four tracked and five saved jobs expose honest sample limits", async ({ authPage: page }) => {
 	await page.goto(destination);
 	await expect(page.getByText("Track at least 5 jobs to explore your application insights.")).toBeVisible();
+	await expect(page.getByRole("button", { name: "Save job", exact: true })).toBeVisible();
+	await expect(page.getByRole("button", { name: "Import from CSV", exact: true })).toBeVisible();
 	await createApplications(page, 4, true);
 	await page.reload();
 	await expect(page.getByText("Track at least 5 jobs to explore your application insights.")).toBeVisible();
@@ -91,11 +93,24 @@ test("document failure has Retry while successful application charts remain visi
 });
 
 test("keyboard access exposes tooltips and tables without hover", async ({ authPage: page }) => {
+	const nativeButtonErrors: string[] = [];
+	page.on("console", (message) => {
+		if (message.type() === "error" && message.text().includes("nativeButton")) nativeButtonErrors.push(message.text());
+	});
 	await page.goto(destination);
 	await createApplications(page, 5);
 	await variantClient(page).applications.create({ company: "Unrecorded source", role: "Engineer" });
 	await page.reload();
 	await settleScreen(page);
+	await expect(page.getByRole("link", { name: "Update sources in the list" })).toHaveAttribute(
+		"href",
+		"/dashboard/applications?view=list",
+	);
+	await expect(page.getByRole("link", { name: "Update sources in the list" })).toHaveAttribute(
+		"data-variant",
+		"secondary",
+	);
+	expect(nativeButtonErrors).toEqual([]);
 	const firstWeek = page.locator('[data-slot="insight-week"]').first();
 	await firstWeek.focus();
 	await expect(firstWeek).toBeFocused();
@@ -103,6 +118,9 @@ test("keyboard access exposes tooltips and tables without hover", async ({ authP
 	await page.keyboard.press("Escape");
 	await expect(page.getByRole("tooltip")).toHaveCount(0);
 	const disclosure = page.getByRole("button", { name: "Calculations and data tables" });
+	await expect(disclosure.locator("xpath=ancestor::*[@data-slot='section-card']")).toBeVisible();
+	await expect(disclosure).toHaveAttribute("aria-expanded", "false");
+	await expect(disclosure.locator("svg")).toBeVisible();
 	await disclosure.focus();
 	await page.keyboard.press("Enter");
 	await expect(disclosure).toHaveAttribute("aria-expanded", "true");
@@ -134,6 +152,27 @@ test("interface switching preserves saved application and document content on na
 		await page.goto(`${destination}&locale=${locale}`);
 		await settleScreen(page);
 		await expect(page.locator('[data-slot="insight-week"]')).toHaveCount(8);
+		const summary = page.locator('[data-slot="insights-summary"]');
+		await expect(summary.locator(":scope > div")).toHaveCount(3);
+		const topEdges = await summary
+			.locator(":scope > div")
+			.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top));
+		expect(new Set(topEdges).size).toBe(1);
+		const numberBaselines = await summary.locator("dd > bdi").evaluateAll((numbers) => {
+			return numbers.map((number) => number.getBoundingClientRect().bottom);
+		});
+		expect(numberBaselines).toHaveLength(3);
+		expect(new Set(numberBaselines).size).toBe(1);
+		const centerOffsets = await summary.locator("dd > bdi").evaluateAll((numbers) =>
+			numbers.map((number) => {
+				const container = number.closest("dd");
+				if (!container) throw new Error("Insight metric has no definition element.");
+				const metric = container.getBoundingClientRect();
+				const value = number.getBoundingClientRect();
+				return Math.abs(metric.left + metric.width / 2 - value.left - value.width / 2);
+			}),
+		);
+		expect(Math.max(...centerOffsets)).toBeLessThan(1);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	}
 	expect(await api.applications.list({})).toEqual(before.applications);

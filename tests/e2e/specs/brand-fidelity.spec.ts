@@ -57,10 +57,8 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				]) {
 					await page.goto(path);
 					if (path === "/auth/missing-fidelity-route/root-page") {
-						const notFoundTitle = page.locator('[data-slot="alert-title"]');
-						await expect(notFoundTitle).toHaveText(
-							locale === "en-US" ? "We couldn't find that page" : "لم نتمكن من العثور على تلك الصفحة",
-						);
+						const notFoundTitle = page.getByRole("alert").getByRole("heading", { level: 1 });
+						await expect(notFoundTitle).toHaveText(locale === "en-US" ? "Page not found" : "لم نجد الصفحة");
 						await expect(notFoundTitle).toBeVisible();
 					}
 					await settleScreen(page);

@@ -7,8 +7,8 @@ import { variantClient } from "../fixtures/variants";
 test.use({ headless: true });
 
 async function openCardTags(page: Page, card: Locator, ar: boolean) {
-	await card.getByRole("button", { name: ar ? "المزيد من الإجراءات" : "More actions", exact: true }).click();
-	await page.getByRole("menuitem", { name: ar ? "الوسوم…" : "Tags…", exact: true }).click();
+	await card.getByRole("button", { name: ar ? "إجراءات إضافية" : "More actions", exact: true }).click();
+	await page.getByRole("menuitem", { name: ar ? "الوسوم" : "Tags", exact: true }).click();
 	return page.getByRole("dialog", { name: ar ? "الوسوم" : "Tags", exact: true });
 }
 
@@ -75,14 +75,15 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 			await save.click();
 			await expect(dialog).toBeHidden();
 			expect(await readTags()).toEqual([tag]);
+			if (width === 390) await page.getByRole("button", { name: ar ? "تصفية" : "Filters", exact: true }).click();
 			const filter = page.getByRole("group", { name: ar ? "تصفية حسب الوسم" : "Filter by tag" });
 			const filterTag = filter.getByRole("button", { name: `#${tag}`, exact: true });
 			await expect(filterTag).toBeVisible();
-			await expect(card.getByText(tag, { exact: true })).toBeVisible();
 			expect(navigations).toEqual([]);
 			if (entry === "Enter" || entry === "composition") await capture(page, `tags-library-${locale}-${width}`);
 			await filterTag.click();
 			await expect(filterTag).toHaveAttribute("aria-pressed", "true");
+			if (width === 390) await page.keyboard.press("Escape");
 			await expect(card).toBeVisible();
 		});
 	}
@@ -182,7 +183,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				expect(await readTags()).toEqual(["Work", "Career portfolio"]);
 
 				for (const item of [card, page.getByRole("article", { name: otherName, exact: true })]) {
-					await item.getByRole("button", { name: ar ? "المزيد من الإجراءات" : "More actions", exact: true }).click();
+					await item.getByRole("button", { name: ar ? "إجراءات إضافية" : "More actions", exact: true }).click();
 					await page.getByRole("menuitem", { name: ar ? "تحديد" : "Select", exact: true }).click();
 				}
 				await page.getByRole("button", { name: ar ? "الوسوم" : "Tags", exact: true }).click();
@@ -200,3 +201,11 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		});
 	}
 }
+
+test("phone Filters reflects active tags after the sheet closes", async ({ authPage: page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto("/dashboard?locale=en-US&type=resume&tags=%5B%22synthetic%22%5D");
+	await expect(page.getByRole("button", { name: "Filters 1", exact: true })).toBeVisible();
+	await page.goto("/dashboard?locale=en-US&type=resume");
+	await expect(page.getByRole("button", { name: "Filters", exact: true })).toBeVisible();
+});

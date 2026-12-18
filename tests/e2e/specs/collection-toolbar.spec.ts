@@ -16,20 +16,19 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await page.goto(`/dashboard?locale=${locale}`);
 		const newCv = { name: locale === "ar-SA" ? "سيرة ذاتية جديدة" : "New CV", exact: true };
 		const main = page.getByRole("main");
-		await expect(
-			main
-				.locator("h1")
-				.locator("xpath=ancestor::header")
-				.getByRole("link", { name: locale === "ar-SA" ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV", exact: true }),
-		).toHaveAttribute("href", /\/cv\/start\?.*cvIntent=create/u);
-		await expect(main.locator('[data-slot="empty-state"]').getByRole("button")).toHaveText(
-			locale === "ar-SA" ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV",
-		);
+		await expect(main.getByRole("button", { name: locale === "ar-SA" ? "جديد" : "New", exact: true })).toHaveCount(1);
+		await expect(main.locator('[data-slot="empty-state"]').getByRole("button")).toHaveCount(0);
 		await expect(page.getByRole("complementary").getByRole("link", newCv)).toHaveCount(1);
 		await expect(page.locator('[data-slot="page-toolbar"]')).toHaveCount(0);
-		await main.locator('[data-slot="workspace-shortcuts"] a[href="/dashboard/cover-letters"]').click();
+		const newDocument = main.getByRole("button", { name: locale === "ar-SA" ? "جديد" : "New", exact: true });
+		await newDocument.click();
+		await expect(
+			page.getByRole("dialog").getByRole("button", { name: /^(New cover letter|خطاب تقديم جديد)$/u }),
+		).toBeVisible();
+		await page.keyboard.press("Escape");
+		await page.goto(`/dashboard?type=letter&locale=${locale}`);
 		await expect(page).toHaveURL(/type=letter/u);
-		await expect(page.getByRole("button", { name: /^(New cover letter|خطاب تقديم جديد)$/u })).toBeVisible();
+		await expect(newDocument).toBeVisible();
 		await page.goto(`/dashboard/career/knowledge/facts?locale=${locale}`);
 		if (await expectDeferredRoute(page, "/dashboard/career/knowledge/facts")) return;
 		await expect(

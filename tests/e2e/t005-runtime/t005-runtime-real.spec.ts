@@ -4,7 +4,7 @@ import { createAuthenticatedContext } from "../fixtures/auth";
 import { copyMessage } from "../fixtures/copy";
 import { createAccount } from "../fixtures/data";
 import { deleteE2EUser } from "../fixtures/db";
-import { createSampleResumeFromDashboard } from "../fixtures/resume";
+import { createSampleResumeFromDashboard, openDownloadDialog } from "../fixtures/resume";
 import { openReview } from "../fixtures/reviewable-ai";
 import { expect, test } from "../fixtures/test";
 import { readProcessingNotice } from "../fixtures/variants";
@@ -155,7 +155,8 @@ test("browser HTTP delivers five retried tasks once each and blocks the sixth", 
 		await expect(page.getByRole("alert").filter({ hasText: copyMessage("allowance.ai.title") })).toBeVisible();
 		await expect(page.getByRole("button", { name: "Review wording", exact: true })).toBeDisabled();
 		const download = page.waitForEvent("download");
-		await page.getByRole("button", { name: "Download PDF", exact: true }).click();
+		const panel = await openDownloadDialog(page);
+		await panel.getByRole("button", { name: "Download PDF", exact: true }).click();
 		expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
 		expect((await request("/api/openapi/ai/processing-consent/revoke", { routeId: "synthetic" })).status).toBe(200);
 		expect(await request("/api/openapi/ai/operations", operation("revoked"))).toMatchObject({

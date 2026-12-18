@@ -1,3 +1,4 @@
+import { chooseImportReviewAction } from "../fixtures/import-review";
 import { openReview } from "../fixtures/reviewable-ai";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
@@ -13,12 +14,10 @@ for (const locale of ["en-US", "ar-SA"] as const)
 			await page.goto(`/dashboard?locale=${locale}`);
 			await expect(page.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
 			await page
-				.locator("#main-content")
-				.getByRole("button", { name: ar ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV", exact: true })
+				.getByRole("main")
+				.getByRole("button", { name: ar ? "جديد" : "New", exact: true })
 				.click();
-			await expect(
-				page.getByRole("heading", { name: ar ? "حسّن سيرتي الذاتية الحالية" : "Improve my existing CV", exact: true }),
-			).toBeVisible();
+			await expect(page.getByRole("dialog").getByRole("heading")).toBeVisible();
 			await settleScreen(page);
 			await page.screenshot({ path: testInfo.outputPath("start.png") });
 			const importDialog = page
@@ -54,11 +53,16 @@ for (const locale of ["en-US", "ar-SA"] as const)
 				await page.screenshot({ path: testInfo.outputPath("import-source.png") });
 			}
 			expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-			await page.getByRole("button", { name: ar ? "إلغاء" : "Cancel", exact: true }).click();
+			await chooseImportReviewAction(page, ar ? "غادر وتابع لاحقًا" : "Leave and resume later", ar);
 			await expect(page).toHaveURL(/\/dashboard(?:\?|$)/);
-			const create = ar ? "أنشئ سيرة ذاتية جديدة" : "Create a new CV";
-			await page.locator("#main-content").getByRole("link", { name: create, exact: true }).click();
-			await page.getByRole("button", { name: create, exact: true }).click();
+			await page
+				.getByRole("main")
+				.getByRole("button", { name: ar ? "جديد" : "New", exact: true })
+				.click();
+			await page
+				.getByRole("dialog")
+				.getByRole("button", { name: ar ? /^الكتابة من الصفر/u : /^Write from scratch/u })
+				.click();
 			await expect(page).toHaveURL(/\/guided\/job-title/u);
 			await page.getByRole("link", { name: ar ? "المحرر الكامل" : "Full editor", exact: true }).click();
 			await expect(page).toHaveURL(/\/builder\/[^/?]+\?/u);
