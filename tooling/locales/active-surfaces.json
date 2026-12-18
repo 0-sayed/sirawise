@@ -1199,6 +1199,7 @@
 		{
 			"id": "documents",
 			"sources": [
+				"src/components/layout/selection-bar.tsx",
 				"src/features/documents/",
 				"src/routes/dashboard/index.tsx",
 				"src/routes/dashboard/-components/document"

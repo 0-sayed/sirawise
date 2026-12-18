@@ -11016,3 +11016,21 @@ msgstr "축소"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "줄루어"
+
+msgid "Search or run"
+msgstr "검색하거나 실행하세요"
+
+msgid "Change theme to"
+msgstr "테마를…로 변경하세요"
+
+msgid "Change language to"
+msgstr "언어를…로 변경하세요"
+
+msgid "Search for"
+msgstr "…을 검색하세요"
+
+msgid "Go to"
+msgstr "…로 이동하세요"
+
+msgid "Connect another"
+msgstr "다른 것을 연결하세요"

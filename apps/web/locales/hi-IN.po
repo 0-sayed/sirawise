@@ -19006,3 +19006,22 @@ msgstr "ज़ूम आउट"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "ज़ुलु"
+
+msgid "Go to"
+msgstr "… पर जाएं"
+
+msgid "Change theme to"
+msgstr "थीम को… में बदलें"
+
+msgid "Change language to"
+msgstr "भाषा बदलें"
+
+msgid "Connect another"
+msgstr "दूसरे को कनेक्ट करें"
+
+msgid "Ask for something else"
+msgstr "कुछ और मांगो"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# चयनित} other {# चयनित}}"

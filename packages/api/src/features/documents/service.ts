@@ -1,5 +1,5 @@
 import type { SeedOnlyResumeAdmission } from "../resume/service";
-import { buildDocumentName } from "@reactive-resume/utils/string";
+import { buildDocumentName } from "@reactive-resume/utils/file";
 export type { SeedOnlyResumeAdmission } from "../resume/service";
 import type { DocumentSummary } from "../../dto/documents";
 import type { DbOrTx } from "@reactive-resume/db/client";

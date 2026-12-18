@@ -7,7 +7,7 @@ import { Button } from "@reactive-resume/ui/components/button";
 import { Checkbox } from "@reactive-resume/ui/components/checkbox";
 import { documentCardLayout } from "@reactive-resume/ui/components/document-card-layout";
 import { Icon } from "@reactive-resume/ui/components/icon";
-import { displayDocumentName } from "@reactive-resume/utils/string";
+import { displayDocumentName } from "@reactive-resume/utils/file";
 import { cn } from "@reactive-resume/utils/style";
 import { useDocumentActions } from "./document-actions";
 import { daysLeftInTrash } from "./filter";

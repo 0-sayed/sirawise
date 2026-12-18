@@ -19006,3 +19006,22 @@ msgstr "Oddialiť"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Go to"
+msgstr "Prejsť na"
+
+msgid "Change theme to"
+msgstr "Zmeniť tému na"
+
+msgid "Change language to"
+msgstr "Zmeniť jazyk na"
+
+msgid "Connect another"
+msgstr "Pripojte ďalší"
+
+msgid "Ask for something else"
+msgstr "Požiadajte o niečo iné"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {Zvolené #} other {Zvolené #}}"

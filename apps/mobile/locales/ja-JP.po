@@ -11016,3 +11016,21 @@ msgstr "ズームアウト"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "ズールー語"
+
+msgid "Search or run"
+msgstr "検索または実行"
+
+msgid "Change theme to"
+msgstr "テーマを…に変更します"
+
+msgid "Change language to"
+msgstr "言語を…に変更します"
+
+msgid "Search for"
+msgstr "… を検索"
+
+msgid "Go to"
+msgstr "… へ移動"
+
+msgid "Connect another"
+msgstr "別のを接続して"

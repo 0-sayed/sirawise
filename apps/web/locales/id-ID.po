@@ -19006,3 +19006,22 @@ msgstr "Perkecil"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Go to"
+msgstr "Pergi ke"
+
+msgid "Change theme to"
+msgstr "Ubah tema menjadi"
+
+msgid "Change language to"
+msgstr "Ubah bahasa menjadi"
+
+msgid "Connect another"
+msgstr "Hubungkan yang lain"
+
+msgid "Ask for something else"
+msgstr "Minta sesuatu yang lain"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# dipilih} other {# dipilih}}"

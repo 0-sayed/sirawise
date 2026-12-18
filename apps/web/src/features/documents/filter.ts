@@ -1,6 +1,6 @@
 import type { RouterOutput } from "@/libs/orpc/client";
 import type { UiLocale } from "@reactive-resume/utils/locale";
-import { displayDocumentName } from "@reactive-resume/utils/string";
+import { displayDocumentName } from "@reactive-resume/utils/file";
 import { countDocumentTags, normalizeSearchText } from "@reactive-resume/utils/ui-format";
 
 export type DocumentSummary = RouterOutput["documents"]["list"][number];

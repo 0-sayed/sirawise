@@ -20,8 +20,8 @@ import { Spinner } from "@reactive-resume/ui/components/spinner";
 import { SuccessTick } from "@reactive-resume/ui/components/success-tick";
 import { TabsList, TabsTrigger } from "@reactive-resume/ui/components/tabs";
 import { toast } from "@reactive-resume/ui/components/toast";
+import { buildDocumentName } from "@reactive-resume/utils/file";
 import { downloadWithAnchor } from "@reactive-resume/utils/file";
-import { buildDocumentName } from "@reactive-resume/utils/string";
 import { cn } from "@reactive-resume/utils/style";
 import { AssistantButton } from "@/features/assistant/assistant-button";
 import { createLetterFile, letterFileName } from "@/features/letters/export";
@@ -77,14 +77,12 @@ export function LetterBar({ layout, pinnable }: LetterBarProps) {
 
 			<div className="flex items-center justify-end gap-1">
 				<LocaleSwitch compact={layout !== "desktop"} />
-				{layout === "desktop" && (
-					<IconButton
-						icon="clock-counter-clockwise"
-						label={t`History`}
-						className="text-ink-2"
-						onClick={() => setShareTab("history")}
-					/>
-				)}
+				<IconButton
+					icon="clock-counter-clockwise"
+					label={t`History`}
+					className="text-ink-2"
+					onClick={() => setShareTab("history")}
+				/>
 				{/* Every layout opens the assistant from the ✦: a column, a drawer, or full screen on phones. */}
 				<span className={layout === "desktop" ? "me-1.5" : undefined}>
 					<AssistantButton />

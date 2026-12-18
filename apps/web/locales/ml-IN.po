@@ -19006,3 +19006,22 @@ msgstr "സൂം ഔട്ട് ചെയ്യുക"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "സൂളു"
+
+msgid "Go to"
+msgstr "… എന്നതിലേക്ക് പോകുക"
+
+msgid "Change theme to"
+msgstr "തീം… ആക്കുക"
+
+msgid "Change language to"
+msgstr "ഭാഷ… ആക്കുക"
+
+msgid "Connect another"
+msgstr "മറ്റൊന്ന് ബന്ധിപ്പിക്കുക"
+
+msgid "Ask for something else"
+msgstr "വേറെ എന്തെങ്കിലും ചോദിക്കൂ"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# തിരഞ്ഞെടുത്തു} other {# തിരഞ്ഞെടുത്തു}}"

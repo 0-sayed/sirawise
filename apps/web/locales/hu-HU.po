@@ -19006,3 +19006,22 @@ msgstr "Kicsinyítés"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Go to"
+msgstr "Menj ide:"
+
+msgid "Change theme to"
+msgstr "Téma módosítása erre:"
+
+msgid "Change language to"
+msgstr "Nyelv módosítása erre:"
+
+msgid "Connect another"
+msgstr "Csatlakoztasson egy másikat"
+
+msgid "Ask for something else"
+msgstr "Kérj még valamit"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# kiválasztva} other {# kiválasztva}}"

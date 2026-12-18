@@ -19006,3 +19006,22 @@ msgstr "Micșorează"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Go to"
+msgstr "Accesați"
+
+msgid "Change theme to"
+msgstr "Schimbă tema la"
+
+msgid "Change language to"
+msgstr "Schimbați limba la"
+
+msgid "Connect another"
+msgstr "Conectați un alt"
+
+msgid "Ask for something else"
+msgstr "Cere altceva"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# selectat} other {# selectat}}"

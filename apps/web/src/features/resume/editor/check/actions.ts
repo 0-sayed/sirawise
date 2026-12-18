@@ -42,7 +42,7 @@ export function scrollToIssue(key: string, where: "page" | "panel") {
 		const target = document.querySelector(selector);
 		const behavior = getScrollBehavior();
 		target?.scrollIntoView({ block: "center", behavior });
-		if (target && where === "page" && typeof target.animate === "function") {
+		if (target && where === "page" && behavior === "smooth" && typeof target.animate === "function") {
 			positionHighlights.get(target)?.cancel();
 			const animation = target.animate(
 				[{ opacity: 1 }, { opacity: 1, offset: behavior === "smooth" ? 0.85 : 1 }, { opacity: 0 }],

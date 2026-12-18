@@ -15,7 +15,10 @@ import { switchModeInstantly } from "@/libs/motion";
 export function useEditorHotkeys(setMode: (mode: EditorMode) => void) {
 	const undo = useResumeStore((state) => state.undo);
 	const redo = useResumeStore((state) => state.redo);
-	const canExport = () => useResumeStore.getState().saveStatus !== "conflict";
+	const canExport = () => {
+		const { recoveryDraft, saveStatus } = useResumeStore.getState();
+		return !recoveryDraft && saveStatus !== "conflict";
+	};
 
 	useHotkey("1", () => switchModeInstantly(() => setMode("write")));
 	useHotkey("2", () => switchModeInstantly(() => setMode("design")));

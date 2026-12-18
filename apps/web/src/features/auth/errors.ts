@@ -8,7 +8,7 @@ export function authErrorMessage(
 ): string {
 	switch (code) {
 		case "INVALID_EMAIL":
-			return t`Add an @ and the domain, like name@example.com`;
+			return t`Enter a valid email address.`;
 		case "INVALID_USERNAME":
 		case "USERNAME_IS_INVALID":
 		case "USERNAME_TOO_SHORT":

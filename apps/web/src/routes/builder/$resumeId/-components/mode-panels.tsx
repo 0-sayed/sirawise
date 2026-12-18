@@ -44,6 +44,12 @@ export function ModePanel({ mode, onFinish }: { mode: EditorMode; onFinish: () =
 		</>
 	);
 	if (mode === "design") return <DesignPanel notices={notices} />;
-	if (mode === "check") return <CheckPanel />;
+	if (mode === "check")
+		return (
+			<>
+				{notices}
+				<CheckPanel />
+			</>
+		);
 	return <WriteMode onFinish={onFinish} notices={notices} />;
 }

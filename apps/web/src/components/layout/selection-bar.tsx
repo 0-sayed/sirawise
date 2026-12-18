@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { Trans, useLingui } from "@lingui/react/macro";
+import { Plural, useLingui } from "@lingui/react/macro";
 import { createPortal } from "react-dom";
 import { Button } from "@reactive-resume/ui/components/button";
 import { Icon } from "@reactive-resume/ui/components/icon";
@@ -31,7 +31,7 @@ export function SelectionBar({
 			)}
 		>
 			<span className="px-2 type-label whitespace-nowrap max-sm:px-0" aria-live="polite">
-				<Trans>{count} selected</Trans>
+				<Plural value={count} one="# selected" other="# selected" />
 			</span>
 			{children}
 			<IconButton icon="x" size="icon-sm" label={t`Clear selection`} className="text-ink-2" onClick={onClear} />

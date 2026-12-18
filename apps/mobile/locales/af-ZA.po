@@ -11016,3 +11016,21 @@ msgstr "Zoem uit"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zoeloe"
+
+msgid "Search or run"
+msgstr "Soek of hardloop"
+
+msgid "Change theme to"
+msgstr "Verander tema na"
+
+msgid "Change language to"
+msgstr "Verander taal na"
+
+msgid "Search for"
+msgstr "Soek vir"
+
+msgid "Go to"
+msgstr "Gaan na"
+
+msgid "Connect another"
+msgstr "Koppel 'n ander"

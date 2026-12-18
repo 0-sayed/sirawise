@@ -36,7 +36,7 @@ it("shows Arabic field errors and focuses the first invalid registration field",
 	expect(form.noValidate).toBe(true);
 	expect(email).toHaveFocus();
 	expect(email).toHaveValue("example");
-	expect(email).toHaveAccessibleDescription(/أضف @/u);
+	expect(email).toHaveAccessibleDescription("أدخل عنوان بريد إلكتروني صالحًا.");
 	fireEvent.change(email, { target: { value: "name@example.com" } });
 	fireEvent.submit(form);
 	expect(password).toHaveFocus();

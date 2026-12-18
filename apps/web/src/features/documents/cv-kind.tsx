@@ -6,7 +6,7 @@ import { Link } from "@tanstack/react-router";
 import { createContext, use } from "react";
 import { Badge } from "@reactive-resume/ui/components/badge";
 import { Button } from "@reactive-resume/ui/components/button";
-import { displayDocumentName } from "@reactive-resume/utils/string";
+import { displayDocumentName } from "@reactive-resume/utils/file";
 import { cn } from "@reactive-resume/utils/style";
 import { isResumeCopy } from "./filter";
 

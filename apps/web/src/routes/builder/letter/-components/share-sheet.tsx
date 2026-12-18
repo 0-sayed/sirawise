@@ -65,7 +65,7 @@ export function LetterShareSheet() {
 					}}
 					className="min-h-0 flex-1 gap-0"
 				>
-					<TabsList variant="track" layout="equal" size="panel" aria-label={t`Share sections`}>
+					<TabsList variant="track" layout="equal" size="panel" aria-label={t`Export sections`}>
 						<TabsTrigger value="download">
 							<Trans>Download</Trans>
 						</TabsTrigger>

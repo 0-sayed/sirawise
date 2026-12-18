@@ -11016,3 +11016,21 @@ msgstr "Pomniejsz"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "Wyszukaj lub uruchom"
+
+msgid "Change theme to"
+msgstr "Zmień motyw na"
+
+msgid "Change language to"
+msgstr "Zmień język na"
+
+msgid "Search for"
+msgstr "Wyszukaj"
+
+msgid "Go to"
+msgstr "Przejdź do"
+
+msgid "Connect another"
+msgstr "Podłącz inny"

@@ -15,6 +15,7 @@ import { detachEmbeddedLetters } from "@reactive-resume/resume/cover-letter";
 import { applyResumePatches, ResumePatchError } from "@reactive-resume/resume/patch";
 import { isFeatureAvailable } from "@reactive-resume/schema/personal-tools";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
+import { buildDocumentName } from "@reactive-resume/utils/file";
 import { generateId } from "@reactive-resume/utils/string";
 import { admitResumeCreation, resolveResumeCreation } from "../ai/usage";
 import { completeWelcomeInTransaction } from "../career/workspace";
@@ -83,18 +84,20 @@ export async function createResumeInTransaction(
 	data.metadata.page.locale = input.locale;
 	const stored = structuredClone(data);
 	detachEmbeddedLetters(stored);
+	const name =
+		creation.variantKind === "base" || options?.reservationOperationId ? input.name : buildDocumentName(input.name);
 	await tx.insert(schema.resume).values({
 		id,
 		userId: input.userId,
-		name: input.name,
-		slug: input.slug ?? (await findFreeSlug(tx, input.userId, input.name)),
+		name,
+		slug: input.slug ?? (await findFreeSlug(tx, input.userId, name)),
 		tags: input.tags,
 		autoName: input.autoName ?? false,
 		data: stored,
 		variantKind: creation.variantKind,
 		baseResumeId: creation.variantKind === "base" ? null : creation.baseResumeId,
 	});
-	await adoptEmbeddedLetters(tx, { userId: input.userId, resumeId: id, resumeName: input.name, data });
+	await adoptEmbeddedLetters(tx, { userId: input.userId, resumeId: id, resumeName: name, data });
 	await writeVersion(tx, { resumeId: id, userId: input.userId, data, kind: input.origin ?? "created" });
 	if (creation.variantKind === "base") await completeWelcomeInTransaction(tx, input.userId);
 	return id;

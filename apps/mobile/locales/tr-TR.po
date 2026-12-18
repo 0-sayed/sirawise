@@ -11016,3 +11016,21 @@ msgstr "Uzaklaştır"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "Arayın veya çalıştırın"
+
+msgid "Change theme to"
+msgstr "Temayı… olarak değiştir"
+
+msgid "Change language to"
+msgstr "Dili… olarak değiştir"
+
+msgid "Search for"
+msgstr "… için arama yapın"
+
+msgid "Go to"
+msgstr "… adresine gidin."
+
+msgid "Connect another"
+msgstr "Başka birini bağlayın"

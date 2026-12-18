@@ -1,7 +1,7 @@
 import { t } from "@lingui/core/macro";
 import { ORPCError } from "@orpc/client";
 import { toast } from "@reactive-resume/ui/components/toast";
-import { buildDocumentName } from "@reactive-resume/utils/string";
+import { buildDocumentName } from "@reactive-resume/utils/file";
 import { useLetterEditorStore } from "./store";
 import { getAllowanceReason } from "@/features/usage/allowance-limit";
 import { getOrpcErrorMessage } from "@/libs/error-message";

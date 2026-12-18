@@ -11016,3 +11016,21 @@ msgstr "አጉር"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "ዙሉ"
+
+msgid "Search or run"
+msgstr "ይፈልጉ ወይም ያሂዱ"
+
+msgid "Change theme to"
+msgstr "ገጽታውን ወደ… ቀይር"
+
+msgid "Change language to"
+msgstr "ቋንቋውን ወደ… ቀይር"
+
+msgid "Search for"
+msgstr "…ን ይፈልጉ"
+
+msgid "Go to"
+msgstr "ወደ… ይሂዱ"
+
+msgid "Connect another"
+msgstr "ሌላ አገናኝ"

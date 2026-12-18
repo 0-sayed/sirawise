@@ -11016,3 +11016,21 @@ msgstr "Loitonna"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "Etsi tai juokse"
+
+msgid "Change theme to"
+msgstr "Vaihda teema muotoon"
+
+msgid "Change language to"
+msgstr "Vaihda kieli muotoon"
+
+msgid "Search for"
+msgstr "Hae"
+
+msgid "Go to"
+msgstr "Siirry kohtaan"
+
+msgid "Connect another"
+msgstr "Yhdistä toinen"

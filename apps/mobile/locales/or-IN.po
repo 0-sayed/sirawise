@@ -11077,3 +11077,21 @@ msgstr "ଜୁମ୍ ଆଉଟ୍ କରନ୍ତୁ"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "ଜୁଲୁ"
+
+msgid "Search or run"
+msgstr "ସନ୍ଧାନ କିମ୍ବା ଚଲାନ୍ତୁ"
+
+msgid "Change theme to"
+msgstr "ଥିମ୍‌କୁ… ରେ ପରିବର୍ତ୍ତନ କରନ୍ତୁ"
+
+msgid "Change language to"
+msgstr "ଭାଷାକୁ… ରେ ବଦଳାନ୍ତୁ"
+
+msgid "Search for"
+msgstr "… ଖୋଜନ୍ତୁ"
+
+msgid "Go to"
+msgstr "… କୁ ଯାଆନ୍ତୁ"
+
+msgid "Connect another"
+msgstr "ଅନ୍ୟକୁ ସଂଯୋଗ କରନ୍ତୁ"

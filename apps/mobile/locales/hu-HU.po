@@ -11016,3 +11016,21 @@ msgstr "Kicsinyítés"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "Keress vagy fuss"
+
+msgid "Change theme to"
+msgstr "Téma módosítása erre:"
+
+msgid "Change language to"
+msgstr "Nyelv módosítása erre:"
+
+msgid "Search for"
+msgstr "Keresés:"
+
+msgid "Go to"
+msgstr "Menj ide:"
+
+msgid "Connect another"
+msgstr "Csatlakoztasson egy másikat"

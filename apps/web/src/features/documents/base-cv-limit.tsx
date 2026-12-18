@@ -62,7 +62,11 @@ export function BaseCvLimitNotice({
 		<Alert variant="default" role="alert">
 			<Icon name="file-text" />
 			<AlertTitle>{model.title}</AlertTitle>
-			<AlertDescription>{description ?? model.description}</AlertDescription>
+			<AlertDescription>
+				<p>{model.description}</p>
+				<p>{model.nextStep}</p>
+				{description && <p>{description}</p>}
+			</AlertDescription>
 			{resumes.length > 1 && (
 				<NativeSelect
 					aria-label={t({ context: "documents.baseCvLimit.existing", message: "Existing CV" })}

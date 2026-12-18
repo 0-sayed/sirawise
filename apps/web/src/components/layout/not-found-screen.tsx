@@ -20,11 +20,13 @@ export function RouteRecovery({ title, description }: { title: ReactNode; descri
 		);
 
 	return (
-		<PageFailure title={title} description={description}>
-			<Button nativeButton={false} role="link" render={<Link to="/" search={{ locale }} />}>
-				<Trans>Home</Trans>
-			</Button>
-		</PageFailure>
+		<main id="main-content">
+			<PageFailure title={title} description={description}>
+				<Button nativeButton={false} role="link" render={<Link to="/" search={{ locale }} />}>
+					<Trans>Home</Trans>
+				</Button>
+			</PageFailure>
+		</main>
 	);
 }
 

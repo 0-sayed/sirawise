@@ -19,7 +19,7 @@ import {
 } from "@reactive-resume/schema/cover-letter/data";
 import { resumeDataSchema } from "@reactive-resume/schema/resume/data";
 import { defaultResumeData } from "@reactive-resume/schema/resume/default";
-import { buildDocumentName } from "@reactive-resume/utils/string";
+import { buildDocumentName } from "@reactive-resume/utils/file";
 import { lockDocumentOwner } from "../documents/ownership";
 import { resumeService } from "../resume/service";
 import { sanitizeCoverLetterHtml } from "./html";

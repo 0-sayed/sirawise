@@ -242,7 +242,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 		await expect(input).toHaveValue("broken@");
 		await expect(input).toHaveAttribute("aria-invalid", "true");
 		await expect(input).toHaveAccessibleDescription(
-			locale === "ar-SA" ? "أضف @ والمجال، مثل name@example.com" : "Add an @ and the domain, like name@example.com",
+			locale === "ar-SA" ? "أدخل عنوان بريد إلكتروني صالحًا." : "Enter a valid email address.",
 		);
 	});
 }

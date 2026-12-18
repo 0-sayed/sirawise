@@ -89,7 +89,7 @@ function ContactList({ contacts, disabled, onChange }: ContactsProps) {
 			</label>
 			<Input
 				id={`${id}-${key}`}
-				dir="auto"
+				dir={type === "text" ? "auto" : undefined}
 				aria-required={key === "name"}
 				aria-invalid={!!validation.errors[`${id}-${key}`]}
 				aria-describedby={`${id}-${key}-error`}

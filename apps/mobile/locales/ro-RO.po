@@ -11016,3 +11016,21 @@ msgstr "Micșorează"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "Căutați sau alergați"
+
+msgid "Change theme to"
+msgstr "Schimbă tema la"
+
+msgid "Change language to"
+msgstr "Schimbați limba la"
+
+msgid "Search for"
+msgstr "Căutați"
+
+msgid "Go to"
+msgstr "Accesați"
+
+msgid "Connect another"
+msgstr "Conectați un alt"

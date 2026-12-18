@@ -11016,3 +11016,21 @@ msgstr "縮小"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "祖魯語"
+
+msgid "Search or run"
+msgstr "搜尋或運行"
+
+msgid "Change theme to"
+msgstr "改主題為"
+
+msgid "Change language to"
+msgstr "將語言改為"
+
+msgid "Search for"
+msgstr "搜尋"
+
+msgid "Go to"
+msgstr "前往"
+
+msgid "Connect another"
+msgstr "連接另一個"

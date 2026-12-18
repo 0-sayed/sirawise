@@ -40,7 +40,7 @@ function EnabledLauncher({ load, children }: PropsWithChildren<{ load: NonNullab
 			minimizeButton.current?.focus();
 			focusOnOpen.current = false;
 		} else if (!open && returnFocus.current) {
-			(opener.current ?? trigger.current)?.focus();
+			(opener.current?.isConnected ? opener.current : trigger.current)?.focus();
 			returnFocus.current = false;
 		}
 	}, [open]);

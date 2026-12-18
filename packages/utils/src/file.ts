@@ -1,5 +1,7 @@
 import { slugify } from "./string";
 
+export { buildDocumentName, displayDocumentName } from "./document-name";
+
 export function generateFilename(prefix: string, extension?: string) {
 	const name = slugify(prefix);
 	return `${name}${extension ? `.${extension}` : ""}`;

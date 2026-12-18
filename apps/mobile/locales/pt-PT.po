@@ -11016,3 +11016,21 @@ msgstr "Afastar"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "Pesquise ou execute"
+
+msgid "Change theme to"
+msgstr "Alterar tema para"
+
+msgid "Change language to"
+msgstr "Alterar idioma para"
+
+msgid "Search for"
+msgstr "Pesquisar por"
+
+msgid "Go to"
+msgstr "Aceda a"
+
+msgid "Connect another"
+msgstr "Ligue outro"

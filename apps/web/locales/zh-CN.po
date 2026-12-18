@@ -19006,3 +19006,22 @@ msgstr "缩小"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "祖鲁语"
+
+msgid "Go to"
+msgstr "前往"
+
+msgid "Change theme to"
+msgstr "更改主题为"
+
+msgid "Change language to"
+msgstr "将语言更改为"
+
+msgid "Connect another"
+msgstr "连接另一个"
+
+msgid "Ask for something else"
+msgstr "求点别的东西…"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {已选择 #} other {已选择 #}}"

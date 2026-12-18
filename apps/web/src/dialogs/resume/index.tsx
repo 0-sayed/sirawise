@@ -18,7 +18,7 @@ import { Icon } from "@reactive-resume/ui/components/icon";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { Input } from "@reactive-resume/ui/components/input";
 import { toast } from "@reactive-resume/ui/components/toast";
-import { buildDocumentName } from "@reactive-resume/utils/string";
+import { buildDocumentName } from "@reactive-resume/utils/file";
 import { generateRandomName } from "@reactive-resume/utils/string";
 import { useDialogStore } from "../store";
 import { ChipInput } from "@/components/input/chip-input";
@@ -30,9 +30,10 @@ import { getResumeErrorMessage } from "@/libs/error-message";
 import { orpc } from "@/libs/orpc/client";
 import { useAppForm, withForm } from "@/libs/tanstack-form";
 
+const maxNameLength = 64;
 const formSchema = z.object({
 	id: z.string(),
-	name: z.string().min(1).max(64),
+	name: z.string().min(1).max(maxNameLength),
 	tags: z.array(z.string()),
 });
 
@@ -127,11 +128,16 @@ export function DuplicateResumeDialog({ data }: DialogProps<"resume.duplicate">)
 	const [baseCvLimit, setBaseCvLimit] = useState<unknown>(null);
 
 	const { mutate: duplicateResume, isPending } = useMutation(orpc.resume.duplicate.mutationOptions());
+	const copySuffix = ` ${t`(Copy)`}`;
+	const baseName = buildDocumentName(data.name)
+		.slice(0, maxNameLength - copySuffix.length)
+		.replace(/\p{Surrogate}$/u, "")
+		.trimEnd();
 
 	const form = useAppForm({
 		defaultValues: {
 			id: data.id,
-			name: `${buildDocumentName(data.name)} ${t`(Copy)`}`,
+			name: `${baseName}${copySuffix}`,
 			tags: data.tags,
 		},
 		validators: { onSubmit: formSchema },

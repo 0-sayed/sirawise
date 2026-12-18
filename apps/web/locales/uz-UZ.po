@@ -19006,3 +19006,22 @@ msgstr "Kichraytirish"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Go to"
+msgstr "… ga o'ting"
+
+msgid "Change theme to"
+msgstr "Mavzuni… ga o'zgartiring"
+
+msgid "Change language to"
+msgstr "Tilni… ga o'zgartiring"
+
+msgid "Connect another"
+msgstr "Boshqasini ulash"
+
+msgid "Ask for something else"
+msgstr "Boshqa narsa so'rang"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# tanlandi} other {# tanlandi}}"

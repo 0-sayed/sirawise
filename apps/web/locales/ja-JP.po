@@ -19006,3 +19006,22 @@ msgstr "ズームアウト"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "ズールー語"
+
+msgid "Go to"
+msgstr "… へ移動"
+
+msgid "Change theme to"
+msgstr "テーマを…に変更します"
+
+msgid "Change language to"
+msgstr "言語を…に変更します"
+
+msgid "Connect another"
+msgstr "別のを接続して"
+
+msgid "Ask for something else"
+msgstr "他に何かお願いします"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# が選択されました} other {# が選択されました}}"

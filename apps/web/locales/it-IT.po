@@ -19006,3 +19006,22 @@ msgstr "Rimpicciolisci"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Go to"
+msgstr "Vai a"
+
+msgid "Change theme to"
+msgstr "Cambia il tema in"
+
+msgid "Change language to"
+msgstr "Cambia lingua in"
+
+msgid "Connect another"
+msgstr "Connetti un altro"
+
+msgid "Ask for something else"
+msgstr "Chiedi qualcos'altro"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# selezionato} other {# selezionato}}"

@@ -11016,3 +11016,21 @@ msgstr "Σμίκρυνση"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Ζουλού"
+
+msgid "Search or run"
+msgstr "Αναζήτηση ή εκτέλεση"
+
+msgid "Change theme to"
+msgstr "Αλλαγή θέματος σε"
+
+msgid "Change language to"
+msgstr "Αλλαγή γλώσσας σε"
+
+msgid "Search for"
+msgstr "Αναζήτηση για"
+
+msgid "Go to"
+msgstr "Μεταβείτε στο"
+
+msgid "Connect another"
+msgstr "Συνδέστε ένα άλλο"

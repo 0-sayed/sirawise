@@ -29,8 +29,8 @@ import {
 } from "@reactive-resume/ui/components/dropdown-menu";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { toast } from "@reactive-resume/ui/components/toast";
+import { buildDocumentName } from "@reactive-resume/utils/file";
 import { downloadWithAnchor } from "@reactive-resume/utils/file";
-import { buildDocumentName } from "@reactive-resume/utils/string";
 import { documentTagKey, documentTagMaxLength, normalizeDocumentTag } from "@reactive-resume/utils/ui-format";
 import { useDocumentsCopy } from "./copy.generated";
 import { DocumentFamilyContext } from "./cv-kind";

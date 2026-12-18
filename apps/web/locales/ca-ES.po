@@ -19006,3 +19006,22 @@ msgstr "Allunya"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulú"
+
+msgid "Go to"
+msgstr "Ves a"
+
+msgid "Change theme to"
+msgstr "Canvia el tema a"
+
+msgid "Change language to"
+msgstr "Canvia l'idioma a"
+
+msgid "Connect another"
+msgstr "Connecta un altre"
+
+msgid "Ask for something else"
+msgstr "Demana una altra cosa"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# seleccionat} other {# seleccionat}}"

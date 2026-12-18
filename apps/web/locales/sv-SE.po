@@ -19006,3 +19006,22 @@ msgstr "Zooma ut"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Go to"
+msgstr "Gå till"
+
+msgid "Change theme to"
+msgstr "Ändra tema till"
+
+msgid "Change language to"
+msgstr "Ändra språk till"
+
+msgid "Connect another"
+msgstr "Anslut en annan"
+
+msgid "Ask for something else"
+msgstr "Be om något annat"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# har valts} other {# har valts}}"

@@ -11016,3 +11016,21 @@ msgstr "ซูมออก"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "ซูลู"
+
+msgid "Search or run"
+msgstr "ค้นหาหรือเรียกใช้"
+
+msgid "Change theme to"
+msgstr "เปลี่ยนธีมเป็น"
+
+msgid "Change language to"
+msgstr "เปลี่ยนภาษาเป็น"
+
+msgid "Search for"
+msgstr "ค้นหา"
+
+msgid "Go to"
+msgstr "ไปที่"
+
+msgid "Connect another"
+msgstr "เชื่อมต่ออีก"

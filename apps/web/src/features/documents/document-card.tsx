@@ -12,7 +12,7 @@ import { DropdownMenu, DropdownMenuTrigger } from "@reactive-resume/ui/component
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@reactive-resume/ui/components/tooltip";
-import { displayDocumentName } from "@reactive-resume/utils/string";
+import { displayDocumentName } from "@reactive-resume/utils/file";
 import { cn } from "@reactive-resume/utils/style";
 import { DocumentMenuContent, useDocumentActions, useDocumentPdfMenuAction } from "./document-actions";
 import { DocumentOpenLink, useOpenDocument } from "./document-open-link";
@@ -321,7 +321,7 @@ export function DocumentRow({
 				<td className={documentCardLayout.cell}>
 					<div className={documentCardLayout.identity}>
 						<Icon name={document.type === "resume" ? "file-text" : "envelope-simple"} className="shrink-0 text-ink-2" />
-						{showType && <DocumentType type={document.type} visuallyHidden />}
+						{showType && <DocumentType type={document.type} visuallyHidden row />}
 						<div className={document.type === "resume" ? documentCardLayout.rowIdentityText : "contents"}>
 							{renaming ? (
 								<RenameInput document={document} onDone={() => setRenaming(false)} />

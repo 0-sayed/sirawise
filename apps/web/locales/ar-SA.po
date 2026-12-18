@@ -23591,3 +23591,15 @@ msgstr "الزولو"
 msgctxt "account.security.backup.done"
 msgid "Done"
 msgstr "تم"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, zero {لم يُحدَّد أي عنصر} one {تم تحديد عنصر واحد} two {تم تحديد عنصرين} few {تم تحديد # عناصر} many {تم تحديد # عنصرًا} other {تم تحديد # عنصر}}"
+
+#: src/features/auth/pages/register.tsx
+msgid "Accept the terms to continue."
+msgstr "وافق على الشروط للمتابعة."
+
+#: src/routes/builder/letter/-components/share-sheet.tsx
+msgid "Export sections"
+msgstr "أقسام التصدير"

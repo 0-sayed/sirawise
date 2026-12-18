@@ -7,7 +7,7 @@ This file routes implementation work. Read `Planning/context/README.md` before c
 The implementation planning package is this file plus `Planning/bootstrap.md`,
 `Planning/context/` and `Planning/roadmap/`. Archives, root redirects, older ZIPs
 and HTML prototypes are not required. Follow `Planning/roadmap/tasks.md` for the
-19 large PRs (T000–T018); every scheduled PR is `L` and dependency-driven.
+large task PRs (T000–T019); every scheduled PR is `L` and dependency-driven.
 
 ## Required context
 

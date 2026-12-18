@@ -45,12 +45,7 @@ export const Route = createFileRoute("/_home/")({
 function RouteComponent() {
 	const { flags } = Route.useRouteContext();
 	const { root } = Route.useLoaderData();
-	if (root.status === "unavailable")
-		return (
-			<main id="main-content">
-				<NotFoundScreen />
-			</main>
-		);
+	if (root.status === "unavailable") return <NotFoundScreen />;
 	if (root.status === "public") {
 		return <PublicResumePage resume={root.resume} username={root.username} slug={root.slug} flags={flags} isRoot />;
 	}

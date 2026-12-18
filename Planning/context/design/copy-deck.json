@@ -60107,8 +60107,8 @@
 		{
 			"key": "workspace.documents.count.selected_8mILnH",
 			"messages": {
-				"ar-SA": "تم تحديد {count}",
-				"en-US": "{count} selected"
+				"ar-SA": "{count, plural, zero {لم يُحدَّد أي عنصر} one {تم تحديد عنصر واحد} two {تم تحديد عنصرين} few {تم تحديد # عناصر} many {تم تحديد # عنصرًا} other {تم تحديد # عنصر}}",
+				"en-US": "{count, plural, one {# selected} other {# selected}}"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -60121,18 +60121,18 @@
 			"interpolations": [
 				{
 					"name": "count",
-					"type": "string"
+					"type": "number"
 				}
 			],
 			"variants": [],
 			"lingui": {
-				"msgid": "{count} selected",
+				"msgid": "{count, plural, one {# selected} other {# selected}}",
 				"msgctxt": "",
-				"runtimeId": "8mILnH",
-				"mappingStatus": "verified runtime extraction",
+				"runtimeId": "eEzKKm",
 				"sourceLocale": "en-US",
-				"sourcePath": "src/features/documents/documents-page.tsx",
-				"verification": "T003 scoped extraction; owner review pending."
+				"sourcePath": "src/components/layout/selection-bar.tsx",
+				"mappingStatus": "verified runtime extraction",
+				"verification": "First usable PDF review fixes."
 			},
 			"review": {
 				"ar-SA": {
@@ -151508,6 +151508,38 @@
 				"runtimeId": "mpby9d",
 				"sourcePath": "src/routes/deletion-requested.tsx",
 				"sourceLocale": "en-US"
+			}
+		},
+		{
+			"key": "auth.signUp.consentRequired",
+			"messages": {
+				"ar-SA": "وافق على الشروط للمتابعة.",
+				"en-US": "Accept the terms to continue."
+			},
+			"lingui": {
+				"msgid": "Accept the terms to continue.",
+				"msgctxt": "",
+				"runtimeId": "N0pbsU",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/auth/pages/register.tsx",
+				"mappingStatus": "verified runtime extraction",
+				"verification": "First usable PDF review fixes."
+			}
+		},
+		{
+			"key": "editor.letters.exportSections",
+			"messages": {
+				"ar-SA": "أقسام التصدير",
+				"en-US": "Export sections"
+			},
+			"lingui": {
+				"msgid": "Export sections",
+				"msgctxt": "",
+				"runtimeId": "4pXs6w",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/routes/builder/letter/-components/share-sheet.tsx",
+				"mappingStatus": "verified runtime extraction",
+				"verification": "First usable PDF review fixes."
 			}
 		}
 	],

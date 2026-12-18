@@ -4,6 +4,7 @@ import { Button } from "@reactive-resume/ui/components/button";
 import { useBreakpoint } from "@reactive-resume/ui/hooks/use-breakpoint";
 import { cn } from "@reactive-resume/utils/style";
 import { useCareerCopy } from "../copy.generated";
+import { careerSections } from "./presentation";
 import { observeSectionScroll } from "@/features/resume/editor/section-scroll";
 
 type CareerSectionIndexProps = { sections: Array<{ section: Section; total: number }> };
@@ -36,7 +37,7 @@ export function CareerSectionIndex({ sections }: CareerSectionIndexProps) {
 		const disconnect = observeSectionScroll({
 			scroll: root,
 			content: layout,
-			selector: '[id^="career-heading-"]',
+			selector: careerSections.map((section) => `#career-heading-${section}`).join(","),
 			selected: selectedHeading,
 			getInset: () => sectionIndexOffset(index, desktop),
 			onActive: (id) => {

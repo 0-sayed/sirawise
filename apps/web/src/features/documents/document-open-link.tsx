@@ -30,7 +30,7 @@ export function DocumentOpenLink({
 	const common = {
 		...anchorProps,
 		...(target !== undefined ? { target } : {}),
-		"aria-label": label,
+		"aria-label": label ?? anchorProps["aria-label"],
 		className,
 		onClick,
 	};

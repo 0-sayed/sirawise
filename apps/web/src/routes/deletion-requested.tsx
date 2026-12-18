@@ -4,6 +4,7 @@ import { buttonVariants } from "@reactive-resume/ui/components/button";
 import { PublicShell } from "@/features/help/public-shell";
 export const Route = createFileRoute("/deletion-requested")({ component: DeletionRequestedPage });
 function DeletionRequestedPage() {
+	const { locale } = Route.useRouteContext();
 	return (
 		<PublicShell
 			focused
@@ -21,7 +22,7 @@ function DeletionRequestedPage() {
 					This page does not confirm whether we received your request.
 				</Trans>
 			</p>
-			<Link to="/help" className={buttonVariants({ variant: "link", size: "link-touch" })}>
+			<Link to="/help" search={{ locale }} className={buttonVariants({ variant: "link", size: "link-touch" })}>
 				<Trans>Contact support</Trans>
 			</Link>
 		</PublicShell>

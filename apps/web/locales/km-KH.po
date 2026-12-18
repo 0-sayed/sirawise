@@ -19006,3 +19006,22 @@ msgstr "បង្រួម"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Go to"
+msgstr "ចូលទៅកាន់"
+
+msgid "Change theme to"
+msgstr "ប្ដូរ​ស្បែក​ទៅ"
+
+msgid "Change language to"
+msgstr "ប្តូរភាសាទៅ"
+
+msgid "Connect another"
+msgstr "ភ្ជាប់មួយផ្សេងទៀត"
+
+msgid "Ask for something else"
+msgstr "សុំអ្វីផ្សេង"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# បានជ្រើសរើស} other {# បានជ្រើសរើស}}"

@@ -23,6 +23,7 @@ export function RegisterPage({ disableEmailAuth }: { disableEmailAuth: boolean }
 	const navigate = useNavigate();
 	const [value, setValue] = useState({ email: "", password: "" });
 	const [consent, setConsent] = useState(false);
+	const consentControl = useRef<HTMLElement>(null);
 	const submitting = useRef(false);
 	const [errorField, setErrorField] = useState<string | null>(null);
 	const [pending, setPending] = useState(false);
@@ -47,7 +48,13 @@ export function RegisterPage({ disableEmailAuth }: { disableEmailAuth: boolean }
 			document.getElementById(`register-${field}`)?.focus();
 			return;
 		}
-		if (!consent || !event.currentTarget.checkValidity()) return;
+		if (!consent) {
+			setErrorField("consent");
+			setError(t`Accept the terms to continue.`);
+			consentControl.current?.focus();
+			return;
+		}
+		if (!event.currentTarget.checkValidity()) return;
 		submitting.current = true;
 		setPending(true);
 		try {
@@ -122,9 +129,24 @@ export function RegisterPage({ disableEmailAuth }: { disableEmailAuth: boolean }
 					</label>
 					<div>
 						<label className="flex min-h-11 items-center gap-2 type-body text-ink-2">
-							<Checkbox required name="consent" checked={consent} onCheckedChange={setConsent} />
+							<Checkbox
+								ref={consentControl}
+								required
+								name="consent"
+								checked={consent}
+								aria-invalid={errorField === "consent" || undefined}
+								aria-describedby={errorField === "consent" ? "register-consent-error" : undefined}
+								onCheckedChange={(checked) => {
+									setConsent(checked);
+									if (checked && errorField === "consent") {
+										setErrorField(null);
+										setError(null);
+									}
+								}}
+							/>
 							<span className="min-w-0 wrap-anywhere">{copy("auth.signUp.consent")}</span>
 						</label>
+						<FieldError id="register-consent-error">{errorField === "consent" ? error : null}</FieldError>
 						<Link
 							to="/privacy-and-terms"
 							search={{ locale, tab: "terms" }}

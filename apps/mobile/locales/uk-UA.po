@@ -11016,3 +11016,21 @@ msgstr "Зменшити"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Зулу"
+
+msgid "Search or run"
+msgstr "Пошук або запуск"
+
+msgid "Change theme to"
+msgstr "Змінити тему на"
+
+msgid "Change language to"
+msgstr "Змінити мову на"
+
+msgid "Search for"
+msgstr "Пошук за запитом"
+
+msgid "Go to"
+msgstr "Перейти до"
+
+msgid "Connect another"
+msgstr "Підключіть інший"

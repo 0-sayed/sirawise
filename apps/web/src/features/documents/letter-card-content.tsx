@@ -4,7 +4,7 @@ import { use } from "react";
 import { Badge } from "@reactive-resume/ui/components/badge";
 import { documentCardLayout } from "@reactive-resume/ui/components/document-card-layout";
 import { Icon } from "@reactive-resume/ui/components/icon";
-import { displayDocumentName } from "@reactive-resume/utils/string";
+import { displayDocumentName } from "@reactive-resume/utils/file";
 import { DocumentFamilyContext, FamilyLink } from "./cv-kind";
 import { isResumeCopy } from "./filter";
 

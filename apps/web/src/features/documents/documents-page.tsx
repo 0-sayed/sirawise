@@ -26,7 +26,7 @@ import { SegmentedControl, SegmentedControlItem } from "@reactive-resume/ui/comp
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@reactive-resume/ui/components/sheet";
 import { useSkeletonLoading } from "@reactive-resume/ui/components/skeleton";
 import { Tabs, TabsCount, TabsList, TabsTrigger } from "@reactive-resume/ui/components/tabs";
-import { displayDocumentName } from "@reactive-resume/utils/string";
+import { displayDocumentName } from "@reactive-resume/utils/file";
 import { cn } from "@reactive-resume/utils/style";
 import { useDocumentsCopy } from "./copy.generated";
 import { DocumentFamilyContext, familyCounts } from "./cv-kind";
@@ -171,8 +171,7 @@ export function DocumentsPage({
 	const openFamily = (id: string) => onSearchChange({ family: id, type: "all", kind: "all" });
 	const leaveFamily = () =>
 		onSearchChange({ family: undefined, type: "all", kind: "all", q: "", tags: [], public: undefined });
-	const familyName = family?.main.name;
-	const familyTitle = familyName === undefined ? undefined : displayDocumentName(familyName);
+	const familyName = family ? displayDocumentName(family.main.name) : undefined;
 	const relatedCounts = family ? familyCounts(family.copies.length, family.letters.length) : "";
 	const familyHeading = useRef<HTMLHeadingElement>(null);
 	const unavailableFamily = useRef<HTMLDivElement>(null);
@@ -450,18 +449,18 @@ export function DocumentsPage({
 							<div className={documentCardLayout.sections}>
 								<div className="flex flex-wrap items-center justify-between gap-2">
 									<h2 ref={familyHeading} tabIndex={-1} className="type-section">
-										{familyTitle ? (
+										{familyName ? (
 											family?.copies.length === 1 && family.letters.length === 0 ? (
 												<Trans context="documents.family.singleCopy">
-													<bdi dir="auto">{familyTitle}</bdi> · 1 copy
+													<bdi dir="auto">{familyName}</bdi> · 1 copy
 												</Trans>
 											) : relatedCounts ? (
 												<Trans context="documents.family.titleWithCounts">
-													<bdi dir="auto">{familyTitle}</bdi> and its {relatedCounts}
+													<bdi dir="auto">{familyName}</bdi> and its {relatedCounts}
 												</Trans>
 											) : (
 												<Trans context="documents.family.title">
-													Family of <bdi dir="auto">{familyTitle}</bdi>
+													Family of <bdi dir="auto">{familyName}</bdi>
 												</Trans>
 											)
 										) : null}

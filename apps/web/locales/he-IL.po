@@ -19006,3 +19006,22 @@ msgstr "התרחקות"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "זולו"
+
+msgid "Go to"
+msgstr "עבור אל"
+
+msgid "Change theme to"
+msgstr "שנה את התבנית ל-"
+
+msgid "Change language to"
+msgstr "שנה שפה ל-"
+
+msgid "Connect another"
+msgstr "חבר אחר"
+
+msgid "Ask for something else"
+msgstr "תבקש משהו אחר"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# נבחר} other {# נבחר}}"

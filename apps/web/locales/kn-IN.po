@@ -19006,3 +19006,22 @@ msgstr "ಗಾತ್ರ ಕುಗ್ಗಿಸಿ"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "ಜೂಲೂ"
+
+msgid "Go to"
+msgstr "… ಗೆ ಹೋಗಿ"
+
+msgid "Change theme to"
+msgstr "ಥೀಮ್ ಅನ್ನು… ಗೆ ಬದಲಾಯಿಸಿ"
+
+msgid "Change language to"
+msgstr "ಭಾಷೆಯನ್ನು… ಗೆ ಬದಲಾಯಿಸಿ"
+
+msgid "Connect another"
+msgstr "ಇನ್ನೊಂದನ್ನು ಸಂಪರ್ಕಿಸಿ"
+
+msgid "Ask for something else"
+msgstr "ಇನ್ನೇನಾದರೂ ಕೇಳಿ"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ} other {# ಆಯ್ಕೆ ಮಾಡಲಾಗಿದೆ}}"

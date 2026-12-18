@@ -33,6 +33,7 @@ export function ActionChoice({
 					? "grid h-full min-w-0 cursor-pointer content-start gap-2 bg-chrome focus-visible:focus-outline active:bg-press disabled:cursor-default"
 					: details && "grid grid-cols-[auto_minmax(0,1fr)]",
 				appearance !== "card" && dropzone && "border-2 border-dashed py-6 hover:border-accent hover:bg-accent-soft",
+				appearance === "card" && dropzone && "border-dashed hover:border-accent hover:bg-accent-soft",
 				dragging && "border-accent bg-accent-soft",
 				className,
 			)}

@@ -6,7 +6,7 @@ import { documentCardLayout } from "@reactive-resume/ui/components/document-card
 import { DropdownMenu, DropdownMenuTrigger } from "@reactive-resume/ui/components/dropdown-menu";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { IconButton } from "@reactive-resume/ui/components/icon-button";
-import { displayDocumentName } from "@reactive-resume/utils/string";
+import { displayDocumentName } from "@reactive-resume/utils/file";
 import { useDocumentsCopy } from "./copy.generated";
 import { familyCounts } from "./cv-kind";
 import { DocumentMenuItems, useDocumentPdfMenuAction } from "./document-actions";

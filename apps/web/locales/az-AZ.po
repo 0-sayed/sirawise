@@ -19006,3 +19006,22 @@ msgstr "Uzaqlaşdır"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Go to"
+msgstr "… bölməsinə keçin"
+
+msgid "Change theme to"
+msgstr "Temanı… olaraq dəyişdirin"
+
+msgid "Change language to"
+msgstr "Dili… olaraq dəyişdirin"
+
+msgid "Connect another"
+msgstr "Başqasını birləşdirin"
+
+msgid "Ask for something else"
+msgstr "Başqa bir şey soruşun"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# seçildi} other {# seçildi}}"

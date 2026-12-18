@@ -7,7 +7,7 @@ import { isFeatureAvailable } from "@reactive-resume/schema/personal-tools";
 import { CommandGroup, CommandItem, CommandShortcut } from "@reactive-resume/ui/components/command";
 import { Icon } from "@reactive-resume/ui/components/icon";
 import { Kbd } from "@reactive-resume/ui/components/kbd";
-import { displayDocumentName } from "@reactive-resume/utils/string";
+import { displayDocumentName } from "@reactive-resume/utils/file";
 import { useCommandPaletteStore } from "../store";
 import { BaseCommandGroup } from "./base";
 import { QueryListState } from "@/components/query-list-state";

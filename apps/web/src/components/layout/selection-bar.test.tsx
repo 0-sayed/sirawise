@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vite-plus/test";
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
+import { messages as arabicMessages } from "../../../locales/ar-SA.po";
 import { SelectionBar, SelectionBarAction } from "./selection-bar";
 
 afterEach(cleanup);
@@ -32,6 +33,25 @@ it("keeps selected actions outside scrolling containers and keyboard reachable",
 	expect(document.activeElement).toBe(button);
 	fireEvent.click(button);
 	expect(clear).toHaveBeenCalledOnce();
+});
+
+it.each([
+	[1, "تم تحديد عنصر واحد"],
+	[2, "تم تحديد عنصرين"],
+])("announces %i selected items in Arabic", (count, label) => {
+	i18n.loadAndActivate({ locale: "ar-SA", messages: arabicMessages });
+	try {
+		render(
+			<I18nProvider i18n={i18n}>
+				<SelectionBar label="Selected documents" count={count} onClear={() => {}}>
+					<button>Delete</button>
+				</SelectionBar>
+			</I18nProvider>,
+		);
+		expect(screen.getByText(label)).toBeInTheDocument();
+	} finally {
+		i18n.loadAndActivate({ locale: "en-US", messages: {} });
+	}
 });
 
 it("hides inactive actions from keyboard and screen readers", () => {

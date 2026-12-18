@@ -62,7 +62,7 @@ export function ForgotPasswordPage() {
 			>
 				{copy(submitted ? "auth.reset.sentTitle" : "auth.reset.title")}
 			</AuthHeading>
-			<AuthErrorSummary message={invalidEmail ? null : error} />
+			<AuthErrorSummary message={invalidEmail && !submitted ? null : error} />
 			{!submitted && (
 				<form noValidate className="grid gap-3" onSubmit={submit}>
 					<label className="grid gap-1.5 type-label">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { buildDocumentName, displayDocumentName } from "./string";
+import { buildDocumentName, displayDocumentName } from "./document-name";
 
 describe("document language suffixes", () => {
 	it.each([

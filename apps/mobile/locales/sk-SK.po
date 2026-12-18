@@ -11016,3 +11016,21 @@ msgstr "Oddialiť"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Search or run"
+msgstr "Vyhľadajte alebo spustite"
+
+msgid "Change theme to"
+msgstr "Zmeniť tému na"
+
+msgid "Change language to"
+msgstr "Zmeniť jazyk na"
+
+msgid "Search for"
+msgstr "Hľadať"
+
+msgid "Go to"
+msgstr "Prejsť na"
+
+msgid "Connect another"
+msgstr "Pripojte ďalší"

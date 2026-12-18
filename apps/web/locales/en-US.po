@@ -23591,3 +23591,15 @@ msgstr "Zulu"
 msgctxt "account.security.backup.done"
 msgid "Done"
 msgstr "Done"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {# selected} other {# selected}}"
+
+#: src/features/auth/pages/register.tsx
+msgid "Accept the terms to continue."
+msgstr "Accept the terms to continue."
+
+#: src/routes/builder/letter/-components/share-sheet.tsx
+msgid "Export sections"
+msgstr "Export sections"

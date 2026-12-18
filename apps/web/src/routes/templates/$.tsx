@@ -11,7 +11,7 @@ import { createNoindexFollowMeta } from "@/libs/seo";
 export const Route = createFileRoute("/templates/$")({
 	component: TemplatePdfRoute,
 	loader: ({ params }) => {
-		const template = templateSchema.safeParse(params._splat?.replace(/\.pdf$/, "") || "azurill");
+		const template = templateSchema.safeParse(params._splat?.replace(/\.pdf$/, "") ?? "azurill");
 		if (!template.success) throw notFound();
 		return template.data;
 	},

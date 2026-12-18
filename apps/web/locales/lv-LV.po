@@ -19006,3 +19006,22 @@ msgstr "Tālināt"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Zulu"
+
+msgid "Go to"
+msgstr "Dodieties uz"
+
+msgid "Change theme to"
+msgstr "Mainīt tēmu uz"
+
+msgid "Change language to"
+msgstr "Mainīt valodu uz"
+
+msgid "Connect another"
+msgstr "Pievienojiet citu"
+
+msgid "Ask for something else"
+msgstr "Jautājiet kaut ko citu"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {Atlasīts #} other {Atlasīts #}}"

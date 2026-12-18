@@ -11016,3 +11016,21 @@ msgstr "Allunya"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "Zulú"
+
+msgid "Search or run"
+msgstr "Cerca o executa"
+
+msgid "Change theme to"
+msgstr "Canvia el tema a"
+
+msgid "Change language to"
+msgstr "Canvia l'idioma a"
+
+msgid "Search for"
+msgstr "Cerca"
+
+msgid "Go to"
+msgstr "Ves a"
+
+msgid "Connect another"
+msgstr "Connecta un altre"

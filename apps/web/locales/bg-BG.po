@@ -19006,3 +19006,22 @@ msgstr "Намаляване"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Зулуски"
+
+msgid "Go to"
+msgstr "Отидете на"
+
+msgid "Change theme to"
+msgstr "Промяна на темата на"
+
+msgid "Change language to"
+msgstr "Промяна на езика на"
+
+msgid "Connect another"
+msgstr "Свържете друг"
+
+msgid "Ask for something else"
+msgstr "Попитайте за нещо друго"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {Избран #} other {Избран #}}"

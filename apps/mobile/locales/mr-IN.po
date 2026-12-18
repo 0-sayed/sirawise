@@ -11016,3 +11016,21 @@ msgstr "बाहेर झूम करा"
 #: src/features/settings/locale-names.ts
 msgid "Zulu"
 msgstr "झुलू"
+
+msgid "Search or run"
+msgstr "शोधा किंवा चालवा"
+
+msgid "Change theme to"
+msgstr "… वर थीम बदला"
+
+msgid "Change language to"
+msgstr "भाषा… मध्ये बदला"
+
+msgid "Search for"
+msgstr "… शोधा"
+
+msgid "Go to"
+msgstr "… वर जा"
+
+msgid "Connect another"
+msgstr "दुसरे कनेक्ट करा"

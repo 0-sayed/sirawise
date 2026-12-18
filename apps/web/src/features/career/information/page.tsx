@@ -99,7 +99,9 @@ export function CareerInformationPage() {
 				<CareerSectionIndex sections={groups.map(({ section, entries }) => ({ section, total: entries.length }))} />
 				<div className="min-w-0 flex-1 space-y-6">
 					<CareerProfileDetails master={data} />
-					<p className="type-body text-ink-2">{copy("editor.career.sectionEmptyHint")}</p>
+					{groups.some(({ entries }) => entries.length === 0) && (
+						<p className="type-body text-ink-2">{copy("editor.career.sectionEmptyHint")}</p>
+					)}
 					{groups.map(({ section, entries }) => {
 						const title = copy(
 							section === "certifications" ? "editor.certificates.title" : (`editor.${section}.title` as const),

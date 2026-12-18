@@ -44,7 +44,9 @@ function DropdownMenuContent({
 	const mobile = useBreakpoint() === "mobile";
 	const phoneBoundary =
 		containOnPhone && mobile && typeof document !== "undefined"
-			? (document.querySelector('[data-slot="dashboard-scroll-panel"], [data-slot="editor-panel-body"]') ?? undefined)
+			? Array.from(
+					document.querySelectorAll('[data-slot="dashboard-scroll-panel"], [data-slot="editor-panel-body"]'),
+				).find((panel) => panel.getClientRects().length > 0)
 			: undefined;
 	return (
 		<MenuPrimitive.Portal>

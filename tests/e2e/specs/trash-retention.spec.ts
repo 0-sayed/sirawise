@@ -99,7 +99,7 @@ for (const locale of ["ar-SA", "en-US"] as const) {
 				has: page.getByRole("button", { name: en ? "Restore selected" : "استعادة المحدد", exact: true }),
 			});
 			await expect(selectionBar).toBeVisible();
-			await expect(selectionBar).toContainText(en ? "1 selected" : "تم تحديد 1");
+			await expect(selectionBar).toContainText(en ? "1 selected" : "تم تحديد عنصر واحد");
 			expect(await row.evaluate((element) => element.getBoundingClientRect().top)).toBe(originalTop);
 			await row.getByRole("checkbox").uncheck();
 			await expect(selectionBar).toHaveCount(0);

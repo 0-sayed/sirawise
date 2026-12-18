@@ -19006,3 +19006,22 @@ msgstr "Σμίκρυνση"
 #: src/libs/locale.ts
 msgid "Zulu"
 msgstr "Ζουλού"
+
+msgid "Go to"
+msgstr "Μεταβείτε στο"
+
+msgid "Change theme to"
+msgstr "Αλλαγή θέματος σε"
+
+msgid "Change language to"
+msgstr "Αλλαγή γλώσσας σε"
+
+msgid "Connect another"
+msgstr "Συνδέστε ένα άλλο"
+
+msgid "Ask for something else"
+msgstr "Ζητήστε κάτι άλλο"
+
+#: src/components/layout/selection-bar.tsx
+msgid "{count, plural, one {# selected} other {# selected}}"
+msgstr "{count, plural, one {Επιλέχθηκε το #} other {Επιλέχθηκε το #}}"

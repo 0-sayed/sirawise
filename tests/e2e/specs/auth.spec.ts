@@ -243,8 +243,7 @@ test("existing accounts can still sign in with a username", async ({ page, accou
 for (const locale of ["ar-SA", "en-US"] as const) {
 	test(`auth forms localize invalid fields and keep focus and text in ${locale}`, async ({ page }) => {
 		await page.setViewportSize({ width: 390, height: 844 });
-		const emailError =
-			locale === "ar-SA" ? "أضف @ والمجال، مثل name@example.com" : "Add an @ and the domain, like name@example.com";
+		const emailError = locale === "ar-SA" ? "أدخل عنوان بريد إلكتروني صالحًا." : "Enter a valid email address.";
 		const submissions: string[] = [];
 		page.on("request", (request) => {
 			if (
