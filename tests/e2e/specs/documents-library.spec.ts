@@ -439,8 +439,6 @@ test("omits legacy language labels in the library and keeps one in the editor wi
 test("uses the same width-based tracks in Grid and Folders without moving the toolbar", async ({ authPage: page }) => {
 	const api = variantClient(page);
 	const id = await seedExistingResume(page, "Synthetic family", defaultResumeData);
-	for (let index = 0; index < 3; index++)
-		await seedExistingResume(page, `Synthetic standalone ${index}`, defaultResumeData);
 	const source = await api.resume.getById({ id });
 	await api.resume.variants.create({
 		sourceResumeId: id,
@@ -449,6 +447,9 @@ test("uses the same width-based tracks in Grid and Folders without moving the to
 		targetLocale: "ar-SA",
 		requestKey: crypto.randomUUID(),
 	});
+	// Create the language copy before importing legacy inventory above the main-CV limit.
+	for (let index = 0; index < 3; index++)
+		await seedExistingResume(page, `Synthetic standalone ${index}`, defaultResumeData);
 	for (const [width, height, columns] of [
 		[1366, 768, 2],
 		[1920, 1080, 3],

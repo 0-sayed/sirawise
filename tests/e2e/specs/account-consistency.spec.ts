@@ -673,6 +673,7 @@ for (const locale of ["ar-SA", "en-US"] as const)
 					.getByRole("button", { name: /^(Confirm sign out|تأكيد تسجيل الخروج)$/u })
 					.click();
 				await expect(page.getByText(/^(Other device|جهاز آخر)$/u)).toHaveCount(0);
+				await expect(page.locator('[data-slot="alert-dialog-content"]')).toBeHidden();
 				await shot("devices-signed-out");
 				await page.route("**/api/auth/passkey/list-user-passkeys", (route) => route.abort());
 				await page.reload();
