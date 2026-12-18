@@ -1,7 +1,7 @@
 # T013 — Qualify the free beta
 
 **Task:** T013 · **PR size:** L · **Branch:** `test/t013-integrated-release-qualification`
-**Depends on:** T007, T009, T010, T011, T018 · **Priority:** 130
+**Depends on:** T007, T009, T010, T011, T018, T019 · **Priority:** 130
 **Status:** Proposed implementation plan, 2026-11-03; owner review required. No release approval is asserted.
 **Scheduling:** [Task Graph](../tasks.md#task-graph) is the only completion authority; keep [ ] until merged.
 
@@ -9,7 +9,7 @@
 
 D43 as amended 2026-11-20: qualify the Contabo pilot after T010 test-mode billing (T014 phone OTP is post-MVP). Record the client pilot approval before T012 Saudi production deployment. T017 supplies pilot backup/restore evidence; T012 retains Saudi production recovery ownership.
 
-Qualify the free email-based CV beta with a bounded go/no-go and availability record.
+Qualify the free email-based CV beta with a bounded go/no-go and availability record. Reuse the T019 first-PDF journey as evidence for the candidate build.
 No automatic deployment, real-data activation or gate approval follows from task completion.
 
 ## Scope (in)
@@ -114,4 +114,4 @@ Implement this inventory with existing shared components, the appropriate shared
 - The scoped implementation and recovery paths meet the stated acceptance evidence, with no fabricated completion.
 - Requirement/screen ownership, source conflicts, unsupported cases and external approvals are recorded honestly.
 - Required checks/reviews pass for the proposed merge scope; unresolved release gates remain explicit and disabled.
-- Update the single graph status and Mermaid class only after authorized merge, preserving all 16 large PRs.
+- Update the Task Graph row and Mermaid class when the PR is first shipped.

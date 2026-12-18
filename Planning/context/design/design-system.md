@@ -34,7 +34,7 @@ These are the production values for T018. They come from the approved prototype 
 
 Layout rules:
 
-- Every main desktop screen fits 1440 x 900 and 1366 x 768 without page scrolling. Long content scrolls inside a named panel, and navigation and action footers stay outside that panel.
+- Owner decision 2026-12-17: desktop working screens fit 1440 x 900 and 1366 x 768 with fixed controls and internal working areas. Reading pages, including Calendar and Insights, scroll as one page inside the fixed application shell.
 - The guided builder uses a step bar on top and a form beside the real preview. On phones, Back, Preview and Next sit in a bottom bar, and Back is on the reading-start side.
 - One green accent. No gradients, no tables in the user app, and no price surprises.
 - Dark mode keeps working through the same roles and is checked after each shared change.

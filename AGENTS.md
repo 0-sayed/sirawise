@@ -41,8 +41,9 @@ and HTML prototypes are not required. Follow `Planning/roadmap/tasks.md` for the
 - Visual design (D44, 2026-12-03): Sirawise 2.0, approved by the client. Its core-flow screens are in
   https://www.figma.com/design/GsKR9eVJQz0ICAAlPbovRE as screenshots, not editable layers. T018 builds it;
   once a screen is built, its code is the reference. Tokens, font (IBM Plex Sans Arabic + IBM Plex Sans)
-  and icons (Hugeicons) are in `Planning/context/design/design-system.md`. Main desktop app screens fit
-  1440 x 900 and 1366 x 768 without page scrolling. The restored original landing page scrolls by design.
+  and icons (Hugeicons) are in `Planning/context/design/design-system.md`. Under the owner decision of 2026-12-17,
+  desktop working screens fit 1440 x 900 and 1366 x 768 with fixed controls and internal working areas. Reading pages
+  scroll as one page inside the fixed application shell. The restored original landing page scrolls by design.
 - The older file below remains the inventory of required screens, states, dialogs and copy, not their look.
 - Inventory file: https://www.figma.com/design/K3UTevGCFBhsoSLXH7BDni
 - Start at Cover `0:1` and Dev Handoff `67:2` (a short pointer; full prototype navigation

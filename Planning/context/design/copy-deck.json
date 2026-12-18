@@ -364,6 +364,431 @@
 			}
 		},
 		{
+			"key": "review.import.leaveDraft",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "غادر وتابع لاحقًا",
+				"en-US": "Leave and resume later"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Leave and resume later",
+				"msgctxt": "review.import.leaveDraft",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"runtimeId": "6QXuL6"
+			}
+		},
+		{
+			"key": "review.import.discardDraft",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "حذف المسودة",
+				"en-US": "Discard draft"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Discard draft",
+				"msgctxt": "review.import.discardDraft",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"runtimeId": "ImEtj1"
+			}
+		},
+		{
+			"key": "review.import.discardTitle",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "هل تريد حذف مسودة الاستيراد؟",
+				"en-US": "Discard import draft?"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Discard import draft?",
+				"msgctxt": "review.import.discardTitle",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"runtimeId": "o9NPXj"
+			}
+		},
+		{
+			"key": "review.import.discardDescription",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "سيُحذف الملف الأصلي وتعديلات المراجعة من هذا الجهاز.",
+				"en-US": "The original file and your review edits will be removed from this device."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "The original file and your review edits will be removed from this device.",
+				"msgctxt": "review.import.discardDescription",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"runtimeId": "4kpeBh"
+			}
+		},
+		{
+			"key": "review.import.itemsLeft",
+			"messages": {
+				"ar-SA": "{itemsLeft, plural, zero {لا عناصر متبقية} one {عنصر واحد متبقٍ} two {عنصران متبقيان} few {# عناصر متبقية} many {# عنصرًا متبقيًا} other {# عنصر متبقٍ}}",
+				"en-US": "{itemsLeft, plural, one {# item left} other {# items left}}"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 guided build and import review"],
+			"interpolations": ["itemsLeft"],
+			"variants": [],
+			"lingui": {
+				"msgid": "{itemsLeft, plural, one {# item left} other {# items left}}",
+				"runtimeId": "Vx4S8w",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"verification": "Current Lingui catalog binding."
+			}
+		},
+		{
+			"key": "review.import.confirmedItems",
+			"messages": {
+				"ar-SA": "{0, plural, one {عنصر واحد مؤكد} two {عنصران مؤكدان} few {# عناصر مؤكدة} many {# عنصرًا مؤكدًا} other {# عنصر مؤكد}}",
+				"en-US": "{0, plural, one {# confirmed item} other {# confirmed items}}"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 guided build and import review"],
+			"interpolations": ["0"],
+			"variants": [],
+			"lingui": {
+				"msgid": "{0, plural, one {# confirmed item} other {# confirmed items}}",
+				"runtimeId": "18AdoT",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"verification": "Current Lingui catalog binding."
+			}
+		},
+		{
+			"key": "export.word.notOffered",
+			"messages": {
+				"ar-SA": "تنزيل Word غير متاح حاليًا.",
+				"en-US": "Word export is not offered yet."
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 guided build and import review"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Word export is not offered yet.",
+				"runtimeId": "Egtk39",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/guided/review-download.tsx",
+				"verification": "Current Lingui catalog binding."
+			}
+		},
+		{
+			"key": "review.import.pendingSections",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "راجع الأقسام المتبقية.",
+				"en-US": "Review the remaining sections."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Review the remaining sections.",
+				"msgctxt": "review.import.pendingSections",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"runtimeId": "Qpj8Sz"
+			}
+		},
+		{
+			"key": "review.import.pendingFields",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "صحّح الحقول المميزة أو أكّدها.",
+				"en-US": "Resolve the highlighted fields."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Resolve the highlighted fields.",
+				"msgctxt": "review.import.pendingFields",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"runtimeId": "QXfPhQ"
+			}
+		},
+		{
+			"key": "review.import.pendingPages",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "أكّد مراجعة صفحات PDF المحددة.",
+				"en-US": "Confirm the flagged PDF pages."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Confirm the flagged PDF pages.",
+				"msgctxt": "review.import.pendingPages",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"runtimeId": "YYBKgo"
+			}
+		},
+		{
+			"key": "review.import.unfinishedTitle",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "عمليات استيراد غير مكتملة",
+				"en-US": "Unfinished imports"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Unfinished imports",
+				"msgctxt": "review.import.unfinishedTitle",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/resume-drafts.tsx",
+				"runtimeId": "DsHl42"
+			}
+		},
+		{
+			"key": "review.import.retention",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "تبقى المسودات على هذا الجهاز لمدة 24 ساعة من بدء المراجعة.",
+				"en-US": "Drafts stay on this device for 24 hours after you start reviewing."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Drafts stay on this device for 24 hours after you start reviewing.",
+				"msgctxt": "review.import.retention",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/resume-drafts.tsx",
+				"runtimeId": "8jY_-_"
+			}
+		},
+		{
+			"key": "review.import.resumeDraft",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "متابعة الاستيراد",
+				"en-US": "Resume import"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Resume import",
+				"msgctxt": "review.import.resumeDraft",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/resume-drafts.tsx",
+				"runtimeId": "_wUz30"
+			}
+		},
+		{
+			"key": "onboarding.import.pdfUnreadableTitle",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "تعذّرت قراءة ملف PDF",
+				"en-US": "PDF could not be read"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "PDF could not be read",
+				"msgctxt": "onboarding.import.pdfUnreadableTitle",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/read-file.ts",
+				"runtimeId": "gygvCC"
+			}
+		},
+		{
+			"key": "onboarding.import.pdfScanTitle",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "ملف PDF ممسوح ضوئيًا",
+				"en-US": "Scanned PDF"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Scanned PDF",
+				"msgctxt": "onboarding.import.pdfScanTitle",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/read-file.ts",
+				"runtimeId": "kb7vrc"
+			}
+		},
+		{
+			"key": "onboarding.import.pdfProtected",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "اختر ملف PDF غير محمي أو اكتب سيرتك من الصفر.",
+				"en-US": "Choose an unlocked PDF or write from scratch."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Choose an unlocked PDF or write from scratch.",
+				"msgctxt": "onboarding.import.pdfProtected",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/read-file.ts",
+				"runtimeId": "KCffA3"
+			}
+		},
+		{
+			"key": "onboarding.import.pdfFailed",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "implementation refinement",
+			"sourceReferences": ["T019 import review, B-C02/A01"],
+			"variants": [],
+			"messages": {
+				"ar-SA": "اختر ملف PDF آخر أو اكتب سيرتك من الصفر.",
+				"en-US": "Choose another PDF or write from scratch."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Choose another PDF or write from scratch.",
+				"msgctxt": "onboarding.import.pdfFailed",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/import/read-file.ts",
+				"runtimeId": "at8ELP"
+			}
+		},
+		{
 			"key": "onboarding.import.recovery",
 			"context": {
 				"surfaces": [],
@@ -806,8 +1231,8 @@
 		{
 			"key": "review.runtime.jobLimit",
 			"messages": {
-				"ar-SA": "لديك نسخة مخصصة لوظيفة من هذه السيرة الأصلية. اختياراتك محفوظة.",
-				"en-US": "You already have a job copy for this base CV. Your selections are kept."
+				"ar-SA": "لديك نسخة مخصصة لوظيفة من هذه السيرة الرئيسية. اختياراتك محفوظة.",
+				"en-US": "You already have a job copy for this main CV. Your selections are kept."
 			},
 			"context": {
 				"surfaces": ["messages:t005Runtime"],
@@ -820,9 +1245,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "You already have a job copy for this base CV. Your selections are kept.",
+				"msgid": "You already have a job copy for this main CV. Your selections are kept.",
 				"msgctxt": "",
-				"runtimeId": "t6ROYM",
+				"runtimeId": "xvurEK",
 				"mappingStatus": "extracted implementation binding",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src/features/assistant",
@@ -844,8 +1269,8 @@
 		{
 			"key": "review.runtime.languageLimit",
 			"messages": {
-				"ar-SA": "لديك نسخة لغة من هذه السيرة الأصلية. اختياراتك محفوظة.",
-				"en-US": "You already have a language copy for this base CV. Your selections are kept."
+				"ar-SA": "لديك نسخة لغة من هذه السيرة الرئيسية. اختياراتك محفوظة.",
+				"en-US": "You already have a language copy for this main CV. Your selections are kept."
 			},
 			"context": {
 				"surfaces": ["messages:t005Runtime"],
@@ -858,9 +1283,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "You already have a language copy for this base CV. Your selections are kept.",
+				"msgid": "You already have a language copy for this main CV. Your selections are kept.",
 				"msgctxt": "",
-				"runtimeId": "iOpT0F",
+				"runtimeId": "5KlirS",
 				"mappingStatus": "extracted implementation binding",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src/features/assistant",
@@ -2797,103 +3222,6 @@
 			}
 		},
 		{
-			"key": "language.switch.arabic",
-			"messages": {
-				"ar-SA": "العربية",
-				"en-US": "Arabic"
-			},
-			"context": {
-				"surfaces": [
-					"components:language.switch",
-					"components:mobile.top.bar",
-					"components:top.bar",
-					"screens:S01",
-					"screens:S12",
-					"screens:S14",
-					"screens:S17",
-					"screens:S28"
-				],
-				"audience": "candidate/account owner",
-				"translatorNotes": ["Interface language names follow the active UI locale; English source identity retained."]
-			},
-			"nodeIds": [
-				"10:51",
-				"10:55",
-				"472:95387",
-				"472:95391",
-				"I14:278;10:51",
-				"I15:446;10:55",
-				"I63:20;10:51",
-				"I63:242;10:51",
-				"I64:1106;14:278;10:51",
-				"I64:241;14:278;10:51",
-				"I64:934;14:278;10:51",
-				"I65:1011;15:446;10:55"
-			],
-			"source": "figma-en",
-			"sourceReferences": [
-				{
-					"frameId": "63:2",
-					"nodeId": "I63:20;10:51",
-					"locale": "en-US",
-					"text": "عربي"
-				},
-				{
-					"frameId": "63:234",
-					"nodeId": "I63:242;10:51",
-					"locale": "en-US",
-					"text": "عربي"
-				},
-				{
-					"frameId": "64:164",
-					"nodeId": "I64:241;14:278;10:51",
-					"locale": "en-US",
-					"text": "عربي"
-				},
-				{
-					"frameId": "64:885",
-					"nodeId": "I64:934;14:278;10:51",
-					"locale": "en-US",
-					"text": "عربي"
-				},
-				{
-					"frameId": "64:1051",
-					"nodeId": "I64:1106;14:278;10:51",
-					"locale": "en-US",
-					"text": "عربي"
-				},
-				{
-					"frameId": "65:1010",
-					"nodeId": "I65:1011;15:446;10:55",
-					"locale": "en-US",
-					"text": "عربي"
-				}
-			],
-			"interpolations": [],
-			"variants": [],
-			"lingui": {
-				"msgid": "Arabic",
-				"msgctxt": "language.switch.arabic",
-				"runtimeId": "1WXqzS",
-				"mappingStatus": "verified temporary extraction and compilation",
-				"sourceLocale": "en-US",
-				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
-				"verification": "Saved temporary Lingui extraction and compilation evidence; owner locale review remains pending."
-			},
-			"review": {
-				"ar-SA": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "export9 / 2026-11-03"
-				},
-				"en-US": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "export9 / 2026-11-03"
-				}
-			}
-		},
-		{
 			"key": "editor.mode.write",
 			"messages": {
 				"ar-SA": "كتابة",
@@ -4727,8 +5055,8 @@
 		{
 			"key": "jobs.tailoring.copyHint",
 			"messages": {
-				"en-US": "Your original CV stays unchanged. You review and approve every edit before saving.",
-				"ar-SA": "تبقى سيرتك الأصلية كما هي. ستراجع كل تعديل وتوافق عليه قبل الحفظ."
+				"en-US": "Your main CV stays unchanged. You review and approve every edit before saving.",
+				"ar-SA": "تبقى سيرتك الرئيسية كما هي. ستراجع كل تعديل وتوافق عليه قبل الحفظ."
 			},
 			"context": {
 				"surfaces": ["screens:S20"],
@@ -4741,9 +5069,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Your original CV stays unchanged. You review and approve every edit before saving.",
+				"msgid": "Your main CV stays unchanged. You review and approve every edit before saving.",
 				"msgctxt": "jobs.tailoring.copyHint",
-				"runtimeId": "NbzEbI",
+				"runtimeId": "Vcup-J",
 				"mappingStatus": "extracted current source",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/variants/copy.generated.ts",
@@ -5700,8 +6028,8 @@
 		{
 			"key": "jobs.copy.toast.originalPreserved",
 			"messages": {
-				"ar-SA": "سيرتك الأصلية لم تتغير. يمكنك تعديل النسخة الجديدة أو حذفها في أي وقت.",
-				"en-US": "Your original CV is unchanged. Edit or delete the new copy any time."
+				"ar-SA": "سيرتك الرئيسية لم تتغير. يمكنك تعديل النسخة الجديدة أو حذفها في أي وقت.",
+				"en-US": "Your main CV is unchanged. Edit or delete the new copy any time."
 			},
 			"context": {
 				"surfaces": ["components:alert"],
@@ -5715,15 +6043,15 @@
 					"frameId": "12:244",
 					"nodeId": "12:248",
 					"locale": "en-US",
-					"text": "Your original CV is unchanged. Edit or delete the new copy any time."
+					"text": "Your main CV is unchanged. Edit or delete the new copy any time."
 				}
 			],
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Your original CV is unchanged. Edit or delete the new copy any time.",
+				"msgid": "Your main CV is unchanged. Edit or delete the new copy any time.",
 				"msgctxt": "jobs.copy.toast.originalPreserved",
-				"runtimeId": "X6YXtU",
+				"runtimeId": "7OWTA_",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -11398,8 +11726,8 @@
 		{
 			"key": "language.document.originalArabic",
 			"messages": {
-				"ar-SA": "العربية · السيرة الأصلية",
-				"en-US": "Arabic CV · Original"
+				"ar-SA": "العربية · السيرة الرئيسية",
+				"en-US": "Arabic CV · Main CV"
 			},
 			"context": {
 				"surfaces": [
@@ -11472,9 +11800,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Arabic CV · Original",
+				"msgid": "Arabic CV · Main CV",
 				"msgctxt": "language.document.originalArabic",
-				"runtimeId": "nlIeCI",
+				"runtimeId": "-eoIGn",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -12140,8 +12468,8 @@
 		{
 			"key": "editor.document.kind.original",
 			"messages": {
-				"ar-SA": "السيرة الأصلية",
-				"en-US": "Original"
+				"ar-SA": "السيرة الرئيسية",
+				"en-US": "Main CV"
 			},
 			"context": {
 				"surfaces": [
@@ -17274,8 +17602,8 @@
 		{
 			"key": "editor.copy.delete.warning",
 			"messages": {
-				"ar-SA": "ستُحذف النسخة «{documentName}» وسجل نسخها. سيرتك الأصلية ومعلوماتك المهنية لن تتغير.",
-				"en-US": "The copy \"{documentName}\" and its history will be deleted. Your original CV and career information stay as they are."
+				"ar-SA": "ستُحذف النسخة «{documentName}» وسجل نسخها. سيرتك الرئيسية ومعلوماتك المهنية لن تتغير.",
+				"en-US": "The copy \"{documentName}\" and its history will be deleted. Your main CV and career information stay as they are."
 			},
 			"context": {
 				"surfaces": ["components:dialog"],
@@ -17296,9 +17624,9 @@
 			],
 			"variants": [],
 			"lingui": {
-				"msgid": "The copy \"{documentName}\" and its history will be deleted. Your original CV and career information stay as they are.",
+				"msgid": "The copy \"{documentName}\" and its history will be deleted. Your main CV and career information stay as they are.",
 				"msgctxt": "editor.copy.delete.warning",
-				"runtimeId": "BHLwuG",
+				"runtimeId": "Q0VOeD",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -17951,10 +18279,86 @@
 			}
 		},
 		{
+			"key": "guided.skills.hint",
+			"messages": {
+				"ar-SA": "أضف 8 إلى 10 مهارات.",
+				"en-US": "Add 8 to 10 skills."
+			},
+			"context": {
+				"surfaces": ["screens:S08"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Guidance, not a minimum or maximum. Use Latin digits."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 First usable PDF, guided builder, B-C03"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Add 8 to 10 skills.",
+				"msgctxt": "guided.skills.hint",
+				"runtimeId": "dbJFSg",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/guided/guided-shell.tsx",
+				"verification": "Guided Skills step introduction."
+			}
+		},
+		{
+			"key": "cv.workflow.translate",
+			"messages": {
+				"ar-SA": "ترجمة السيرة الذاتية",
+				"en-US": "Translate CV"
+			},
+			"context": {
+				"surfaces": ["screens:S10", "screens:S21"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 First usable PDF"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Translate CV",
+				"runtimeId": "Io5Epn",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/variants/workflow-navigation.tsx",
+				"verification": "T019 editor controls."
+			}
+		},
+		{
+			"key": "cv.editor.autoAlignment",
+			"messages": {
+				"ar-SA": "محاذاة تلقائية",
+				"en-US": "Automatic alignment"
+			},
+			"context": {
+				"surfaces": ["screens:S08"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 First usable PDF"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Automatic alignment",
+				"runtimeId": "TFKDIJ",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/write/rich-text-editor.tsx",
+				"verification": "T019 editor controls."
+			}
+		},
+		{
 			"key": "export.format.docx.ineligible",
 			"messages": {
-				"ar-SA": "يتوفر Word للسير الذاتية العربية أو الإنجليزية بقالب Onyx.",
-				"en-US": "Word is available for Onyx CVs in Arabic or English."
+				"ar-SA": "يتطلب Word قالب Onyx بعمود واحد وسيرة ذاتية بالعربية (السعودية) أو الإنجليزية (الولايات المتحدة).",
+				"en-US": "Word requires single-column Onyx and a CV in Arabic (Saudi Arabia) or English (United States)."
 			},
 			"context": {
 				"surfaces": ["screens:S12"],
@@ -17967,13 +18371,299 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Word is available for Onyx CVs in Arabic or English.",
+				"msgid": "Word requires single-column Onyx and a CV in Arabic (Saudi Arabia) or English (United States).",
 				"msgctxt": "export.format.docx.ineligible",
-				"runtimeId": "0zKMkt",
+				"runtimeId": "ge4SmE",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/export/word-availability.ts",
+				"verification": "Download tab copy binding."
+			}
+		},
+		{
+			"key": "export.ats.checking",
+			"messages": {
+				"ar-SA": "جارٍ التحقق من قابلية قراءة PDF…",
+				"en-US": "Checking PDF readability…"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 guided review and CV export"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Checking PDF readability…",
+				"msgctxt": "export.ats.checking",
+				"runtimeId": "me-s1v",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/check/pdf-readiness-status.tsx",
+				"verification": "Guided review and CV download copy binding."
+			}
+		},
+		{
+			"key": "export.ats.stale",
+			"messages": {
+				"ar-SA": "نتيجة فحص ATS قديمة.",
+				"en-US": "ATS check is out of date."
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 guided review and CV export"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "ATS check is out of date.",
+				"msgctxt": "export.ats.stale",
+				"runtimeId": "nG6xNb",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/check/pdf-readiness-status.tsx",
+				"verification": "Guided review and CV download copy binding."
+			}
+		},
+		{
+			"key": "export.ats.failed",
+			"messages": {
+				"ar-SA": "تعذّر فحص ATS.",
+				"en-US": "ATS check failed."
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 guided review and CV export"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "ATS check failed.",
+				"msgctxt": "export.ats.failed",
+				"runtimeId": "Y3ENhK",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/check/pdf-readiness-status.tsx",
+				"verification": "Guided review and CV download copy binding."
+			}
+		},
+		{
+			"key": "export.ats.blocker",
+			"messages": {
+				"ar-SA": "رصد فحص ATS مشكلة قد تعيق القراءة.",
+				"en-US": "ATS found a possible reading blocker."
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 guided review and CV export"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "ATS found a possible reading blocker.",
+				"msgctxt": "export.ats.blocker",
+				"runtimeId": "DFW8Be",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/check/pdf-readiness-status.tsx",
+				"verification": "Guided review and CV download copy binding."
+			}
+		},
+		{
+			"key": "export.ats.incomplete",
+			"messages": {
+				"ar-SA": "لم يكتمل فحص ATS.",
+				"en-US": "ATS check is incomplete."
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 guided review and CV export"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "ATS check is incomplete.",
+				"msgctxt": "export.ats.incomplete",
+				"runtimeId": "ERebLu",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/check/pdf-readiness-status.tsx",
+				"verification": "Guided review and CV download copy binding."
+			}
+		},
+		{
+			"key": "export.ats.findings",
+			"messages": {
+				"ar-SA": "هناك نتائج لفحص ATS تحتاج إلى مراجعة.",
+				"en-US": "ATS findings to review."
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 guided review and CV export"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "ATS findings to review.",
+				"msgctxt": "export.ats.findings",
+				"runtimeId": "y6tyIj",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/check/pdf-readiness-status.tsx",
+				"verification": "Guided review and CV download copy binding."
+			}
+		},
+		{
+			"key": "export.ats.clear",
+			"messages": {
+				"ar-SA": "لم يرصد فحص ATS مشكلات في القراءة.",
+				"en-US": "ATS found no reading issues."
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 guided review and CV export"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "ATS found no reading issues.",
+				"msgctxt": "export.ats.clear",
+				"runtimeId": "2uKb2i",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/check/pdf-readiness-status.tsx",
+				"verification": "Guided review and CV download copy binding."
+			}
+		},
+		{
+			"key": "export.ats.notRun",
+			"messages": {
+				"ar-SA": "لم يُجرَ فحص ATS بعد.",
+				"en-US": "ATS check has not run."
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 guided review and CV export"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "ATS check has not run.",
+				"msgctxt": "export.ats.notRun",
+				"runtimeId": "8AXUc0",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/check/pdf-readiness-status.tsx",
+				"verification": "Guided review and CV download copy binding."
+			}
+		},
+		{
+			"key": "export.options.more",
+			"messages": {
+				"ar-SA": "المزيد من الخيارات",
+				"en-US": "More options"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 guided review and CV export"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "More options",
+				"msgctxt": "export.options.more",
+				"runtimeId": "H0vX1G",
 				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/share/download-tab.tsx",
-				"verification": "Download tab copy binding."
+				"verification": "Guided review and CV download copy binding."
+			}
+		},
+		{
+			"key": "export.word.shortRequirements",
+			"messages": {
+				"ar-SA": "لتنزيل Word، اختر قالب Onyx بعمود واحد ولغة عربية أو إنجليزية للسيرة.",
+				"en-US": "Choose a single-column Onyx template and Arabic or English for Word."
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 guided review and CV export"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Choose a single-column Onyx template and Arabic or English for Word.",
+				"msgctxt": "export.word.shortRequirements",
+				"runtimeId": "Sc_JdC",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/share/download-tab.tsx",
+				"verification": "Guided review and CV download copy binding."
+			}
+		},
+		{
+			"key": "guided.review.return",
+			"messages": {
+				"ar-SA": "العودة إلى المراجعة",
+				"en-US": "Back to review"
+			},
+			"context": {
+				"surfaces": ["screens:S12"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["T019 guided review and CV export"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Back to review",
+				"msgctxt": "guided.review.return",
+				"runtimeId": "pB59QR",
+				"mappingStatus": "verified binding",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/guided/guided-shell.tsx",
+				"verification": "Guided review and CV download copy binding."
 			}
 		},
 		{
@@ -18109,8 +18799,8 @@
 		{
 			"key": "language.document.arabicOriginal",
 			"messages": {
-				"ar-SA": "السيرة الأصلية · العربية",
-				"en-US": "Original CV · Arabic"
+				"ar-SA": "السيرة الرئيسية · العربية",
+				"en-US": "Main CV · Arabic"
 			},
 			"context": {
 				"surfaces": [
@@ -18146,15 +18836,15 @@
 					"frameId": "64:885",
 					"nodeId": "I64:948;9:281",
 					"locale": "en-US",
-					"text": "Original CV · Arabic"
+					"text": "Main CV · Arabic"
 				}
 			],
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Original CV · Arabic",
+				"msgid": "Main CV · Arabic",
 				"msgctxt": "language.document.arabicOriginal",
-				"runtimeId": "k3ERoE",
+				"runtimeId": "ckSNYG",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -22015,8 +22705,8 @@
 		{
 			"key": "jobs.tailoring.originalPreservedHint",
 			"messages": {
-				"ar-SA": "احتفظ بسيرتك الأصلية، وأنشئ نسخة مناسبة لكل وظيفة.",
-				"en-US": "Keep your original CV and create a fitting copy for each job."
+				"ar-SA": "احتفظ بسيرتك الرئيسية، وأنشئ نسخة مناسبة لكل وظيفة.",
+				"en-US": "Keep your main CV and create a fitting copy for each job."
 			},
 			"context": {
 				"surfaces": ["screens:S17", "states:s17.my.documents.empty", "states:s17.my.documents.start.plan"],
@@ -22030,15 +22720,15 @@
 					"frameId": "64:164",
 					"nodeId": "64:280",
 					"locale": "en-US",
-					"text": "Keep your original CV and create a fitting copy for each job."
+					"text": "Keep your main CV and create a fitting copy for each job."
 				}
 			],
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Keep your original CV and create a fitting copy for each job.",
+				"msgid": "Keep your main CV and create a fitting copy for each job.",
 				"msgctxt": "jobs.tailoring.originalPreservedHint",
-				"runtimeId": "Ar-qwb",
+				"runtimeId": "-aDbrF",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -24194,8 +24884,8 @@
 		{
 			"key": "export.document.description",
 			"messages": {
-				"ar-SA": "السيرة الأصلية · العربية · {count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}",
-				"en-US": "Original CV · Arabic · {count, plural, one {# page} other {# pages}}"
+				"ar-SA": "السيرة الرئيسية · العربية · {count, plural, zero {لا صفحات} one {صفحة واحدة} two {صفحتان} few {# صفحات} many {# صفحة} other {# صفحة}}",
+				"en-US": "Main CV · Arabic · {count, plural, one {# page} other {# pages}}"
 			},
 			"context": {
 				"surfaces": [
@@ -24230,9 +24920,9 @@
 				}
 			],
 			"lingui": {
-				"msgid": "Original CV · Arabic · {count, plural, one {# page} other {# pages}}",
+				"msgid": "Main CV · Arabic · {count, plural, one {# page} other {# pages}}",
 				"msgctxt": "export.document.description",
-				"runtimeId": "r3TZX5",
+				"runtimeId": "4taYVL",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -27205,8 +27895,8 @@
 		{
 			"key": "auth.signUp.emailDivider",
 			"messages": {
-				"en-US": "or sign up with email",
-				"ar-SA": "أو أنشئ حسابًا بالبريد الإلكتروني"
+				"en-US": "or continue with",
+				"ar-SA": "أو تابع عبر"
 			},
 			"context": {
 				"surfaces": ["screens:S02"],
@@ -27219,9 +27909,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "or sign up with email",
+				"msgid": "or continue with",
 				"msgctxt": "auth.signUp.emailDivider",
-				"runtimeId": "bbScAY",
+				"runtimeId": "oxlcvS",
 				"mappingStatus": "extracted current source",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/auth/copy.generated.ts",
@@ -27746,6 +28436,43 @@
 			}
 		},
 		{
+			"key": "auth.verifyEmail.success",
+			"messages": {
+				"ar-SA": "تم تأكيد بريدك الإلكتروني",
+				"en-US": "Email address verified"
+			},
+			"context": {
+				"surfaces": ["screens:S03", "screens:S14"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/tasks/T019-first-usable-pdf.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Email address verified",
+				"msgctxt": "auth.verifyEmail.success",
+				"runtimeId": "yBzVO9",
+				"mappingStatus": "delivered",
+				"sourceLocale": "en-US",
+				"sourcePath": "apps/web/src/features/auth/copy.generated.ts"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "T019"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "T019"
+				}
+			}
+		},
+		{
 			"key": "auth.verifyEmail.deliveryTitle",
 			"messages": {
 				"ar-SA": "لم يصلك البريد؟",
@@ -27992,6 +28719,43 @@
 					"status": "pending owner review",
 					"owner": "product owner",
 					"version": "export9 / 2026-11-03"
+				}
+			}
+		},
+		{
+			"key": "auth.welcome.neutralTitle",
+			"messages": {
+				"ar-SA": "مرحبًا، لنبدأ بسيرتك",
+				"en-US": "Welcome, let us start your CV"
+			},
+			"context": {
+				"surfaces": ["screens:S04"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/tasks/T019-first-usable-pdf.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Welcome, let us start your CV",
+				"msgctxt": "auth.welcome.neutralTitle",
+				"runtimeId": "Wb4PAD",
+				"mappingStatus": "delivered",
+				"sourceLocale": "en-US",
+				"sourcePath": "apps/web/src/features/career/copy.generated.ts"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "T019"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "T019"
 				}
 			}
 		},
@@ -31859,8 +32623,8 @@
 		{
 			"key": "jobs.comparison.intro",
 			"messages": {
-				"ar-SA": "الصق إعلان الوظيفة لترى ما يدعمه محتواك وما ينقصه، ثم أنشئ نسخة مخصصة. سيرتك الأصلية لا تتغير.",
-				"en-US": "Paste the job ad to see what your content supports and what is missing, then create a tailored copy. Your original CV stays unchanged."
+				"ar-SA": "الصق إعلان الوظيفة لترى ما يدعمه محتواك وما ينقصه، ثم أنشئ نسخة مخصصة. سيرتك الرئيسية لا تتغير.",
+				"en-US": "Paste the job ad to see what your content supports and what is missing, then create a tailored copy. Your main CV stays unchanged."
 			},
 			"context": {
 				"surfaces": ["screens:S01"],
@@ -31873,9 +32637,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Paste the job ad to see what your content supports and what is missing, then create a tailored copy. Your original CV stays unchanged.",
+				"msgid": "Paste the job ad to see what your content supports and what is missing, then create a tailored copy. Your main CV stays unchanged.",
 				"msgctxt": "jobs.comparison.intro",
-				"runtimeId": "Utdv0t",
+				"runtimeId": "dQHWMs",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -32701,8 +33465,8 @@
 		{
 			"key": "jobs.tailoring.formHint",
 			"messages": {
-				"ar-SA": "الصق إعلان الوظيفة، وسنقارنه بمعلوماتك المؤكدة. سيرتك الأصلية لن تتغير.",
-				"en-US": "Paste the job ad. We will compare it with your confirmed information. Your original CV stays unchanged."
+				"ar-SA": "الصق إعلان الوظيفة، وسنقارنه بمعلوماتك المؤكدة. سيرتك الرئيسية لن تتغير.",
+				"en-US": "Paste the job ad. We will compare it with your confirmed information. Your main CV stays unchanged."
 			},
 			"context": {
 				"surfaces": ["screens:S19"],
@@ -32715,9 +33479,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Paste the job ad. We will compare it with your confirmed information. Your original CV stays unchanged.",
+				"msgid": "Paste the job ad. We will compare it with your confirmed information. Your main CV stays unchanged.",
 				"msgctxt": "jobs.tailoring.formHint",
-				"runtimeId": "PB9akX",
+				"runtimeId": "5S5i41",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -33043,8 +33807,8 @@
 		{
 			"key": "jobs.baseCv.label",
 			"messages": {
-				"ar-SA": "السيرة الأساسية",
-				"en-US": "Base CV"
+				"ar-SA": "السيرة الرئيسية",
+				"en-US": "Main CV"
 			},
 			"context": {
 				"surfaces": ["screens:S19"],
@@ -33057,9 +33821,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Base CV",
+				"msgid": "Main CV",
 				"msgctxt": "jobs.baseCv.label",
-				"runtimeId": "ujxTMC",
+				"runtimeId": "24JOZ_",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -39518,8 +40282,8 @@
 		{
 			"key": "privacy.deletion.requestedTitle",
 			"messages": {
-				"ar-SA": "استلمنا طلب حذف حسابك",
-				"en-US": "We received your account deletion request"
+				"ar-SA": "ماذا يحدث بعد طلب حذف الحساب؟",
+				"en-US": "What happens after requesting account deletion?"
 			},
 			"context": {
 				"surfaces": ["screens:S31"],
@@ -39532,12 +40296,12 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "We received your account deletion request",
+				"msgid": "What happens after requesting account deletion?",
 				"msgctxt": "privacy.deletion.requestedTitle",
-				"runtimeId": "DsEknK",
+				"runtimeId": "yYVWPp",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
-				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
+				"sourcePath": "apps/web/src/routes/deletion-requested.tsx",
 				"verification": "Saved temporary Lingui extraction and compilation evidence; owner locale review remains pending."
 			},
 			"review": {
@@ -43150,10 +43914,10 @@
 				"msgid": "We guide you section by section.",
 				"msgctxt": "onboarding.method.writeHint.compact",
 				"runtimeId": "XdUv1T",
-				"mappingStatus": "verified temporary extraction and compilation",
+				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
-				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
-				"verification": "Saved temporary Lingui extraction and compilation evidence; owner locale review remains pending."
+				"sourcePath": "src/features/resume/import/start.tsx",
+				"verification": "Lingui extraction and start dialog unit tests."
 			},
 			"review": {
 				"ar-SA": {
@@ -44472,8 +45236,8 @@
 		{
 			"key": "jobs.tailoring.originalHint.compact",
 			"messages": {
-				"ar-SA": "سيرتك الأصلية لن تتغير. تفاصيل المعالجة في «الخصوصية والبيانات».",
-				"en-US": "Your original CV stays unchanged. See Privacy and data for processing details."
+				"ar-SA": "سيرتك الرئيسية لن تتغير. تفاصيل المعالجة في «الخصوصية والبيانات».",
+				"en-US": "Your main CV stays unchanged. See Privacy and data for processing details."
 			},
 			"context": {
 				"surfaces": ["screens:S19"],
@@ -44486,9 +45250,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Your original CV stays unchanged. See Privacy and data for processing details.",
+				"msgid": "Your main CV stays unchanged. See Privacy and data for processing details.",
 				"msgctxt": "jobs.tailoring.originalHint.compact",
-				"runtimeId": "iNJmBJ",
+				"runtimeId": "6tPxIQ",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -48333,8 +49097,8 @@
 		{
 			"key": "jobs.copy.originalHint",
 			"messages": {
-				"ar-SA": "سيرتك الأصلية لم تتغير. عدّل هذه النسخة بحرية؛ المطابقة محفوظة في «سجل النسخ».",
-				"en-US": "Your original CV stays unchanged. Edit this copy freely. The comparison is saved in Version history."
+				"ar-SA": "سيرتك الرئيسية لم تتغير. عدّل هذه النسخة بحرية؛ المطابقة محفوظة في «سجل النسخ».",
+				"en-US": "Your main CV stays unchanged. Edit this copy freely. The comparison is saved in Version history."
 			},
 			"context": {
 				"surfaces": ["states:s08.editor.tailored.copy"],
@@ -48347,9 +49111,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Your original CV stays unchanged. Edit this copy freely. The comparison is saved in Version history.",
+				"msgid": "Your main CV stays unchanged. Edit this copy freely. The comparison is saved in Version history.",
 				"msgctxt": "jobs.copy.originalHint",
-				"runtimeId": "xZ9ijs",
+				"runtimeId": "QgDVN7",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -48660,8 +49424,8 @@
 		{
 			"key": "jobs.copy.originalHint.compact",
 			"messages": {
-				"ar-SA": "سيرتك الأصلية لم تتغير.",
-				"en-US": "Your original CV stays unchanged."
+				"ar-SA": "سيرتك الرئيسية لم تتغير.",
+				"en-US": "Your main CV stays unchanged."
 			},
 			"context": {
 				"surfaces": ["states:s08.editor.tailored.copy"],
@@ -48674,9 +49438,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Your original CV stays unchanged.",
+				"msgid": "Your main CV stays unchanged.",
 				"msgctxt": "jobs.copy.originalHint.compact",
-				"runtimeId": "vqclNn",
+				"runtimeId": "p7mj29",
 				"mappingStatus": "verified temporary extraction and compilation",
 				"sourceLocale": "en-US",
 				"sourcePath": "apps/web/src (planned; metadata only, not a second runtime catalog)",
@@ -59906,7 +60670,7 @@
 		{
 			"key": "workspace.auth.backup.code_lvyVXB",
 			"messages": {
-				"ar-SA": "رمز النسخ الاحتياطي",
+				"ar-SA": "رمز احتياطي",
 				"en-US": "Backup code"
 			},
 			"context": {
@@ -60552,8 +61316,8 @@
 		{
 			"key": "workspace.documents.copy.for.a.job_HUd6S6",
 			"messages": {
-				"ar-SA": "نسخ لوظيفة...",
-				"en-US": "Copy for a job…"
+				"ar-SA": "نسخ لوظيفة",
+				"en-US": "Copy for a job"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -60566,9 +61330,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Copy for a job…",
-				"msgctxt": "",
-				"runtimeId": "HUd6S6",
+				"msgid": "Copy for a job",
+				"msgctxt": "documents.actions.copyForJob",
+				"runtimeId": "SkyCoF",
 				"mappingStatus": "verified runtime extraction",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/documents/document-actions.tsx",
@@ -61403,8 +62167,8 @@
 		{
 			"key": "workspace.documents.delete.now_O-Pe2m",
 			"messages": {
-				"ar-SA": "احذف الآن...",
-				"en-US": "Delete now…"
+				"ar-SA": "احذف الآن",
+				"en-US": "Delete now"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -61417,9 +62181,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Delete now…",
+				"msgid": "Delete now",
 				"msgctxt": "",
-				"runtimeId": "O-Pe2m",
+				"runtimeId": "R5DuHi",
 				"mappingStatus": "verified runtime extraction",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/documents/document-actions.tsx",
@@ -63650,7 +64414,7 @@
 		{
 			"key": "workspace.documents.letter_S4Fsut",
 			"messages": {
-				"ar-SA": "رسالة",
+				"ar-SA": "خطاب",
 				"en-US": "Letter"
 			},
 			"context": {
@@ -63802,8 +64566,8 @@
 		{
 			"key": "workspace.documents.link.to.application_GFbKXa",
 			"messages": {
-				"ar-SA": "ربط بطلب تقديم…",
-				"en-US": "Link to application…"
+				"ar-SA": "ربط بطلب تقديم",
+				"en-US": "Link to application"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -63816,9 +64580,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Link to application…",
+				"msgid": "Link to application",
 				"msgctxt": "",
-				"runtimeId": "GFbKXa",
+				"runtimeId": "u5Wa4J",
 				"mappingStatus": "verified runtime extraction",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/documents/document-actions.tsx",
@@ -66840,7 +67604,7 @@
 		{
 			"key": "workspace.documents.suggested.from.the.source.and.the.job.change.it.anytime_w87xgh",
 			"messages": {
-				"ar-SA": "اسم مقترح بناءً على السيرة الأصلية والوظيفة. يمكنك تغييره في أي وقت",
+				"ar-SA": "اسم مقترح بناءً على السيرة التي اخترتها والوظيفة. يمكنك تغييره في أي وقت",
 				"en-US": "Suggested from the source and the job. Change it anytime."
 			},
 			"context": {
@@ -67406,8 +68170,8 @@
 		{
 			"key": "workspace.documents.tags_bieuO1",
 			"messages": {
-				"ar-SA": "الوسوم…",
-				"en-US": "Tags…"
+				"ar-SA": "الوسوم",
+				"en-US": "Tags"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -67420,9 +68184,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Tags…",
-				"msgctxt": "",
-				"runtimeId": "bieuO1",
+				"msgid": "Tags",
+				"msgctxt": "documents.actions.tags",
+				"runtimeId": "Oki6mJ",
 				"mappingStatus": "verified runtime extraction",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/documents/document-actions.tsx",
@@ -68356,7 +69120,7 @@
 		{
 			"key": "workspace.auth.two.factor.authentication_C4pKXW",
 			"messages": {
-				"ar-SA": "المصادقة الثنائية",
+				"ar-SA": "التحقق بخطوتين",
 				"en-US": "Two-Factor Authentication"
 			},
 			"context": {
@@ -69237,15 +70001,15 @@
 			}
 		},
 		{
-			"key": "workspace.auth.you.can.also.sign.in.with.your.username_nVly5o",
+			"key": "workspace.documents.filters_cSev-j",
 			"messages": {
-				"ar-SA": "يمكنك أيضًا تسجيل الدخول باسم المستخدم.",
-				"en-US": "You can also sign in with your username."
+				"ar-SA": "تصفية",
+				"en-US": "Filters"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
 				"audience": "candidate/account owner",
-				"translatorNotes": ["Retained or T003 recovery copy; product owner review pending."]
+				"translatorNotes": []
 			},
 			"nodeIds": [],
 			"source": "translated",
@@ -69253,25 +70017,13 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "You can also sign in with your username.",
+				"msgid": "Filters",
 				"msgctxt": "",
-				"runtimeId": "nVly5o",
-				"mappingStatus": "verified runtime extraction",
+				"runtimeId": "cSev-j",
+				"mappingStatus": "extracted current source",
 				"sourceLocale": "en-US",
-				"sourcePath": "src/features/auth/pages/login.tsx",
-				"verification": "T003 scoped extraction; owner review pending."
-			},
-			"review": {
-				"ar-SA": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "T003 / 2026-11-09"
-				},
-				"en-US": {
-					"status": "pending owner review",
-					"owner": "product owner",
-					"version": "T003 / 2026-11-09"
-				}
+				"sourcePath": "src/features/documents/documents-page.tsx",
+				"verification": "Lingui extraction"
 			}
 		},
 		{
@@ -69353,8 +70105,8 @@
 		{
 			"key": "workspace.documents.you.have.reached.the.limit.for.base.cvs.your.existing.documents.remain.available.to.edit.and.downloa_yMnl5m",
 			"messages": {
-				"ar-SA": "وصلت إلى الحد المسموح للسير الأصلية. ما زال بإمكانك تعديل مستنداتك الحالية وتنزيلها.",
-				"en-US": "You have reached the limit for base CVs. Your existing documents remain available to edit and download."
+				"ar-SA": "وصلت إلى الحد المسموح للسير رئيسية. ما زال بإمكانك تعديل مستنداتك الحالية وتنزيلها.",
+				"en-US": "You have reached the limit for main CVs. Your existing documents remain available to edit and download."
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -69367,9 +70119,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "You have reached the limit for base CVs. Your existing documents remain available to edit and download.",
+				"msgid": "You have reached the limit for main CVs. Your existing documents remain available to edit and download.",
 				"msgctxt": "",
-				"runtimeId": "yMnl5m",
+				"runtimeId": "kQ65O7",
 				"mappingStatus": "verified runtime extraction",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/documents/new-document-dialog.tsx",
@@ -69505,8 +70257,8 @@
 		{
 			"key": "shell.search.trigger",
 			"messages": {
-				"ar-SA": "ابحث أو انتقل إلى…",
-				"en-US": "Search or jump to…"
+				"ar-SA": "ابحث أو انتقل إلى",
+				"en-US": "Search or jump to"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -69519,9 +70271,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Search or jump to…",
+				"msgid": "Search or jump to",
 				"msgctxt": "shell.search.trigger",
-				"runtimeId": "rMR5gJ",
+				"runtimeId": "cJAo8Q",
 				"mappingStatus": "verified runtime extraction",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/command-palette/trigger.tsx",
@@ -71326,7 +72078,6 @@
 				}
 			}
 		},
-
 		{
 			"key": "workspace.cv.tsMngc",
 			"messages": {
@@ -71864,7 +72615,6 @@
 				}
 			}
 		},
-
 		{
 			"key": "workspace.cv.S2iOP6",
 			"messages": {
@@ -72438,7 +73188,6 @@
 				}
 			}
 		},
-
 		{
 			"key": "workspace.cv.2VZHlg",
 			"messages": {
@@ -72556,8 +73305,8 @@
 		{
 			"key": "workspace.cv.8QmUNn",
 			"messages": {
-				"en-US": "Your PDF is ready. The browser download has started; your original CV remains saved here.",
-				"ar-SA": "ملف PDF جاهز. بدأ التنزيل عبر المتصفح، وتبقى سيرتك الأصلية محفوظة هنا."
+				"en-US": "Your PDF is ready. The browser download has started; your CV remains saved here.",
+				"ar-SA": "ملف PDF جاهز. بدأ التنزيل عبر المتصفح، وتبقى سيرتك محفوظة هنا."
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -72570,13 +73319,13 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Your PDF is ready. The browser download has started; your original CV remains saved here.",
+				"msgid": "Your PDF is ready. The browser download has started; your CV remains saved here.",
 				"msgctxt": "",
 				"mappingStatus": "verified runtime extraction",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/share/download-tab.tsx",
 				"verification": "T004 scoped extraction, 2026-11-11.",
-				"runtimeId": "8QmUNn"
+				"runtimeId": "gwe5xz"
 			},
 			"review": {
 				"ar-SA": {
@@ -73991,7 +74740,12 @@
 			"nodeIds": [],
 			"source": "spec-only",
 			"sourceReferences": [],
-			"interpolations": [{ "name": "section", "type": "string" }],
+			"interpolations": [
+				{
+					"name": "section",
+					"type": "string"
+				}
+			],
 			"variants": [],
 			"lingui": {
 				"msgid": "Add {section}",
@@ -74132,8 +74886,8 @@
 		{
 			"key": "onboarding.method.startHint",
 			"messages": {
-				"en-US": "Start with a blank CV, or review a PDF or Word file before creating your CV.",
-				"ar-SA": "ابدأ بسيرة فارغة، أو راجع ملف ⁦PDF⁩ أو ⁦Word⁩ قبل إنشاء سيرتك."
+				"en-US": "Write a new CV or review a file you already have.",
+				"ar-SA": "اكتب سيرة جديدة أو راجع ملفًا لديك."
 			},
 			"context": {
 				"surfaces": ["screens:S05", "screens:S06", "screens:S07", "screens:S08"],
@@ -74146,9 +74900,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Start with a blank CV, or review a PDF or Word file before creating your CV.",
+				"msgid": "Write a new CV or review a file you already have.",
 				"msgctxt": "onboarding.method.startHint",
-				"runtimeId": "AcvUba",
+				"runtimeId": "PzGBPv",
 				"mappingStatus": "extracted current source",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/import/start.tsx",
@@ -75174,7 +75928,6 @@
 				}
 			}
 		},
-
 		{
 			"key": "review.audit.copyPlicwP",
 			"messages": {
@@ -104122,8 +104875,8 @@
 		{
 			"key": "workspace.privacy.c4f7d23573b7",
 			"messages": {
-				"ar-SA": "تلغي طلبات الحذف المقبولة الوصول من جميع الأجهزة. قد تستمر إزالة البيانات النشطة. يُؤكّد الاكتمال بشكل منفصل بعد التنظيف المطلوب.",
-				"en-US": "Accepted deletion requests revoke access on all devices. Active erasure may still be pending. Completion is confirmed separately after required cleanup."
+				"ar-SA": "عند قبول طلب حذف حسابك، تفقد الوصول إليه على جميع الأجهزة. قد يستغرق الحذف بعض الوقت. نرسل لك تأكيدًا منفصلًا عند اكتماله.",
+				"en-US": "When your deletion request is accepted, you lose access on all devices. Deletion may take time. We send a separate confirmation when it is complete."
 			},
 			"context": {
 				"surfaces": ["messages:privacy"],
@@ -104138,11 +104891,12 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Accepted deletion requests revoke access on all devices. Active erasure may still be pending. Completion is confirmed separately after required cleanup.",
+				"msgid": "When your deletion request is accepted, you lose access on all devices. Deletion may take time. We send a separate confirmation when it is complete.",
 				"msgctxt": "workspace.privacy.c4f7d23573b7",
 				"mappingStatus": "active runtime binding",
 				"sourceLocale": "en-US",
-				"runtimeId": "HMPH14"
+				"runtimeId": "Y0eJx-",
+				"sourcePath": "apps/web/src/routes/deletion-requested.tsx"
 			},
 			"review": {
 				"ar-SA": {
@@ -104156,8 +104910,8 @@
 		{
 			"key": "workspace.privacy.1ae0761f13c8",
 			"messages": {
-				"ar-SA": "لا تبحث هذه الصفحة عن طلب معيّن ولا تؤكد استلامه. إذا فُقد رد الإرسال، فتواصل مع الدعم.",
-				"en-US": "This page does not look up or confirm a particular request. If your submission response was lost, contact support."
+				"ar-SA": "لا تعرض هذه الصفحة حالة طلبك ولا تؤكد استلامه.",
+				"en-US": "This page does not confirm whether we received your request."
 			},
 			"context": {
 				"surfaces": ["messages:privacy"],
@@ -104172,11 +104926,12 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "This page does not look up or confirm a particular request. If your submission response was lost, contact support.",
+				"msgid": "This page does not confirm whether we received your request.",
 				"msgctxt": "workspace.privacy.1ae0761f13c8",
 				"mappingStatus": "active runtime binding",
 				"sourceLocale": "en-US",
-				"runtimeId": "n9Hjom"
+				"runtimeId": "HTjR-r",
+				"sourcePath": "apps/web/src/routes/deletion-requested.tsx"
 			},
 			"review": {
 				"ar-SA": {
@@ -107194,7 +107949,6 @@
 				}
 			}
 		},
-
 		{
 			"key": "account.interface.925a815b954b",
 			"messages": {
@@ -108372,8 +109126,8 @@
 		{
 			"key": "onboarding.upload.dropAction",
 			"messages": {
-				"en-US": "Drop a PDF or Word file here or choose a file",
-				"ar-SA": "أفلت ملف ⁦PDF⁩ أو ⁦Word⁩ هنا أو اختر ملفًا"
+				"en-US": "Choose a file or drop it here.",
+				"ar-SA": "اختر ملفًا أو أفلته هنا."
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -108386,9 +109140,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Drop a PDF or Word file here or choose a file",
+				"msgid": "Choose a file or drop it here.",
 				"msgctxt": "onboarding.upload.dropAction",
-				"runtimeId": "DhBECq",
+				"runtimeId": "O7qFei",
 				"mappingStatus": "extracted current source",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/import/start.tsx",
@@ -108410,7 +109164,7 @@
 		{
 			"key": "onboarding.upload.sizeLimit",
 			"messages": {
-				"en-US": "Up to <0>{maxMb} MB</0>",
+				"en-US": "Max <0>{maxMb} MB</0>",
 				"ar-SA": "حتى <0>{maxMb} MB</0>"
 			},
 			"context": {
@@ -108429,9 +109183,9 @@
 			],
 			"variants": [],
 			"lingui": {
-				"msgid": "Up to <0>{maxMb} MB</0>",
+				"msgid": "Max <0>{maxMb} MB</0>",
 				"msgctxt": "onboarding.upload.sizeLimit",
-				"runtimeId": "ne1VUR",
+				"runtimeId": "1ydl1k",
 				"mappingStatus": "extracted current source",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/import/start.tsx",
@@ -108453,8 +109207,8 @@
 		{
 			"key": "onboarding.upload.pageLimit",
 			"messages": {
-				"en-US": "PDFs up to {maxPages} pages",
-				"ar-SA": "ملفات PDF حتى {maxPages} صفحة"
+				"en-US": "{maxPages} PDF pages",
+				"ar-SA": "{maxPages} صفحة ⁦PDF⁩"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -108472,9 +109226,9 @@
 			],
 			"variants": [],
 			"lingui": {
-				"msgid": "PDFs up to {maxPages} pages",
+				"msgid": "{maxPages} PDF pages",
 				"msgctxt": "onboarding.upload.pageLimit",
-				"runtimeId": "ISRDl5",
+				"runtimeId": "2DxhP1",
 				"mappingStatus": "extracted current source",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/import/start.tsx",
@@ -112524,8 +113278,8 @@
 		{
 			"key": "onboarding.upload.fileType",
 			"messages": {
-				"en-US": "PDF or Word (.docx)",
-				"ar-SA": "⁦PDF⁩ أو ⁦Word (.docx)⁩"
+				"en-US": "PDF or Word",
+				"ar-SA": "⁦PDF⁩ أو ⁦Word⁩"
 			},
 			"context": {
 				"surfaces": ["messages:workspace"],
@@ -112538,9 +113292,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "PDF or Word (.docx)",
+				"msgid": "PDF or Word",
 				"msgctxt": "onboarding.upload.fileType",
-				"runtimeId": "vlmMQO",
+				"runtimeId": "DgdN53",
 				"mappingStatus": "extracted current source",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/resume/import/start.tsx",
@@ -134789,9 +135543,35 @@
 			}
 		},
 		{
+			"key": "design.fonts",
+			"messages": {
+				"ar-SA": "الخط",
+				"en-US": "Type"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": ["Typography settings for the CV and letter editors."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner UX review, 2026-12-17"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Type",
+				"msgctxt": "design.fonts",
+				"runtimeId": "psnIFI",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/routes/builder/$resumeId/-components/design-panel.tsx",
+				"verification": "Shared typography label in the CV and letter editors."
+			}
+		},
+		{
 			"key": "reviewGuide.tabs.aiShort",
 			"messages": {
-				"ar-SA": "الذكاء",
+				"ar-SA": "AI",
 				"en-US": "AI"
 			},
 			"context": {
@@ -135666,8 +136446,8 @@
 		{
 			"key": "applications.detail.binding.NARl6L",
 			"messages": {
-				"ar-SA": "تغيير المتابعة...",
-				"en-US": "Change the follow-up…"
+				"ar-SA": "تغيير المتابعة",
+				"en-US": "Change the follow-up"
 			},
 			"context": {
 				"surfaces": [],
@@ -135682,9 +136462,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Change the follow-up…",
+				"msgid": "Change the follow-up",
 				"msgctxt": "",
-				"runtimeId": "NARl6L",
+				"runtimeId": "vo_9Wb",
 				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/applications/components/detail/next-step-card.tsx",
@@ -135806,8 +136586,8 @@
 		{
 			"key": "applications.detail.binding.ZyqH9h",
 			"messages": {
-				"ar-SA": "إغلاق طلب التوظيف...",
-				"en-US": "Close application…"
+				"ar-SA": "إغلاق طلب التوظيف",
+				"en-US": "Close application"
 			},
 			"context": {
 				"surfaces": [],
@@ -135822,9 +136602,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Close application…",
-				"msgctxt": "",
-				"runtimeId": "ZyqH9h",
+				"msgid": "Close application",
+				"msgctxt": "applications.actions.close",
+				"runtimeId": "PMBdUo",
 				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/applications/components/application-detail-page.tsx",
@@ -136315,8 +137095,8 @@
 		{
 			"key": "applications.detail.binding.Jb6_SB",
 			"messages": {
-				"ar-SA": "حذف…",
-				"en-US": "Delete…"
+				"ar-SA": "حذف",
+				"en-US": "Delete"
 			},
 			"context": {
 				"surfaces": [],
@@ -136331,9 +137111,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Delete…",
-				"msgctxt": "",
-				"runtimeId": "Jb6_SB",
+				"msgid": "Delete",
+				"msgctxt": "applications.actions.delete",
+				"runtimeId": "rqqD4t",
 				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/applications/components/application-detail-page.tsx",
@@ -136371,7 +137151,7 @@
 		{
 			"key": "applications.detail.binding.BryYJR",
 			"messages": {
-				"ar-SA": "تجاهل المسودة",
+				"ar-SA": "حذف المسودة",
 				"en-US": "Discard draft"
 			},
 			"context": {
@@ -136427,8 +137207,8 @@
 		{
 			"key": "applications.detail.binding.8dPLo7",
 			"messages": {
-				"ar-SA": "تحرير التفاصيل…",
-				"en-US": "Edit details…"
+				"ar-SA": "تحرير التفاصيل",
+				"en-US": "Edit details"
 			},
 			"context": {
 				"surfaces": [],
@@ -136443,9 +137223,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Edit details…",
+				"msgid": "Edit details",
 				"msgctxt": "",
-				"runtimeId": "8dPLo7",
+				"runtimeId": "VFvVc6",
 				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/applications/components/application-detail-page.tsx",
@@ -136455,8 +137235,8 @@
 		{
 			"key": "applications.detail.binding.EwBl2r",
 			"messages": {
-				"ar-SA": "تحرير المقابلة...",
-				"en-US": "Edit interview…"
+				"ar-SA": "تحرير المقابلة",
+				"en-US": "Edit interview"
 			},
 			"context": {
 				"surfaces": [],
@@ -136471,9 +137251,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Edit interview…",
+				"msgid": "Edit interview",
 				"msgctxt": "",
-				"runtimeId": "EwBl2r",
+				"runtimeId": "N9xiOP",
 				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/applications/components/detail/activity.tsx",
@@ -136511,8 +137291,8 @@
 		{
 			"key": "applications.detail.binding.eWZY31",
 			"messages": {
-				"ar-SA": "تحرير هذه المقابلة...",
-				"en-US": "Edit this interview…"
+				"ar-SA": "تحرير هذه المقابلة",
+				"en-US": "Edit this interview"
 			},
 			"context": {
 				"surfaces": [],
@@ -136527,9 +137307,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Edit this interview…",
+				"msgid": "Edit this interview",
 				"msgctxt": "",
-				"runtimeId": "eWZY31",
+				"runtimeId": "AuleVZ",
 				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/applications/components/detail/next-step-card.tsx",
@@ -136539,8 +137319,8 @@
 		{
 			"key": "applications.detail.binding.p4OMa5",
 			"messages": {
-				"ar-SA": "تعديل…",
-				"en-US": "Edit…"
+				"ar-SA": "تعديل",
+				"en-US": "Edit"
 			},
 			"context": {
 				"surfaces": [],
@@ -136555,9 +137335,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Edit…",
-				"msgctxt": "",
-				"runtimeId": "p4OMa5",
+				"msgid": "Edit",
+				"msgctxt": "applications.activity.edit",
+				"runtimeId": "Q8hEDy",
 				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/applications/components/detail/activity.tsx",
@@ -137795,8 +138575,8 @@
 		{
 			"key": "applications.detail.binding.MGleBz",
 			"messages": {
-				"ar-SA": "تحديد موعد للمقابلة…",
-				"en-US": "Schedule an interview…"
+				"ar-SA": "تحديد موعد للمقابلة",
+				"en-US": "Schedule an interview"
 			},
 			"context": {
 				"surfaces": [],
@@ -137811,12 +138591,12 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Schedule an interview…",
-				"msgctxt": "",
-				"runtimeId": "MGleBz",
+				"msgid": "Schedule an interview",
+				"msgctxt": "applications.interview.schedule",
+				"runtimeId": "NmdO80",
 				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
-				"sourcePath": "src/features/applications/components/detail/next-step-card.tsx",
+				"sourcePath": "src/features/applications/components/interview-dialog.tsx",
 				"verification": "Current extracted application detail bindings, 2026-11-19."
 			}
 		},
@@ -137879,8 +138659,8 @@
 		{
 			"key": "applications.detail.binding.DJJvGE",
 			"messages": {
-				"ar-SA": "تعيين متابعة…",
-				"en-US": "Set a follow-up…"
+				"ar-SA": "تعيين متابعة",
+				"en-US": "Set a follow-up"
 			},
 			"context": {
 				"surfaces": [],
@@ -137895,9 +138675,9 @@
 			"interpolations": [],
 			"variants": [],
 			"lingui": {
-				"msgid": "Set a follow-up…",
+				"msgid": "Set a follow-up",
 				"msgctxt": "",
-				"runtimeId": "DJJvGE",
+				"runtimeId": "GZbIny",
 				"mappingStatus": "verified binding",
 				"sourceLocale": "en-US",
 				"sourcePath": "src/features/applications/components/detail/next-step-card.tsx",
@@ -138359,7 +139139,7 @@
 		{
 			"key": "review.launch.translationUnsupported",
 			"messages": {
-				"ar-SA": "لا يمكن ترجمة هذه الأقسام بعد: {sections}. أخفِ هذه الأقسام من السيرة الأصلية والنسخة اللغوية، أو انقل نصها إلى قسم مدعوم في كلتيهما، ثم أعد المحاولة. مسودتك محفوظة.",
+				"ar-SA": "لا يمكن ترجمة هذه الأقسام بعد: {sections}. أخفِ هذه الأقسام من السيرة المصدر والنسخة اللغوية، أو انقل نصها إلى قسم مدعوم في كلتيهما، ثم أعد المحاولة. مسودتك محفوظة.",
 				"en-US": "Translation does not support these sections yet: {sections}. Hide them in the source CV and language copy. Alternatively, move their text into supported sections in both CVs. Then try again. Your draft is kept."
 			},
 			"context": {
@@ -138856,6 +139636,32 @@
 			}
 		},
 		{
+			"key": "jobs.application.followUpSummary",
+			"messages": {
+				"ar-SA": "متابعة",
+				"en-US": "Follow up"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": ["Follow-up heading on board cards and list rows."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Follow up",
+				"msgctxt": "jobs.application.followUpSummary",
+				"runtimeId": "Pg7y_v",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/applications/next-step.ts",
+				"verification": "Owner review, 2026-12-17."
+			}
+		},
+		{
 			"key": "applications.collapseAll",
 			"messages": {
 				"ar-SA": "طي الكل",
@@ -139167,7 +139973,7 @@
 			"key": "privacy.ai.scope.translation",
 			"messages": {
 				"en-US": "This review sends the source CV text and the target language to the processing provider to prepare a language copy. Suggestions are optional. Review the results before you apply or use them.",
-				"ar-SA": "ترسل هذه المراجعة نص السيرة الأصلية واللغة المستهدفة إلى مزوّد المعالجة لإعداد نسخة بهذه اللغة. الاقتراحات اختيارية. راجع النتائج قبل تطبيقها أو استخدامها."
+				"ar-SA": "ترسل هذه المراجعة نص السيرة المصدر واللغة المستهدفة إلى مزوّد المعالجة لإعداد نسخة بهذه اللغة. الاقتراحات اختيارية. راجع النتائج قبل تطبيقها أو استخدامها."
 			},
 			"context": {
 				"surfaces": [],
@@ -142180,14 +142986,14 @@
 			],
 			"variants": [],
 			"messages": {
-				"en-US": "Base CV limit reached",
-				"ar-SA": "وصلت إلى حد السير الأساسية"
+				"en-US": "Main CV limit reached",
+				"ar-SA": "وصلت إلى حد السير الرئيسية"
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "Base CV limit reached",
+				"msgid": "Main CV limit reached",
 				"msgctxt": "documents.baseCvLimit.title",
-				"runtimeId": "8Thjto",
+				"runtimeId": "An4dZa",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/resume/import",
@@ -142208,14 +143014,14 @@
 			],
 			"variants": [],
 			"messages": {
-				"en-US": "Your plan includes 1 base CV. Open your existing CV or replace it to create another.",
+				"en-US": "Your plan includes 1 main CV. Open your existing CV or replace it to create another.",
 				"ar-SA": "تتضمن خطتك سيرة ذاتية أساسية واحدة. افتح سيرتك الحالية أو استبدلها لإنشاء سيرة أخرى."
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "Your plan includes 1 base CV. Open your existing CV or replace it to create another.",
+				"msgid": "Your plan includes 1 main CV. Open your existing CV or replace it to create another.",
 				"msgctxt": "documents.baseCvLimit.message",
-				"runtimeId": "82xWqs",
+				"runtimeId": "RKIPcW",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/resume/import",
@@ -142236,14 +143042,14 @@
 			],
 			"variants": [],
 			"messages": {
-				"en-US": "Your plan includes 1 base CV. Replace your existing base CV, save only confirmed facts to Career information, or open your existing CV. Your review is kept.",
-				"ar-SA": "تتضمن خطتك سيرة ذاتية أساسية واحدة. استبدل سيرتك الأساسية الحالية، أو احفظ المعلومات المؤكدة فقط في معلوماتك المهنية، أو افتح سيرتك الحالية. تبقى مراجعتك محفوظة."
+				"en-US": "Your plan includes 1 main CV. Replace your existing main CV, save only confirmed facts to Career information, or open your existing CV. Your review is kept.",
+				"ar-SA": "تتضمن خطتك سيرة ذاتية أساسية واحدة. استبدل سيرتك الرئيسية الحالية، أو احفظ المعلومات المؤكدة فقط في معلوماتك المهنية، أو افتح سيرتك الحالية. تبقى مراجعتك محفوظة."
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "Your plan includes 1 base CV. Replace your existing base CV, save only confirmed facts to Career information, or open your existing CV. Your review is kept.",
+				"msgid": "Your plan includes 1 main CV. Replace your existing main CV, save only confirmed facts to Career information, or open your existing CV. Your review is kept.",
 				"msgctxt": "review.import.baseCvLimit",
-				"runtimeId": "gCYi6G",
+				"runtimeId": "ae8FXT",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/resume/import",
@@ -142264,14 +143070,14 @@
 			],
 			"variants": [],
 			"messages": {
-				"en-US": "Replace existing base CV",
-				"ar-SA": "استبدال السيرة الأساسية الحالية"
+				"en-US": "Replace existing main CV",
+				"ar-SA": "استبدال السيرة الرئيسية الحالية"
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "Replace existing base CV",
+				"msgid": "Replace existing main CV",
 				"msgctxt": "review.import.replaceExisting",
-				"runtimeId": "NkEXPq",
+				"runtimeId": "eIUnKf",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/resume/import",
@@ -142348,14 +143154,14 @@
 			],
 			"variants": [],
 			"messages": {
-				"en-US": "Replace this base CV?",
-				"ar-SA": "استبدال هذه السيرة الأساسية؟"
+				"en-US": "Replace this main CV?",
+				"ar-SA": "استبدال هذه السيرة الرئيسية؟"
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "Replace this base CV?",
+				"msgid": "Replace this main CV?",
 				"msgctxt": "review.import.replaceTitle",
-				"runtimeId": "hUYAgD",
+				"runtimeId": "VEnIh5",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/resume/import",
@@ -142625,6 +143431,56 @@
 			}
 		},
 		{
+			"key": "documents.card.moreActions",
+			"messages": {
+				"en-US": "More actions",
+				"ar-SA": "إجراءات إضافية"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "More actions",
+				"msgctxt": "",
+				"runtimeId": "JcD7qf",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/document-card.tsx"
+			}
+		},
+		{
+			"key": "documents.card.selectTitle",
+			"messages": {
+				"en-US": "Select {title}",
+				"ar-SA": "تحديد {title}"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [{ "name": "title", "type": "string" }],
+			"variants": [],
+			"lingui": {
+				"msgid": "Select {title}",
+				"msgctxt": "",
+				"runtimeId": "135JuL",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/document-card.tsx"
+			}
+		},
+		{
 			"key": "allowance.base.title",
 			"context": {
 				"surfaces": [],
@@ -142636,14 +143492,14 @@
 			"sourceReferences": ["Owner allowance recovery decision, 2026-11-21"],
 			"variants": [],
 			"messages": {
-				"en-US": "Base CV limit reached",
-				"ar-SA": "وصلت إلى حد السير الأساسية"
+				"en-US": "Main CV limit reached",
+				"ar-SA": "وصلت إلى حد السير الرئيسية"
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "Base CV limit reached",
+				"msgid": "Main CV limit reached",
 				"msgctxt": "allowance.base.title",
-				"runtimeId": "yAtl99",
+				"runtimeId": "p8isyZ",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/usage/allowance-limit.tsx",
@@ -142651,38 +143507,28 @@
 			}
 		},
 		{
-			"key": "allowance.base.usage",
+			"key": "allowance.base.single",
+			"messages": {
+				"en-US": "Your plan includes one main CV. You already have one.",
+				"ar-SA": "تشمل خطتك سيرة ذاتية رئيسية واحدة، ولديك واحدة بالفعل."
+			},
 			"context": {
 				"surfaces": [],
-				"audience": "Candidate / account owner",
+				"audience": "candidate/account owner",
 				"translatorNotes": []
 			},
 			"nodeIds": [],
-			"source": "spec-only",
-			"sourceReferences": ["Owner allowance recovery decision, 2026-11-21"],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
 			"variants": [],
-			"messages": {
-				"en-US": "{used} of {limit} base CVs used.",
-				"ar-SA": "عدد السير الذاتية الأساسية: {used} من {limit}."
-			},
-			"interpolations": [
-				{
-					"name": "used",
-					"type": "integer"
-				},
-				{
-					"name": "limit",
-					"type": "integer"
-				}
-			],
 			"lingui": {
-				"msgid": "{used} of {limit} base CVs used.",
-				"msgctxt": "allowance.base.usage",
-				"runtimeId": "JM2Zd3",
+				"msgid": "Your plan includes one main CV. You already have one.",
+				"msgctxt": "allowance.base.single",
+				"runtimeId": "3AI7eF",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
-				"sourcePath": "src/features/usage/allowance-limit.tsx",
-				"verification": "Delivered copy bindings and allowance recovery unit tests."
+				"sourcePath": "src/features/usage/allowance-limit.tsx"
 			}
 		},
 		{
@@ -142697,14 +143543,14 @@
 			"sourceReferences": ["Owner allowance recovery decision, 2026-11-21"],
 			"variants": [],
 			"messages": {
-				"en-US": "Your base CV allowance is full.",
-				"ar-SA": "وصلت إلى الحد المسموح للسير الذاتية الأساسية."
+				"en-US": "Your main CV allowance is full.",
+				"ar-SA": "وصلت إلى الحد المسموح للسير الذاتية الرئيسية."
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "Your base CV allowance is full.",
+				"msgid": "Your main CV allowance is full.",
 				"msgctxt": "allowance.base.description",
-				"runtimeId": "Tweqwi",
+				"runtimeId": "BQvHSs",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/usage/allowance-limit.tsx",
@@ -142801,8 +143647,8 @@
 			"sourceReferences": ["Owner allowance recovery decision, 2026-11-21"],
 			"variants": [],
 			"messages": {
-				"en-US": "{used} of {limit} language copies used for this base CV. {reserved} being created.",
-				"ar-SA": "النسخ اللغوية المستخدمة لهذه السيرة الأساسية: {used} من {limit}. قيد الإنشاء: {reserved}."
+				"en-US": "{used} of {limit} language copies used for this main CV. {reserved} being created.",
+				"ar-SA": "النسخ اللغوية المستخدمة لهذه السيرة الرئيسية: {used} من {limit}. قيد الإنشاء: {reserved}."
 			},
 			"interpolations": [
 				{
@@ -142819,9 +143665,9 @@
 				}
 			],
 			"lingui": {
-				"msgid": "{used} of {limit} language copies used for this base CV. {reserved} being created.",
+				"msgid": "{used} of {limit} language copies used for this main CV. {reserved} being created.",
 				"msgctxt": "allowance.language.usage",
-				"runtimeId": "YemKwG",
+				"runtimeId": "LisPnJ",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/usage/allowance-limit.tsx",
@@ -142840,8 +143686,8 @@
 			"sourceReferences": ["Owner allowance recovery decision, 2026-11-21"],
 			"variants": [],
 			"messages": {
-				"en-US": "{used} of {limit} job copies used for this base CV. {reserved} being created.",
-				"ar-SA": "النسخ المخصصة للوظائف المستخدمة لهذه السيرة الأساسية: {used} من {limit}. قيد الإنشاء: {reserved}."
+				"en-US": "{used} of {limit} job copies used for this main CV. {reserved} being created.",
+				"ar-SA": "النسخ المخصصة للوظائف المستخدمة لهذه السيرة الرئيسية: {used} من {limit}. قيد الإنشاء: {reserved}."
 			},
 			"interpolations": [
 				{
@@ -142858,9 +143704,9 @@
 				}
 			],
 			"lingui": {
-				"msgid": "{used} of {limit} job copies used for this base CV. {reserved} being created.",
+				"msgid": "{used} of {limit} job copies used for this main CV. {reserved} being created.",
 				"msgctxt": "allowance.job.usage",
-				"runtimeId": "5jJYmP",
+				"runtimeId": "oPYUPN",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/usage/allowance-limit.tsx",
@@ -142879,14 +143725,14 @@
 			"sourceReferences": ["Owner allowance recovery decision, 2026-11-21"],
 			"variants": [],
 			"messages": {
-				"en-US": "The language copy allowance for this base CV is full.",
-				"ar-SA": "وصلت إلى الحد المسموح للنسخ اللغوية لهذه السيرة الأساسية."
+				"en-US": "The language copy allowance for this main CV is full.",
+				"ar-SA": "وصلت إلى الحد المسموح للنسخ اللغوية لهذه السيرة الرئيسية."
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "The language copy allowance for this base CV is full.",
+				"msgid": "The language copy allowance for this main CV is full.",
 				"msgctxt": "allowance.language.description",
-				"runtimeId": "TAu7bb",
+				"runtimeId": "LFc_DV",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/usage/allowance-limit.tsx",
@@ -142905,14 +143751,14 @@
 			"sourceReferences": ["Owner allowance recovery decision, 2026-11-21"],
 			"variants": [],
 			"messages": {
-				"en-US": "The job copy allowance for this base CV is full.",
-				"ar-SA": "وصلت إلى الحد المسموح للنسخ المخصصة للوظائف لهذه السيرة الأساسية."
+				"en-US": "The job copy allowance for this main CV is full.",
+				"ar-SA": "وصلت إلى الحد المسموح للنسخ المخصصة للوظائف لهذه السيرة الرئيسية."
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "The job copy allowance for this base CV is full.",
+				"msgid": "The job copy allowance for this main CV is full.",
 				"msgctxt": "allowance.job.description",
-				"runtimeId": "pMttDC",
+				"runtimeId": "aSt3Tz",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/usage/allowance-limit.tsx",
@@ -143398,7 +144244,11 @@
 		},
 		{
 			"key": "review.failure.personalData",
-			"context": { "surfaces": [], "audience": "Candidate / account owner", "translatorNotes": [] },
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
 			"nodeIds": [],
 			"source": "spec-only",
 			"sourceReferences": ["Owner-approved AI prompt privacy block, 2026-11-30"],
@@ -143638,14 +144488,14 @@
 			"sourceReferences": ["Owner-approved job page redesign, 2026-11-26"],
 			"variants": [],
 			"messages": {
-				"en-US": "Create a tailored copy for this job while keeping your original CV intact.",
-				"ar-SA": "جهّز نسخة مخصصة لهذا الإعلان مع الحفاظ على سيرتك الأصلية."
+				"en-US": "Create a tailored copy for this job while keeping your main CV intact.",
+				"ar-SA": "جهّز نسخة مخصصة لهذا الإعلان مع الحفاظ على سيرتك الرئيسية."
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "Create a tailored copy for this job while keeping your original CV intact.",
+				"msgid": "Create a tailored copy for this job while keeping your main CV intact.",
 				"msgctxt": "jobs.context.subtitle",
-				"runtimeId": "dAdST0",
+				"runtimeId": "B1Upxq",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/resume/variants/copy.generated.ts",
@@ -143927,7 +144777,12 @@
 				"en-US": "{count, plural, one {# requirement could not be checked. Retry or check it yourself.} other {# requirements could not be checked. Retry or check them yourself.}}",
 				"ar-SA": "{count, plural, zero {تم فحص جميع المتطلبات.} one {تعذّر فحص متطلب واحد. أعد المحاولة أو افحصه بنفسك.} two {تعذّر فحص متطلبين. أعد المحاولة أو افحصهما بنفسك.} few {تعذّر فحص # متطلبات. أعد المحاولة أو افحصها بنفسك.} many {تعذّر فحص # متطلبًا. أعد المحاولة أو افحصها بنفسك.} other {تعذّر فحص # متطلب. أعد المحاولة أو افحصها بنفسك.}}"
 			},
-			"interpolations": [{ "name": "count", "type": "integer" }],
+			"interpolations": [
+				{
+					"name": "count",
+					"type": "integer"
+				}
+			],
 			"lingui": {
 				"msgid": "{count, plural, one {# requirement could not be checked. Retry or check it yourself.} other {# requirements could not be checked. Retry or check them yourself.}}",
 				"msgctxt": "jobs.evidence.withheldSummary",
@@ -145853,13 +146708,13 @@
 			"variants": [],
 			"messages": {
 				"ar-SA": "ما المعلومات التي يمكنك تأكيدها من السيرة الذاتية الأصلية؟",
-				"en-US": "What information can you confirm from the original CV?"
+				"en-US": "What information can you confirm from the source CV?"
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "What information can you confirm from the original CV?",
+				"msgid": "What information can you confirm from the source CV?",
 				"msgctxt": "review.clarification.import",
-				"runtimeId": "-ZFeJf",
+				"runtimeId": "GeL1BW",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/resume/variants/copy.generated.ts",
@@ -145985,7 +146840,12 @@
 				"en-US": "The number {value} changed.",
 				"ar-SA": "تغيّر الرقم {value}."
 			},
-			"interpolations": [{ "name": "value", "type": "string" }],
+			"interpolations": [
+				{
+					"name": "value",
+					"type": "string"
+				}
+			],
 			"lingui": {
 				"msgid": "The number {value} changed.",
 				"msgctxt": "review.translation.factNumberValue",
@@ -146821,14 +147681,14 @@
 			"sourceReferences": ["Owner translation review decision, 2026-11-26"],
 			"variants": [],
 			"messages": {
-				"en-US": "Arabic · Original",
-				"ar-SA": "العربية · الأصل"
+				"en-US": "Arabic · Main CV",
+				"ar-SA": "العربية · السيرة الرئيسية"
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "Arabic · Original",
+				"msgid": "Arabic · Main CV",
 				"msgctxt": "language.translation.originalArabic",
-				"runtimeId": "kozhkP",
+				"runtimeId": "NsqJch",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/resume/variants/copy.generated.ts",
@@ -146847,14 +147707,14 @@
 			"sourceReferences": ["Owner translation review decision, 2026-11-26"],
 			"variants": [],
 			"messages": {
-				"en-US": "English · Original",
-				"ar-SA": "الإنجليزية · الأصل"
+				"en-US": "English · Main CV",
+				"ar-SA": "الإنجليزية · السيرة الرئيسية"
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "English · Original",
+				"msgid": "English · Main CV",
 				"msgctxt": "language.translation.originalEnglish",
-				"runtimeId": "2H_7VB",
+				"runtimeId": "CuHiJz",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/resume/variants/copy.generated.ts",
@@ -146977,14 +147837,14 @@
 			"sourceReferences": ["Owner translation review decision, 2026-11-26"],
 			"variants": [],
 			"messages": {
-				"en-US": "Creates a separate copy. Your original stays unchanged.",
-				"ar-SA": "تُنشئ الترجمة نسخة منفصلة. تبقى سيرتك الأصلية كما هي."
+				"en-US": "Creates a separate copy. Your main CV stays unchanged.",
+				"ar-SA": "تُنشئ الترجمة نسخة منفصلة. تبقى سيرتك الرئيسية كما هي."
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "Creates a separate copy. Your original stays unchanged.",
+				"msgid": "Creates a separate copy. Your main CV stays unchanged.",
 				"msgctxt": "language.translation.copyHint",
-				"runtimeId": "2P1yhh",
+				"runtimeId": "H59fB1",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/resume/variants/copy.generated.ts",
@@ -147212,7 +148072,7 @@
 			"variants": [],
 			"messages": {
 				"en-US": "The source changed after you saved this copy.",
-				"ar-SA": "تغيّرت السيرة الأصلية بعد حفظ هذه النسخة."
+				"ar-SA": "تغيّرت السيرة المصدر بعد حفظ هذه النسخة."
 			},
 			"interpolations": [],
 			"lingui": {
@@ -147238,7 +148098,7 @@
 			"variants": [],
 			"messages": {
 				"en-US": "The source CV is unavailable.",
-				"ar-SA": "السيرة الأصلية غير متاحة."
+				"ar-SA": "السيرة المصدر غير متاحة."
 			},
 			"interpolations": [],
 			"lingui": {
@@ -147544,7 +148404,7 @@
 			"variants": [],
 			"messages": {
 				"en-US": "Discard draft",
-				"ar-SA": "تجاهل المسودة"
+				"ar-SA": "حذف المسودة"
 			},
 			"interpolations": [],
 			"lingui": {
@@ -147621,14 +148481,14 @@
 			"sourceReferences": ["Owner translation review decision, 2026-11-26"],
 			"variants": [],
 			"messages": {
-				"en-US": "Your original CV stays unchanged.",
-				"ar-SA": "سيرتك الأصلية محفوظة كما هي."
+				"en-US": "Your main CV stays unchanged.",
+				"ar-SA": "سيرتك الرئيسية محفوظة كما هي."
 			},
 			"interpolations": [],
 			"lingui": {
-				"msgid": "Your original CV stays unchanged.",
+				"msgid": "Your main CV stays unchanged.",
 				"msgctxt": "language.translation.originalSafe",
-				"runtimeId": "vWazqq",
+				"runtimeId": "H9Dvhf",
 				"sourceLocale": "en-US",
 				"mappingStatus": "verified binding",
 				"sourcePath": "src/features/resume/variants/copy.generated.ts",
@@ -147700,7 +148560,7 @@
 			"variants": [],
 			"messages": {
 				"en-US": "The source or this copy changed. Start a new translation to save a current copy.",
-				"ar-SA": "تغيّرت السيرة الأصلية أو هذه النسخة. ابدأ ترجمة جديدة لحفظ نسخة محدثة."
+				"ar-SA": "تغيّرت السيرة المصدر أو هذه النسخة. ابدأ ترجمة جديدة لحفظ نسخة محدثة."
 			},
 			"interpolations": [],
 			"lingui": {
@@ -148117,6 +148977,2538 @@
 				"sourcePath": "src/features/resume/variants/copy.generated.ts",
 				"verification": "Delivered copy bindings and localized behavior tests."
 			}
+		},
+		{
+			"key": "documents.family.open",
+			"context": {
+				"surfaces": ["My documents"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Family folders owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Show the group for {name}, {counts}",
+				"ar-SA": "عرض مجموعة {name}، {counts}"
+			},
+			"interpolations": ["name", "counts"],
+			"lingui": {
+				"msgid": "Show the group for {name}, {counts}",
+				"msgctxt": "documents.family.open",
+				"runtimeId": "IDL7fB",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/copy.generated.ts",
+				"verification": "Family folder controls and confirmation."
+			}
+		},
+		{
+			"key": "documents.family.standalone",
+			"context": {
+				"surfaces": ["My documents"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Family folders owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Standalone documents",
+				"ar-SA": "مستندات مستقلة"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Standalone documents",
+				"msgctxt": "documents.family.standalone",
+				"runtimeId": "akX3Nt",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/copy.generated.ts",
+				"verification": "Family folder controls and confirmation."
+			}
+		},
+		{
+			"key": "documents.view.folders",
+			"context": {
+				"surfaces": ["My documents"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Family folders owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Folders",
+				"ar-SA": "المجلدات"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Folders",
+				"msgctxt": "documents.view.folders",
+				"runtimeId": "vCCHm8",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/copy.generated.ts",
+				"verification": "Document view switch."
+			}
+		},
+		{
+			"key": "documents.family.show",
+			"context": {
+				"surfaces": ["My documents"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Family folders owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Show the group",
+				"ar-SA": "عرض المجموعة"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Show the group",
+				"msgctxt": "documents.family.show",
+				"runtimeId": "8Phldr",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/copy.generated.ts",
+				"verification": "Family folder controls and confirmation."
+			}
+		},
+		{
+			"key": "documents.family.moreCopies",
+			"context": {
+				"surfaces": ["My documents"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Family folders owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "{count, plural, one {# more copy} other {# more copies}}",
+				"ar-SA": "{count, plural, zero {لا نسخ أخرى} one {نسخة أخرى} two {نسختان إضافيتان} few {# نسخ أخرى} many {# نسخة أخرى} other {# نسخة أخرى}}"
+			},
+			"interpolations": ["count"],
+			"lingui": {
+				"msgid": "{count, plural, one {# more copy} other {# more copies}}",
+				"msgctxt": "documents.family.moreCopies",
+				"runtimeId": "cBOvdr",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/copy.generated.ts",
+				"verification": "Family folder controls and confirmation."
+			}
+		},
+		{
+			"key": "documents.family.moreLetters",
+			"context": {
+				"surfaces": ["My documents"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Family folders owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "{count, plural, one {# more letter} other {# more letters}}",
+				"ar-SA": "{count, plural, zero {لا خطابات أخرى} one {خطاب آخر} two {خطابان إضافيان} few {# خطابات أخرى} many {# خطابًا آخر} other {# خطاب آخر}}"
+			},
+			"interpolations": ["count"],
+			"lingui": {
+				"msgid": "{count, plural, one {# more letter} other {# more letters}}",
+				"msgctxt": "documents.family.moreLetters",
+				"runtimeId": "9KKkwJ",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/copy.generated.ts",
+				"verification": "Family folder controls and confirmation."
+			}
+		},
+		{
+			"key": "documents.family.moreBoth",
+			"context": {
+				"surfaces": ["My documents"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Family folders owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "{copies} and {letters}",
+				"ar-SA": "{copies} و{letters}"
+			},
+			"interpolations": ["copies", "letters"],
+			"lingui": {
+				"msgid": "{copies} and {letters}",
+				"msgctxt": "documents.family.moreBoth",
+				"runtimeId": "nZo-Yd",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/copy.generated.ts",
+				"verification": "Family folder controls and confirmation."
+			}
+		},
+		{
+			"key": "documents.family.letterLink",
+			"context": {
+				"surfaces": ["My documents"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Family folders owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "{name} {state}",
+				"ar-SA": "{name} {state}"
+			},
+			"interpolations": ["name", "state"],
+			"lingui": {
+				"msgid": "{name} {state}",
+				"msgctxt": "documents.family.letterLink",
+				"runtimeId": "_-ien-",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/copy.generated.ts",
+				"verification": "Family folder controls and confirmation."
+			}
+		},
+		{
+			"key": "documents.family.copyForJob",
+			"context": {
+				"surfaces": ["My documents"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Family folders owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Copy for a job",
+				"ar-SA": "نسخة لوظيفة"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Copy for a job",
+				"msgctxt": "documents.family.copyForJob",
+				"runtimeId": "bikUtu",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/copy.generated.ts",
+				"verification": "Family folder controls and confirmation."
+			}
+		},
+		{
+			"key": "documents.family.trashTitle",
+			"context": {
+				"surfaces": ["My documents"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Family folders owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Move to Trash?",
+				"ar-SA": "نقل إلى سلة المهملات؟"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Move to Trash?",
+				"msgctxt": "documents.family.trashTitle",
+				"runtimeId": "XaHTdd",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/copy.generated.ts",
+				"verification": "Family folder controls and confirmation."
+			}
+		},
+		{
+			"key": "documents.family.trashDescription",
+			"context": {
+				"surfaces": ["My documents"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Family folders owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Copies and letters stay in My documents unless you selected them separately.",
+				"ar-SA": "تبقى النسخ والخطابات في مستنداتي ما لم تحدّدها بشكل منفصل."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Copies and letters stay in My documents unless you selected them separately.",
+				"msgctxt": "documents.family.trashDescription",
+				"runtimeId": "MmuffY",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/copy.generated.ts",
+				"verification": "Family folder controls and confirmation."
+			}
+		},
+		{
+			"key": "documents.family.trashAction",
+			"context": {
+				"surfaces": ["My documents"],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Family folders owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Move to Trash",
+				"ar-SA": "نقل إلى سلة المهملات"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Move to Trash",
+				"msgctxt": "documents.family.trashAction",
+				"runtimeId": "VWbsXr",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/copy.generated.ts",
+				"verification": "Family folder controls and confirmation."
+			}
+		},
+		{
+			"key": "documents.cvKind.main",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Main CV",
+				"ar-SA": "السيرة الرئيسية"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Main CV",
+				"msgctxt": "documents.cvKind.main",
+				"runtimeId": "94GGZ-",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/cv-kind.tsx",
+				"verification": "Workspace CV kind copy."
+			}
+		},
+		{
+			"key": "documents.cvKind.source",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Copy of <0>{baseResumeName}</0>",
+				"ar-SA": "نسخة من <0>{baseResumeName}</0>"
+			},
+			"interpolations": ["baseResumeName"],
+			"lingui": {
+				"msgid": "Copy of <0>{baseResumeName}</0>",
+				"msgctxt": "documents.cvKind.source",
+				"runtimeId": "Xn20rN",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/cv-kind.tsx",
+				"verification": "Workspace CV kind copy."
+			}
+		},
+		{
+			"key": "documents.cvKind.copy",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Copy",
+				"ar-SA": "نسخة"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Copy",
+				"msgctxt": "documents.cvKind.copy",
+				"runtimeId": "Wx80ai",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/cv-kind.tsx",
+				"verification": "Workspace CV kind copy."
+			}
+		},
+		{
+			"key": "documents.cvKind.job",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "For a job",
+				"ar-SA": "لوظيفة"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "For a job",
+				"msgctxt": "documents.cvKind.job",
+				"runtimeId": "AohusJ",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/cv-kind.tsx",
+				"verification": "Workspace CV kind copy."
+			}
+		},
+		{
+			"key": "documents.cvKind.language",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "In another language",
+				"ar-SA": "بلغة أخرى"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "In another language",
+				"msgctxt": "documents.cvKind.language",
+				"runtimeId": "lvMjeS",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/cv-kind.tsx",
+				"verification": "Workspace CV kind copy."
+			}
+		},
+		{
+			"key": "documents.cvKind.pickerMain",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "{name} · Main CV",
+				"ar-SA": "{name} · السيرة الرئيسية"
+			},
+			"interpolations": ["name"],
+			"lingui": {
+				"msgid": "{name} · Main CV",
+				"msgctxt": "documents.cvKind.pickerMain",
+				"runtimeId": "7BuRWS",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/cv-kind.tsx",
+				"verification": "Workspace CV kind copy."
+			}
+		},
+		{
+			"key": "documents.cvKind.pickerCopy",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "{name} · Copy · {reason}",
+				"ar-SA": "{name} · نسخة · {reason}"
+			},
+			"interpolations": ["name", "reason"],
+			"lingui": {
+				"msgid": "{name} · Copy · {reason}",
+				"msgctxt": "documents.cvKind.pickerCopy",
+				"runtimeId": "udjmre",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/cv-kind.tsx",
+				"verification": "Workspace CV kind copy."
+			}
+		},
+		{
+			"key": "documents.cvKind.pickerSource",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "{name} · Copy of {main} · {reason}",
+				"ar-SA": "{name} · نسخة من {main} · {reason}"
+			},
+			"interpolations": ["name", "main", "reason"],
+			"lingui": {
+				"msgid": "{name} · Copy of {main} · {reason}",
+				"msgctxt": "documents.cvKind.pickerSource",
+				"runtimeId": "rxrQNs",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/cv-kind.tsx",
+				"verification": "Workspace CV kind copy."
+			}
+		},
+		{
+			"key": "documents.cvKind.filter",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "CV kind",
+				"ar-SA": "نوع السيرة الذاتية"
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "CV kind",
+				"msgctxt": "documents.cvKind.filter",
+				"runtimeId": "oCAvrA",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/documents-page.tsx",
+				"verification": "Workspace CV kind copy."
+			}
+		},
+		{
+			"key": "documents.cvKind.all",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "All ({resumeCount})",
+				"ar-SA": "الكل ({resumeCount})"
+			},
+			"interpolations": ["resumeCount"],
+			"lingui": {
+				"msgid": "All ({resumeCount})",
+				"msgctxt": "documents.cvKind.all",
+				"runtimeId": "gFdUqS",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/documents-page.tsx",
+				"verification": "Workspace CV kind copy."
+			}
+		},
+		{
+			"key": "documents.cvKind.mainCount",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Main CVs ({mainCount})",
+				"ar-SA": "السير الرئيسية ({mainCount})"
+			},
+			"interpolations": ["mainCount"],
+			"lingui": {
+				"msgid": "Main CVs ({mainCount})",
+				"msgctxt": "documents.cvKind.mainCount",
+				"runtimeId": "qAkcjn",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/documents-page.tsx",
+				"verification": "Workspace CV kind copy."
+			}
+		},
+		{
+			"key": "documents.cvKind.copyCount",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Copies ({copyCount})",
+				"ar-SA": "النسخ ({copyCount})"
+			},
+			"interpolations": ["copyCount"],
+			"lingui": {
+				"msgid": "Copies ({copyCount})",
+				"msgctxt": "documents.cvKind.copyCount",
+				"runtimeId": "93bkDk",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/documents-page.tsx",
+				"verification": "Workspace CV kind copy."
+			}
+		},
+		{
+			"key": "documents.cvKind.empty",
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Owner review, 2026-12-17"],
+			"variants": [],
+			"messages": {
+				"en-US": "Try another CV kind or clear the search and filters.",
+				"ar-SA": "جرّب نوعًا آخر من السير الذاتية أو امسح البحث وعوامل التصفية."
+			},
+			"interpolations": [],
+			"lingui": {
+				"msgid": "Try another CV kind or clear the search and filters.",
+				"msgctxt": "documents.cvKind.empty",
+				"runtimeId": "IL-W-e",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/documents-page.tsx",
+				"verification": "Workspace CV kind copy."
+			}
+		},
+		{
+			"key": "documents.family.sourceUnavailable",
+			"messages": {
+				"en-US": " (main CV unavailable)",
+				"ar-SA": " (السيرة الذاتية الرئيسية غير متاحة)"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": " (main CV unavailable)",
+				"msgctxt": "documents.family.sourceUnavailable",
+				"runtimeId": "_81Enl",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/cv-kind.tsx"
+			}
+		},
+		{
+			"key": "documents.family.copyQuantity",
+			"messages": {
+				"en-US": "{copies, plural, one {{copyCount} copy} other {{copyCount} copies}}",
+				"ar-SA": "{copies, plural, zero {{copyCount} نسخة} one {نسخة واحدة ({copyCount})} two {نسختان ({copyCount})} few {{copyCount} نسخ} many {{copyCount} نسخة} other {{copyCount} نسخة}}"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [
+				{
+					"name": "copies",
+					"type": "plural"
+				},
+				{
+					"name": "copyCount",
+					"type": "string"
+				}
+			],
+			"variants": [],
+			"lingui": {
+				"msgid": "{copies, plural, one {{copyCount} copy} other {{copyCount} copies}}",
+				"msgctxt": "",
+				"runtimeId": "qmZxgJ",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/cv-kind.tsx"
+			}
+		},
+		{
+			"key": "documents.family.letterQuantity",
+			"messages": {
+				"en-US": "{letters, plural, one {{letterCount} letter} other {{letterCount} letters}}",
+				"ar-SA": "{letters, plural, zero {{letterCount} خطاب} one {خطاب واحد ({letterCount})} two {خطابان ({letterCount})} few {{letterCount} خطابات} many {{letterCount} خطابًا} other {{letterCount} خطاب}}"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [
+				{
+					"name": "letters",
+					"type": "plural"
+				},
+				{
+					"name": "letterCount",
+					"type": "string"
+				}
+			],
+			"variants": [],
+			"lingui": {
+				"msgid": "{letters, plural, one {{letterCount} letter} other {{letterCount} letters}}",
+				"msgctxt": "",
+				"runtimeId": "K2PYI5",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/cv-kind.tsx"
+			}
+		},
+		{
+			"key": "documents.family.titleWithCounts",
+			"messages": {
+				"en-US": "<0>{familyName}</0> and its {relatedCounts}",
+				"ar-SA": "<0>{familyName}</0> وما يتبعها · {relatedCounts}"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [
+				{
+					"name": "familyName",
+					"type": "string"
+				},
+				{
+					"name": "relatedCounts",
+					"type": "string"
+				}
+			],
+			"variants": [],
+			"lingui": {
+				"msgid": "<0>{familyName}</0> and its {relatedCounts}",
+				"msgctxt": "documents.family.titleWithCounts",
+				"runtimeId": "jWkCZm",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/documents-page.tsx"
+			}
+		},
+		{
+			"key": "documents.family.back",
+			"messages": {
+				"en-US": "Back to all documents",
+				"ar-SA": "العودة إلى كل المستندات"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Back to all documents",
+				"msgctxt": "documents.family.back",
+				"runtimeId": "0X65D8",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/documents-page.tsx"
+			}
+		},
+		{
+			"key": "documents.family.copies",
+			"messages": {
+				"en-US": "Copies",
+				"ar-SA": "النسخ"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Copies",
+				"msgctxt": "documents.family.copies",
+				"runtimeId": "lpl0JN",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/documents-page.tsx"
+			}
+		},
+		{
+			"key": "guided.skills.nameFirst",
+			"messages": {
+				"en-US": "Enter a skill name to add it.",
+				"ar-SA": "أدخل اسم المهارة لإضافتها."
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Enter a skill name to add it.",
+				"msgctxt": "guided.skills.nameFirst",
+				"runtimeId": "ckR_SV",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/resume/guided/skills-step.tsx"
+			}
+		},
+		{
+			"key": "documents.family.title",
+			"messages": {
+				"en-US": "Family of <0>{familyName}</0>",
+				"ar-SA": "مستندات <0>{familyName}</0> المرتبطة"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [
+				{
+					"name": "familyName",
+					"type": "string"
+				}
+			],
+			"variants": [],
+			"lingui": {
+				"msgid": "Family of <0>{familyName}</0>",
+				"msgctxt": "documents.family.title",
+				"runtimeId": "catzj1",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/documents-page.tsx"
+			}
+		},
+		{
+			"key": "documents.family.letterSource",
+			"messages": {
+				"en-US": "For <0>{baseResumeName}</0>",
+				"ar-SA": "للسيرة الذاتية <0>{baseResumeName}</0>"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [
+				{
+					"name": "baseResumeName",
+					"type": "string"
+				}
+			],
+			"variants": [],
+			"lingui": {
+				"msgid": "For <0>{baseResumeName}</0>",
+				"msgctxt": "documents.family.letterSource",
+				"runtimeId": "6qB6Gt",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/cv-kind.tsx"
+			}
+		},
+		{
+			"key": "documents.baseCvLimit.jobCopy",
+			"messages": {
+				"en-US": "Make a copy for a job",
+				"ar-SA": "إنشاء نسخة لوظيفة"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Make a copy for a job",
+				"msgctxt": "documents.baseCvLimit.jobCopy",
+				"runtimeId": "V6zvRp",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/base-cv-limit.tsx"
+			}
+		},
+		{
+			"key": "documents.family.unavailable",
+			"messages": {
+				"en-US": "This CV family is unavailable",
+				"ar-SA": "مستندات هذه السيرة الذاتية غير متاحة"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "Candidate / account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "This CV family is unavailable",
+				"msgctxt": "documents.family.unavailable",
+				"runtimeId": "eVFjx_",
+				"sourceLocale": "en-US",
+				"mappingStatus": "verified binding",
+				"sourcePath": "src/features/documents/documents-page.tsx"
+			}
+		},
+		{
+			"key": "documents.duplicate.suffix",
+			"messages": {
+				"ar-SA": "(نسخة)",
+				"en-US": "(Copy)"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "(Copy)",
+				"msgctxt": "",
+				"runtimeId": "94l4Gk",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/dialogs/resume/index.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "documents.family.singleCopy",
+			"messages": {
+				"ar-SA": "<0>{familyName}</0> · نسخة واحدة",
+				"en-US": "<0>{familyName}</0> · 1 copy"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [
+				{
+					"name": "familyName",
+					"type": "string"
+				}
+			],
+			"variants": [],
+			"lingui": {
+				"msgid": "<0>{familyName}</0> · 1 copy",
+				"msgctxt": "documents.family.singleCopy",
+				"runtimeId": "Ol4zEF",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/documents/documents-page.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "career.completeness.location",
+			"messages": {
+				"ar-SA": "الموقع",
+				"en-US": "a location"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "a location",
+				"msgctxt": "",
+				"runtimeId": "Asoc3n",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/career/information/completeness.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "career.completeness.name",
+			"messages": {
+				"ar-SA": "الاسم",
+				"en-US": "a name"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "a name",
+				"msgctxt": "",
+				"runtimeId": "ei5laM",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/career/information/completeness.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "career.completeness.phone",
+			"messages": {
+				"ar-SA": "رقم الهاتف",
+				"en-US": "a phone number"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "a phone number",
+				"msgctxt": "",
+				"runtimeId": "BUkr3k",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/career/information/completeness.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.access.title",
+			"messages": {
+				"ar-SA": "لا يمكنك الوصول إلى الصفحة",
+				"en-US": "Access unavailable"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Access unavailable",
+				"msgctxt": "",
+				"runtimeId": "yXunEh",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/applications/components/application-detail-page.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "career.completeness.email",
+			"messages": {
+				"ar-SA": "البريد الإلكتروني",
+				"en-US": "an email address"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "an email address",
+				"msgctxt": "",
+				"runtimeId": "3nguSu",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/career/information/completeness.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.application.missing",
+			"messages": {
+				"ar-SA": "طلب التقديم غير متاح",
+				"en-US": "Application unavailable"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Application unavailable",
+				"msgctxt": "",
+				"runtimeId": "JrI0Vf",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/applications/components/application-detail-page.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "review.pdf.wholeCv",
+			"messages": {
+				"ar-SA": "على مستوى السيرة الذاتية",
+				"en-US": "Applies to the whole CV"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Applies to the whole CV",
+				"msgctxt": "",
+				"runtimeId": "u9bY1X",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/check/review-findings.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.navigation.documents",
+			"messages": {
+				"ar-SA": "العودة إلى مستنداتي",
+				"en-US": "Back to my documents"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Back to my documents",
+				"msgctxt": "",
+				"runtimeId": "qN1Qaa",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/components/layout/error-screen.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "documents.copy.pickerTitle",
+			"messages": {
+				"ar-SA": "انسخ سيرة ذاتية لوظيفة",
+				"en-US": "Copy a CV for a job"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Copy a CV for a job",
+				"msgctxt": "",
+				"runtimeId": "KbyOLh",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/documents/new-document-dialog.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.application.load",
+			"messages": {
+				"ar-SA": "تعذّر تحميل تفاصيل طلب التقديم",
+				"en-US": "Couldn’t load application details"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Couldn’t load application details",
+				"msgctxt": "",
+				"runtimeId": "_H7B_0",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/applications/components/application-detail-page.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.applications.load",
+			"messages": {
+				"ar-SA": "تعذّر تحميل طلبات التقديم",
+				"en-US": "Couldn’t load applications"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Couldn’t load applications",
+				"msgctxt": "",
+				"runtimeId": "_-TQ9N",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/routes/dashboard/applications/index.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.career.load",
+			"messages": {
+				"ar-SA": "تعذّر تحميل المعلومات المهنية",
+				"en-US": "Couldn’t load career information"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Couldn’t load career information",
+				"msgctxt": "",
+				"runtimeId": "5ZaoYE",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/career/information/page.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.documents.load",
+			"messages": {
+				"ar-SA": "تعذّر تحميل المستندات",
+				"en-US": "Couldn’t load documents"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Couldn’t load documents",
+				"msgctxt": "",
+				"runtimeId": "LXLr4M",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/documents/library-error.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.trash.load",
+			"messages": {
+				"ar-SA": "تعذّر تحميل سلة المهملات",
+				"en-US": "Couldn’t load Trash"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Couldn’t load Trash",
+				"msgctxt": "",
+				"runtimeId": "No2XHy",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/documents/library-error.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "export.history.deleteTitle",
+			"messages": {
+				"ar-SA": "حذف هذا الإصدار؟",
+				"en-US": "Delete this version?"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Delete this version?",
+				"msgctxt": "",
+				"runtimeId": "yUQVFH",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/share/history-tab.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "documents.duplicate.title",
+			"messages": {
+				"ar-SA": "استنساخ السيرة الذاتية",
+				"en-US": "Duplicate CV"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Duplicate CV",
+				"msgctxt": "",
+				"runtimeId": "goyXAL",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/dialogs/resume/index.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "career.entries.editCertificate",
+			"messages": {
+				"ar-SA": "تعديل شهادة",
+				"en-US": "Edit certificate"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Edit certificate",
+				"msgctxt": "",
+				"runtimeId": "vy2BqK",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/career/information/entry-dialog.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "career.entries.editEducation",
+			"messages": {
+				"ar-SA": "تعديل مؤهل",
+				"en-US": "Edit education"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Edit education",
+				"msgctxt": "",
+				"runtimeId": "kKvHAx",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/career/information/entry-dialog.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "career.entries.editLanguage",
+			"messages": {
+				"ar-SA": "تعديل لغة",
+				"en-US": "Edit language"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Edit language",
+				"msgctxt": "",
+				"runtimeId": "p_T7r3",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/career/information/entry-dialog.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "career.entries.editSkill",
+			"messages": {
+				"ar-SA": "تعديل مهارة",
+				"en-US": "Edit skill"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Edit skill",
+				"msgctxt": "",
+				"runtimeId": "0NuXpZ",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/career/information/entry-dialog.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "auth.backupCode.description",
+			"messages": {
+				"ar-SA": "أدخل أحد الرموز الاحتياطية التي حفظتها.",
+				"en-US": "Enter one of your saved backup codes."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Enter one of your saved backup codes.",
+				"msgctxt": "",
+				"runtimeId": "eUf9zl",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/auth/pages/verify-2fa.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.missing.title",
+			"messages": {
+				"ar-SA": "لم نجد الصفحة",
+				"en-US": "Page not found"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Page not found",
+				"msgctxt": "",
+				"runtimeId": "8F1i42",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/components/layout/not-found-screen.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.load.retryHint",
+			"messages": {
+				"ar-SA": "حاول مرة أخرى.",
+				"en-US": "Please try again."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Please try again.",
+				"msgctxt": "",
+				"runtimeId": "fuwKpE",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/applications/components/application-detail-page.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.offline.description",
+			"messages": {
+				"ar-SA": "اتصل بالإنترنت لمتابعة المزامنة.",
+				"en-US": "Reconnect to continue syncing."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Reconnect to continue syncing.",
+				"msgctxt": "",
+				"runtimeId": "UU-Wp7",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/save-status.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "documents.rename.title",
+			"messages": {
+				"ar-SA": "إعادة تسمية السيرة الذاتية",
+				"en-US": "Rename CV"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Rename CV",
+				"msgctxt": "",
+				"runtimeId": "vq5yel",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/dialogs/resume/index.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "editor.sections.renameTitle",
+			"messages": {
+				"ar-SA": "إعادة تسمية القسم",
+				"en-US": "Rename section"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Rename section",
+				"msgctxt": "",
+				"runtimeId": "wcgxIB",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/write/section-row.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "export.history.restoreTitle",
+			"messages": {
+				"ar-SA": "استعادة هذا الإصدار؟",
+				"en-US": "Restore this version?"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Restore this version?",
+				"msgctxt": "",
+				"runtimeId": "gg3Rpy",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/share/history-tab.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.template.title",
+			"messages": {
+				"ar-SA": "القالب غير متاح",
+				"en-US": "Template unavailable"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Template unavailable",
+				"msgctxt": "",
+				"runtimeId": "KkUp4R",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/routes/templates/$.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.access.description",
+			"messages": {
+				"ar-SA": "هذا الحساب لا يملك صلاحية فتحها.",
+				"en-US": "This account can’t open this page."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "This account can’t open this page.",
+				"msgctxt": "",
+				"runtimeId": "e_O1J5",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/applications/components/application-detail-page.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.missing.description",
+			"messages": {
+				"ar-SA": "قد يكون الرابط ناقصًا أو قديمًا.",
+				"en-US": "This link may be incomplete or out of date."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "This link may be incomplete or out of date.",
+				"msgctxt": "",
+				"runtimeId": "bpwEig",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/components/layout/not-found-screen.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.application.description",
+			"messages": {
+				"ar-SA": "لم نجد هذا الطلب.",
+				"en-US": "We couldn’t find this application."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "We couldn’t find this application.",
+				"msgctxt": "",
+				"runtimeId": "EFj-cM",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/applications/components/application-detail-page.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.template.description",
+			"messages": {
+				"ar-SA": "لم نجد هذا القالب.",
+				"en-US": "We couldn’t find this template."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "We couldn’t find this template.",
+				"msgctxt": "",
+				"runtimeId": "dz1qcl",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/routes/templates/$.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.page.description",
+			"messages": {
+				"ar-SA": "تعذّر فتح هذه الصفحة.",
+				"en-US": "We couldn’t open this page."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "We couldn’t open this page.",
+				"msgctxt": "",
+				"runtimeId": "uNgZNy",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/components/layout/error-screen.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "settings.passkeys.removeHint",
+			"messages": {
+				"ar-SA": "لن تتمكن من تسجيل الدخول باستخدام <0>{0}</0>.",
+				"en-US": "You will no longer be able to sign in with <0>{0}</0>."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [
+				{
+					"name": "0",
+					"type": "string"
+				}
+			],
+			"variants": [],
+			"lingui": {
+				"msgid": "You will no longer be able to sign in with <0>{0}</0>.",
+				"msgctxt": "",
+				"runtimeId": "qa1g1W",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/settings/account/security.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.offline.title",
+			"messages": {
+				"ar-SA": "لا يوجد اتصال بالإنترنت",
+				"en-US": "You’re offline"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "You’re offline",
+				"msgctxt": "",
+				"runtimeId": "5h3GgV",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/editor/save-status.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "review.import.conflictHint",
+			"messages": {
+				"ar-SA": "تغيّرت معلوماتك المهنية. حدّثها لمراجعة التغييرات قبل الحفظ.",
+				"en-US": "Your career information changed. Refresh it to review changes before saving."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Your career information changed. Refresh it to review changes before saving.",
+				"msgctxt": "",
+				"runtimeId": "HmuujC",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/resume/import/review.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.page.title",
+			"messages": {
+				"ar-SA": "حدث خطأ",
+				"en-US": "Something went wrong"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Something went wrong",
+				"msgctxt": "",
+				"runtimeId": "nwtY4N",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/components/layout/error-screen.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "documents.rename.letterTitle",
+			"messages": {
+				"ar-SA": "إعادة تسمية الخطاب",
+				"en-US": "Rename letter"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Rename letter",
+				"msgctxt": "",
+				"runtimeId": "YIHuCn",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/routes/builder/letter/-components/letter-bar.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "letters.write.body",
+			"messages": {
+				"ar-SA": "نص الخطاب",
+				"en-US": "Letter body"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Letter body",
+				"msgctxt": "",
+				"runtimeId": "zz-z6G",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/routes/builder/letter/-components/write-panel.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "applications.closed.notSelected",
+			"messages": {
+				"ar-SA": "لم يتم اختياري",
+				"en-US": "Not selected"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Not selected",
+				"msgctxt": "",
+				"runtimeId": "dRyYQW",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/applications/stages.ts",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "applications.closed.withdrew",
+			"messages": {
+				"ar-SA": "انسحبت",
+				"en-US": "I withdrew"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "I withdrew",
+				"msgctxt": "",
+				"runtimeId": "B6iftn",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/applications/stages.ts",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "applications.closed.noResponse",
+			"messages": {
+				"ar-SA": "لم أتلقَّ ردًا",
+				"en-US": "No response"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "No response",
+				"msgctxt": "",
+				"runtimeId": "QoAi8D",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/applications/stages.ts",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "letters.export.downloadedBoth",
+			"messages": {
+				"ar-SA": "تم تنزيل سيرتك الذاتية وهذا الخطاب",
+				"en-US": "Downloaded your resume and this letter"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Downloaded your resume and this letter",
+				"msgctxt": "",
+				"runtimeId": "nKoA1G",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/routes/builder/letter/-components/share-sheet.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "applications.activity.deleteHintLabel",
+			"messages": {
+				"ar-SA": "سيُحذف هذا الإدخال نهائيًا من سجلّ النشاط.",
+				"en-US": "This entry will be permanently removed from your activity."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "This entry will be permanently removed from your activity.",
+				"msgctxt": "",
+				"runtimeId": "ouNbHW",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/applications/components/detail/activity.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "applications.delete.confirmation.warning",
+			"messages": {
+				"ar-SA": "سيُحذف طلب التقديم وسجلّه نهائيًا. لا يمكن التراجع عن ذلك.",
+				"en-US": "The application and its timeline will be permanently deleted. This can’t be undone."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "The application and its timeline will be permanently deleted. This can’t be undone.",
+				"msgctxt": "",
+				"runtimeId": "n5kWZW",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/applications/components/application-text.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "recovery.jobMatching.load",
+			"messages": {
+				"ar-SA": "تعذّر تحميل مطابقة الوظيفة",
+				"en-US": "Couldn’t load job matching"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "candidate/account owner",
+				"translatorNotes": ["Owner-approved shared UX copy, 2026-12-17."]
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Couldn’t load job matching",
+				"msgctxt": "",
+				"runtimeId": "4Vjh1Z",
+				"mappingStatus": "verified runtime extraction",
+				"sourceLocale": "en-US",
+				"sourcePath": "src/features/career/job-target-page.tsx",
+				"verification": "Scoped local extraction."
+			}
+		},
+		{
+			"key": "account.security.backup.saveHeading",
+			"messages": {
+				"ar-SA": "احفظ الرموز الاحتياطية",
+				"en-US": "Save your backup codes"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Save your backup codes",
+				"msgctxt": "",
+				"runtimeId": "txnnFL",
+				"sourceLocale": "en-US",
+				"sourcePath": "apps/web/src/dialogs/auth/enable-two-factor.tsx"
+			}
+		},
+		{
+			"key": "account.security.backup.enabledDetails",
+			"messages": {
+				"ar-SA": "التحقق بخطوتين مفعّل الآن. احفظ هذه الرموز الاحتياطية لاستخدامها إذا فقدت جهازك.",
+				"en-US": "Two-factor authentication is now enabled. Store these backup codes in case you lose your device."
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Two-factor authentication is now enabled. Store these backup codes in case you lose your device.",
+				"msgctxt": "",
+				"runtimeId": "fP72SJ",
+				"sourceLocale": "en-US",
+				"sourcePath": "apps/web/src/dialogs/auth/enable-two-factor.tsx"
+			}
+		},
+		{
+			"key": "applications.contacts.optionalLabel",
+			"messages": {
+				"ar-SA": "التسمية (اختياري)",
+				"en-US": "Label (optional)"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Label (optional)",
+				"msgctxt": "",
+				"runtimeId": "_PfPLc",
+				"sourceLocale": "en-US",
+				"sourcePath": "apps/web/src/features/applications/components/detail/contacts.tsx"
+			}
+		},
+		{
+			"key": "applications.notes.newField",
+			"messages": {
+				"ar-SA": "الملاحظة",
+				"en-US": "Note"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Note",
+				"msgctxt": "applications.note.field",
+				"runtimeId": "BdB_DN",
+				"sourceLocale": "en-US",
+				"sourcePath": "apps/web/src/features/applications/components/detail/note-composer.tsx"
+			}
+		},
+		{
+			"key": "applications.source.pasteHint",
+			"messages": {
+				"ar-SA": "نحفظ نص الإعلان للفحص والمساعد وخطاب التقديم.",
+				"en-US": "We save the pasted posting for Check, the assistant and your cover letter."
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "We save the pasted posting for Check, the assistant and your cover letter.",
+				"msgctxt": "",
+				"runtimeId": "QJEZMO",
+				"sourceLocale": "en-US",
+				"sourcePath": "apps/web/src/features/applications/components/add-application-dialog.tsx"
+			}
+		},
+		{
+			"key": "applications.submission.dialogTitle",
+			"messages": {
+				"ar-SA": "تأكيد التقديم",
+				"en-US": "Mark as applied"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Mark as applied",
+				"msgctxt": "applications.submission.dialogTitle",
+				"runtimeId": "88_Fv_",
+				"sourceLocale": "en-US",
+				"sourcePath": "apps/web/src/features/applications/components/application-detail-page.tsx"
+			}
+		},
+		{
+			"key": "applications.submission.resume",
+			"messages": {
+				"ar-SA": "السيرة الذاتية المُرسلة (اختياري)",
+				"en-US": "Resume submitted (optional)"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Resume submitted (optional)",
+				"msgctxt": "applications.submission.resume",
+				"runtimeId": "zcA9Az",
+				"sourceLocale": "en-US",
+				"sourcePath": "apps/web/src/features/applications/components/application-detail-page.tsx"
+			}
+		},
+		{
+			"key": "applications.submission.letter",
+			"messages": {
+				"ar-SA": "خطاب التقديم المُرسل (اختياري)",
+				"en-US": "Cover letter submitted (optional)"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Cover letter submitted (optional)",
+				"msgctxt": "applications.submission.letter",
+				"runtimeId": "oLBQQQ",
+				"sourceLocale": "en-US",
+				"sourcePath": "apps/web/src/features/applications/components/application-detail-page.tsx"
+			}
+		},
+		{
+			"key": "editor.review.parserUnavailable",
+			"messages": {
+				"ar-SA": "النص المستخرج غير متاح.",
+				"en-US": "Parsed text is unavailable."
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Parsed text is unavailable.",
+				"msgctxt": "",
+				"runtimeId": "vs9JUu",
+				"sourceLocale": "en-US",
+				"sourcePath": "apps/web/src/features/resume/editor/check/parser-view.tsx"
+			}
+		},
+		{
+			"key": "editor.review.assistantUnavailable",
+			"messages": {
+				"ar-SA": "المساعد غير متاح حاليًا",
+				"en-US": "The assistant is currently unavailable"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "The assistant is currently unavailable",
+				"msgctxt": "",
+				"runtimeId": "y2QUIy",
+				"sourceLocale": "en-US",
+				"sourcePath": "apps/web/src/features/resume/editor/check/writing-tab.tsx"
+			}
+		},
+		{
+			"key": "editor.review.assistantUnavailableContinue",
+			"messages": {
+				"ar-SA": "يمكنك مواصلة الكتابة والتصدير.",
+				"en-US": "You can keep writing and exporting."
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "You can keep writing and exporting.",
+				"msgctxt": "",
+				"runtimeId": "rk52uQ",
+				"sourceLocale": "en-US",
+				"sourcePath": "apps/web/src/features/resume/editor/check/writing-tab.tsx"
+			}
+		},
+		{
+			"key": "account.security.backup.done",
+			"messages": {
+				"ar-SA": "تم",
+				"en-US": "Done"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Done",
+				"msgctxt": "account.security.backup.done",
+				"runtimeId": "u0mHyh",
+				"sourcePath": "src/dialogs/auth/enable-two-factor.tsx",
+				"sourceLocale": "en-US"
+			}
+		},
+		{
+			"key": "privacy.deletion.contactSupport",
+			"messages": {
+				"ar-SA": "تواصل مع الدعم",
+				"en-US": "Contact support"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "translated",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Contact support",
+				"msgctxt": "",
+				"runtimeId": "mpby9d",
+				"sourcePath": "src/routes/deletion-requested.tsx",
+				"sourceLocale": "en-US"
+			}
 		}
 	],
 	"screens": {
@@ -148128,7 +151520,6 @@
 				"onboarding.choice.improve",
 				"common.brand.name",
 				"language.switch.english",
-				"language.switch.arabic",
 				"editor.document.kind.original",
 				"editor.actions.edit",
 				"review.suggestion.status.pending",
@@ -148421,6 +151812,7 @@
 				"email.verification.previewIntro",
 				"email.verification.previewAction",
 				"auth.verifyEmail.title",
+				"auth.verifyEmail.success",
 				"auth.verifyEmail.sentToHint",
 				"auth.verifyEmail.deliveryTitle",
 				"auth.verifyEmail.deliveryHint",
@@ -148440,6 +151832,7 @@
 				"common.brand.name",
 				"language.switch.english",
 				"auth.welcome.title",
+				"auth.welcome.neutralTitle",
 				"auth.welcome.subtitle",
 				"auth.welcome.export.title",
 				"auth.welcome.export.description",
@@ -148718,6 +152111,7 @@
 				"editor.mobile.label",
 				"editor.education.title",
 				"editor.skills.title",
+				"guided.skills.hint",
 				"editor.languages.title",
 				"language.interface.independenceLabel",
 				"editor.preview.pagination",
@@ -148915,6 +152309,17 @@
 			"strings": [
 				"export.format.docx.ineligible",
 				"export.word.download",
+				"export.word.shortRequirements",
+				"export.options.more",
+				"export.ats.checking",
+				"export.ats.stale",
+				"export.ats.failed",
+				"export.ats.blocker",
+				"export.ats.incomplete",
+				"export.ats.findings",
+				"export.ats.clear",
+				"export.ats.notRun",
+				"guided.review.return",
 				"export.word.preparing",
 				"export.word.ready",
 				"export.word.failure",
@@ -148929,7 +152334,6 @@
 				"editor.write.steps.add",
 				"common.brand.name",
 				"language.switch.english",
-				"language.switch.arabic",
 				"editor.navigation.documentsTitle",
 				"editor.navigation.career",
 				"editor.navigation.letters",
@@ -149033,7 +152437,6 @@
 				"auth.signIn.forgotPassword",
 				"auth.email.label",
 				"language.switch.english",
-				"language.switch.arabic",
 				"common.navigation.signIn",
 				"editor.documents.subtitle",
 				"common.fields.password",
@@ -149100,7 +152503,6 @@
 				"common.brand.name",
 				"editor.documents.search",
 				"language.switch.english",
-				"language.switch.arabic",
 				"editor.documents.all",
 				"editor.status.needsReview",
 				"jobs.copy.type",
@@ -149630,7 +153032,6 @@
 				"common.brand.name",
 				"auth.email.label",
 				"language.switch.english",
-				"language.switch.arabic",
 				"editor.navigation.documentsTitle",
 				"editor.navigation.career",
 				"editor.navigation.letters",
@@ -153013,7 +156414,7 @@
 		"language.switch": {
 			"title": "Language switch",
 			"nodeIds": ["10:56"],
-			"strings": ["language.switch.english", "language.switch.arabic"]
+			"strings": ["language.switch.english"]
 		},
 		"logo": {
 			"title": "Logo",
@@ -153023,7 +156424,7 @@
 		"mobile.top.bar": {
 			"title": "Mobile top bar",
 			"nodeIds": ["15:458"],
-			"strings": ["language.switch.english", "language.switch.arabic", "editor.navigation.documentsTitle"]
+			"strings": ["language.switch.english", "editor.navigation.documentsTitle"]
 		},
 		"mobile.ai.usage.3.of.100": {
 			"title": "Mobile · AI usage: 3 of 100",
@@ -153377,7 +156778,7 @@
 		"top.bar": {
 			"title": "Top bar",
 			"nodeIds": ["14:287"],
-			"strings": ["language.switch.english", "language.switch.arabic", "editor.navigation.documentsTitle"]
+			"strings": ["language.switch.english", "editor.navigation.documentsTitle"]
 		},
 		"upload.area": {
 			"title": "Upload area",
@@ -153727,6 +157128,7 @@
 			"workspace.auth.failed.to.verify.your.backup.code.please.try.again_BAeCSs",
 			"workspace.auth.failed.to.verify.your.code.please.try.again_nJ3C8v",
 			"workspace.documents.file.read_Pwy_lt",
+			"workspace.documents.filters_cSev-j",
 			"workspace.documents.filling.in.entries_EGd6uP",
 			"workspace.documents.filter.by.tag_h9bq5K",
 			"workspace.documents.finding.sections_EAHV2b",
@@ -153902,7 +157304,6 @@
 			"workspace.auth.we.could.not.complete.this.request.please.try.again_8a9yz4",
 			"workspace.auth.we.couldn.t.link.that.provider.account.please.try.again_qdjpBy",
 			"workspace.auth.we.couldn.t.read.your.profile.from.the.provider_hpkDMD",
-			"workspace.auth.you.can.also.sign.in.with.your.username_nVly5o",
 			"workspace.auth.you.cancelled.the.sign.in.before.it.finished_Y-wyFa",
 			"workspace.documents.you.don.t.have.a.resume.to.copy.yet.import.or.create.a.resume.first.then.return.to.copy.it.for.this._9m1ki8",
 			"workspace.documents.you.have.reached.the.limit.for.base.cvs.your.existing.documents.remain.available.to.edit.and.downloa_yMnl5m",
