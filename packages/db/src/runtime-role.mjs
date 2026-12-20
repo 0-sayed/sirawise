@@ -55,7 +55,9 @@ export async function grantRuntimePrivileges(pool, role) {
 		`GRANT EXECUTE ON FUNCTION master_cv_ai_queue_owners(),master_cv_ai_admit_budget(text,bigint,bigint),master_cv_ai_admit_operation(text,bigint,bigint),master_cv_ai_reconcile_budget(text),master_cv_ai_hold_translation(text,bigint),master_cv_ai_can_dispatch(text),master_cv_ai_claim_slot(text),master_cv_ai_queue_position(text) TO "${role}"`,
 	);
 	await pool.query(`GRANT EXECUTE ON FUNCTION master_cv_queue_owners(),master_cv_privacy_queue_owners() TO "${role}"`);
-	await pool.query(`GRANT EXECUTE ON FUNCTION master_cv_stale_agent_owners() TO "${role}"`);
+	await pool.query(
+		`GRANT EXECUTE ON FUNCTION master_cv_stale_agent_owners(),public.master_cv_admin_user_insights() TO "${role}"`,
+	);
 }
 
 /** Provision only an explicitly selected local synthetic database. Never grants ownership or migration membership. */

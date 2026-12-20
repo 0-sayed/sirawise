@@ -73,6 +73,42 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("owner database sco
 		}
 	});
 
+	it("returns aggregate product counts without exposing other owners' rows or changing the caller scope", async () => {
+		await fixture.query(`INSERT INTO public.application (id,user_id,company,role,status)
+			VALUES ('insights-alice','alice','Fixture','Engineer','saved'),('insights-bob','bob','Fixture','Engineer','saved')`);
+		await fixture.query(`GRANT EXECUTE ON FUNCTION public.master_cv_admin_user_insights() TO "${role}"`);
+		const client = await runtime.connect();
+		try {
+			await client.query("BEGIN READ ONLY");
+			await client.query("SELECT set_config('app.user_id', 'alice', true)");
+			expect((await client.query("SELECT * FROM public.master_cv_admin_user_insights()")).rows).toEqual([
+				{
+					madeCv: "0",
+					main: "2",
+					main30: "2",
+					copies: "0",
+					copies30: "0",
+					letters: "0",
+					letters30: "0",
+					applications: "2",
+					applications30: "2",
+					arabicCv: "0",
+					englishCv: "0",
+					aiCompleted: "0",
+					aiFailed: "0",
+					aiRejected: "0",
+					aiUsers: "0",
+				},
+			]);
+			expect((await client.query("SELECT id FROM public.application")).rows).toEqual([{ id: "insights-alice" }]);
+			expect((await client.query("SELECT id FROM public.resume")).rows).toEqual([{ id: "alice-resume" }]);
+		} finally {
+			await client.query("ROLLBACK");
+			client.release();
+			await fixture.query("DELETE FROM public.application WHERE id IN ('insights-alice','insights-bob')");
+		}
+	});
+
 	it.each([
 		["ai_usage_ledger", "UPDATE", "units"],
 		["ai_import_review_source", "UPDATE", "selection"],
