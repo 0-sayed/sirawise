@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { join } from "node:path";
 import { copyMessage } from "../fixtures/copy";
-import { capturedAuthLink } from "../fixtures/mail";
+import { capturedAuthLink, capturedExistingAccountHtml } from "../fixtures/mail";
 import { settleScreen } from "../fixtures/screen";
 import { expect, test } from "../fixtures/test";
 
@@ -14,6 +14,62 @@ async function capture(page: Page, name: string) {
 
 for (const locale of ["en-US", "ar-SA"] as const) {
 	const ar = locale === "ar-SA";
+
+	test(`verified signup keeps the confirmation generic and mails sign-in in ${locale}`, async ({
+		page,
+		request,
+		account,
+		baseURL,
+	}) => {
+		if (!baseURL) throw new Error("Missing synthetic base URL");
+		const signup = await request.post("/api/auth/sign-up/email", {
+			headers: { origin: baseURL },
+			data: { email: account.email, name: account.name, password: account.password, uiLocale: locale },
+		});
+		expect(signup.ok()).toBe(true);
+		await request.get(await capturedAuthLink(account.email, "verification"));
+
+		await page.goto(`/auth/register?locale=${locale}`);
+		await page.locator('input[name="email"]').fill(account.email);
+		await page.locator('input[name="password"]').fill(account.password);
+		await page.getByRole("checkbox").check();
+		await page.locator('button[type="submit"]').click();
+		await expect(page).toHaveURL(/\/auth\/verify-email/);
+		await expect(page.getByRole("heading", { name: copyMessage("auth.verifyEmail.title", locale) })).toBeVisible();
+		const reset = page.getByRole("link", { name: copyMessage("auth.verifyEmail.resetPasswordLink", locale) });
+		await expect(reset).toHaveAttribute("href", /^\/auth\/forgot-password/);
+		for (const [width, height] of [
+			[1440, 900],
+			[1366, 768],
+			[390, 844],
+		] as const) {
+			await page.setViewportSize({ width, height });
+			await expect(reset).toBeInViewport();
+			await capture(page, `confirmation-${locale}-${width}x${height}`);
+			expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
+		}
+
+		const mail = await page.context().newPage();
+		await mail.setContent(await capturedExistingAccountHtml(account.email, locale));
+		await expect(mail.locator("html")).toHaveAttribute("dir", ar ? "rtl" : "ltr");
+		const links = mail.getByRole("link");
+		await expect(links).toHaveCount(2);
+		await expect(links.nth(0)).toHaveAttribute("href", `${baseURL}/auth/login`);
+		await expect(links.nth(1)).toHaveAttribute("href", `${baseURL}/auth/forgot-password`);
+		for (const [width, height] of [
+			[1440, 900],
+			[390, 844],
+		] as const) {
+			await mail.setViewportSize({ width, height });
+			expect(await mail.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+			const folder = process.env.E2E_PUBLIC_EVIDENCE_DIR;
+			if (folder) await mail.screenshot({ path: join(folder, `email-${locale}-${width}x${height}.png`) });
+		}
+		const [signIn] = await Promise.all([mail.waitForEvent("popup"), links.nth(0).click()]);
+		await expect(signIn).toHaveURL(/\/auth\/login/);
+		await expect(signIn.locator('input[name="password"]')).toBeVisible();
+	});
+
 	const oppositeLocale = ar ? "en-US" : "ar-SA";
 	const direction = ar ? "rtl" : "ltr";
 	const verifyHeading = ar ? "تأكيد بريدك الإلكتروني" : "Verify your email address";

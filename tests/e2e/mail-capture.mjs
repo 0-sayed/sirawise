@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { resolve } from "node:path";
 
@@ -27,6 +27,8 @@ const server = createServer((socket) => {
 				}
 				data = false;
 				const key = createHash("sha256").update(recipient.toLowerCase()).digest("hex");
+				const id = randomUUID();
+				const pending = resolve(directory, `.pending-${id}`);
 				try {
 					const state = await readFile(resolve(directory, `transport-state-${key}`), "utf8").catch((error) => {
 						if (error.code !== "ENOENT") throw error;
@@ -34,13 +36,12 @@ const server = createServer((socket) => {
 					});
 					if (state === "offline") throw new Error("Synthetic transport offline");
 					await mkdir(directory, { recursive: true, mode: 0o700 });
-					await writeFile(
-						resolve(directory, `${key}-${Date.now()}-${randomUUID()}.json`),
-						JSON.stringify({ recipient, raw, at: Date.now() }),
-						{ mode: 0o600 },
-					);
+					const at = Date.now();
+					await writeFile(pending, JSON.stringify({ recipient, raw, at }), { mode: 0o600 });
+					await rename(pending, resolve(directory, `${key}-${at}-${id}.json`));
 					socket.write("250 captured\r\n");
 				} catch {
+					await rm(pending, { force: true }).catch(() => {});
 					socket.write("451 Temporary capture failure; try again\r\n");
 				} finally {
 					raw = "";

@@ -10,8 +10,13 @@ function Layout({
 	url,
 	locale = "ar-SA",
 	kind,
+	resetUrl,
 	values = {},
-}: Props & { kind: "verification" | "reset" | "emailChange"; values?: Record<string, string> }) {
+}: Props & {
+	kind: "verification" | "reset" | "emailChange" | "existingAccount";
+	resetUrl?: string;
+	values?: Record<string, string>;
+}) {
 	const text = (suffix: string) => {
 		const key = `email.${kind}.${suffix}` as keyof typeof authMessages;
 		return authMailMessage(key, locale).replace(/\{(\w+)\}/g, (match, name: string) => values[name] ?? match);
@@ -50,14 +55,28 @@ function Layout({
 					>
 						{action}
 					</Button>
-					<Text style={{ margin: "24px 0 6px", color: "#4F4D47", fontSize: 14, lineHeight: "20px" }}>
-						{authMailMessage("email.common.linkFallback", locale)}
-					</Text>
-					<Text style={{ margin: 0, color: "#66655E", fontSize: 12, lineHeight: "18px", overflowWrap: "anywhere" }}>
-						<Link href={url} dir="ltr" style={{ color: "#66655E", overflowWrap: "anywhere", wordBreak: "break-all" }}>
-							{url}
-						</Link>
-					</Text>
+					{resetUrl ? (
+						<Text style={{ margin: "24px 0 0", fontSize: 14, lineHeight: "20px" }}>
+							<Link href={resetUrl} style={{ color: "#337344", textDecoration: "underline" }}>
+								{text("resetAction")}
+							</Link>
+						</Text>
+					) : (
+						<>
+							<Text style={{ margin: "24px 0 6px", color: "#4F4D47", fontSize: 14, lineHeight: "20px" }}>
+								{authMailMessage("email.common.linkFallback", locale)}
+							</Text>
+							<Text style={{ margin: 0, color: "#66655E", fontSize: 12, lineHeight: "18px", overflowWrap: "anywhere" }}>
+								<Link
+									href={url}
+									dir="ltr"
+									style={{ color: "#66655E", overflowWrap: "anywhere", wordBreak: "break-all" }}
+								>
+									{url}
+								</Link>
+							</Text>
+						</>
+					)}
 				</Container>
 			</Body>
 		</Html>
@@ -65,6 +84,9 @@ function Layout({
 }
 export function VerifyEmail(props: Props) {
 	return <Layout {...props} kind="verification" />;
+}
+export function ExistingAccountEmail(props: Props & { resetUrl: string }) {
+	return <Layout {...props} kind="existingAccount" />;
 }
 export function ResetPasswordEmail(props: Props) {
 	return <Layout {...props} kind="reset" />;

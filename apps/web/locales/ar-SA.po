@@ -4534,6 +4534,14 @@ msgctxt "workspace.privacy.f0e4c5d4158b"
 msgid "Check your password and authenticator code, or retry your passkey. Expired confirmation requires a new check."
 msgstr "تحقّق من كلمة المرور ورمز تطبيق المصادقة، أو حاول بمفتاح المرور مجددًا. يتطلب انتهاء التأكيد إجراء تحقق جديد."
 
+msgctxt "auth.verifyEmail.existingAccountHint"
+msgid "If you already have an account, sign in directly or"
+msgstr "إذا كان لديك حساب بالفعل، سجّل الدخول مباشرةً أو"
+
+msgctxt "auth.verifyEmail.resetPasswordLink"
+msgid "reset your password"
+msgstr "أعِد تعيين كلمة المرور"
+
 #: src/features/auth/copy.generated.ts
 msgctxt "auth.verifyEmail.deliveryHint"
 msgid "Check your spam folder or request a new link after a minute."

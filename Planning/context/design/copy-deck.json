@@ -28511,6 +28511,321 @@
 			}
 		},
 		{
+			"key": "auth.verifyEmail.existingAccountHint",
+			"messages": {
+				"ar-SA": "إذا كان لديك حساب بالفعل، سجّل الدخول مباشرةً أو",
+				"en-US": "If you already have an account, sign in directly or"
+			},
+			"context": {
+				"surfaces": ["screens:S03"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "If you already have an account, sign in directly or",
+				"msgctxt": "auth.verifyEmail.existingAccountHint",
+				"runtimeId": "I1qH4-",
+				"sourceLocale": "en-US"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				}
+			}
+		},
+		{
+			"key": "auth.verifyEmail.resetPasswordLink",
+			"messages": {
+				"ar-SA": "أعِد تعيين كلمة المرور",
+				"en-US": "reset your password"
+			},
+			"context": {
+				"surfaces": ["screens:S03"],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "reset your password",
+				"msgctxt": "auth.verifyEmail.resetPasswordLink",
+				"runtimeId": "d6uGBW",
+				"sourceLocale": "en-US"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				}
+			}
+		},
+		{
+			"key": "email.existingAccount.preview",
+			"messages": {
+				"ar-SA": "لديك حساب بالفعل",
+				"en-US": "You already have an account"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "You already have an account",
+				"msgctxt": "email.existingAccount.preview",
+				"runtimeId": "I3Icwc",
+				"sourceLocale": "en-US"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				}
+			}
+		},
+		{
+			"key": "email.existingAccount.heading",
+			"messages": {
+				"ar-SA": "لديك حساب بالفعل",
+				"en-US": "You already have an account"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "You already have an account",
+				"msgctxt": "email.existingAccount.heading",
+				"runtimeId": "HVTnqR",
+				"sourceLocale": "en-US"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				}
+			}
+		},
+		{
+			"key": "email.existingAccount.intro",
+			"messages": {
+				"ar-SA": "حاول شخص إنشاء حساب باستخدام هذا البريد الإلكتروني.",
+				"en-US": "Someone tried to sign up with this email address."
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Someone tried to sign up with this email address.",
+				"msgctxt": "email.existingAccount.intro",
+				"runtimeId": "uxhTKB",
+				"sourceLocale": "en-US"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				}
+			}
+		},
+		{
+			"key": "email.existingAccount.details",
+			"messages": {
+				"ar-SA": "يوجد حساب مسجّل بهذا البريد بالفعل.",
+				"en-US": "An account already exists for this address."
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "An account already exists for this address.",
+				"msgctxt": "email.existingAccount.details",
+				"runtimeId": "G__Qrk",
+				"sourceLocale": "en-US"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				}
+			}
+		},
+		{
+			"key": "email.existingAccount.outro",
+			"messages": {
+				"ar-SA": "إذا لم تكن أنت من حاول التسجيل، فتجاهل هذه الرسالة.",
+				"en-US": "If this wasn’t you, ignore this email."
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "If this wasn’t you, ignore this email.",
+				"msgctxt": "email.existingAccount.outro",
+				"runtimeId": "HblQLx",
+				"sourceLocale": "en-US"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				}
+			}
+		},
+		{
+			"key": "email.existingAccount.action",
+			"messages": {
+				"ar-SA": "تسجيل الدخول",
+				"en-US": "Sign in"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Sign in",
+				"msgctxt": "email.existingAccount.action",
+				"runtimeId": "JgL1Aj",
+				"sourceLocale": "en-US"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				}
+			}
+		},
+		{
+			"key": "email.existingAccount.resetAction",
+			"messages": {
+				"ar-SA": "إعادة تعيين كلمة المرور",
+				"en-US": "Reset your password"
+			},
+			"context": {
+				"surfaces": [],
+				"audience": "candidate/account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": [],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Reset your password",
+				"msgctxt": "email.existingAccount.resetAction",
+				"runtimeId": "ZFNZym",
+				"sourceLocale": "en-US"
+			},
+			"review": {
+				"ar-SA": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				},
+				"en-US": {
+					"status": "pending owner review",
+					"owner": "product owner",
+					"version": "export9 / 2026-11-03"
+				}
+			}
+		},
+		{
 			"key": "auth.verifyEmail.deliveryHint",
 			"messages": {
 				"ar-SA": "تحقق من مجلد الرسائل غير المرغوب فيها، أو اطلب رابطًا جديدًا بعد دقيقة.",
@@ -151848,6 +152163,8 @@
 				"auth.verifyEmail.sentToHint",
 				"auth.verifyEmail.deliveryTitle",
 				"auth.verifyEmail.deliveryHint",
+				"auth.verifyEmail.existingAccountHint",
+				"auth.verifyEmail.resetPasswordLink",
 				"auth.verifyEmail.resend",
 				"auth.verifyEmail.changeAddress",
 				"auth.verifyEmail.wrongAddress",
