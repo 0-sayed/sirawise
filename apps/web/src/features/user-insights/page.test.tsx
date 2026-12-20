@@ -110,9 +110,23 @@ it.each(["mixed", "unknown", "many"])("shows the correct country and sign-up tot
 	const table = await screen.findByRole("table", { name: "Users by country" });
 	expect(table.querySelector("tbody tr:last-child")).toHaveTextContent("Unknown");
 	expect(screen.queryByRole("heading", { name: "Email confirmation" })).toBeNull();
+	const total = mode === "unknown" ? 1 : mode === "many" ? 12 : 2;
+	const rows = Array.from(table.querySelectorAll<HTMLTableRowElement>("tbody tr"));
+	expect(rows.reduce((sum, row) => sum + Number(row.cells[1]?.textContent), 0)).toBe(total);
+	const share = mode === "many" ? "8.3%" : mode === "mixed" ? "50%" : "100%";
+	expect(Array.from(rows.at(-1)?.cells ?? [], (cell) => cell.textContent)).toEqual(["Unknown", "1", share]);
+	if (mode !== "unknown")
+		expect(Array.from(screen.getByText("Bahrain").closest("tr")?.cells ?? [], (cell) => cell.textContent)).toEqual([
+			"Bahrain",
+			"1",
+			share,
+		]);
+	expect(screen.getByText("Signed up").parentElement).toHaveTextContent(total + " · 100%");
+	expect(screen.getByText("Confirmed email").parentElement).toHaveTextContent("1 · " + share);
+	expect(screen.getByText("Have a CV").parentElement).toHaveTextContent("0 · 0%");
 	if (mode === "unknown") {
 		expect(screen.queryByRole("img")).toBeNull();
-		expect(table.querySelectorAll("tbody tr")).toHaveLength(1);
+		expect(table.querySelectorAll<HTMLTableRowElement>("tbody tr")).toHaveLength(1);
 		return;
 	}
 	const marker = screen.getByRole("img", { name: /Bahrain.*1/ });

@@ -40,8 +40,9 @@ export function UsersPage() {
 						<Trans>Try again</Trans>
 					</Button>
 				</PageFailureCard>
-			) : !data ? (
+			) : (
 				<QuerySkeleton
+					loading={!data}
 					fallback={
 						<div className="grid gap-4">
 							<div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -64,11 +65,13 @@ export function UsersPage() {
 							</SectionCard>
 						</div>
 					}
-				/>
-			) : data.tiles.total === 0 ? (
-				<EmptyState icon="user-circle" title={copy("admin.users.empty")} />
-			) : (
-				<UsersOverview data={data} />
+				>
+					{!data ? null : data.tiles.total === 0 ? (
+						<EmptyState icon="user-circle" title={copy("admin.users.empty")} />
+					) : (
+						<UsersOverview data={data} />
+					)}
+				</QuerySkeleton>
 			)}
 		</>
 	);

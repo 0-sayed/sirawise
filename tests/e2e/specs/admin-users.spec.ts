@@ -81,7 +81,8 @@ test("admin-only aggregate insights, recovery and bilingual layouts", async ({ b
 	const database = new URL(process.env.DATABASE_MIGRATION_URL ?? "invalid:");
 	const isolated = process.env.TEST_INFERENCE_ISOLATION === "true";
 	const localHarness =
-		database.hostname === "127.0.0.1" && /^\/ci_browser_[0-9]+_[0-9a-f]{6}$/u.test(database.pathname);
+		["127.0.0.1", "localhost", "[::1]"].includes(database.hostname) &&
+		/^\/ci_browser_[0-9]+_[0-9a-f]{6}$/u.test(database.pathname);
 	const githubDatabase =
 		process.env.GITHUB_ACTIONS === "true" &&
 		database.hostname === "localhost" &&

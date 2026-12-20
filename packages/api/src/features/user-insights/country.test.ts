@@ -18,3 +18,10 @@ it("treats an unreadable file as unknown", () => {
 	expect(lookup("41.33.1.10")).toBeNull();
 	expect(open).toHaveBeenCalledOnce();
 });
+
+it("uses the unknown country on Workers without reading a local file", () => {
+	const open = vi.fn();
+	const lookup = countryLookup(open, true);
+	expect(lookup("2.88.1.10")).toBeNull();
+	expect(open).not.toHaveBeenCalled();
+});

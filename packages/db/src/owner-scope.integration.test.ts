@@ -300,6 +300,14 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("owner database sco
 		await fixture.query(`REVOKE UPDATE ON career_fact_revision FROM "${role}"`);
 	});
 
+	it("rejects general execution of the admin aggregate", async () => {
+		await fixture.query("GRANT EXECUTE ON FUNCTION public.master_cv_admin_user_insights() TO PUBLIC");
+		try {
+			await expect(assertRuntimeDatabaseRole(runtime)).rejects.toThrow("runtime");
+		} finally {
+			await fixture.query("REVOKE EXECUTE ON FUNCTION public.master_cv_admin_user_insights() FROM PUBLIC");
+		}
+	});
 	it("rejects TRUNCATE privileges on every protected table, including inherited grants", async () => {
 		const tables = await fixture.query<{ name: string }>(
 			`SELECT c.relname AS name FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace

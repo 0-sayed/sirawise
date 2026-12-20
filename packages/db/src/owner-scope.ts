@@ -50,7 +50,7 @@ export async function assertRuntimeDatabaseRole(pool: Pool): Promise<void> {
 			WHERE p.oid=to_regprocedure('public.master_cv_admin_user_insights()')
 				AND p.proowner=c.relowner AND p.prosecdef AND p.provolatile='s'
 				AND 'search_path=pg_catalog'=ANY(p.proconfig)
-				AND NOT EXISTS (SELECT 1 FROM aclexplode(p.proacl) a WHERE a.grantee=0)
+				AND NOT EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a WHERE a.grantee=0)
 		)
 		AS unsafe
 	`,

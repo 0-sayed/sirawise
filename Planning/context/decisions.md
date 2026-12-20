@@ -377,7 +377,7 @@ S11 desktop 30:1445 and mobile 44:1084 inform the review controls. The edit, acc
 
 The admin-only reading page follows D36 and D44. Each request authorizes against the current verified email and server allowlist. Authentication aggregates and product counts share a read-only snapshot. Guests are excluded. Session addresses and user agents are used only on the server to derive country and device. Existing privacy export and deletion rules apply.
 
-One stable, read-only `SECURITY DEFINER` function may count across owner-scoped product tables after the API admin check. No policy, table, column or row changes are approved. The migration owner owns the function, its search path is fixed, and execution is granted only to the restricted runtime. Roll back with the previous app version and by dropping the function. No stored data is affected.
+One stable, read-only `SECURITY DEFINER` function may count across owner-scoped product tables after the API admin check. No policy, table, column or row changes are approved. The migration owner owns the function, its search path is fixed, and the migration grants execution to restricted runtime roles with the existing queue function grant. Deployment also grants execution when provisioning the runtime role. Roll back by running the previous app image with the function still present. No stored data is affected.
 
 - Total users counts non-anonymous accounts.
 - New in 7 or 30 days counts accounts created in each rolling period. Differences compare against the immediately preceding equal period.

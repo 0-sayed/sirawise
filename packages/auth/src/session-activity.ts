@@ -6,7 +6,8 @@ export async function recordSessionActivity(session: { userId: string; updatedAt
 	try {
 		await db.execute(sql`
 			UPDATE public."user" SET last_active_at=greatest(last_active_at,${session.updatedAt.toISOString()}::timestamptz)
-			WHERE id=${session.userId} AND (last_active_at IS NULL OR last_active_at < ${session.updatedAt.toISOString()}::timestamptz)
+			WHERE id IN (SELECT id FROM public."user" WHERE id=${session.userId} FOR NO KEY UPDATE SKIP LOCKED)
+			AND (last_active_at IS NULL OR last_active_at < ${session.updatedAt.toISOString()}::timestamptz)
 		`);
 	} catch {
 		console.warn({ event: "auth_session_activity_write_failed" });

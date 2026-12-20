@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { BlockList, isIP } from "node:net";
 import { Reader, type Response } from "maxmind";
+import { env } from "@reactive-resume/env/server";
 
 const blocked = new BlockList();
 for (const [address, prefix] of [
@@ -48,7 +49,9 @@ function openCountryDatabase() {
 	return database;
 }
 
-export function countryLookup(open = openCountryDatabase) {
+export function countryLookup(open = openCountryDatabase, worker = env.CLOUDFLARE) {
+	// Workers have no local MMDB. Keep the unknown bucket without opening the filesystem.
+	if (worker) return (_ip: string | null) => null;
 	let reader: ReturnType<typeof open> | null | undefined;
 	const cache = new Map<string, string | null>();
 	return (ip: string | null) => {

@@ -30,6 +30,6 @@ it("adds only a fixed-path, aggregate admin function and revokes public execute"
 	const [definition] = sql.split("REVOKE ALL");
 	expect(definition).toMatch(/FUNCTION public.master_cv_admin_user_insights\(\)/u);
 	expect(definition).toMatch(/\bSTABLE SECURITY DEFINER SET search_path = pg_catalog/u);
-	expect(definition).not.toMatch(/\b(EXECUTE|INSERT|UPDATE|DELETE|CREATE POLICY)\b/u);
+	expect(definition).not.toMatch(/\b(EXECUTE|INSERT|UPDATE|DELETE|MERGE|TRUNCATE|CREATE\s+POLICY)\b/iu);
 	expect(sql).toContain("REVOKE ALL ON FUNCTION public.master_cv_admin_user_insights() FROM PUBLIC");
 });
