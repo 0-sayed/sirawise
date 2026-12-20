@@ -3,9 +3,21 @@ import { describe, expect, it } from "vite-plus/test";
 import { createElement } from "react";
 import { render } from "react-email";
 import { authMessages } from "../auth-messages.generated";
-import { ResetPasswordEmail, VerifyEmail, VerifyEmailChange } from "./auth";
+import { authMailMessage, ExistingAccountEmail, ResetPasswordEmail, VerifyEmail, VerifyEmailChange } from "./auth";
 
 describe("transactional auth mail", () => {
+	it.each(["ar-SA", "en-US"] as const)(
+		"renders existing-account mail with two plain page links in %s",
+		async (locale) => {
+			const url = "https://example.test/auth/login";
+			const resetUrl = "https://example.test/auth/forgot-password";
+			const html = await render(createElement(ExistingAccountEmail, { locale, url, resetUrl }));
+			expect(html).toContain(`dir="${locale === "ar-SA" ? "rtl" : "ltr"}"`);
+			expect([...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1])).toEqual([url, resetUrl]);
+			expect(html).toContain(authMailMessage("email.existingAccount.intro", locale));
+			expect(html).toContain(authMailMessage("email.existingAccount.outro", locale));
+		},
+	);
 	it("is derived from the copy deck with identical interpolation names", async () => {
 		const deck = JSON.parse(
 			await readFile(`${process.cwd()}/../../Planning/context/design/copy-deck.json`, "utf8"),
@@ -14,7 +26,7 @@ describe("transactional auth mail", () => {
 			Object.fromEntries(
 				deck.entries
 					.filter(({ key }) =>
-						/^email\.(common|verification|reset|emailChange|passwordResetNotice|privacy)\./.test(key),
+						/^email\.(common|verification|reset|emailChange|existingAccount|passwordResetNotice|privacy)\./.test(key),
 					)
 					.map(({ key, messages }) => [key, messages]),
 			),

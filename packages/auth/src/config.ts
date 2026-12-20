@@ -9,7 +9,7 @@ import { oauthProvider } from "@better-auth/oauth-provider";
 import { passkey } from "@better-auth/passkey";
 import { compare, hash } from "bcryptjs";
 import { APIError, betterAuth } from "better-auth";
-import { createAuthEndpoint, createAuthMiddleware } from "better-auth/api";
+import { createAuthEndpoint, createAuthMiddleware, createEmailVerificationToken } from "better-auth/api";
 import { anonymous, jwt, openAPI } from "better-auth/plugins";
 import { genericOAuth } from "better-auth/plugins/generic-oauth";
 import { twoFactor } from "better-auth/plugins/two-factor";
@@ -23,6 +23,7 @@ import { withOwnerDatabase } from "@reactive-resume/db/owner-scope";
 import * as schema from "@reactive-resume/db/schema";
 import {
 	authMailMessage,
+	ExistingAccountEmail,
 	ResetPasswordEmail,
 	VerifyEmail,
 	VerifyEmailChange,
@@ -41,6 +42,42 @@ import { authRateLimitStorage } from "./rate-limit";
 import { getTrustedOrigins } from "./trusted-origins";
 
 const authBaseUrl = env.APP_URL;
+
+function sendVerificationMail(user: User, url: string) {
+	const locale = resolveUiLocale({ saved: "uiLocale" in user ? user.uiLocale : undefined });
+	return sendEmail({
+		to: user.email,
+		subject: authMailMessage("email.verification.previewSubject", locale),
+		react: createElement(VerifyEmail, { url, locale }),
+	});
+}
+
+async function sendExistingSignupMail(user: User, request?: Request) {
+	if (user.emailVerified) {
+		const locale = resolveUiLocale({ saved: "uiLocale" in user ? user.uiLocale : undefined });
+		await sendEmail({
+			to: user.email,
+			subject: authMailMessage("email.existingAccount.preview", locale),
+			react: createElement(ExistingAccountEmail, {
+				locale,
+				url: new URL("/auth/login", authBaseUrl).href,
+				resetUrl: new URL("/auth/forgot-password", authBaseUrl).href,
+			}),
+		});
+		return;
+	}
+
+	const body = (await request?.json().catch(() => undefined)) as { callbackURL?: unknown } | undefined;
+	const callback = body?.callbackURL;
+	const sameOrigin =
+		typeof callback === "string" &&
+		URL.canParse(callback, authBaseUrl) &&
+		new URL(callback, authBaseUrl).origin === new URL(authBaseUrl).origin;
+	const url = new URL("/api/auth/verify-email", authBaseUrl);
+	url.searchParams.set("token", await createEmailVerificationToken(env.AUTH_SECRET, user.email));
+	url.searchParams.set("callbackURL", sameOrigin ? callback : "/");
+	await sendVerificationMail(user, url.href);
+}
 const isRateLimitEnabled = process.env.NODE_ENV === "production" && !env.FLAG_DISABLE_API_RATE_LIMIT;
 
 const oauthAudienceBase = authBaseUrl.replace(/\/$/, "");
@@ -357,6 +394,7 @@ const getAuthConfig = () => {
 			minPasswordLength: 8,
 			maxPasswordLength: 64,
 			requireEmailVerification: true,
+			onExistingUserSignUp: ({ user }, request) => sendExistingSignupMail(user, request),
 			revokeSessionsOnPasswordReset: true,
 			disableSignUp: env.FLAG_DISABLE_SIGNUPS || env.FLAG_DISABLE_EMAIL_AUTH,
 			sendResetPassword: async ({ user, url }) => {
@@ -381,19 +419,7 @@ const getAuthConfig = () => {
 		emailVerification: {
 			sendOnSignUp: true,
 			autoSignInAfterVerification: false,
-			sendVerificationEmail: async ({ user, url }) => {
-				await sendEmail({
-					to: user.email,
-					subject: authMailMessage(
-						"email.verification.previewSubject",
-						resolveUiLocale({ saved: "uiLocale" in user ? user.uiLocale : undefined }),
-					),
-					react: createElement(VerifyEmail, {
-						url,
-						locale: resolveUiLocale({ saved: "uiLocale" in user ? user.uiLocale : undefined }),
-					}),
-				});
-			},
+			sendVerificationEmail: ({ user, url }) => sendVerificationMail(user, url),
 		},
 
 		user: {

@@ -69,6 +69,14 @@ const messages = {
 		message: "Check your spam folder or request a new link after a minute.",
 		context: "auth.verifyEmail.deliveryHint",
 	}),
+	"auth.verifyEmail.existingAccountHint": msg({
+		message: "If you already have an account, sign in directly or",
+		context: "auth.verifyEmail.existingAccountHint",
+	}),
+	"auth.verifyEmail.resetPasswordLink": msg({
+		message: "reset your password",
+		context: "auth.verifyEmail.resetPasswordLink",
+	}),
 	"auth.verifyEmail.resend": msg({ message: "Resend link", context: "auth.verifyEmail.resend" }),
 	"auth.verifyEmail.changeAddress": msg({ message: "Change email", context: "auth.verifyEmail.changeAddress" }),
 	"auth.verifyEmail.error.expiredTitle": msg({

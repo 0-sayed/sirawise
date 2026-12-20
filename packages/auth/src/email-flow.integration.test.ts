@@ -57,6 +57,121 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("verified email acc
 			),
 		);
 
+	it.each(["ar-SA", "en-US"] as const)(
+		"sends existing-account mail in %s without using the submitted name",
+		async (uiLocale) => {
+			const email = `existing-${uiLocale.toLowerCase()}@example.test`;
+			const signup = { email, name: "Original name", password: fixturePassword, callbackURL: "/auth/login" };
+			const initial = await request("sign-up/email", signup);
+			expect(mail.send.mock.calls.some(([message]) => message.to === email)).toBe(true);
+			await pool.query('UPDATE "user" SET email_verified = true, ui_locale = $2 WHERE email = $1', [email, uiLocale]);
+			mail.send.mockClear();
+
+			const response = await request("sign-up/email", { ...signup, name: "<script>hostile</script>" });
+			const created = await initial.json();
+			expect(response.status).toBe(initial.status);
+			expect(await response.json()).toEqual({
+				...created,
+				user: {
+					...created.user,
+					id: expect.any(String),
+					createdAt: expect.any(String),
+					updatedAt: expect.any(String),
+					name: "<script>hostile</script>",
+					username: expect.any(String),
+					displayUsername: expect.any(String),
+				},
+			});
+			expect(mail.send).toHaveBeenCalledOnce();
+			const message = mail.send.mock.calls[0]?.[0];
+			if (!message) throw new Error("Missing existing-account mail");
+			expect(message.to).toBe(email);
+			expect(message.react.props).toEqual({
+				locale: uiLocale,
+				url: `${env.APP_URL}/auth/login`,
+				resetUrl: `${env.APP_URL}/auth/forgot-password`,
+			});
+			expect(JSON.stringify(message)).not.toContain("hostile");
+			expect((await pool.query('SELECT name FROM "user" WHERE email = $1', [email])).rows).toEqual([
+				{ name: signup.name },
+			]);
+		},
+	);
+
+	it("sends a new verification mail for an unverified duplicate without changing credentials", async () => {
+		const email = "existing-unverified@example.test";
+		const signup = { email, name: "Original name", password: fixturePassword, callbackURL: "/auth/login" };
+		await request("sign-up/email", signup);
+		expect(mail.send.mock.calls.some(([message]) => message.to === email)).toBe(true);
+		const stored = () =>
+			pool.query(
+				'SELECT "user".name, account.password FROM "user" JOIN account ON account.user_id = "user".id WHERE email = $1',
+				[email],
+			);
+		const before = (await stored()).rows;
+		mail.send.mockClear();
+		const response = await request("sign-up/email", {
+			...signup,
+			name: "Another name",
+			password: `${fixturePassword}2`,
+		});
+		expect(response.status).toBe(200);
+		expect(mail.send).toHaveBeenCalledOnce();
+		const url = new URL(mail.send.mock.calls[0]?.[0]?.react.props.url);
+		expect(url.pathname).toBe("/api/auth/verify-email");
+		expect(url.searchParams.get("token")).toBeTruthy();
+		expect(url.searchParams.get("callbackURL")).toBe(signup.callbackURL);
+		expect((await stored()).rows).toEqual(before);
+	});
+
+	it("returns generic signup responses after successful and failed mail attempts", async () => {
+		const verified = "mail-failure-verified@example.test";
+		const unverified = "mail-failure-unverified@example.test";
+		const signup = (email: string) => request("sign-up/email", { email, name: "Example", password: fixturePassword });
+		await signup(verified);
+		await signup(unverified);
+		expect(mail.send.mock.calls.some(([message]) => message.to === unverified)).toBe(true);
+		await pool.query('UPDATE "user" SET email_verified = true WHERE email = $1', [verified]);
+
+		for (const [email, fails] of [
+			[verified, false],
+			[verified, true],
+			[unverified, false],
+			[unverified, true],
+			["mail-success-new@example.test", false],
+			["mail-failure-new@example.test", true],
+		] as const) {
+			mail.send.mockClear();
+			if (fails) mail.send.mockRejectedValueOnce(new Error("Synthetic delivery failure"));
+			else mail.send.mockResolvedValueOnce(undefined);
+			const response = await signup(email);
+			expect(response.status).toBe(200);
+			expect(await response.json()).toEqual({
+				token: null,
+				user: expect.objectContaining({ email, emailVerified: false }),
+			});
+			expect(mail.send).toHaveBeenCalledOnce();
+		}
+	});
+
+	it("keeps resend generic for verified, unverified, and unknown addresses", async () => {
+		const verified = "resend-verified@example.test";
+		const unverified = "resend-unverified@example.test";
+		for (const email of [verified, unverified]) {
+			await request("sign-up/email", { email, name: "Example", password: fixturePassword });
+		}
+		expect(mail.send.mock.calls.some(([message]) => message.to === unverified)).toBe(true);
+		await pool.query('UPDATE "user" SET email_verified = true WHERE email = $1', [verified]);
+		mail.send.mockClear();
+		for (const email of [verified, unverified, "resend-unknown@example.test"]) {
+			const response = await request("send-verification-email", { email, callbackURL: "/auth/login" });
+			expect(response.status).toBe(200);
+			expect(await response.json()).toEqual({ status: true });
+		}
+		expect(mail.send).toHaveBeenCalledOnce();
+		expect(mail.send.mock.calls[0]?.[0]?.to).toBe(unverified);
+	});
+
 	it.each([
 		["signup", true, true],
 		["signup", false, false],
@@ -224,7 +339,7 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("verified email acc
 			expect(await response.json()).toEqual({ token: null, user });
 			expect(await (await request("get-session", undefined, cookieOf(response))).json()).toBeNull();
 		}
-		expect(mail.send).toHaveBeenCalledTimes(1);
+		expect(mail.send).toHaveBeenCalledTimes(2);
 	});
 
 	it("retains and validates explicit usernames from existing clients", async () => {
@@ -374,6 +489,7 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("verified email acc
 			username: "resend",
 			password: fixturePassword,
 		});
+		expect(mail.send).toHaveBeenCalledOnce();
 		const first = mail.send.mock.calls[0]?.[0]?.react.props.url;
 		const { SignJWT } = await import("jose");
 		const expired = await new SignJWT({ email: "resend@example.test" })
@@ -393,6 +509,25 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("verified email acc
 		expect(verified.status).toBeLessThan(400);
 		const reused = await withDatabasePool(pool, () => auth.handler(new Request(first)));
 		expect(await (await request("get-session", undefined, cookieOf(reused))).json()).toBeNull();
+	});
+
+	it("reports failed verification resend delivery and succeeds on retry", async () => {
+		const email = "resend-retry@example.test";
+		await request("sign-up/email", { email, name: "Synthetic account", password: fixturePassword });
+		mail.send.mockClear();
+		mail.send.mockRejectedValueOnce(new Error("Synthetic resend delivery failure"));
+		const resend = () => request("send-verification-email", { email, callbackURL: "/auth/login" });
+
+		const failed = await resend();
+		expect(failed.status).toBe(500);
+		expect(await failed.text()).not.toContain("Synthetic resend delivery failure");
+		expect(mail.send).toHaveBeenCalledOnce();
+
+		mail.send.mockResolvedValueOnce(undefined);
+		const retried = await resend();
+		expect(retried.status).toBe(200);
+		expect(await retried.json()).toEqual({ status: true });
+		expect(mail.send).toHaveBeenCalledTimes(2);
 	});
 
 	it("honors production rate rules and disables signup/email-password routes", async () => {

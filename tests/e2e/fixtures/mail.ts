@@ -5,6 +5,37 @@ import { expect } from "@playwright/test";
 // eslint-disable-next-line no-restricted-imports -- Test-only read of generated copy verifies the captured locale without adding production exports.
 import { authMessages } from "../../../packages/email/src/auth-messages.generated";
 
+export async function capturedExistingAccountHtml(email: string, locale: "ar-SA" | "en-US") {
+	const directory = resolve(process.env.E2E_MAIL_DIRECTORY ?? "test-results/mail");
+	let html: string | undefined;
+	await expect
+		.poll(
+			async () => {
+				for (const file of (await readdir(directory)).filter((name) => name.endsWith(".json"))) {
+					const mail = JSON.parse(await readFile(resolve(directory, file), "utf8")) as {
+						raw: string;
+						recipient: string;
+					};
+					if (mail.recipient.toLowerCase() !== email.toLowerCase()) continue;
+					const decoded = Buffer.from(
+						mail.raw
+							.replace(/=\r?\n/g, "")
+							.replace(/=([0-9A-F]{2})/gi, (_, hex: string) => String.fromCharCode(Number.parseInt(hex, 16))),
+						"latin1",
+					).toString("utf8");
+					if (!decoded.includes(authMessages["email.existingAccount.heading"][locale])) continue;
+					html = decoded.match(/<!doctype html[\s\S]*?<\/html>/i)?.[0];
+					if (html) return true;
+				}
+				return false;
+			},
+			{ timeout: 15_000, message: "The existing-account HTML must reach the synthetic SMTP capture" },
+		)
+		.toBe(true);
+	if (!html) throw new Error("Missing captured existing-account HTML");
+	return html;
+}
+
 export async function capturedPrivacyNotice(
 	email: string,
 	kind: "export_ready" | "deletion_received" | "deletion_complete" | "support_received",

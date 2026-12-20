@@ -476,6 +476,8 @@ const groups = {
 		"auth.verifyEmail.expiryHint",
 		"auth.verifyEmail.deliveryTitle",
 		"auth.verifyEmail.deliveryHint",
+		"auth.verifyEmail.existingAccountHint",
+		"auth.verifyEmail.resetPasswordLink",
 		"auth.verifyEmail.resend",
 		"auth.verifyEmail.changeAddress",
 		"auth.verifyEmail.error.expiredTitle",

@@ -91,6 +91,17 @@ function EmailVerificationRecovery() {
 				<div className="grid gap-1">
 					<p>{copy("auth.verifyEmail.deliveryHint")}</p>
 					<p>{copy("auth.verifyEmail.expiryHint")}</p>
+					<p>
+						{copy("auth.verifyEmail.existingAccountHint")}{" "}
+						<Link
+							className="text-accent-text underline underline-offset-2"
+							to="/auth/forgot-password"
+							search={{ locale }}
+						>
+							{copy("auth.verifyEmail.resetPasswordLink")}
+						</Link>
+						.
+					</p>
 				</div>
 			</div>
 			<form

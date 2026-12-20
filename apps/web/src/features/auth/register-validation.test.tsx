@@ -5,18 +5,26 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { ForgotPasswordPage } from "./pages/forgot-password";
 import { RegisterPage } from "./pages/register";
+import { VerifyEmailPage } from "./pages/verify-email";
 const state = vi.hoisted(() => ({
 	signup: vi.fn(),
 	reset: vi.fn(),
+	resend: vi.fn(),
+	verificationEmail: undefined as string | undefined,
 	navigate: vi.fn(),
 	locale: "en-US",
 	google: false,
 }));
 vi.mock("@/libs/auth/client", () => ({
-	authClient: { requestPasswordReset: state.reset, signUp: { email: state.signup } },
+	authClient: {
+		requestPasswordReset: state.reset,
+		sendVerificationEmail: state.resend,
+		signUp: { email: state.signup },
+	},
 }));
 vi.mock("@tanstack/react-router", () => ({
-	useSearch: () => ({}),
+	useSearch: ({ from }: { from?: string } = {}) =>
+		from === "/auth/verify-email" ? { email: state.verificationEmail } : {},
 	useNavigate: () => state.navigate,
 	useRouter: () => ({}),
 	Link: ({ children, to }: { children: React.ReactNode; to: string }) => <a href={to}>{children}</a>,
@@ -32,6 +40,7 @@ afterEach(() => {
 	cleanup();
 	state.google = false;
 	state.locale = "en-US";
+	state.verificationEmail = undefined;
 	vi.clearAllMocks();
 	vi.restoreAllMocks();
 });
@@ -113,6 +122,24 @@ it.each(["ar-SA", "en-US"])("carries %s from signup into the pending screen and 
 	expect(callback.pathname).toBe("/auth/verify-email");
 	expect(callback.searchParams.get("locale")).toBe(locale);
 });
+
+it.each([undefined, "valid@example.com"])("shows the account recovery guidance with email %s", (email) => {
+	state.verificationEmail = email;
+	i18n.loadAndActivate({ locale: "en-US", messages: {} });
+	render(
+		<I18nProvider i18n={i18n}>
+			<VerifyEmailPage />
+		</I18nProvider>,
+	);
+
+	const reset = screen.getByRole("link", { name: "reset your password" });
+	expect(reset.getAttribute("href")).toBe("/auth/forgot-password");
+	expect(reset.parentElement?.textContent).toBe(
+		"If you already have an account, sign in directly or reset your password.",
+	);
+	expect(state.resend).not.toHaveBeenCalled();
+});
+
 it("blocks an email the server rejects before sending sign-up", async () => {
 	const view = setup("a@a.a");
 	fireEvent.submit(element(view.container, "form"));

@@ -13,6 +13,34 @@ export const authMessages = {
 		"ar-SA": "تأكيد البريد",
 		"en-US": "Verify email",
 	},
+	"email.existingAccount.preview": {
+		"ar-SA": "لديك حساب بالفعل",
+		"en-US": "You already have an account",
+	},
+	"email.existingAccount.heading": {
+		"ar-SA": "لديك حساب بالفعل",
+		"en-US": "You already have an account",
+	},
+	"email.existingAccount.intro": {
+		"ar-SA": "حاول شخص إنشاء حساب باستخدام هذا البريد الإلكتروني.",
+		"en-US": "Someone tried to sign up with this email address.",
+	},
+	"email.existingAccount.details": {
+		"ar-SA": "يوجد حساب مسجّل بهذا البريد بالفعل.",
+		"en-US": "An account already exists for this address.",
+	},
+	"email.existingAccount.outro": {
+		"ar-SA": "إذا لم تكن أنت من حاول التسجيل، فتجاهل هذه الرسالة.",
+		"en-US": "If this wasn’t you, ignore this email.",
+	},
+	"email.existingAccount.action": {
+		"ar-SA": "تسجيل الدخول",
+		"en-US": "Sign in",
+	},
+	"email.existingAccount.resetAction": {
+		"ar-SA": "إعادة تعيين كلمة المرور",
+		"en-US": "Reset your password",
+	},
 	"email.verification.previewIntro.compact": {
 		"ar-SA": "مرحبًا {name}، اضغط الزر لتأكيد بريدك.",
 		"en-US": "Hello {name}, select the button to verify your email.",
