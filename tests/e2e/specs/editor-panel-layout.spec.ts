@@ -63,9 +63,16 @@ for (const width of [390, 1440]) {
 		if (!write || !design || !review) throw new Error("All three editor tracks must be measured");
 		expect(write.inset).toBeGreaterThan(0);
 		expect(write.divider).toBeGreaterThan(0);
-		expect(review).toEqual(design);
-		expect(write).toEqual({ ...design, height: width === 390 ? write.height : design.height });
+		// Transformed DOM bounds can differ by less than a thousandth of a CSS pixel.
+		for (const track of [write, review]) {
+			expect(track.inset).toBe(design.inset);
+			expect(track.verticalInset).toBe(design.verticalInset);
+			expect(track.divider).toBe(design.divider);
+			expect(track.width).toBeCloseTo(design.width, 3);
+		}
+		expect(review.height).toBeCloseTo(design.height, 3);
 		if (width === 390) expect(write.height).toBeGreaterThan(design.height);
+		else expect(write.height).toBeCloseTo(design.height, 3);
 	});
 }
 
