@@ -1,5 +1,10 @@
 # Testing backlog
 
+## Phone editor section track retry-only pass
+
+[Browser partition 7](https://github.com/0-sayed/sirawise/actions/runs/50651083357/job/156292571578) measured the same track at 51.999969 and 52 CSS pixels.
+The test now compares bounding rectangles to three decimal places and keeps exact checks for padding and dividers.
+
 ## Career navigation totals retry-only pass
 
 Browser partition 4 reported a retry-only pass for the career navigation layout test. [CI run 46697608255](https://github.com/0-sayed/sirawise/actions/runs/46697608255)

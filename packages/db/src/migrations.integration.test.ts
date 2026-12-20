@@ -83,7 +83,21 @@ describe.skipIf(!process.env.COVER_LETTER_TEST_DATABASE_URL)("database migration
 							"UPDATE application SET sent_resume_version_id='Manual save', updated_at='2026-11-16T00:00:00Z' WHERE id='rejected'",
 						);
 					}
+					if (upgrade) {
+						const present = new Set(await readdir(baselineFolder));
+						for (const name of await readdir(migrationsFolder)) {
+							if (!present.has(name) && name < "20261220120000_admin_user_insights")
+								await symlink(path.join(migrationsFolder, name), path.join(baselineFolder, name));
+						}
+						await migrate(db, { migrationsFolder: baselineFolder });
+						expect(
+							(await pool.query("SELECT to_regprocedure('public.master_cv_admin_user_insights()') AS fn")).rows,
+						).toEqual([{ fn: null }]);
+					}
 					await migrate(db, { migrationsFolder });
+					expect((await pool.query("SELECT main FROM public.master_cv_admin_user_insights()")).rows).toEqual([
+						{ main: upgrade ? "1" : "0" },
+					]);
 					const actual = await pool.query(
 						`SELECT table_name, column_name FROM information_schema.columns WHERE table_schema='public' ORDER BY table_name,column_name`,
 					);

@@ -70,6 +70,7 @@
 		"@ai-sdk/togetherai": "^3.0.76",
 		"@ai-sdk/xai": "^5.0.27",
 		"@aws-sdk/client-s3": "^3.1154.0",
+		"@ip-location-db/dbip-country-mmdb": "catalog:",
 		"@orpc/client": "catalog:",
 		"@orpc/experimental-ratelimit": "^1.15.7",
 		"@orpc/server": "catalog:",
@@ -77,6 +78,7 @@
 		"@reactive-resume/auth": "workspace:*",
 		"@reactive-resume/db": "workspace:*",
 		"@reactive-resume/docx": "workspace:*",
+		"@reactive-resume/email": "workspace:*",
 		"@reactive-resume/env": "workspace:*",
 		"@reactive-resume/import": "workspace:*",
 		"@reactive-resume/odt": "workspace:*",
@@ -93,6 +95,7 @@
 		"fflate": "catalog:",
 		"ioredis": "catalog:",
 		"jsonrepair": "catalog:",
+		"maxmind": "catalog:",
 		"ollama-ai-provider-v2": "^4.0.1",
 		"pdfjs-dist": "6.4.299",
 		"resumable-stream": "^2.2.13",
@@ -100,8 +103,7 @@
 		"sharp": "^0.35.5",
 		"tokenx": "^2.2.0",
 		"ts-pattern": "catalog:",
-		"zod": "catalog:",
-		"@reactive-resume/email": "workspace:*"
+		"zod": "catalog:"
 	},
 	"devDependencies": {
 		"@reactive-resume/config": "workspace:*",

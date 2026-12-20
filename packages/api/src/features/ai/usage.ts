@@ -8,9 +8,9 @@ import type {
 import { ORPCError } from "@orpc/client";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { withOwnerDatabase } from "@reactive-resume/db/owner-scope";
-import { aiOperation, aiUsageLedger, resume, user } from "@reactive-resume/db/schema";
-import { env } from "@reactive-resume/env/server";
+import { aiOperation, aiUsageLedger, resume } from "@reactive-resume/db/schema";
 import { lockDocumentOwner } from "../documents/ownership";
+import { isVerifiedAdmin } from "../user-insights/admin";
 import { getAiRuntime } from "./route-policy";
 
 export function denyAllowance(reason: AllowanceReason, allowance?: AllowanceBalance): never {
@@ -32,11 +32,7 @@ async function readUsage(tx: OwnerTransaction, ownerId: string): Promise<StartUs
 		.select({ used: sql<number>`count(*)::int` })
 		.from(resume)
 		.where(and(eq(resume.userId, ownerId), eq(resume.variantKind, "base")));
-	const [account] = await tx
-		.select({ email: user.email, emailVerified: user.emailVerified })
-		.from(user)
-		.where(eq(user.id, ownerId));
-	const unlimited = account?.emailVerified === true && env.ADMIN_EMAILS.includes(account.email.trim().toLowerCase());
+	const unlimited = await isVerifiedAdmin(ownerId, tx);
 	const allowance = process.env.NODE_ENV !== "production" ? getAiRuntime().localOwnerAllowance : undefined;
 	const limit = unlimited ? null : allowance?.ownerId === ownerId ? allowance.limit : 5;
 	return {

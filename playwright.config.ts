@@ -71,6 +71,7 @@ export default defineConfig({
 				...process.env,
 				APP_URL: baseURL,
 				NODE_ENV: "production",
+				...(process.env.TEST_INFERENCE_ISOLATION === "true" ? { ADMIN_EMAILS: "e2e_insights_admin@example.test" } : {}),
 				PERSONAL_CAREER_TOOLS_RELEASE_APPROVED: "true",
 				PORT: String(port),
 				...syntheticMailEnvironment({ E2E_SMTP_PORT: smtpPort }),

@@ -23611,3 +23611,290 @@ msgstr "Accept the terms to continue."
 #: src/routes/builder/letter/-components/share-sheet.tsx
 msgid "Export sections"
 msgstr "Export sections"
+
+#: src/features/user-insights/copy.generated.ts:5
+#: src/features/navigation.ts:20
+#: src/features/user/dropdown-menu.tsx:123
+msgctxt "admin.users.title"
+msgid "Users"
+msgstr "Users"
+
+#: src/features/user-insights/copy.generated.ts:6
+msgctxt "admin.users.total"
+msgid "Total users"
+msgstr "Total users"
+
+#: src/features/user-insights/copy.generated.ts:7
+msgctxt "admin.users.new7"
+msgid "New in the last 7 days"
+msgstr "New in the last 7 days"
+
+#: src/features/user-insights/copy.generated.ts:8
+msgctxt "admin.users.new30"
+msgid "New in the last 30 days"
+msgstr "New in the last 30 days"
+
+#: src/features/user-insights/copy.generated.ts:9
+msgctxt "admin.users.active7"
+msgid "Active in the last 7 days"
+msgstr "Active in the last 7 days"
+
+#: src/features/user-insights/copy.generated.ts:10
+msgctxt "admin.users.active30"
+msgid "Active in the last 30 days"
+msgstr "Active in the last 30 days"
+
+#: src/features/user-insights/copy.generated.ts:11
+msgctxt "admin.users.delta7"
+msgid "{difference} vs. previous 7 days"
+msgstr "{difference} vs. previous 7 days"
+
+#: src/features/user-insights/copy.generated.ts:12
+msgctxt "admin.users.delta30"
+msgid "{difference} vs. previous 30 days"
+msgstr "{difference} vs. previous 30 days"
+
+#: src/features/user-insights/copy.generated.ts:13
+msgctxt "admin.users.activityHint"
+msgid "Older activity may be undercounted because activity tracking started recently."
+msgstr "Older activity may be undercounted because activity tracking started recently."
+
+#: src/features/user-insights/copy.generated.ts:17
+msgctxt "admin.users.geography"
+msgid "Users by country"
+msgstr "Users by country"
+
+#: src/features/user-insights/copy.generated.ts:18
+msgctxt "admin.users.country"
+msgid "Country"
+msgstr "Country"
+
+#: src/features/user-insights/copy.generated.ts:19
+msgctxt "admin.users.share"
+msgid "Share"
+msgstr "Share"
+
+#: src/features/user-insights/copy.generated.ts:20
+msgctxt "admin.users.unknown"
+msgid "Unknown"
+msgstr "Unknown"
+
+#: src/features/user-insights/copy.generated.ts:21
+msgctxt "admin.users.mapCredit"
+msgid "IP geolocation by DB-IP"
+msgstr "IP geolocation by DB-IP"
+
+#: src/features/user-insights/copy.generated.ts:22
+msgctxt "admin.users.weekly"
+msgid "New users per week"
+msgstr "New users per week"
+
+#: src/features/user-insights/copy.generated.ts:23
+msgctxt "admin.users.weeklyHint"
+msgid "8 weeks including this week so far · Riyadh time"
+msgstr "8 weeks including this week so far · Riyadh time"
+
+#: src/features/user-insights/copy.generated.ts:27
+msgctxt "admin.users.week"
+msgid "Week starting"
+msgstr "Week starting"
+
+#: src/features/user-insights/copy.generated.ts:28
+msgctxt "admin.users.signup"
+msgid "Sign-up steps"
+msgstr "Sign-up steps"
+
+#: src/features/user-insights/copy.generated.ts:29
+msgctxt "admin.users.signupHint"
+msgid "Each percentage is a share of the previous step."
+msgstr "Each percentage is a share of the previous step."
+
+#: src/features/user-insights/copy.generated.ts:33
+msgctxt "admin.users.signedUp"
+msgid "Signed up"
+msgstr "Signed up"
+
+#: src/features/user-insights/copy.generated.ts:34
+msgctxt "admin.users.confirmed"
+msgid "Confirmed email"
+msgstr "Confirmed email"
+
+#: src/features/user-insights/copy.generated.ts:35
+msgctxt "admin.users.madeCv"
+msgid "Have a CV"
+msgstr "Have a CV"
+
+#: src/features/user-insights/copy.generated.ts:36
+msgctxt "admin.users.returned"
+msgid "Returned after sign-up day"
+msgstr "Returned after sign-up day"
+
+#: src/features/user-insights/copy.generated.ts:37
+msgctxt "admin.users.attention"
+msgid "Needs attention"
+msgstr "Needs attention"
+
+#: src/features/user-insights/copy.generated.ts:38
+msgctxt "admin.users.unconfirmed24"
+msgid "Email unconfirmed for over 24 hours"
+msgstr "Email unconfirmed for over 24 hours"
+
+#: src/features/user-insights/copy.generated.ts:42
+msgctxt "admin.users.inactive30"
+msgid "Inactive for 30 days or more"
+msgstr "Inactive for 30 days or more"
+
+#: src/features/user-insights/copy.generated.ts:43
+msgctxt "admin.users.methods"
+msgid "Sign-in methods"
+msgstr "Sign-in methods"
+
+#: src/features/user-insights/copy.generated.ts:44
+msgctxt "admin.users.methodsHint"
+msgid "Users with both methods are counted in both."
+msgstr "Users with both methods are counted in both."
+
+#: src/features/user-insights/copy.generated.ts:48
+msgctxt "admin.users.google"
+msgid "Google"
+msgstr "Google"
+
+#: src/features/user-insights/copy.generated.ts:49
+msgctxt "admin.users.credential"
+msgid "Email and password"
+msgstr "Email and password"
+
+#: src/features/user-insights/copy.generated.ts:50
+msgctxt "admin.users.unconfirmed"
+msgid "All unconfirmed emails"
+msgstr "All unconfirmed emails"
+
+#: src/features/user-insights/copy.generated.ts:51
+msgctxt "admin.users.language"
+msgid "Interface language"
+msgstr "Interface language"
+
+#: src/features/user-insights/copy.generated.ts:52
+msgctxt "admin.users.arabic"
+msgid "Arabic"
+msgstr "Arabic"
+
+#: src/features/user-insights/copy.generated.ts:53
+msgctxt "admin.users.english"
+msgid "English"
+msgstr "English"
+
+#: src/features/user-insights/copy.generated.ts:54
+msgctxt "admin.users.notChosen"
+msgid "Not chosen"
+msgstr "Not chosen"
+
+#: src/features/user-insights/copy.generated.ts:55
+msgctxt "admin.users.device"
+msgid "Device at last sign-in"
+msgstr "Device at last sign-in"
+
+#: src/features/user-insights/copy.generated.ts:56
+msgctxt "admin.users.computer"
+msgid "Computer"
+msgstr "Computer"
+
+#: src/features/user-insights/copy.generated.ts:57
+msgctxt "admin.users.phone"
+msgid "Phone"
+msgstr "Phone"
+
+#: src/features/user-insights/copy.generated.ts:58
+msgctxt "admin.users.tablet"
+msgid "Tablet"
+msgstr "Tablet"
+
+#: src/features/user-insights/copy.generated.ts:59
+msgctxt "admin.users.documents"
+msgid "Documents and applications"
+msgstr "Documents and applications"
+
+#: src/features/user-insights/copy.generated.ts:60
+msgctxt "admin.users.item"
+msgid "Item"
+msgstr "Item"
+
+#: src/features/user-insights/copy.generated.ts:61
+msgctxt "admin.users.allTime"
+msgid "Current total"
+msgstr "Current total"
+
+#: src/features/user-insights/copy.generated.ts:62
+msgctxt "admin.users.last30"
+msgid "Last 30 days"
+msgstr "Last 30 days"
+
+#: src/features/user-insights/copy.generated.ts:63
+msgctxt "admin.users.newColumn"
+msgid "New in the last 30 days"
+msgstr "New in the last 30 days"
+
+#: src/features/user-insights/copy.generated.ts:64
+msgctxt "admin.users.main"
+msgid "Main CVs"
+msgstr "Main CVs"
+
+#: src/features/user-insights/copy.generated.ts:65
+msgctxt "admin.users.copies"
+msgid "Tailored or translated CVs"
+msgstr "Tailored or translated CVs"
+
+#: src/features/user-insights/copy.generated.ts:66
+msgctxt "admin.users.letters"
+msgid "Cover letters"
+msgstr "Cover letters"
+
+#: src/features/user-insights/copy.generated.ts:67
+msgctxt "admin.users.applications"
+msgid "Job applications"
+msgstr "Job applications"
+
+#: src/features/user-insights/copy.generated.ts:68
+msgctxt "admin.users.cvLanguage"
+msgid "CVs by document language"
+msgstr "CVs by document language"
+
+#: src/features/user-insights/copy.generated.ts:69
+msgctxt "admin.users.ai"
+msgid "AI use"
+msgstr "AI use"
+
+#: src/features/user-insights/copy.generated.ts:70
+msgctxt "admin.users.aiCompleted"
+msgid "Completed operations"
+msgstr "Completed operations"
+
+#: src/features/user-insights/copy.generated.ts:71
+msgctxt "admin.users.aiFailed"
+msgid "Failed operations"
+msgstr "Failed operations"
+
+#: src/features/user-insights/copy.generated.ts:72
+msgctxt "admin.users.aiRejected"
+msgid "Operations rejected by content checks"
+msgstr "Operations rejected by content checks"
+
+#: src/features/user-insights/copy.generated.ts:76
+msgctxt "admin.users.aiUsers"
+msgid "Users who used AI"
+msgstr "Users who used AI"
+
+#: src/features/user-insights/copy.generated.ts:77
+msgctxt "admin.users.error"
+msgid "Couldn’t load user insights"
+msgstr "Couldn’t load user insights"
+
+#: src/features/user-insights/copy.generated.ts:78
+msgctxt "admin.users.empty"
+msgid "No users yet"
+msgstr "No users yet"
+
+#: src/features/public-copy.ts:308
+msgctxt "privacy.policy.countryStatistics"
+msgid "We use your IP address to determine your approximate country for aggregate statistics."
+msgstr "We use your IP address to determine your approximate country for aggregate statistics."

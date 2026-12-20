@@ -11,6 +11,7 @@ import { privacyRouter } from "../features/privacy/router";
 import { resumeRouter } from "../features/resume/router";
 import { statisticsRouter } from "../features/statistics/router";
 import { storageRouter } from "../features/storage/router";
+import { userInsightsRouter } from "../features/user-insights/router";
 import { webAccessRouter } from "../features/web-access/router";
 
 export default {
@@ -27,5 +28,6 @@ export default {
 	resume: resumeRouter,
 	statistics: statisticsRouter,
 	storage: storageRouter,
+	userInsights: userInsightsRouter,
 	webAccess: webAccessRouter,
 };

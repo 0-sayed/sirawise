@@ -44,6 +44,7 @@ import { Route as DashboardCoverLettersRouteImport } from "./routes/dashboard/co
 import { Route as DashboardReviewGuideRouteImport } from "./routes/dashboard/review-guide";
 import { Route as DashboardSettingsRouteRouteImport } from "./routes/dashboard/settings/route";
 import { Route as DashboardTrashRouteImport } from "./routes/dashboard/trash";
+import { Route as DashboardUsersRouteImport } from "./routes/dashboard/users";
 import { Route as DashboardWelcomeRouteImport } from "./routes/dashboard/welcome";
 import { Route as TemplatesSplatRouteImport } from "./routes/templates/$";
 import { Route as BuilderResumeIdIndexRouteImport } from "./routes/builder/$resumeId/index";
@@ -250,6 +251,13 @@ const DashboardTrashRoute = DashboardTrashRouteImport.update({
   path: "/trash",
   getParentRoute: () => DashboardRouteRoute,
 } as any);
+const DashboardUsersRoute = DashboardUsersRouteImport.update({
+  id: "/users",
+  path: "/users",
+  getParentRoute: () => DashboardRouteRoute,
+} as any).lazy(() =>
+  import("./routes/dashboard/users.lazy").then((d) => d.Route),
+);
 const DashboardWelcomeRoute = DashboardWelcomeRouteImport.update({
   id: "/welcome",
   path: "/welcome",
@@ -460,6 +468,7 @@ export interface FileRoutesByFullPath {
   "/dashboard/cover-letters": typeof DashboardCoverLettersRoute;
   "/dashboard/review-guide": typeof DashboardReviewGuideRoute;
   "/dashboard/trash": typeof DashboardTrashRoute;
+  "/dashboard/users": typeof DashboardUsersRoute;
   "/dashboard/welcome": typeof DashboardWelcomeRoute;
   "/templates/$": typeof TemplatesSplatRoute;
   "/agent/": typeof AgentIndexRoute;
@@ -520,6 +529,7 @@ export interface FileRoutesByTo {
   "/dashboard/cover-letters": typeof DashboardCoverLettersRoute;
   "/dashboard/review-guide": typeof DashboardReviewGuideRoute;
   "/dashboard/trash": typeof DashboardTrashRoute;
+  "/dashboard/users": typeof DashboardUsersRoute;
   "/dashboard/welcome": typeof DashboardWelcomeRoute;
   "/templates/$": typeof TemplatesSplatRoute;
   "/": typeof HomeIndexRoute;
@@ -589,6 +599,7 @@ export interface FileRoutesById {
   "/dashboard/cover-letters": typeof DashboardCoverLettersRoute;
   "/dashboard/review-guide": typeof DashboardReviewGuideRoute;
   "/dashboard/trash": typeof DashboardTrashRoute;
+  "/dashboard/users": typeof DashboardUsersRoute;
   "/dashboard/welcome": typeof DashboardWelcomeRoute;
   "/templates/$": typeof TemplatesSplatRoute;
   "/_home/": typeof HomeIndexRoute;
@@ -659,6 +670,7 @@ export interface FileRouteTypes {
     | "/dashboard/cover-letters"
     | "/dashboard/review-guide"
     | "/dashboard/trash"
+    | "/dashboard/users"
     | "/dashboard/welcome"
     | "/templates/$"
     | "/agent/"
@@ -719,6 +731,7 @@ export interface FileRouteTypes {
     | "/dashboard/cover-letters"
     | "/dashboard/review-guide"
     | "/dashboard/trash"
+    | "/dashboard/users"
     | "/dashboard/welcome"
     | "/templates/$"
     | "/"
@@ -787,6 +800,7 @@ export interface FileRouteTypes {
     | "/dashboard/cover-letters"
     | "/dashboard/review-guide"
     | "/dashboard/trash"
+    | "/dashboard/users"
     | "/dashboard/welcome"
     | "/templates/$"
     | "/_home/"
@@ -1085,6 +1099,13 @@ declare module "@tanstack/react-router" {
       path: "/trash";
       fullPath: "/dashboard/trash";
       preLoaderRoute: typeof DashboardTrashRouteImport;
+      parentRoute: typeof DashboardRouteRoute;
+    };
+    "/dashboard/users": {
+      id: "/dashboard/users";
+      path: "/users";
+      fullPath: "/dashboard/users";
+      preLoaderRoute: typeof DashboardUsersRouteImport;
       parentRoute: typeof DashboardRouteRoute;
     };
     "/dashboard/welcome": {
@@ -1455,6 +1476,7 @@ interface DashboardRouteRouteChildren {
   DashboardCoverLettersRoute: typeof DashboardCoverLettersRoute;
   DashboardReviewGuideRoute: typeof DashboardReviewGuideRoute;
   DashboardTrashRoute: typeof DashboardTrashRoute;
+  DashboardUsersRoute: typeof DashboardUsersRoute;
   DashboardWelcomeRoute: typeof DashboardWelcomeRoute;
   DashboardIndexRoute: typeof DashboardIndexRoute;
   DashboardImportFlowIdRoute: typeof DashboardImportFlowIdRoute;
@@ -1472,6 +1494,7 @@ const DashboardRouteRouteChildren: DashboardRouteRouteChildren = {
   DashboardCoverLettersRoute: DashboardCoverLettersRoute,
   DashboardReviewGuideRoute: DashboardReviewGuideRoute,
   DashboardTrashRoute: DashboardTrashRoute,
+  DashboardUsersRoute: DashboardUsersRoute,
   DashboardWelcomeRoute: DashboardWelcomeRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardImportFlowIdRoute: DashboardImportFlowIdRoute,

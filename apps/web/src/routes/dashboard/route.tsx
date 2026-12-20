@@ -17,6 +17,9 @@ export const Route = createFileRoute("/dashboard")({
 				search: { locale: context.locale, callbackURL: location.href },
 				replace: true,
 			});
+		if (!context.session.user.emailVerified && location.pathname.replace(/\/$/u, "") === "/dashboard/users") {
+			throw notFound({ routeId: "/dashboard" });
+		}
 		if (!context.session.user.emailVerified)
 			throw redirect({
 				to: "/auth/verify-email",

@@ -45,6 +45,13 @@ export async function assertRuntimeDatabaseRole(pool: Pool): Promise<void> {
 		OR has_any_column_privilege(current_user,'public.ai_platform_budget','SELECT,INSERT,UPDATE')
 		OR has_table_privilege(current_user,'public.ai_platform_capacity','SELECT,INSERT,UPDATE,DELETE,TRUNCATE')
 		OR has_any_column_privilege(current_user,'public.ai_platform_capacity','SELECT,INSERT,UPDATE')
+		OR NOT EXISTS (
+			SELECT 1 FROM pg_proc p JOIN pg_class c ON c.oid='public.resume'::regclass
+			WHERE p.oid=to_regprocedure('public.master_cv_admin_user_insights()')
+				AND p.proowner=c.relowner AND p.prosecdef AND p.provolatile='s'
+				AND 'search_path=pg_catalog'=ANY(p.proconfig)
+				AND NOT EXISTS (SELECT 1 FROM aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a WHERE a.grantee=0)
+		)
 		AS unsafe
 	`,
 		[privateTables],

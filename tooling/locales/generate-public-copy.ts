@@ -9,6 +9,7 @@ const path = new URL("../../apps/web/src/features/public-copy.ts", import.meta.u
 const prior = await readFile(path, "utf8");
 const keys = new Set([...prior.matchAll(/^\s*"([^"]+)": msg\(/gm)].map((match) => match[1]));
 keys.add("privacy.policy.purposeDescription");
+keys.add("privacy.policy.countryStatistics");
 const descriptors = [...keys].map((key) => {
 	const entry = deck.entries.find((entry) => entry.key === key);
 	if (!entry) throw new Error(`Missing public copy: ${key}`);

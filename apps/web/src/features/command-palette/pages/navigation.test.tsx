@@ -5,11 +5,12 @@ import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
 import { getUiLocaleMessages } from "@/libs/locale";
 
-const mocks = vi.hoisted(() => ({ navigate: vi.fn(), reset: vi.fn(), enabled: true, signedIn: true }));
+const mocks = vi.hoisted(() => ({ navigate: vi.fn(), reset: vi.fn(), enabled: true, admin: false, signedIn: true }));
 vi.mock("@tanstack/react-router", () => ({
 	useNavigate: () => mocks.navigate,
 	useRouteContext: () => ({ session: mocks.signedIn ? { user: { id: "owner" } } : null }),
 }));
+vi.mock("@/features/user-insights/access", () => ({ useUserInsightsAccess: () => mocks.admin }));
 vi.mock("../store", () => ({
 	useCommandPaletteStore: (select: (state: unknown) => unknown) => select({ reset: mocks.reset, pushPage: vi.fn() }),
 }));
@@ -41,6 +42,7 @@ import { NavigationCommandGroup } from "./navigation";
 
 beforeEach(() => {
 	vi.clearAllMocks();
+	mocks.admin = false;
 	mocks.signedIn = true;
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
 });
@@ -108,3 +110,16 @@ it.each(["ar-SA", "en-US"] as const)(
 		expect(mocks.navigate).toHaveBeenCalledWith({ to: "/dashboard/review-guide" });
 	},
 );
+
+it.each([true, false])("only lists Users for administrators (admin=%s)", (admin) => {
+	mocks.admin = admin;
+	render(
+		<I18nProvider i18n={i18n}>
+			<NavigationCommandGroup />
+		</I18nProvider>,
+	);
+	const action = screen.queryByRole("button", { name: "Users" });
+	if (!admin) return expect(action).toBeNull();
+	fireEvent.click(screen.getByRole("button", { name: "Users" }));
+	expect(mocks.navigate).toHaveBeenCalledWith({ to: "/dashboard/users" });
+});

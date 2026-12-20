@@ -73,6 +73,10 @@ describe("generateOpenApiSpec", () => {
 		const spec = (await generateSpec()) as GeneratedSpecView;
 		expect(spec.paths).not.toHaveProperty("/resume/getRoot");
 	}, 15_000);
+	it("keeps admin user metrics and the access check out of the public API", async () => {
+		const spec = (await generateSpec()) as GeneratedSpecView;
+		expect(Object.keys(spec.paths ?? {}).filter((path) => path.includes("userInsights"))).toEqual([]);
+	}, 15_000);
 	it("uses the canonical input-side ResumeData schema in update requests", async () => {
 		const spec = (await generateSpec()) as GeneratedSpecView;
 		const { $schema: _dialect, ...canonicalInputSchema } = createResumeDataJsonSchema();

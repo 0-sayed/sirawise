@@ -27,17 +27,19 @@ import { useSignOut } from "@/features/auth/use-sign-out";
 import { useUiLocale } from "@/features/locale/provider";
 import { StyleLabAccountContext } from "@/features/style-lab/header-slot";
 import { ThemeChoices } from "@/features/theme/choices";
+import { useUserInsightsAccess } from "@/features/user-insights/access";
 import { useCurrentSession } from "@/hooks/use-current-session";
 import { getReadableErrorMessage } from "@/libs/error-message";
 
 type Props = {
 	children: ({ session }: { session: AuthSession }) => React.ComponentProps<typeof DropdownMenuTrigger>["render"];
 	showStyleLab?: boolean;
+	showUsers?: boolean;
 };
 
-export function HeaderAccountMenu({ current = false }: { current?: boolean }) {
+export function HeaderAccountMenu({ current = false, showUsers = false }: { current?: boolean; showUsers?: boolean }) {
 	return (
-		<UserDropdownMenu showStyleLab>
+		<UserDropdownMenu showStyleLab showUsers={showUsers}>
 			{({ session }) => (
 				<Button
 					data-slot="header-account"
@@ -57,11 +59,12 @@ export function HeaderAccountMenu({ current = false }: { current?: boolean }) {
 	);
 }
 
-export function UserDropdownMenu({ children, showStyleLab = false }: Props) {
+export function UserDropdownMenu({ children, showStyleLab = false, showUsers = false }: Props) {
 	const openStyleLab = use(StyleLabAccountContext);
 	const triggerRef = useRef<HTMLButtonElement>(null);
 	const signOut = useSignOut();
 	const session = useCurrentSession();
+	const canSeeUsers = useUserInsightsAccess(showUsers && Boolean(session?.user));
 	const { locale, pending, changeLocale } = useUiLocale();
 	const changeLanguage = (value: string) => {
 		if (value !== "ar-SA" && value !== "en-US") return;
@@ -112,6 +115,12 @@ export function UserDropdownMenu({ children, showStyleLab = false }: Props) {
 						<Icon name="gear-six" />
 						<Trans context="account.navigation.settings">Settings</Trans>
 					</DropdownMenuItem>
+					{canSeeUsers && showUsers && (
+						<DropdownMenuItem render={<Link to="/dashboard/users" />}>
+							<Icon name="user-circle" />
+							<Trans context="admin.users.title">Users</Trans>
+						</DropdownMenuItem>
+					)}
 				</DropdownMenuGroup>
 				{showStyleLab && openStyleLab && (
 					<DropdownMenuItem onClick={() => openStyleLab(triggerRef.current)}>

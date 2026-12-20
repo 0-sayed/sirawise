@@ -39,6 +39,7 @@ import { isAllowedOAuthRedirectUri } from "@reactive-resume/utils/url-security.n
 import { verifyProofPasskey } from "./account-proof-ceremony";
 import { createEmailSignupUsername, createGithubProfileMapper, createProfileMapper } from "./oauth-profile";
 import { authRateLimitStorage } from "./rate-limit";
+import { recordSessionActivity } from "./session-activity";
 import { getTrustedOrigins } from "./trusted-origins";
 
 const authBaseUrl = env.APP_URL;
@@ -247,6 +248,10 @@ const getAuthConfig = () => {
 		},
 
 		databaseHooks: {
+			session: {
+				create: { after: recordSessionActivity },
+				update: { after: recordSessionActivity },
+			},
 			user: {
 				create: {
 					// Guests sign in without a username. The tail of a UUIDv7 is random; its head is a timestamp.

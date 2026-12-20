@@ -8,6 +8,13 @@ export const trashNavigation = {
 	mobileLabel: msg`Trash`,
 } as const;
 
+export const usersNavigation = {
+	key: "users",
+	to: "/dashboard/users",
+	icon: "user-circle",
+	label: msg({ message: "Users", context: "admin.users.title" }),
+} as const;
+
 export const dashboardNavigation = [
 	{
 		key: "career",

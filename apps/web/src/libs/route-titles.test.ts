@@ -4,6 +4,7 @@ import { getUiLocaleMessages } from "./locale";
 import { formatPageTitle, getRouteTitle } from "./route-titles";
 
 const titles = [
+	["/dashboard/users", "المستخدمون", "Users"],
 	["/dashboard/review-guide", "دليل المراجعة", "Review guide"],
 	["/auth/login", "تسجيل الدخول", "Sign in"],
 	["/auth/register", "إنشاء حساب", "Create an account"],
@@ -65,4 +66,17 @@ it("preserves Arabic, English and mixed-direction document names", () => {
 	expect(formatPageTitle("سارة — Senior Engineer")).toBe(
 		`سارة — Senior Engineer — ${i18n.locale === "ar-SA" ? "سيراوايز" : "Sirawise"}`,
 	);
+});
+
+it("every dashboard destination has a browser title", () => {
+	const routes = import.meta.glob<string>(
+		["../routes/dashboard/**/*.{ts,tsx}", "!../routes/dashboard/**/*.test.{ts,tsx}", "!../routes/dashboard/**/-*/**"],
+		{ eager: true, query: "?raw", import: "default" },
+	);
+	const missing = Object.values(routes).flatMap((source) => {
+		const id = source.match(/createFileRoute\("([^"]+)"\)/u)?.[1];
+		if (!id || (source.includes("throw redirect(") && !source.includes("component:"))) return [];
+		return getRouteTitle(id) === getRouteTitle("__root__") ? [id] : [];
+	});
+	expect(missing).toEqual([]);
 });

@@ -6,6 +6,9 @@ import { displayAccountName } from "@/features/auth/account-name";
 
 // Reuse the visible surface's Lingui identity, including its copy-deck context.
 const pageNames: Record<string, MessageDescriptor> = {
+	"/dashboard/users": msg({ message: "Users", context: "admin.users.title" }),
+	"/dashboard/import/$flowId": msg({ message: "Review imported information", context: "review.import.title" }),
+	"/dashboard/resumes/$resumeId/languages": msg({ message: "Copies and languages", context: "language.copies.title" }),
 	"/dashboard/review-guide": msg({ message: "Review guide", context: "atsGuide.title" }),
 	"/email-change": msg`Email change`,
 	"/deletion-requested": msg({

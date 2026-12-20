@@ -49,7 +49,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 	head: ({ matches, match }) => {
 		const { title, description } = getHomepageMeta();
 		const user = match.context.session?.user;
-		const pageTitle = getRouteTitle(matches.at(-1)?.routeId ?? "__root__", user ? { name: user.name } : {});
+		const routeId = matches.some((item) => item.status === "notFound")
+			? "__root__"
+			: (matches.at(-1)?.routeId ?? "__root__");
+		const pageTitle = getRouteTitle(routeId, user ? { name: user.name } : {});
 		return { meta: [{ title: pageTitle ?? title }, { name: "description", content: pageTitle ? "" : description }] };
 	},
 	beforeLoad: ({ context }) => loadRootContext(context.queryClient),

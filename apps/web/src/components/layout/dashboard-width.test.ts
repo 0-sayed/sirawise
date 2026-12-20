@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { dashboardWidth } from "./dashboard-width";
 
 describe("dashboard page types", () => {
-	it.each(["", "/applications", "/career/information", "/career/knowledge/facts", "/trash"])(
+	it.each(["", "/applications", "/career/information", "/career/knowledge/facts", "/trash", "/users"])(
 		"expands the %s collection",
 		(suffix) => {
 			expect(dashboardWidth(`/dashboard${suffix}`)).toBe("wide");

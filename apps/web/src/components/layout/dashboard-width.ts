@@ -17,6 +17,7 @@ export function dashboardWidth(pathname: string): DashboardWidth {
 			"/dashboard/career/information",
 			"/dashboard/career/knowledge/facts",
 			"/dashboard/trash",
+			"/dashboard/users",
 		].includes(path)
 	)
 		return "wide";
