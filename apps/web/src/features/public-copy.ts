@@ -305,6 +305,10 @@ const publicMessages = {
 			"We use account data to run your account. We use CV data to create and export your CV. During the pilot, we store the app, database, files and backups on a Contabo VPS in Portsmouth, United Kingdom. We plan to move hosting to Saudi Arabia later. AI is optional. Give consent once for this processing notice. If the notice changes, we ask again. For CV review, import, translation and cover letters, we send only the necessary text. This can include CV passages, job descriptions, your answers, and language or length choices. We exclude contact details and original files. OpenRouter routes requests to Microsoft Azure and Together AI for processing outside Saudi Arabia. We request zero data retention and block data collection for training. Provider terms govern how they handle data. You can withdraw consent in Settings.",
 		context: "privacy.policy.purposeDescription",
 	}),
+	"privacy.policy.countryStatistics": msg({
+		message: "We use your IP address to determine your approximate country for aggregate statistics.",
+		context: "privacy.policy.countryStatistics",
+	}),
 } as const;
 export const getPublicCopy = (key: keyof typeof publicMessages) => i18n._(publicMessages[key]);
 export function usePublicCopy() {

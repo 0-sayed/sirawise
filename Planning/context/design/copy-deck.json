@@ -255,6 +255,1441 @@
 	],
 	"entries": [
 		{
+			"key": "admin.users.title",
+			"messages": {
+				"ar-SA": "المستخدمون",
+				"en-US": "Users"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Users",
+				"msgctxt": "admin.users.title",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "gyOEOO",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.total",
+			"messages": {
+				"ar-SA": "إجمالي المستخدمين",
+				"en-US": "Total users"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Total users",
+				"msgctxt": "admin.users.total",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "TeeahF",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.new7",
+			"messages": {
+				"ar-SA": "الجدد خلال آخر 7 أيام",
+				"en-US": "New in the last 7 days"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "New in the last 7 days",
+				"msgctxt": "admin.users.new7",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "E5JPI8",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.new30",
+			"messages": {
+				"ar-SA": "الجدد خلال آخر 30 يومًا",
+				"en-US": "New in the last 30 days"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "New in the last 30 days",
+				"msgctxt": "admin.users.new30",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "aFkDZ6",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.active7",
+			"messages": {
+				"ar-SA": "النشطون خلال آخر 7 أيام",
+				"en-US": "Active in the last 7 days"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Active in the last 7 days",
+				"msgctxt": "admin.users.active7",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "59F-gW",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.active30",
+			"messages": {
+				"ar-SA": "النشطون خلال آخر 30 يومًا",
+				"en-US": "Active in the last 30 days"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Active in the last 30 days",
+				"msgctxt": "admin.users.active30",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "gzzezL",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.delta7",
+			"messages": {
+				"ar-SA": "{difference} مقارنة بالأيام الـ7 السابقة",
+				"en-US": "{difference} vs. previous 7 days"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [
+				{
+					"name": "difference",
+					"type": "string"
+				}
+			],
+			"variants": [],
+			"lingui": {
+				"msgid": "{difference} vs. previous 7 days",
+				"msgctxt": "admin.users.delta7",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "cjSKWH",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.delta30",
+			"messages": {
+				"ar-SA": "{difference} مقارنة بالأيام الـ30 السابقة",
+				"en-US": "{difference} vs. previous 30 days"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [
+				{
+					"name": "difference",
+					"type": "string"
+				}
+			],
+			"variants": [],
+			"lingui": {
+				"msgid": "{difference} vs. previous 30 days",
+				"msgctxt": "admin.users.delta30",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "Q7E26d",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.activityHint",
+			"messages": {
+				"ar-SA": "قد يكون النشاط السابق أقل من الواقع لأن تسجيل النشاط بدأ مؤخرًا.",
+				"en-US": "Older activity may be undercounted because activity tracking started recently."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Older activity may be undercounted because activity tracking started recently.",
+				"msgctxt": "admin.users.activityHint",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "RM20gi",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.geography",
+			"messages": {
+				"ar-SA": "المستخدمون حسب البلد",
+				"en-US": "Users by country"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Users by country",
+				"msgctxt": "admin.users.geography",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "mF0qm2",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.country",
+			"messages": {
+				"ar-SA": "البلد",
+				"en-US": "Country"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Country",
+				"msgctxt": "admin.users.country",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "651iMC",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.share",
+			"messages": {
+				"ar-SA": "النسبة",
+				"en-US": "Share"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Share",
+				"msgctxt": "admin.users.share",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "fiv2as",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.unknown",
+			"messages": {
+				"ar-SA": "غير معروف",
+				"en-US": "Unknown"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Unknown",
+				"msgctxt": "admin.users.unknown",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "tJGU2_",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.mapCredit",
+			"messages": {
+				"ar-SA": "تحديد البلد حسب عنوان الاتصال من DB-IP",
+				"en-US": "IP geolocation by DB-IP"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "IP geolocation by DB-IP",
+				"msgctxt": "admin.users.mapCredit",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "6SJ-OA",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.weekly",
+			"messages": {
+				"ar-SA": "المستخدمون الجدد أسبوعيًا",
+				"en-US": "New users per week"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "New users per week",
+				"msgctxt": "admin.users.weekly",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "MHtgZZ",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.weeklyHint",
+			"messages": {
+				"ar-SA": "آخر 8 أسابيع حتى اليوم، بما فيها الأسبوع الحالي · بتوقيت الرياض",
+				"en-US": "8 weeks including this week so far · Riyadh time"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "8 weeks including this week so far · Riyadh time",
+				"msgctxt": "admin.users.weeklyHint",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "o07TEk",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.week",
+			"messages": {
+				"ar-SA": "بداية الأسبوع",
+				"en-US": "Week starting"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Week starting",
+				"msgctxt": "admin.users.week",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "BRWGNL",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.signup",
+			"messages": {
+				"ar-SA": "خطوات التسجيل",
+				"en-US": "Sign-up steps"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Sign-up steps",
+				"msgctxt": "admin.users.signup",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "NY4Tmx",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.signupHint",
+			"messages": {
+				"ar-SA": "كل نسبة محسوبة من عدد المستخدمين في الخطوة السابقة.",
+				"en-US": "Each percentage is a share of the previous step."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Each percentage is a share of the previous step.",
+				"msgctxt": "admin.users.signupHint",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "XvMKMp",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.signedUp",
+			"messages": {
+				"ar-SA": "سجّلوا",
+				"en-US": "Signed up"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Signed up",
+				"msgctxt": "admin.users.signedUp",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "nxKBnS",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.confirmed",
+			"messages": {
+				"ar-SA": "أكّدوا البريد الإلكتروني",
+				"en-US": "Confirmed email"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Confirmed email",
+				"msgctxt": "admin.users.confirmed",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "QoB0xF",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.madeCv",
+			"messages": {
+				"ar-SA": "لديهم سيرة ذاتية",
+				"en-US": "Have a CV"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Have a CV",
+				"msgctxt": "admin.users.madeCv",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "Rks2R1",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.returned",
+			"messages": {
+				"ar-SA": "عادوا بعد يوم التسجيل",
+				"en-US": "Returned after sign-up day"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Returned after sign-up day",
+				"msgctxt": "admin.users.returned",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "8_kf6z",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.attention",
+			"messages": {
+				"ar-SA": "بحاجة إلى متابعة",
+				"en-US": "Needs attention"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Needs attention",
+				"msgctxt": "admin.users.attention",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "FyT9x8",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.unconfirmed24",
+			"messages": {
+				"ar-SA": "بريد غير مؤكَّد لأكثر من 24 ساعة",
+				"en-US": "Email unconfirmed for over 24 hours"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Email unconfirmed for over 24 hours",
+				"msgctxt": "admin.users.unconfirmed24",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "bdM3YH",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.inactive30",
+			"messages": {
+				"ar-SA": "غير نشطين منذ 30 يومًا أو أكثر",
+				"en-US": "Inactive for 30 days or more"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Inactive for 30 days or more",
+				"msgctxt": "admin.users.inactive30",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "H5s6KM",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.methods",
+			"messages": {
+				"ar-SA": "طرق تسجيل الدخول",
+				"en-US": "Sign-in methods"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Sign-in methods",
+				"msgctxt": "admin.users.methods",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "69Tm9f",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.methodsHint",
+			"messages": {
+				"ar-SA": "يُحسب من يستخدم الطريقتين في كلتيهما.",
+				"en-US": "Users with both methods are counted in both."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Users with both methods are counted in both.",
+				"msgctxt": "admin.users.methodsHint",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "DE3GAb",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.google",
+			"messages": {
+				"ar-SA": "Google",
+				"en-US": "Google"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Google",
+				"msgctxt": "admin.users.google",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "WkmxIa",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.credential",
+			"messages": {
+				"ar-SA": "البريد الإلكتروني وكلمة المرور",
+				"en-US": "Email and password"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Email and password",
+				"msgctxt": "admin.users.credential",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "_NBM7h",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.unconfirmed",
+			"messages": {
+				"ar-SA": "كل عناوين البريد غير المؤكدة",
+				"en-US": "All unconfirmed emails"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "All unconfirmed emails",
+				"msgctxt": "admin.users.unconfirmed",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "1VOjta",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.language",
+			"messages": {
+				"ar-SA": "لغة الواجهة",
+				"en-US": "Interface language"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Interface language",
+				"msgctxt": "admin.users.language",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "V0Qeks",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.arabic",
+			"messages": {
+				"ar-SA": "العربية",
+				"en-US": "Arabic"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Arabic",
+				"msgctxt": "admin.users.arabic",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "NqmlXt",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.english",
+			"messages": {
+				"ar-SA": "الإنجليزية",
+				"en-US": "English"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "English",
+				"msgctxt": "admin.users.english",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "Oej1wX",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.notChosen",
+			"messages": {
+				"ar-SA": "لم تُحدَّد",
+				"en-US": "Not chosen"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Not chosen",
+				"msgctxt": "admin.users.notChosen",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "VEswHH",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.device",
+			"messages": {
+				"ar-SA": "الجهاز عند آخر تسجيل دخول",
+				"en-US": "Device at last sign-in"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Device at last sign-in",
+				"msgctxt": "admin.users.device",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "aeFBsf",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.computer",
+			"messages": {
+				"ar-SA": "كمبيوتر",
+				"en-US": "Computer"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Computer",
+				"msgctxt": "admin.users.computer",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "SwhJd6",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.phone",
+			"messages": {
+				"ar-SA": "هاتف",
+				"en-US": "Phone"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Phone",
+				"msgctxt": "admin.users.phone",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "4gsUd4",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.tablet",
+			"messages": {
+				"ar-SA": "جهاز لوحي",
+				"en-US": "Tablet"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Tablet",
+				"msgctxt": "admin.users.tablet",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "ijlOJa",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.documents",
+			"messages": {
+				"ar-SA": "المستندات وطلبات التوظيف",
+				"en-US": "Documents and applications"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Documents and applications",
+				"msgctxt": "admin.users.documents",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "vhzSEF",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.item",
+			"messages": {
+				"ar-SA": "النوع",
+				"en-US": "Item"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Item",
+				"msgctxt": "admin.users.item",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "YSGkQN",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.allTime",
+			"messages": {
+				"ar-SA": "الإجمالي الحالي",
+				"en-US": "Current total"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Current total",
+				"msgctxt": "admin.users.allTime",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "lRB06N",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.last30",
+			"messages": {
+				"ar-SA": "آخر 30 يومًا",
+				"en-US": "Last 30 days"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Last 30 days",
+				"msgctxt": "admin.users.last30",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "7_t5w_",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.newColumn",
+			"messages": {
+				"ar-SA": "الجديد خلال آخر 30 يومًا",
+				"en-US": "New in the last 30 days"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "New in the last 30 days",
+				"msgctxt": "admin.users.newColumn",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "hkCTml",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.main",
+			"messages": {
+				"ar-SA": "السير الذاتية الأساسية",
+				"en-US": "Main CVs"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Main CVs",
+				"msgctxt": "admin.users.main",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "XtnB8F",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.copies",
+			"messages": {
+				"ar-SA": "السير الذاتية المخصّصة أو المترجمة",
+				"en-US": "Tailored or translated CVs"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Tailored or translated CVs",
+				"msgctxt": "admin.users.copies",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "po9kPk",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.letters",
+			"messages": {
+				"ar-SA": "خطابات التغطية",
+				"en-US": "Cover letters"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Cover letters",
+				"msgctxt": "admin.users.letters",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "r2CY9V",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.applications",
+			"messages": {
+				"ar-SA": "طلبات التوظيف",
+				"en-US": "Job applications"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Job applications",
+				"msgctxt": "admin.users.applications",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "3k-5dl",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.cvLanguage",
+			"messages": {
+				"ar-SA": "السير الذاتية حسب لغة المستند",
+				"en-US": "CVs by document language"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "CVs by document language",
+				"msgctxt": "admin.users.cvLanguage",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "Cgu6jn",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.ai",
+			"messages": {
+				"ar-SA": "استخدام الذكاء الاصطناعي",
+				"en-US": "AI use"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "AI use",
+				"msgctxt": "admin.users.ai",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "MGQIF-",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.aiCompleted",
+			"messages": {
+				"ar-SA": "العمليات المكتملة",
+				"en-US": "Completed operations"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Completed operations",
+				"msgctxt": "admin.users.aiCompleted",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "srqHzR",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.aiFailed",
+			"messages": {
+				"ar-SA": "العمليات التي تعذّر إكمالها",
+				"en-US": "Failed operations"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Failed operations",
+				"msgctxt": "admin.users.aiFailed",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "yROcWK",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.aiRejected",
+			"messages": {
+				"ar-SA": "العمليات المرفوضة في فحص المحتوى",
+				"en-US": "Operations rejected by content checks"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Operations rejected by content checks",
+				"msgctxt": "admin.users.aiRejected",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "PDJvNP",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.aiUsers",
+			"messages": {
+				"ar-SA": "المستخدمون الذين استخدموا الذكاء الاصطناعي",
+				"en-US": "Users who used AI"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Users who used AI",
+				"msgctxt": "admin.users.aiUsers",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "RRwE8V",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.error",
+			"messages": {
+				"ar-SA": "تعذّر تحميل إحصاءات المستخدمين",
+				"en-US": "Couldn’t load user insights"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "Couldn’t load user insights",
+				"msgctxt": "admin.users.error",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "NwCfVC",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "admin.users.empty",
+			"messages": {
+				"ar-SA": "لا يوجد مستخدمون بعد",
+				"en-US": "No users yet"
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "admin",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "No users yet",
+				"msgctxt": "admin.users.empty",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "iNFiRI",
+				"sourcePath": "src/features/user-insights/copy.generated.ts"
+			}
+		},
+		{
+			"key": "privacy.policy.countryStatistics",
+			"messages": {
+				"ar-SA": "نستخدم عنوان الاتصال لتحديد بلدك بصورة تقريبية لأغراض الإحصاءات المجمّعة.",
+				"en-US": "We use your IP address to determine your approximate country for aggregate statistics."
+			},
+			"context": {
+				"surfaces": ["messages:workspace"],
+				"audience": "account owner",
+				"translatorNotes": []
+			},
+			"nodeIds": [],
+			"source": "spec-only",
+			"sourceReferences": ["Planning/roadmap/admin-user-insights-evidence.md"],
+			"interpolations": [],
+			"variants": [],
+			"lingui": {
+				"msgid": "We use your IP address to determine your approximate country for aggregate statistics.",
+				"msgctxt": "privacy.policy.countryStatistics",
+				"sourceLocale": "en-US",
+				"mappingStatus": "implemented",
+				"runtimeId": "xPQrbj",
+				"sourcePath": "src/features/public-copy.ts"
+			}
+		},
+		{
 			"key": "onboarding.import.pageLimit",
 			"context": {
 				"surfaces": ["screens:S06"],
@@ -143784,7 +145219,12 @@
 			"nodeIds": [],
 			"source": "translated",
 			"sourceReferences": [],
-			"interpolations": [{ "name": "title", "type": "string" }],
+			"interpolations": [
+				{
+					"name": "title",
+					"type": "string"
+				}
+			],
 			"variants": [],
 			"lingui": {
 				"msgid": "Select {title}",
@@ -151831,6 +153271,7 @@
 				"ar-SA": "وافق على الشروط للمتابعة.",
 				"en-US": "Accept the terms to continue."
 			},
+			"context": { "surfaces": ["screens:S02"], "audience": "candidate/account owner", "translatorNotes": [] },
 			"lingui": {
 				"msgid": "Accept the terms to continue.",
 				"msgctxt": "",
@@ -151847,6 +153288,7 @@
 				"ar-SA": "أقسام التصدير",
 				"en-US": "Export sections"
 			},
+			"context": { "surfaces": ["messages:workspace"], "audience": "candidate/account owner", "translatorNotes": [] },
 			"lingui": {
 				"msgid": "Export sections",
 				"msgctxt": "",
@@ -152122,6 +153564,7 @@
 				"auth.signUp.accountLabel",
 				"auth.signUp.legalLink",
 				"auth.signUp.emailDivider",
+				"auth.signUp.consentRequired",
 				"common.brand.name",
 				"auth.brand.home",
 				"auth.email.label",
@@ -157381,6 +158824,7 @@
 			}
 		},
 		"workspace": [
+			"editor.letters.exportSections",
 			"editor.pageSentence.add",
 			"editor.pageSentence.added",
 			"editor.pageSentence.overflow",
@@ -158627,7 +160071,64 @@
 			"review.check.copyCljVb",
 			"review.check.copyi4LY",
 			"review.check.copyWP6MVZ",
-			"review.finding.location.pageNumber"
+			"review.finding.location.pageNumber",
+			"admin.users.title",
+			"admin.users.total",
+			"admin.users.new7",
+			"admin.users.new30",
+			"admin.users.active7",
+			"admin.users.active30",
+			"admin.users.delta7",
+			"admin.users.delta30",
+			"admin.users.activityHint",
+			"admin.users.geography",
+			"admin.users.country",
+			"admin.users.share",
+			"admin.users.unknown",
+			"admin.users.mapCredit",
+			"admin.users.weekly",
+			"admin.users.weeklyHint",
+			"admin.users.week",
+			"admin.users.signup",
+			"admin.users.signupHint",
+			"admin.users.signedUp",
+			"admin.users.confirmed",
+			"admin.users.madeCv",
+			"admin.users.returned",
+			"admin.users.attention",
+			"admin.users.unconfirmed24",
+			"admin.users.inactive30",
+			"admin.users.methods",
+			"admin.users.methodsHint",
+			"admin.users.google",
+			"admin.users.credential",
+			"admin.users.unconfirmed",
+			"admin.users.language",
+			"admin.users.arabic",
+			"admin.users.english",
+			"admin.users.notChosen",
+			"admin.users.device",
+			"admin.users.computer",
+			"admin.users.phone",
+			"admin.users.tablet",
+			"admin.users.documents",
+			"admin.users.item",
+			"admin.users.allTime",
+			"admin.users.last30",
+			"admin.users.newColumn",
+			"admin.users.main",
+			"admin.users.copies",
+			"admin.users.letters",
+			"admin.users.applications",
+			"admin.users.cvLanguage",
+			"admin.users.ai",
+			"admin.users.aiCompleted",
+			"admin.users.aiFailed",
+			"admin.users.aiRejected",
+			"admin.users.aiUsers",
+			"admin.users.error",
+			"admin.users.empty",
+			"privacy.policy.countryStatistics"
 		],
 		"privacy": [
 			"email.privacy.export_ready",

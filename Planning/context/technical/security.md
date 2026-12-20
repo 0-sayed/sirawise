@@ -97,6 +97,8 @@ Minimize the current contact-bearing writing-review payload before any approved 
 
 ## Privacy and data lifecycle
 
+Admin Users insights use the stored address and user agent from the latest session to derive an approximate country and device category. The API exposes aggregate counts only. Country lookup uses the bundled DB-IP dataset. Successful session creation and refresh update the account's existing last-activity timestamp. Fields remain in the account owner's export and follow existing user and session deletion rules.
+
 **Yes, persist the career data:** saving, future edits and version restoration require it. Do not make a model conversation the database. Use the following proposed storage policy, with concrete retention periods approved before real users:
 
 | Data                                              | Store                                                        | Proposed lifecycle                                                                            |

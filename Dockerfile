@@ -79,6 +79,8 @@ COPY --from=runtime-deps --chown=node:node /app/apps/server/node_modules ./apps/
 COPY --from=builder --chown=node:node /app/apps/web/dist ./apps/web/dist
 COPY --from=builder --chown=node:node /app/apps/web/dist-prerender ./apps/web/dist-prerender
 COPY --from=builder --chown=node:node /app/apps/server/dist ./apps/server/dist
+# The bundled API resolves DB-IP relative to the emitted server module.
+RUN node --input-type=module -e 'import { createRequire } from "node:module"; import { accessSync, constants } from "node:fs"; const fromServer = createRequire("/app/apps/server/dist/index.mjs"); accessSync(fromServer.resolve("@ip-location-db/dbip-country-mmdb/dbip-country.mmdb"), constants.R_OK); fromServer.resolve("maxmind");'
 COPY --from=pruner --chown=node:node /app/migrations ./migrations
 COPY --chmod=755 apps/server/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 

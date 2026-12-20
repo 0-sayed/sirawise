@@ -8,15 +8,17 @@ import { BaseCommandGroup } from "./base";
 import { useDialogStore } from "@/dialogs/store";
 import { guideCopy } from "@/features/ats-guide/copy";
 import { ATS_GUIDE_ROUTE } from "@/features/ats-guide/links";
-import { dashboardNavigation } from "@/features/navigation";
+import { dashboardNavigation, usersNavigation } from "@/features/navigation";
 import { usePersonalToolAvailable } from "@/features/personal-tools/availability";
 import { reviewTabs } from "@/features/resume/editor/check/review-tabs";
+import { useUserInsightsAccess } from "@/features/user-insights/access";
 
 export function NavigationCommandGroup() {
 	const navigate = useNavigate();
 	const { i18n } = useLingui();
 	const applicationsEnabled = usePersonalToolAvailable("applications");
 	const { session } = useRouteContext({ strict: false });
+	const canViewUsers = useUserInsightsAccess(Boolean(session?.user.emailVerified));
 	const reset = useCommandPaletteStore((state) => state.reset);
 	const pushPage = useCommandPaletteStore((state) => state.pushPage);
 
@@ -33,7 +35,7 @@ export function NavigationCommandGroup() {
 					<Trans>Home</Trans>
 				</CommandItem>
 
-				{dashboardNavigation
+				{[...dashboardNavigation, ...(canViewUsers ? [usersNavigation] : [])]
 					.filter((item) => item.key !== "applications" || applicationsEnabled)
 					.map((item) => (
 						<CommandItem

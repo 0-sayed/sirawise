@@ -28,10 +28,11 @@ import { GuestBanner } from "@/features/auth/components/guest-banner";
 import { CommandPaletteTrigger } from "@/features/command-palette/trigger";
 import { useUiLocale } from "@/features/locale/provider";
 import { LocaleSwitch } from "@/features/locale/switch";
-import { dashboardNavigation, trashNavigation } from "@/features/navigation";
+import { dashboardNavigation, trashNavigation, usersNavigation } from "@/features/navigation";
 import { usePersonalToolAvailable } from "@/features/personal-tools/availability";
 import { isEditableElementFocused } from "@/features/resume/builder/draft";
 import { ThemeToggleButton } from "@/features/theme/toggle-button";
+import { useUserInsightsAccess } from "@/features/user-insights/access";
 import { HeaderAccountMenu } from "@/features/user/dropdown-menu";
 import { useSidebarPreference } from "@/hooks/use-sidebar-preference";
 import { orpc } from "@/libs/orpc/client";
@@ -42,6 +43,7 @@ type NavItem = {
 		| "/dashboard/applications"
 		| "/dashboard/career/information"
 		| "/dashboard/trash"
+		| "/dashboard/users"
 		| "/dashboard/settings";
 	icon: IconName;
 	label: string;
@@ -52,6 +54,7 @@ type NavItem = {
 
 function useNavItems() {
 	const { i18n } = useLingui();
+	const canSeeUsers = useUserInsightsAccess();
 	const { data: master } = useQuery({ ...orpc.career.master.read.queryOptions({ input: {} }), staleTime: 60_000 });
 	const { data: counts } = useQuery(orpc.documents.counts.queryOptions());
 	const applicationsEnabled = usePersonalToolAvailable("applications");
@@ -78,7 +81,12 @@ function useNavItems() {
 			.filter(
 				(destination) => destination.key !== "trash" && (destination.key !== "applications" || applicationsEnabled),
 			)
-			.map(item),
+			.map(item)
+			.concat(
+				canSeeUsers
+					? [{ to: usersNavigation.to, icon: usersNavigation.icon, label: i18n._(usersNavigation.label) }]
+					: [],
+			),
 		trash: item(trashNavigation),
 	};
 }
@@ -107,7 +115,11 @@ export function AppShell({ children, contentLabel }: AppShellProps) {
 	const rail = breakpoint === "tablet" || (desktop && collapsed);
 	const openDialog = useDialogStore((state) => state.openDialog);
 	const matchRoute = useMatchRoute();
-	const accountCurrent = Boolean(matchRoute({ to: "/dashboard/settings", fuzzy: true }) || matchRoute({ to: "/help" }));
+	const accountCurrent = Boolean(
+		matchRoute({ to: "/dashboard/settings", fuzzy: true }) ||
+		matchRoute({ to: "/help" }) ||
+		(breakpoint === "mobile" && matchRoute({ to: "/dashboard/users" })),
+	);
 	const welcome = Boolean(matchRoute({ to: "/dashboard/welcome" }));
 	const careerInformation = Boolean(matchRoute({ to: "/dashboard/career/information" }));
 	// Pending navigation changes the URL before the currently rendered shell unmounts.
@@ -209,7 +221,7 @@ export function AppShell({ children, contentLabel }: AppShellProps) {
 						>
 							<ThemeToggleButton size="header-icon" />
 						</div>
-						<HeaderAccountMenu current={accountCurrent} />
+						<HeaderAccountMenu current={accountCurrent} showUsers={breakpoint === "mobile"} />
 					</DashboardHeader>
 				)}
 				<DashboardScrollPanel contentLabel={contentLabel} scrollMode={scrollMode}>

@@ -55,6 +55,7 @@ export function LegalPage({ tab }: { tab: LegalTab }) {
 								<Trans context="privacy.policy.purposeTitle">How we use it</Trans>
 							</h2>
 							<p className="type-body text-ink-2">{copy("privacy.policy.purposeDescription")}</p>
+							<p className="type-body text-ink-2">{copy("privacy.policy.countryStatistics")}</p>
 						</section>
 					</div>
 				</TabsContent>

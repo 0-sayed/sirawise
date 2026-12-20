@@ -82,6 +82,7 @@
 				"@better-auth/passkey",
 				"@bramus/specificity",
 				"@formepdf/react",
+				"@ip-location-db/dbip-country-mmdb",
 				"@orpc/experimental-ratelimit",
 				"@sindresorhus/slugify",
 				"@t3-oss/env-core",
@@ -99,6 +100,7 @@
 				"ioredis",
 				"jose",
 				"jsonrepair",
+				"maxmind",
 				"node-html-parser",
 				"nodemailer",
 				"ollama-ai-provider-v2",
@@ -136,7 +138,7 @@
 			"ignoreDependencies": ["@formepdf/core", "css-tree"]
 		},
 		"packages/api": {
-			"ignoreDependencies": ["ioredis"]
+			"ignoreDependencies": ["@ip-location-db/dbip-country-mmdb", "ioredis"]
 		}
 	}
 }

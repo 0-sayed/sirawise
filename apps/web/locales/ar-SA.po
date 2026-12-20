@@ -23611,3 +23611,290 @@ msgstr "وافق على الشروط للمتابعة."
 #: src/routes/builder/letter/-components/share-sheet.tsx
 msgid "Export sections"
 msgstr "أقسام التصدير"
+
+#: src/features/user-insights/copy.generated.ts:5
+#: src/features/navigation.ts:20
+#: src/features/user/dropdown-menu.tsx:123
+msgctxt "admin.users.title"
+msgid "Users"
+msgstr "المستخدمون"
+
+#: src/features/user-insights/copy.generated.ts:6
+msgctxt "admin.users.total"
+msgid "Total users"
+msgstr "إجمالي المستخدمين"
+
+#: src/features/user-insights/copy.generated.ts:7
+msgctxt "admin.users.new7"
+msgid "New in the last 7 days"
+msgstr "الجدد خلال آخر 7 أيام"
+
+#: src/features/user-insights/copy.generated.ts:8
+msgctxt "admin.users.new30"
+msgid "New in the last 30 days"
+msgstr "الجدد خلال آخر 30 يومًا"
+
+#: src/features/user-insights/copy.generated.ts:9
+msgctxt "admin.users.active7"
+msgid "Active in the last 7 days"
+msgstr "النشطون خلال آخر 7 أيام"
+
+#: src/features/user-insights/copy.generated.ts:10
+msgctxt "admin.users.active30"
+msgid "Active in the last 30 days"
+msgstr "النشطون خلال آخر 30 يومًا"
+
+#: src/features/user-insights/copy.generated.ts:11
+msgctxt "admin.users.delta7"
+msgid "{difference} vs. previous 7 days"
+msgstr "{difference} مقارنة بالأيام الـ7 السابقة"
+
+#: src/features/user-insights/copy.generated.ts:12
+msgctxt "admin.users.delta30"
+msgid "{difference} vs. previous 30 days"
+msgstr "{difference} مقارنة بالأيام الـ30 السابقة"
+
+#: src/features/user-insights/copy.generated.ts:13
+msgctxt "admin.users.activityHint"
+msgid "Older activity may be undercounted because activity tracking started recently."
+msgstr "قد يكون النشاط السابق أقل من الواقع لأن تسجيل النشاط بدأ مؤخرًا."
+
+#: src/features/user-insights/copy.generated.ts:17
+msgctxt "admin.users.geography"
+msgid "Users by country"
+msgstr "المستخدمون حسب البلد"
+
+#: src/features/user-insights/copy.generated.ts:18
+msgctxt "admin.users.country"
+msgid "Country"
+msgstr "البلد"
+
+#: src/features/user-insights/copy.generated.ts:19
+msgctxt "admin.users.share"
+msgid "Share"
+msgstr "النسبة"
+
+#: src/features/user-insights/copy.generated.ts:20
+msgctxt "admin.users.unknown"
+msgid "Unknown"
+msgstr "غير معروف"
+
+#: src/features/user-insights/copy.generated.ts:21
+msgctxt "admin.users.mapCredit"
+msgid "IP geolocation by DB-IP"
+msgstr "تحديد البلد حسب عنوان الاتصال من DB-IP"
+
+#: src/features/user-insights/copy.generated.ts:22
+msgctxt "admin.users.weekly"
+msgid "New users per week"
+msgstr "المستخدمون الجدد أسبوعيًا"
+
+#: src/features/user-insights/copy.generated.ts:23
+msgctxt "admin.users.weeklyHint"
+msgid "8 weeks including this week so far · Riyadh time"
+msgstr "آخر 8 أسابيع حتى اليوم، بما فيها الأسبوع الحالي · بتوقيت الرياض"
+
+#: src/features/user-insights/copy.generated.ts:27
+msgctxt "admin.users.week"
+msgid "Week starting"
+msgstr "بداية الأسبوع"
+
+#: src/features/user-insights/copy.generated.ts:28
+msgctxt "admin.users.signup"
+msgid "Sign-up steps"
+msgstr "خطوات التسجيل"
+
+#: src/features/user-insights/copy.generated.ts:29
+msgctxt "admin.users.signupHint"
+msgid "Each percentage is a share of the previous step."
+msgstr "كل نسبة محسوبة من عدد المستخدمين في الخطوة السابقة."
+
+#: src/features/user-insights/copy.generated.ts:33
+msgctxt "admin.users.signedUp"
+msgid "Signed up"
+msgstr "سجّلوا"
+
+#: src/features/user-insights/copy.generated.ts:34
+msgctxt "admin.users.confirmed"
+msgid "Confirmed email"
+msgstr "أكّدوا البريد الإلكتروني"
+
+#: src/features/user-insights/copy.generated.ts:35
+msgctxt "admin.users.madeCv"
+msgid "Have a CV"
+msgstr "لديهم سيرة ذاتية"
+
+#: src/features/user-insights/copy.generated.ts:36
+msgctxt "admin.users.returned"
+msgid "Returned after sign-up day"
+msgstr "عادوا بعد يوم التسجيل"
+
+#: src/features/user-insights/copy.generated.ts:37
+msgctxt "admin.users.attention"
+msgid "Needs attention"
+msgstr "بحاجة إلى متابعة"
+
+#: src/features/user-insights/copy.generated.ts:38
+msgctxt "admin.users.unconfirmed24"
+msgid "Email unconfirmed for over 24 hours"
+msgstr "بريد غير مؤكَّد لأكثر من 24 ساعة"
+
+#: src/features/user-insights/copy.generated.ts:42
+msgctxt "admin.users.inactive30"
+msgid "Inactive for 30 days or more"
+msgstr "غير نشطين منذ 30 يومًا أو أكثر"
+
+#: src/features/user-insights/copy.generated.ts:43
+msgctxt "admin.users.methods"
+msgid "Sign-in methods"
+msgstr "طرق تسجيل الدخول"
+
+#: src/features/user-insights/copy.generated.ts:44
+msgctxt "admin.users.methodsHint"
+msgid "Users with both methods are counted in both."
+msgstr "يُحسب من يستخدم الطريقتين في كلتيهما."
+
+#: src/features/user-insights/copy.generated.ts:48
+msgctxt "admin.users.google"
+msgid "Google"
+msgstr "Google"
+
+#: src/features/user-insights/copy.generated.ts:49
+msgctxt "admin.users.credential"
+msgid "Email and password"
+msgstr "البريد الإلكتروني وكلمة المرور"
+
+#: src/features/user-insights/copy.generated.ts:50
+msgctxt "admin.users.unconfirmed"
+msgid "All unconfirmed emails"
+msgstr "كل عناوين البريد غير المؤكدة"
+
+#: src/features/user-insights/copy.generated.ts:51
+msgctxt "admin.users.language"
+msgid "Interface language"
+msgstr "لغة الواجهة"
+
+#: src/features/user-insights/copy.generated.ts:52
+msgctxt "admin.users.arabic"
+msgid "Arabic"
+msgstr "العربية"
+
+#: src/features/user-insights/copy.generated.ts:53
+msgctxt "admin.users.english"
+msgid "English"
+msgstr "الإنجليزية"
+
+#: src/features/user-insights/copy.generated.ts:54
+msgctxt "admin.users.notChosen"
+msgid "Not chosen"
+msgstr "لم تُحدَّد"
+
+#: src/features/user-insights/copy.generated.ts:55
+msgctxt "admin.users.device"
+msgid "Device at last sign-in"
+msgstr "الجهاز عند آخر تسجيل دخول"
+
+#: src/features/user-insights/copy.generated.ts:56
+msgctxt "admin.users.computer"
+msgid "Computer"
+msgstr "كمبيوتر"
+
+#: src/features/user-insights/copy.generated.ts:57
+msgctxt "admin.users.phone"
+msgid "Phone"
+msgstr "هاتف"
+
+#: src/features/user-insights/copy.generated.ts:58
+msgctxt "admin.users.tablet"
+msgid "Tablet"
+msgstr "جهاز لوحي"
+
+#: src/features/user-insights/copy.generated.ts:59
+msgctxt "admin.users.documents"
+msgid "Documents and applications"
+msgstr "المستندات وطلبات التوظيف"
+
+#: src/features/user-insights/copy.generated.ts:60
+msgctxt "admin.users.item"
+msgid "Item"
+msgstr "النوع"
+
+#: src/features/user-insights/copy.generated.ts:61
+msgctxt "admin.users.allTime"
+msgid "Current total"
+msgstr "الإجمالي الحالي"
+
+#: src/features/user-insights/copy.generated.ts:62
+msgctxt "admin.users.last30"
+msgid "Last 30 days"
+msgstr "آخر 30 يومًا"
+
+#: src/features/user-insights/copy.generated.ts:63
+msgctxt "admin.users.newColumn"
+msgid "New in the last 30 days"
+msgstr "الجديد خلال آخر 30 يومًا"
+
+#: src/features/user-insights/copy.generated.ts:64
+msgctxt "admin.users.main"
+msgid "Main CVs"
+msgstr "السير الذاتية الأساسية"
+
+#: src/features/user-insights/copy.generated.ts:65
+msgctxt "admin.users.copies"
+msgid "Tailored or translated CVs"
+msgstr "السير الذاتية المخصّصة أو المترجمة"
+
+#: src/features/user-insights/copy.generated.ts:66
+msgctxt "admin.users.letters"
+msgid "Cover letters"
+msgstr "خطابات التغطية"
+
+#: src/features/user-insights/copy.generated.ts:67
+msgctxt "admin.users.applications"
+msgid "Job applications"
+msgstr "طلبات التوظيف"
+
+#: src/features/user-insights/copy.generated.ts:68
+msgctxt "admin.users.cvLanguage"
+msgid "CVs by document language"
+msgstr "السير الذاتية حسب لغة المستند"
+
+#: src/features/user-insights/copy.generated.ts:69
+msgctxt "admin.users.ai"
+msgid "AI use"
+msgstr "استخدام الذكاء الاصطناعي"
+
+#: src/features/user-insights/copy.generated.ts:70
+msgctxt "admin.users.aiCompleted"
+msgid "Completed operations"
+msgstr "العمليات المكتملة"
+
+#: src/features/user-insights/copy.generated.ts:71
+msgctxt "admin.users.aiFailed"
+msgid "Failed operations"
+msgstr "العمليات التي تعذّر إكمالها"
+
+#: src/features/user-insights/copy.generated.ts:72
+msgctxt "admin.users.aiRejected"
+msgid "Operations rejected by content checks"
+msgstr "العمليات المرفوضة في فحص المحتوى"
+
+#: src/features/user-insights/copy.generated.ts:76
+msgctxt "admin.users.aiUsers"
+msgid "Users who used AI"
+msgstr "المستخدمون الذين استخدموا الذكاء الاصطناعي"
+
+#: src/features/user-insights/copy.generated.ts:77
+msgctxt "admin.users.error"
+msgid "Couldn’t load user insights"
+msgstr "تعذّر تحميل إحصاءات المستخدمين"
+
+#: src/features/user-insights/copy.generated.ts:78
+msgctxt "admin.users.empty"
+msgid "No users yet"
+msgstr "لا يوجد مستخدمون بعد"
+
+#: src/features/public-copy.ts:308
+msgctxt "privacy.policy.countryStatistics"
+msgid "We use your IP address to determine your approximate country for aggregate statistics."
+msgstr "نستخدم عنوان الاتصال لتحديد بلدك بصورة تقريبية لأغراض الإحصاءات المجمّعة."

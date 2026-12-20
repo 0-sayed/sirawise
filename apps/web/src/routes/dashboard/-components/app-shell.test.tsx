@@ -16,6 +16,7 @@ const state = vi.hoisted(() => ({
 	trash: 0,
 	count: 1,
 	applicationsEnabled: true,
+	admin: false,
 	query: vi.fn(),
 	open: vi.fn(),
 	toggle: vi.fn(),
@@ -34,6 +35,7 @@ vi.mock("@tanstack/react-query", () => ({
 	useQuery: (options: { kind: string; enabled?: boolean }) => {
 		state.query(options);
 		const { kind } = options;
+		if (kind === "users") return { data: options.enabled !== false && state.admin };
 		return {
 			data:
 				kind === "master"
@@ -90,6 +92,7 @@ vi.mock("@/libs/orpc/client", () => ({
 	orpc: {
 		career: { master: { read: { queryOptions: () => ({ kind: "master" }) } } },
 		documents: { counts: { queryOptions: () => ({ kind: "counts" }) } },
+		userInsights: { access: { queryOptions: () => ({ kind: "users" }) } },
 	},
 }));
 vi.mock("@/features/applications/queries", () => ({ applicationsListQueryOptions: () => ({ kind: "applications" }) }));
@@ -121,6 +124,7 @@ afterEach(() => {
 	state.trash = 0;
 	state.count = 1;
 	state.applicationsEnabled = true;
+	state.admin = false;
 });
 function show() {
 	i18n.loadAndActivate({ locale: "en-US", messages: {} });
@@ -146,6 +150,14 @@ it("links to the CV start screen and groups Trash with the main destinations", (
 	expect(within(nav).queryByRole("link", { name: "Settings" })).toBeNull();
 	expect(within(nav).queryByRole("link", { name: "Review guide" })).toBeNull();
 	expect(within(nav).getByRole("link", { name: "Trash" }).textContent).toBe("Trash");
+});
+it("marks Users as current for admins", () => {
+	state.admin = true;
+	state.path = "/dashboard/users";
+	show();
+	const sidebar = screen.getByRole("complementary");
+	expect(within(sidebar).getByRole("link", { name: "Users" })).toHaveAttribute("aria-current", "page");
+	expect(within(sidebar).getByRole("link", { name: /^My documents/u })).not.toHaveAttribute("aria-current");
 });
 it("keeps the account active on the Help deep link outside dashboard routing", () => {
 	state.path = "/help";
@@ -339,24 +351,28 @@ it("puts the only account trigger in the Welcome header", () => {
 	expect(screen.getAllByRole("button", { name: "Account" })).toEqual([account]);
 });
 
-it.each(["/dashboard", "/dashboard/applications", "/dashboard/career/information", "/dashboard/settings/account"])(
-	"keeps navigation and header outside the named scroll panel on %s",
-	(path) => {
-		state.path = path;
-		show();
-		const panel = screen.getByRole("main", { name: "Workspace content" });
-		expect(panel).toHaveAttribute("data-slot", "dashboard-scroll-panel");
-		expect(panel).toHaveAttribute("tabindex", "-1");
-		expect(within(panel).getByRole("heading", { name: "Workspace" })).toBeVisible();
-		expect(panel).not.toContainElement(screen.getByRole("banner"));
-		expect(panel).not.toContainElement(screen.getByRole("complementary"));
-		expect(screen.getByRole("complementary")).toHaveAttribute("data-slot", "app-sidebar");
-	},
-);
+it.each([
+	"/dashboard",
+	"/dashboard/applications",
+	"/dashboard/career/information",
+	"/dashboard/settings/account",
+	"/dashboard/users",
+])("keeps navigation and header outside the named scroll panel on %s", (path) => {
+	state.path = path;
+	show();
+	const panel = screen.getByRole("main", { name: "Workspace content" });
+	expect(panel).toHaveAttribute("data-slot", "dashboard-scroll-panel");
+	expect(panel).toHaveAttribute("tabindex", "-1");
+	expect(within(panel).getByRole("heading", { name: "Workspace" })).toBeVisible();
+	expect(panel).not.toContainElement(screen.getByRole("banner"));
+	expect(panel).not.toContainElement(screen.getByRole("complementary"));
+	expect(screen.getByRole("complementary")).toHaveAttribute("data-slot", "app-sidebar");
+});
 
 it.each([
 	["/dashboard", undefined, "reading"],
 	["/dashboard/trash", undefined, "reading"],
+	["/dashboard/users", undefined, "reading"],
 	["/dashboard/settings/preferences", undefined, "reading"],
 	["/dashboard/applications", "list", "reading"],
 	["/dashboard/applications", "insights", "reading"],
