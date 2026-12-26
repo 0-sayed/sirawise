@@ -20,11 +20,11 @@
 		"@reactive-resume/env": "workspace:*",
 		"nodemailer": "^10.1.7",
 		"react": "catalog:",
-		"react-email": "^6.11.3",
+		"react-email": "^6.11.21",
 		"@reactive-resume/utils": "workspace:*"
 	},
 	"devDependencies": {
-		"@react-email/ui": "^6.11.3",
+		"@react-email/ui": "^6.11.21",
 		"@reactive-resume/config": "workspace:*",
 		"@types/nodemailer": "^8.0.2",
 		"@types/react": "catalog:",
